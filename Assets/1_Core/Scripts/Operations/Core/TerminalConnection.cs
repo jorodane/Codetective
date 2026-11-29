@@ -84,6 +84,7 @@ namespace Codetective.Operations
             TerminalConversationProgress progress = Conversation;
             progress.disconnected = true;
             progress.redialRemaining = ConversationDefinition.redialSeconds;
+            AddTerminalConnectionNotice(TerminalConnectionNotice.Ended);
             ConversationChanged(true);
             return true;
         }
@@ -108,6 +109,17 @@ namespace Codetective.Operations
             activeTerminalConversation = id;
             progress.disconnected = false;
             progress.redialRemaining = 0;
+
+            // Resume an interrupted line in the new connection, retaining its reveal progress.
+            TerminalConversationLog interrupted = null;
+            if (progress.phase == TerminalConversationPhase.Speaking && !progress.log[progress.activeLog].complete)
+            {
+                interrupted = progress.log[progress.activeLog];
+                progress.log.RemoveAt(progress.activeLog);
+                progress.activeLog = -1;
+            }
+            AddTerminalConnectionNotice(TerminalConnectionNotice.Started);
+            if (interrupted != null) progress.activeLog = AddConversationLog(interrupted);
             ConversationChanged(true);
         }
     }

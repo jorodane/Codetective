@@ -168,7 +168,6 @@ namespace Codetective.Terminal
             if (!session.Runtime.TerminalUsesGuidedStartup) history.Append("CODETECTIVE 메모리 터미널 준비 완료\n\n" +
                            "Kernel 작전망 연결 완료\n" + session.Runtime.StartupGuide);
             DrawTranscript(history.Transcript);
-            RefreshCommandPrompt();
             completionPanel.SetActive(false);
             SetInteractionEnabled(interactionEnabled);
         }
@@ -196,7 +195,6 @@ namespace Codetective.Terminal
             if (runtimeRevision != session.Runtime.Revision)
             {
                 runtimeRevision = session.Runtime.Revision;
-                RefreshCommandPrompt();
                 DrawTranscript(ConversationTranscript());
                 RefreshCompletions();
             }
@@ -253,12 +251,19 @@ namespace Codetective.Terminal
 
         private void RefreshCommandAction(TerminalCompletionInput current)
         {
+            bool next = current.Text.Length == 0 && !input.IsCompositionProtected && Runtime.TerminalCanContinueLine;
+            if (input.placeholder is Text placeholder)
+            {
+                bool english = Runtime.DisplayLanguage == "en";
+                placeholder.text = next
+                    ? (english ? "Press Enter to continue.." : "Enter를 눌러 다음으로..")
+                    : (english ? "Awaiting input.." : "입력 대기중..");
+            }
             if (commandAction == null)
             {
                 if (!pageVisible) return;
                 BuildCommandAction();
             }
-            bool next = current.Text.Length == 0 && !input.IsCompositionProtected && Runtime.TerminalCanContinueLine;
             bool enabled = AcceptsInput && isActiveAndEnabled && Time.timeScale > 0f && (next || !string.IsNullOrWhiteSpace(current.Text));
             commandAction.interactable = enabled;
             commandActionLabel.text = next ? "Next" : "Send";

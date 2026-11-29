@@ -191,7 +191,6 @@ namespace Codetective.Terminal
 
             RefreshConnectionPresentation();
             ApplyInputInteraction();
-            RefreshCommandPrompt();
             RefreshAnswerPrompt();
             QueueTranscriptScroll(toLatest: true);
         }

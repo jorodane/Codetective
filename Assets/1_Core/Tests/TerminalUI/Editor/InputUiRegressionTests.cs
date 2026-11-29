@@ -308,7 +308,7 @@ namespace Codetective.Terminal.Tests.UI
         }
 
         [Test]
-        public void CommandExampleUsesAClippedTextAlignedFrameWithoutAddingAHitTarget()
+        public void CommandExampleUsesAPaddedFillBehindTheTextInsideTheScrollMask()
         {
             var controller = Controller(new KernelRuntime(), out _);
             ScrollRect scroll = controller.GetComponentInChildren<ScrollRect>();
@@ -319,25 +319,37 @@ namespace Codetective.Terminal.Tests.UI
 
             scroll.gameObject.SetActive(false);
             Invoke(typeof(TerminalController), controller, "DrawTranscript", speech);
-            Graphic frames = log.transform.Find("CommandExampleFrames").GetComponent<Graphic>();
-            Assert.That(frames.GetComponent<CanvasRenderer>(), Is.Not.Null);
+            Graphic blocks = log.transform.parent.Find("TextBlockBackground").GetComponent<Graphic>();
+            Assert.That(blocks.GetComponent<CanvasRenderer>(), Is.Not.Null);
+            Assert.That(blocks.transform.GetSiblingIndex(), Is.LessThan(log.transform.GetSiblingIndex()));
             scroll.gameObject.SetActive(true);
             mask.PerformClipping();
             Canvas.ForceUpdateCanvases();
             Assert.That(log.text, Is.EqualTo("Enter \u00A0help\u00A0."));
-            Assert.That(frames.raycastTarget, Is.False);
-            Assert.That(frames.GetComponent<CrtMeshEffect>(), Is.Not.Null);
-            using (var border = new VertexHelper())
+            Assert.That(blocks.raycastTarget, Is.False);
+            Assert.That(blocks.GetComponent<CrtMeshEffect>(), Is.Not.Null);
+            using (var fill = new VertexHelper())
             {
-                Invoke(frames.GetType(), frames, "OnPopulateMesh", border);
-                Assert.That(border.currentVertCount, Is.EqualTo(16));
+                Invoke(blocks.GetType(), blocks, "OnPopulateMesh", fill);
+                Assert.That(fill.currentVertCount, Is.EqualTo(4));
+                UIVertex vertex = default;
+                fill.PopulateUIVertex(ref vertex, 0);
+                Vector3 bottomLeft = log.transform.InverseTransformPoint(blocks.transform.TransformPoint(vertex.position));
+                fill.PopulateUIVertex(ref vertex, 2);
+                Vector3 topRight = log.transform.InverseTransformPoint(blocks.transform.TransformPoint(vertex.position));
+                var glyphs = log.cachedTextGenerator.verts;
+                Vector2 first = (Vector2)glyphs[0].position / log.pixelsPerUnit;
+                Vector2 rounding = log.PixelAdjustPoint(first) - first;
+                int start = log.text.IndexOf("help", System.StringComparison.Ordinal) * 4;
+                for (int i = start; i < start + 16; i++)
+                {
+                    Vector2 glyph = (Vector2)glyphs[i].position / log.pixelsPerUnit + rounding;
+                    Assert.That(glyph.x, Is.InRange(bottomLeft.x + 5f, topRight.x - 5f));
+                    Assert.That(glyph.y, Is.InRange(bottomLeft.y + 2f, topRight.y - 2f));
+                }
             }
             Invoke(typeof(TerminalController), controller, "DrawTranscript", new TerminalTranscript("> help"));
-            using (var border = new VertexHelper())
-            {
-                Invoke(frames.GetType(), frames, "OnPopulateMesh", border);
-                Assert.That(border.currentVertCount, Is.Zero);
-            }
+            Assert.That(blocks.gameObject.activeSelf, Is.False);
         }
 
         [Test]
@@ -453,7 +465,7 @@ namespace Codetective.Terminal.Tests.UI
 
             runtime.EnterTerminalPage("kernel"); runtime.AdvanceTerminalConversation(1000);
             Invoke(typeof(TerminalController), controller, "LateUpdate");
-            Assert.That(placeholder.text, Is.EqualTo("입력 대기중.."));
+            Assert.That(placeholder.text, Is.EqualTo("Enter를 눌러 다음으로.."));
             Assert.That(label.text, Is.EqualTo("Next")); Assert.That(action.interactable, Is.True);
             field.text = "도움말";
             Assert.That(label.text, Is.EqualTo("Send")); Assert.That(action.interactable, Is.True);
@@ -463,6 +475,7 @@ namespace Codetective.Terminal.Tests.UI
             runtime.AdvanceTerminalConversation(1000);
             Invoke(typeof(TerminalController), controller, "LateUpdate");
             Assert.That(label.text, Is.EqualTo("Send")); Assert.That(action.interactable, Is.False);
+            Assert.That(placeholder.text, Is.EqualTo("입력 대기중.."));
             Assert.That(runtime.TerminalExpectedGoal, Is.EqualTo(TerminalGoalKind.Help));
 
             field.text = "도움"; Focus(); Compose("말");

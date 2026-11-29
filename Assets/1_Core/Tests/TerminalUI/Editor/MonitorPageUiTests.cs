@@ -834,7 +834,7 @@ namespace Codetective.Terminal.Tests.UI
             Assert.That(runtime.ScheduleForDay(2).Count, Is.EqualTo(1));
         }
         [Test]
-        public void ClickingAnObjectInMailReturnsToTheKernelDraftWithTheReference()
+        public void MailReferenceHighlightsOnHoverAndKeepsItsColorInTheKernelDraft()
         {
             runtime.RegisterMail(new StoryMail { id = "object-link", mailbox = Mailbox.Kernel, body = "[[hq|Operations HQ]] is ready." });
             terminal.SetInteractionEnabled(true);
@@ -842,21 +842,42 @@ namespace Codetective.Terminal.Tests.UI
             host.ShowPage("mail");
             MailMonitorPage mail = host.CurrentPage.GetComponent<MailMonitorPage>();
             Text detail = Field<Text>(mail, "detail");
-            Assert.That(detail.text, Is.EqualTo("Operations HQ is ready."));
+            Assert.That(detail.text, Is.EqualTo("\u00A0Operations HQ\u00A0 is ready."));
             Canvas.ForceUpdateCanvases();
-            UICharInfo glyph = detail.cachedTextGenerator.characters[0];
-            UILineInfo line = detail.cachedTextGenerator.lines[0];
-            Vector2 localPoint = new Vector2(glyph.cursorPos.x + glyph.charWidth * 0.5f, line.topY - line.height * 0.5f) / detail.pixelsPerUnit;
-            Vector2 point = RectTransformUtility.WorldToScreenPoint(null, detail.transform.TransformPoint(localPoint + detail.PixelAdjustPoint(Vector2.zero)));
+            Graphic block = detail.transform.parent.Find("TextBlockBackground").GetComponent<Graphic>();
+            Color32 restingColor = ReadTextBlock(block, out Vector2 point);
             var links = detail.GetComponent<ObjectReferenceTextView>();
             Assert.That(links.IsRaycastLocationValid(point, null), Is.True);
-            links.OnPointerClick(new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Left, position = point });
+            var pointer = new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Left, position = point };
+            links.OnPointerEnter(pointer);
+            Assert.That(ReadTextBlock(block, out _).r, Is.GreaterThan(restingColor.r));
+            links.OnPointerExit(pointer);
+            Assert.That(ReadTextBlock(block, out _), Is.EqualTo(restingColor));
+            links.OnPointerClick(pointer);
 
             Assert.That(host.CurrentPage.Id, Is.EqualTo("kernel"));
             Assert.That(input.text, Is.EqualTo("office = Operations HQ"));
+            Invoke(input, "LateUpdate");
+            Graphic draftBlock = input.textComponent.transform.parent.Find("TextBlockBackground").GetComponent<Graphic>();
+            Assert.That(ReadTextBlock(draftBlock, out _), Is.EqualTo(restingColor));
+            Assert.That(draftBlock.raycastTarget, Is.False);
             Assert.That(runtime.Data, Is.Empty);
             Invoke(terminal, "Submit", input.text);
             Assert.That(runtime.Data["office"].value.id, Is.EqualTo("hq"));
+        }
+
+        private static Color32 ReadTextBlock(Graphic block, out Vector2 center)
+        {
+            using (var fill = new VertexHelper())
+            {
+                Invoke(block, "OnPopulateMesh", fill);
+                Assert.That(fill.currentVertCount, Is.EqualTo(4));
+                UIVertex first = default, opposite = default;
+                fill.PopulateUIVertex(ref first, 0);
+                fill.PopulateUIVertex(ref opposite, 2);
+                center = RectTransformUtility.WorldToScreenPoint(null, block.transform.TransformPoint((first.position + opposite.position) * 0.5f));
+                return first.color;
+            }
         }
 
         [Test]

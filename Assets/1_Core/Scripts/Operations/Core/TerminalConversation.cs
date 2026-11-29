@@ -139,12 +139,15 @@ namespace Codetective.Operations
         }
         private static bool Finite(double value) => !double.IsNaN(value) && !double.IsInfinity(value);
     }
+    public enum TerminalConnectionNotice { None, Started, Ended }
+
     [Serializable] public sealed class TerminalConversationLog
     {
         public string text = "", textKey = "", speaker = "", speakerKey = "", englishCommand = "", koreanCommand = "";
         public string suffix = "";
         public int visibleElements;
         public bool complete, authored, commandResult;
+        public TerminalConnectionNotice connectionNotice;
         public TerminalConversationLog Copy() => (TerminalConversationLog)MemberwiseClone();
     }
     [Serializable] public sealed class TerminalActionProof
@@ -372,6 +375,7 @@ namespace Codetective.Operations
                 candidate = basis + suffix++;
             }
             p.slotName = candidate; p.stepId = definition.steps[0].id;
+            AddTerminalConnectionNotice(TerminalConnectionNotice.Started);
             if (string.IsNullOrWhiteSpace(definition.introductionTitle)) BeginConversationSpeech(ConversationStep.lines, false);
             else p.phase = TerminalConversationPhase.Introducing;
             ConversationChanged(true);
@@ -442,6 +446,9 @@ namespace Codetective.Operations
             }
             p.log.Add(entry); ConversationChanged(false); return p.log.Count - 1;
         }
+
+        private void AddTerminalConnectionNotice(TerminalConnectionNotice notice) =>
+            AddConversationLog(new TerminalConversationLog { connectionNotice = notice, complete = true });
         private void BeginConversationSpeech(IEnumerable<TerminalDialogueLine> lines, bool reply)
         {
             var p = Conversation;
@@ -571,7 +578,14 @@ namespace Codetective.Operations
             foreach (ObservationDefinition report in step.reports) Observe(report);
             ApplyStoryEffects(step.onComplete);
             int next = Array.IndexOf(definition.steps, step) + 1;
-            if (next >= definition.steps.Length) { p.phase = TerminalConversationPhase.Completed; p.activeLog = -1; definition.onComplete.Validate(); ApplyStoryEffects(definition.onComplete); }
+            if (next >= definition.steps.Length)
+            {
+                p.phase = TerminalConversationPhase.Completed;
+                p.activeLog = -1;
+                AddTerminalConnectionNotice(TerminalConnectionNotice.Ended);
+                definition.onComplete.Validate();
+                ApplyStoryEffects(definition.onComplete);
+            }
             else { p.stepId = definition.steps[next].id; BeginConversationSpeech(definition.steps[next].lines, false); }
             ConversationChanged(true);
         }
@@ -659,6 +673,18 @@ namespace Codetective.Operations
             for (int i = 0; i < p.log.Count; i++)
             {
                 TerminalConversationLog entry = p.log[i];
+                if (entry.connectionNotice != TerminalConnectionNotice.None)
+                {
+                    if (styleForConsole)
+                    {
+                        bool started = entry.connectionNotice == TerminalConnectionNotice.Started;
+                        string notice = DisplayLanguage == "en"
+                            ? (started ? "Connection started" : "Connection ended") + ". Contact: "
+                            : (started ? "연결을 시작했습니다." : "연결을 종료했습니다.") + " 대상 : ";
+                        yield return new TerminalTranscript("<" + notice + contactName + ">");
+                    }
+                    continue;
+                }
                 // Earlier saves put runtime notifications directly in the conversation journal.
                 if (!entry.authored && !entry.commandResult && entry.text.StartsWith("[보고] ", StringComparison.Ordinal)) continue;
                 if (!includeAnswerPrompts && entry.textKey == AnswerPromptKey) continue;
@@ -702,7 +728,8 @@ namespace Codetective.Operations
                     item.pending == null || item.pending.Count > 1024 || item.pending.Any(l => l == null || l.text == null || l.text.Length > 4096 || l.charactersPerSecond <= 0 || double.IsNaN(l.charactersPerSecond) || double.IsInfinity(l.charactersPerSecond) ||
                         l.pauseAfter < 0 || double.IsNaN(l.pauseAfter) || double.IsInfinity(l.pauseAfter) || l.effectSeconds < 0 || double.IsNaN(l.effectSeconds) || double.IsInfinity(l.effectSeconds) || !Enum.IsDefined(typeof(TerminalEmotion), l.emotion)) ||
                     item.log == null || item.performed == null || item.performed.Any(a => a == null || a.targetId == null || a.operation == null || a.arguments < 0) || item.log.Count > 128 || item.pendingIndex < 0 || item.pendingIndex > item.pending.Count ||
-                    item.elapsed < 0 || double.IsNaN(item.elapsed) || double.IsInfinity(item.elapsed) || item.log.Any(l => l == null || l.text == null || l.visibleElements < 0) ||
+                    item.elapsed < 0 || double.IsNaN(item.elapsed) || double.IsInfinity(item.elapsed) ||
+                    item.log.Any(l => l == null || l.text == null || l.visibleElements < 0 || !Enum.IsDefined(typeof(TerminalConnectionNotice), l.connectionNotice)) ||
                     item.redialRemaining < 0 || double.IsNaN(item.redialRemaining) || double.IsInfinity(item.redialRemaining) || item.disconnected && !HasConversationInProgress(item) ||
                     item.phase == TerminalConversationPhase.Speaking && (item.activeLog < 0 || item.activeLog >= item.log.Count || item.pendingIndex >= item.pending.Count))
                     throw new CommandException("저장된 터미널 대화 상태가 유효하지 않습니다.");

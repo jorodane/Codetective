@@ -51,11 +51,14 @@ namespace Codetective.Tests.Operations
             Assert.That(runtime.AcceptTerminalConnection("wrong"), Is.False);
             Assert.That(runtime.AcceptTerminalConnection("tutorial"), Is.True);
             Assert.That(runtime.TerminalIncomingConnectionId, Is.Null);
+            const string connected = "<연결을 시작했습니다. 대상 : Operator>";
+            const string disconnected = "<연결을 종료했습니다. 대상 : Operator>";
 
             runtime.AdvanceTerminalConversation(0.006);
             string line = runtime.TerminalConversationTranscript();
             Assert.That(runtime.DisconnectTerminalConversation("tutorial"), Is.True);
             Assert.That(runtime.TerminalLineInProgress, Is.False);
+            Assert.That(runtime.TerminalConversationForConsole().Text, Is.EqualTo(connected + "\n\n" + disconnected));
             runtime.AdvanceTerminalConversation(100);
             runtime.AdvanceTerminalRedial(1);
             Assert.That(runtime.TerminalIncomingConnectionId, Is.Null);
@@ -66,11 +69,13 @@ namespace Codetective.Tests.Operations
             restored.AdvanceTerminalRedial(2);
             Assert.That(restored.AcceptTerminalConnection("tutorial"), Is.True);
             Assert.That(restored.TerminalConversationTranscript(), Is.EqualTo(line));
+            Assert.That(restored.TerminalConversationForConsole().Text, Does.StartWith(connected + "\n\n" + disconnected + "\n\n" + connected + "\n\nWelcom▌"));
             Listen(restored);
             Assert.That(restored.Execute("help").Success, Is.True);
             Listen(restored);
             Assert.That(restored.GetTrigger("tutorial.complete"), Is.True);
             Assert.That(restored.TerminalIncomingConnectionId, Is.Null);
+            Assert.That(restored.TerminalConversationForConsole().Text, Does.EndWith("Done.\n\n" + disconnected));
         }
 
         [Test]
@@ -81,13 +86,14 @@ namespace Codetective.Tests.Operations
             alternate.speaker = "Secretariat";
             definition.steps[0].lines = new[] { Line("Open [[hq|headquarters]]."), alternate };
             KernelRuntime runtime = World(definition);
+            runtime.DisplayLanguage = "en";
             Listen(runtime);
             ExecutionResult result = runtime.Execute("help");
             Listen(runtime);
 
             TerminalTranscript transcript = runtime.TerminalConversationForConsole();
-            Assert.That(transcript.Text, Does.StartWith("Open headquarters.\n\n[Secretariat] Contact me later.")
-                .And.Contain("> help\n" + result.Message).And.Not.Contain("[Operator]"));
+            Assert.That(transcript.Text, Does.StartWith("<Connection started. Contact: Operator>\n\nOpen headquarters.\n\n[Secretariat] Contact me later.")
+                .And.Contain("> help\n" + result.Message).And.EndWith("<Connection ended. Contact: Operator>").And.Not.Contain("[Operator]"));
             Assert.That(runtime.TerminalConversationTranscript(), Does.Contain("[Operator] Open headquarters."));
             Assert.That(transcript.Responses.Single().Start, Is.EqualTo(transcript.Text.IndexOf("> help\n", StringComparison.Ordinal) + "> help\n".Length));
             Assert.That(transcript.Responses.Single().Length, Is.EqualTo(result.Message.Length));
@@ -106,9 +112,10 @@ namespace Codetective.Tests.Operations
             runtime.AdvanceTerminalConversation(lead.Length + 2.1);
 
             TerminalTranscript typing = runtime.TerminalConversationForConsole();
-            Assert.That(typing.Text, Is.EqualTo(lead + "he▌"));
-            Assert.That(typing.CommandExamples, Is.EqualTo(new[] { (lead.Length, 2) }));
-            Assert.That(typing.Dialogue, Is.EqualTo(new[] { (0, lead.Length + 2) }));
+            int spokenStart = typing.Text.IndexOf(lead, StringComparison.Ordinal);
+            Assert.That(typing.Text, Does.EndWith(lead + "he▌"));
+            Assert.That(typing.CommandExamples, Is.EqualTo(new[] { (spokenStart + lead.Length, 2) }));
+            Assert.That(typing.Dialogue, Is.EqualTo(new[] { (spokenStart, lead.Length + 2) }));
             Assert.That(typing.Content.Spans.Single().Id, Is.EqualTo("hq"));
 
             Listen(runtime);
