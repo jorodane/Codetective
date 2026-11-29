@@ -8,6 +8,7 @@ using UnityEngine.UI;
 namespace Codetective.Terminal
 {
     /// <summary>Draws command frames in the same curved layout as the transcript and its object links.</summary>
+    [RequireComponent(typeof(CanvasRenderer))]
     internal sealed class TerminalTranscriptStyleView : MaskableGraphic
     {
         private static readonly Color32 DialogueColor = new Color(0.62f, 0.96f, 0.76f);

@@ -308,17 +308,23 @@ namespace Codetective.Terminal.Tests.UI
         }
 
         [Test]
-        public void CommandExampleUsesATextAlignedFrameWithoutAddingAHitTarget()
+        public void CommandExampleUsesAClippedTextAlignedFrameWithoutAddingAHitTarget()
         {
             var controller = Controller(new KernelRuntime(), out _);
-            Text log = controller.GetComponentInChildren<ScrollRect>().content.GetComponent<Text>();
+            ScrollRect scroll = controller.GetComponentInChildren<ScrollRect>();
+            var mask = scroll.gameObject.AddComponent<RectMask2D>();
+            Text log = scroll.content.GetComponent<Text>();
             log.verticalOverflow = VerticalWrapMode.Overflow;
             var speech = TerminalTranscript.Spoken(new ObjectReferenceText("Enter help."), new[] { (6, 4) });
 
+            scroll.gameObject.SetActive(false);
             Invoke(typeof(TerminalController), controller, "DrawTranscript", speech);
+            Graphic frames = log.transform.Find("CommandExampleFrames").GetComponent<Graphic>();
+            Assert.That(frames.GetComponent<CanvasRenderer>(), Is.Not.Null);
+            scroll.gameObject.SetActive(true);
+            mask.PerformClipping();
             Canvas.ForceUpdateCanvases();
             Assert.That(log.text, Is.EqualTo("Enter \u00A0help\u00A0."));
-            Graphic frames = log.transform.Find("CommandExampleFrames").GetComponent<Graphic>();
             Assert.That(frames.raycastTarget, Is.False);
             Assert.That(frames.GetComponent<CrtMeshEffect>(), Is.Not.Null);
             using (var border = new VertexHelper())
