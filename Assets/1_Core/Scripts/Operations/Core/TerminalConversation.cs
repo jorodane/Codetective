@@ -679,9 +679,9 @@ namespace Codetective.Operations
                     {
                         bool started = entry.connectionNotice == TerminalConnectionNotice.Started;
                         string notice = DisplayLanguage == "en"
-                            ? (started ? "Connection started" : "Connection ended") + ". Contact: "
-                            : (started ? "연결을 시작했습니다." : "연결을 종료했습니다.") + " 대상 : ";
-                        yield return new TerminalTranscript("<" + notice + contactName + ">");
+                            ? (started ? "→ Connection started" : "← Connection ended")
+                            : (started ? "→ 연결 시작" : "← 연결 종료");
+                        yield return new TerminalTranscript(notice + " (" + contactName + ")");
                     }
                     continue;
                 }

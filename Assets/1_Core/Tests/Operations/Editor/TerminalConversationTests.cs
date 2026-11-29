@@ -51,8 +51,8 @@ namespace Codetective.Tests.Operations
             Assert.That(runtime.AcceptTerminalConnection("wrong"), Is.False);
             Assert.That(runtime.AcceptTerminalConnection("tutorial"), Is.True);
             Assert.That(runtime.TerminalIncomingConnectionId, Is.Null);
-            const string connected = "<연결을 시작했습니다. 대상 : Operator>";
-            const string disconnected = "<연결을 종료했습니다. 대상 : Operator>";
+            const string connected = "→ 연결 시작 (Operator)";
+            const string disconnected = "← 연결 종료 (Operator)";
 
             runtime.AdvanceTerminalConversation(0.006);
             string line = runtime.TerminalConversationTranscript();
@@ -92,8 +92,8 @@ namespace Codetective.Tests.Operations
             Listen(runtime);
 
             TerminalTranscript transcript = runtime.TerminalConversationForConsole();
-            Assert.That(transcript.Text, Does.StartWith("<Connection started. Contact: Operator>\n\nOpen headquarters.\n\n[Secretariat] Contact me later.")
-                .And.Contain("> help\n" + result.Message).And.EndWith("<Connection ended. Contact: Operator>").And.Not.Contain("[Operator]"));
+            Assert.That(transcript.Text, Does.StartWith("→ Connection started (Operator)\n\nOpen headquarters.\n\n[Secretariat] Contact me later.")
+                .And.Contain("> help\n" + result.Message).And.EndWith("← Connection ended (Operator)").And.Not.Contain("[Operator]"));
             Assert.That(runtime.TerminalConversationTranscript(), Does.Contain("[Operator] Open headquarters."));
             Assert.That(transcript.Responses.Single().Start, Is.EqualTo(transcript.Text.IndexOf("> help\n", StringComparison.Ordinal) + "> help\n".Length));
             Assert.That(transcript.Responses.Single().Length, Is.EqualTo(result.Message.Length));
