@@ -153,10 +153,7 @@ namespace Codetective.CaseEditor
             if (node.kind == CaseNodeKind.Information)
                 return "획득 자료 · " + (BranchPlan.Schema(node.informationId)?.NameFor(CommandLocale.Korean) ?? node.informationId);
             if (node.kind == CaseNodeKind.Response && UsesMailGraph && BranchPlan.Grant(node) is CaseNode grant)
-                return (preview != null && preview.GetTrigger(CodeCaseCompiler.ReportFlag(document.id, node.id)) ? "✓ " : "") +
-                    CallCaption(grant, UsesActionFlow ? grant.command.argumentIds : node.response.argumentIds);
-            if (node.kind == CaseNodeKind.Response && preview != null && preview.GetTrigger(CodeCaseCompiler.ReportFlag(document.id, node.id)))
-                return "보고 수신됨 · 우선순위 " + node.priority;
+                return CallCaption(grant, UsesActionFlow ? grant.command.argumentIds : node.response.argumentIds);
             return node.kind == CaseNodeKind.Response ? "실행안 · 우선순위 " + node.priority : KindName(node.kind);
         }
 
@@ -178,7 +175,7 @@ namespace Codetective.CaseEditor
                     selectedNode = selectedNodes.LastOrDefault() ?? "";
                     if (selectedNodes.Count > 0)
                     {
-                        tab = 1;
+                        selectedObject = "";
                         inspectorScroll = Vector2.zero;
                         branchPage = 0;
                     }
@@ -418,14 +415,15 @@ namespace Codetective.CaseEditor
         {
             if (!selectedNodes.Contains(node.id)) selectedNodes.Add(node.id);
             selectedNode = node.id;
+            selectedObject = "";
             branchPage = 0;
-            tab = 1;
             inspectorScroll = Vector2.zero;
         }
 
         private void ClearSelection()
         {
             selectedNode = "";
+            selectedObject = "";
             selectedNodes.Clear();
         }
 

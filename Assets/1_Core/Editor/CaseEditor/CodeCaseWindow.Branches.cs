@@ -212,8 +212,7 @@ namespace Codetective.CaseEditor
             SelectNode(response);
         }
 
-        private IEnumerable<CaseCommand> CommandsFrom(CaseNode source) =>
-            previewGraph == null || previewGraph.Conditions(source).Matches(preview) ? BranchPlan.UnlockedCommands(source, preview) : Array.Empty<CaseCommand>();
+        private IEnumerable<CaseCommand> CommandsFrom(CaseNode source) => BranchPlan.UnlockedCommands(source);
 
         private void DrawUnlockedCommands(CaseNode source)
         {
@@ -241,8 +240,7 @@ namespace Codetective.CaseEditor
 
         private string[][] CandidatePage(CaseNode grant, int page, int limit)
         {
-            if (previewGraph != null && !previewGraph.Conditions(grant).Matches(preview)) return Array.Empty<string[]>();
-            return BranchPlan.Candidates(grant, preview).Skip(page * limit).Take(limit + 1).ToArray();
+            return BranchPlan.Candidates(grant).Skip(page * limit).Take(limit + 1).ToArray();
         }
 
         private void DrawGeneratedCalls(CaseNode grant)

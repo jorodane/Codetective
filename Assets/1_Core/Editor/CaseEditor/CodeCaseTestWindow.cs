@@ -1,0 +1,252 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Codetective.Gameplay;
+using Codetective.Operations;
+using UnityEditor;
+using UnityEngine;
+
+namespace Codetective.CaseEditor
+{
+    internal sealed class CodeCaseTestWindow : EditorWindow
+    {
+        [SerializeField] private string caseSource;
+        [SerializeField] private WorldDefinition sharedWorld;
+        [SerializeField] private string testCommand = "", checkedNodeId = "";
+        private CodeCaseDocument document;
+        private KernelRuntime preview;
+        private CodeCaseCompiler previewGraph;
+        private KernelSnapshot checkpoint;
+        private Vector2 scroll;
+        private string error;
+        private GUIStyle wrappedButton, contentColumn;
+        private readonly List<string> testLog = new List<string>();
+
+        private bool UsesMailGraph => document?.EntryMail != null;
+        private bool UsesActionFlow => document?.UsesActionFlow == true;
+        private GUIStyle WrappedButton => wrappedButton ??= new GUIStyle(GUI.skin.button) { wordWrap = true, fixedHeight = 0 };
+
+        internal static KernelRuntime CreateRuntime(CodeCaseDocument snapshot, WorldDefinition world)
+        {
+            KernelRuntime runtime = world != null ? world.CreateRuntime() : ClinicScenario.Create();
+            runtime.Language = CommandLocale.Korean;
+            CodeCaseCompiler.Install(runtime, new[] { snapshot });
+            runtime.CaptureScenarioEntityDefaults();
+            return runtime;
+        }
+
+        internal void OpenCase(string source, WorldDefinition world, string nodeId, string command)
+        {
+            bool restart = preview == null || command == null || caseSource != source || sharedWorld != world;
+            caseSource = source;
+            sharedWorld = world;
+            checkedNodeId = nodeId;
+            testCommand = command ?? "";
+            if (restart) StartPreview();
+            Repaint();
+        }
+
+        private void OnEnable()
+        {
+            titleContent = new GUIContent("케이스 테스트");
+            minSize = new Vector2(450, 400);
+            if (!string.IsNullOrEmpty(caseSource)) StartPreview();
+        }
+
+        private void OnDisable() => StopPreview();
+
+        private void OnGUI()
+        {
+            using (new EditorGUILayout.HorizontalScope(EditorStyles.toolbar))
+            {
+                GUILayout.Label(document?.title ?? "케이스 테스트", EditorStyles.miniBoldLabel);
+                GUILayout.FlexibleSpace();
+                if (preview != null) GUILayout.Label(preview.ClockText, EditorStyles.miniLabel);
+            }
+            GUIStyle scrollbar = GUI.skin.verticalScrollbar;
+            contentColumn ??= new GUIStyle();
+            contentColumn.fixedWidth = Mathf.Max(0, position.width - scrollbar.fixedWidth - scrollbar.margin.left - 16);
+            scroll.x = 0;
+            scroll = EditorGUILayout.BeginScrollView(scroll, false, true, GUIStyle.none, scrollbar, GUIStyle.none);
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                GUILayout.Space(8);
+                using (new GUILayout.VerticalScope(contentColumn))
+                {
+                    EditorGUILayout.Space(6);
+                    if (!string.IsNullOrEmpty(error)) EditorGUILayout.HelpBox(error, MessageType.Error);
+                    DrawTesting();
+                }
+            }
+            EditorGUILayout.EndScrollView();
+        }
+
+        private void StartPreview()
+        {
+            StopPreview();
+            scroll = Vector2.zero;
+            Guard(() =>
+            {
+                document = CodeCaseAsset.Read(caseSource);
+                previewGraph = new CodeCaseCompiler(document);
+                preview = CreateRuntime(document, sharedWorld);
+                preview.Message += LogPreview;
+            });
+        }
+
+        private void StopPreview()
+        {
+            if (preview != null) preview.Message -= LogPreview;
+            preview = null;
+            previewGraph = null;
+            checkpoint = null;
+            testLog.Clear();
+        }
+
+        private void Guard(Action action)
+        {
+            error = "";
+            try { action(); }
+            catch (Exception problem) { error = problem.Message; }
+        }
+
+        private void DrawNodeChecks()
+        {
+            CaseNode[] nodes = document.nodes.Where(node => node != null).ToArray();
+            int current = Array.FindIndex(nodes, node => node.id == checkedNodeId) + 1;
+            int next = EditorGUILayout.Popup("조건 확인", current, new[] { "노드 선택" }.Concat(nodes.Select(node => node.DisplayName)).ToArray());
+            checkedNodeId = next == 0 ? "" : nodes[next - 1].id;
+            if (next > 0) DrawConditionStatus(nodes[next - 1]);
+        }
+
+        private void DrawTesting()
+        {
+            if (preview == null)
+            {
+                if (GUILayout.Button("테스트 시작")) StartPreview();
+                return;
+            }
+            EditorGUILayout.LabelField("발견 " + preview.Discoveries.Count + " · 관측 " + preview.Observations.Count + " · 증거 " + preview.Evidence.Count);
+            if (UsesMailGraph)
+            {
+                string id = CodeCaseCompiler.MailId(document.id);
+                StoryMail entry = preview.Inbox(Mailbox.Kernel).FirstOrDefault(mail => mail.id == id);
+                EditorGUILayout.LabelField(entry == null ? "시작 메일 수신 대기" : preview.IsMailRead(id) ? "시작 메일 확인 완료" : entry.subject);
+                if (entry != null && preview.IsMailRead(id))
+                    EditorGUILayout.LabelField(ObjectReferenceText.PlainText(entry.body), EditorStyles.wordWrappedLabel);
+                if (entry != null && !preview.IsMailRead(id) && GUILayout.Button("시작 메일 읽기"))
+                    PreviewChange(() => preview.ReadMail(id));
+                if (entry != null && preview.IsMailRead(id))
+                    foreach (MailChoice choice in entry.choices)
+                    {
+                        bool selected = preview.SelectedMailChoice(id) == choice.id;
+                        using (new EditorGUI.DisabledScope(preview.MailChoiceDenial(id, choice.id) != null))
+                            if (GUILayout.Button((selected ? "✓ " : "") + choice.label, WrappedButton))
+                                PreviewChange(() => preview.ChooseMail(id, choice.id));
+                    }
+                if (entry == null && preview.Day < document.EntryMail.mail.day)
+                {
+                    if (preview.IsDayEnded)
+                    {
+                        if (GUILayout.Button("다음 날")) PreviewChange(() => preview.NextDay());
+                    }
+                    else if (GUILayout.Button("마감까지 진행")) PreviewChange(() => preview.Tick(1080 - preview.Minute));
+                }
+            }
+            if (UsesActionFlow && preview.TerminalConversationId != null)
+            {
+                EditorGUILayout.Space(6);
+                EditorGUILayout.LabelField(preview.TerminalConversationTranscript(), EditorStyles.wordWrappedLabel);
+                if (preview.TerminalCanContinueLine && GUILayout.Button("다음 대사"))
+                    PreviewChange(() =>
+                    {
+                        preview.AdvanceTerminalConversation(600);
+                        if (preview.TerminalCanContinueLine) preview.ContinueTerminalLine();
+                    });
+            }
+            if (preview.GetTrigger("case." + document.id + ".resolved"))
+                EditorGUILayout.HelpBox("케이스 결과가 기록됐습니다.", MessageType.Info);
+            testCommand = EditorGUILayout.TextField("명령", testCommand);
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                using (new EditorGUI.DisabledScope(string.IsNullOrWhiteSpace(testCommand)))
+                    if (GUILayout.Button("실행")) PreviewChange(() =>
+                    {
+                        LogPreview("> " + testCommand);
+                        ExecutionResult result = preview.Execute(testCommand);
+                        LogPreview((result.Success ? "" : "오류 · ") + result.Message);
+                    });
+                if (GUILayout.Button("1분 진행")) PreviewChange(() => preview.Tick(1));
+                if (GUILayout.Button("5분 진행")) PreviewChange(() => preview.Tick(5));
+            }
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                if (GUILayout.Button("상태 기억")) checkpoint = preview.Capture();
+                using (new EditorGUI.DisabledScope(checkpoint == null))
+                    if (GUILayout.Button("기억한 상태로")) PreviewChange(() => preview.Restore(checkpoint));
+                if (GUILayout.Button("초기화")) StartPreview();
+            }
+            DrawNodeChecks();
+            EditorGUILayout.Space(6);
+            foreach (string line in testLog) EditorGUILayout.LabelField(line, EditorStyles.wordWrappedLabel);
+        }
+
+        private void PreviewChange(Action action)
+        {
+            Guard(() =>
+            {
+                var before = new HashSet<string>(AvailableCommandNodes().Select(node => node.id));
+                var reports = document.nodes.Where(node => node.kind == CaseNodeKind.Response &&
+                    !preview.GetTrigger(CodeCaseCompiler.ReportFlag(document.id, node.id))).ToArray();
+                var discoveries = new HashSet<string>(preview.Discoveries.Select(item => item.entityId));
+                var evidence = new HashSet<string>(preview.Evidence.Select(item => item.Id));
+                int lastObservation = preview.Observations.Select(item => item.number).DefaultIfEmpty().Max();
+                int lastWorldEvent = preview.WorldHistory.Select(item => item.number).DefaultIfEmpty().Max();
+                action();
+                foreach (CaseNode variant in reports.Where(node => preview.GetTrigger(CodeCaseCompiler.ReportFlag(document.id, node.id))))
+                    LogPreview("실행안 완료 · " + variant.DisplayName);
+                foreach (DiscoveryRecord item in preview.Discoveries.Where(item => !discoveries.Contains(item.entityId)))
+                    LogPreview("발견 · " + preview.DisplayName(preview.Entity(item.entityId)));
+                foreach (ObservationRecord item in preview.Observations.Where(item => item.number > lastObservation && item.field != "id" && item.field != "name"))
+                    LogPreview("관측 · " + preview.ObservationText(item));
+                foreach (WorldEventRecord item in preview.WorldHistory.Where(item => item.number > lastWorldEvent && !string.IsNullOrEmpty(item.field)))
+                    LogPreview("세계 변경 · " + item.subjectId + "." + item.field + " → " + preview.Format(item.after));
+                evidence.ExceptWith(preview.Evidence.Select(item => item.Id));
+                foreach (string id in evidence) LogPreview("증거 회수 · " + id);
+                foreach (CaseNode opened in AvailableCommandNodes().Where(node => !before.Contains(node.id)))
+                    LogPreview("새 명령 · " + opened.DisplayName);
+                Repaint();
+            });
+        }
+
+        private IEnumerable<CaseNode> AvailableCommandNodes() => document.nodes.Where(node => node.kind == CaseNodeKind.Command &&
+            preview.CaseCommandDenial(node.command.targetId, document.id + "." + node.id) == null);
+
+        private void DrawConditionStatus(CaseNode node)
+        {
+            EditorGUILayout.Space(6);
+            StoryCondition condition = previewGraph.Conditions(node);
+            bool[] matches = condition.EvaluateChecks(preview);
+            for (int i = 0; i < matches.Length; i++)
+                EditorGUILayout.LabelField((matches[i] ? "충족 · " : "대기 · ") + condition.checks[i].Description, EditorStyles.wordWrappedLabel);
+            if (node.kind != CaseNodeKind.Command) return;
+            string denial = preview.CaseCommandDenial(node.command.targetId, document.id + "." + node.id);
+            if (denial != null) EditorGUILayout.LabelField("대기 · " + denial, EditorStyles.wordWrappedLabel);
+            foreach (CaseNode variant in previewGraph.Responses(node))
+            {
+                bool eligible = denial == null && previewGraph.Conditions(variant).Matches(preview) &&
+                    (!UsesMailGraph || (UsesActionFlow ? node.command.argumentIds : variant.response.argumentIds).All(preview.CanLinkObject));
+                bool completed = preview.GetTrigger(CodeCaseCompiler.ReportFlag(document.id, variant.id));
+                string caption = (eligible ? "실행 조건 충족" : "실행 조건 대기") + " · " + variant.DisplayName + (completed ? " ✓" : "");
+                EditorGUILayout.LabelField(caption, EditorStyles.wordWrappedLabel);
+            }
+        }
+
+        private void LogPreview(string message)
+        {
+            if (testLog.Count == 60) testLog.RemoveAt(0);
+            testLog.Add(ObjectReferenceText.PlainText(message));
+        }
+
+    }
+}

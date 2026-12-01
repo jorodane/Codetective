@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using Codetective.Gameplay;
 using Codetective.Operations;
@@ -33,21 +34,124 @@ namespace Codetective.CaseEditor
             CodeCaseWindow.Open(asset);
             return true;
         }
+
+        internal static WorldDefinition PreviewWorld(string guid) => string.IsNullOrEmpty(guid) ? null :
+            AssetDatabase.LoadAssetAtPath<WorldDefinition>(AssetDatabase.GUIDToAssetPath(guid));
+
+        internal static string WriteCaseFile(string path, CodeCaseDocument document, string originalSource = null)
+        {
+            if (string.IsNullOrEmpty(path) || (originalSource != null && !File.Exists(path)))
+                throw new CommandException("원래 케이스 파일을 찾을 수 없습니다.");
+            if (originalSource != null && File.ReadAllText(path) != originalSource)
+                throw new CommandException("케이스 파일이 다른 곳에서 수정됐습니다. 다시 열어 변경을 확인하세요.");
+
+            string json = JsonUtility.ToJson(document, true);
+            string temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+            try
+            {
+                File.WriteAllText(temporary, json);
+                if (originalSource == null) File.Move(temporary, path);
+                else File.Replace(temporary, path, null);
+            }
+            finally { if (File.Exists(temporary)) File.Delete(temporary); }
+            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
+            return json;
+        }
     }
 
     [CustomEditor(typeof(CodeCaseAsset))]
     internal sealed class CodeCaseAssetInspector : Editor
     {
+        private CodeCaseSettingsDraft localDraft;
+        private string localSource, error;
+        private bool localChanges;
+
+        private void OnDisable()
+        {
+            if (localDraft != null) DestroyImmediate(localDraft);
+        }
+
         public override void OnInspectorGUI()
         {
+            var asset = (CodeCaseAsset)target;
             try
             {
-                CodeCaseDocument document = ((CodeCaseAsset)target).Read();
-                EditorGUILayout.LabelField(document.id, EditorStyles.boldLabel);
-                EditorGUILayout.LabelField("자료 " + document.objects.Count + "개 · 노드 " + document.nodes.Count + "개");
+                CodeCaseWindow editor = CodeCaseWindow.Editing(asset);
+                if (editor != null && !localChanges)
+                {
+                    using (var data = new SerializedObject(editor))
+                        if (DrawSettings(data)) editor.SettingsChanged();
+                    using (new EditorGUI.DisabledScope(!editor.hasUnsavedChanges))
+                        if (GUILayout.Button("케이스 저장"))
+                        {
+                            editor.SaveChanges();
+                            error = editor.SettingsError;
+                        }
+                }
+                else DrawLocalSettings(asset, editor);
             }
-            catch (CommandException error) { EditorGUILayout.HelpBox(error.Message, MessageType.Error); }
-            if (GUILayout.Button("케이스 편집기에서 열기")) CodeCaseWindow.Open((CodeCaseAsset)target);
+            catch (CommandException problem) { EditorGUILayout.HelpBox(problem.Message, MessageType.Error); }
+            if (!string.IsNullOrEmpty(error)) EditorGUILayout.HelpBox(error, MessageType.Error);
+            if (GUILayout.Button("케이스 편집기에서 열기")) CodeCaseWindow.Open(asset);
+        }
+
+        private void DrawLocalSettings(CodeCaseAsset asset, CodeCaseWindow editor)
+        {
+            if (localDraft == null)
+            {
+                localDraft = CreateInstance<CodeCaseSettingsDraft>();
+                localDraft.hideFlags = HideFlags.HideAndDontSave;
+            }
+            if (localDraft.document == null || (!localChanges && localSource != asset.Source)) Reload(asset);
+            using (var data = new SerializedObject(localDraft))
+                if (DrawSettings(data)) localChanges = true;
+
+            using (new EditorGUI.DisabledScope(!localChanges))
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                if (GUILayout.Button("되돌리기")) Reload(asset);
+                if (GUILayout.Button(editor == null ? "설정 적용" : "편집 중인 케이스에 적용"))
+                {
+                    try
+                    {
+                        if (editor != null)
+                        {
+                            editor.ApplySettings(localDraft.document, localSource);
+                            localSource = null;
+                        }
+                        else localSource = CodeCaseImporter.WriteCaseFile(AssetDatabase.GetAssetPath(asset), localDraft.document, localSource);
+                        localChanges = false;
+                        error = "";
+                    }
+                    catch (Exception problem) { error = problem.Message; }
+                }
+            }
+        }
+
+        private void Reload(CodeCaseAsset asset)
+        {
+            localDraft.document = asset.Read();
+            localSource = asset.Source;
+            localChanges = false;
+            error = "";
+        }
+
+        private static bool DrawSettings(SerializedObject data)
+        {
+            SerializedProperty fields = data.FindProperty("document");
+            EditorGUILayout.LabelField("케이스 설정", EditorStyles.boldLabel);
+            EditorGUILayout.PropertyField(fields.FindPropertyRelative("title"), new GUIContent("케이스 이름"));
+            SerializedProperty worldGuid = fields.FindPropertyRelative("previewWorldGuid");
+            WorldDefinition world = CodeCaseImporter.PreviewWorld(worldGuid.stringValue);
+            var selected = (WorldDefinition)EditorGUILayout.ObjectField("테스트용 공용 세계", world, typeof(WorldDefinition), false);
+            if (selected != world)
+                worldGuid.stringValue = selected == null ? "" : AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(selected));
+            else if (world == null && !string.IsNullOrEmpty(worldGuid.stringValue) && GUILayout.Button("누락된 공용 세계 참조 해제"))
+                worldGuid.stringValue = "";
+            EditorGUILayout.PropertyField(fields.FindPropertyRelative("initialState"), new GUIContent("초기 조건과 상태"), true);
+            EditorGUILayout.PropertyField(fields.FindPropertyRelative("initialObservations"), new GUIContent("초기 관측 정보"), true);
+            EditorGUILayout.PropertyField(fields.FindPropertyRelative("translations"), new GUIContent("번역 문구"), true);
+            return data.ApplyModifiedProperties();
         }
     }
 }

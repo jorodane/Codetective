@@ -16,16 +16,15 @@ namespace Codetective.CaseEditor
         [SerializeField] private WorldDefinition sharedWorld;
         [SerializeField] private string selectedNode = "", selectedObject = "";
         [SerializeField] private List<string> selectedNodes = new List<string>();
-        [SerializeField] private int tab;
-        [SerializeField] private float sidebarWidth;
+        [SerializeField] private float sidebarWidth, browserHeight;
+        [SerializeField] private CodeCaseTestWindow testWindow;
 
+        private static CodeCaseWindow openEditor;
         private string status;
         private MessageType statusType;
-        private KernelRuntime preview;
-        private CodeCaseCompiler previewGraph;
-        private KernelSnapshot checkpoint;
         private Vector2 inspectorScroll;
         private CodeCaseBranchPlan branchPlan;
+        private WorldDefinition PreviewWorld => CodeCaseImporter.PreviewWorld(document.previewWorldGuid);
         private bool UsesMailGraph => document.EntryMail != null;
         private bool UsesActionFlow => document.UsesActionFlow;
         private CodeCaseBranchPlan BranchPlan => branchPlan ??= BuildBranchPlan();
@@ -42,13 +41,56 @@ namespace Codetective.CaseEditor
 
         private void OnEnable()
         {
-            minSize = new Vector2(900, 530);
+            openEditor = this;
+            minSize = new Vector2(900, 580);
             wantsMouseMove = true;
             saveChangesMessage = "편집한 .codecase 파일을 저장할까요?";
             Undo.undoRedoPerformed += OnUndoRedo;
+            if (document != null && sharedWorld != null && string.IsNullOrEmpty(document.previewWorldGuid))
+            {
+                document.previewWorldGuid = AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(sharedWorld));
+                if (!string.IsNullOrEmpty(document.previewWorldGuid)) Edited();
+            }
+            sharedWorld = null;
         }
 
-        private void OnDisable() => Undo.undoRedoPerformed -= OnUndoRedo;
+        private void OnDisable()
+        {
+            Undo.undoRedoPerformed -= OnUndoRedo;
+            if (openEditor == this) openEditor = null;
+        }
+
+        internal static CodeCaseWindow Editing(CodeCaseAsset asset) =>
+            openEditor != null && asset != null && openEditor.document != null &&
+            openEditor.assetGuid == AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(asset)) ? openEditor : null;
+
+        internal void SettingsChanged() => Edited();
+        internal string SettingsError => statusType == MessageType.Error ? status : "";
+
+        internal void ApplySettings(CodeCaseDocument settings, string originalSource)
+        {
+            if (savedSource != originalSource)
+                throw new CommandException("케이스 파일이 변경됐습니다. 설정을 다시 불러오세요.");
+            if (SettingsSnapshot(document) != SettingsSnapshot(CodeCaseAsset.Read(originalSource)))
+                throw new CommandException("편집기에서 케이스 설정이 변경됐습니다. 설정을 다시 불러오세요.");
+            Change("Apply case settings", () => CopySettings(settings, document));
+        }
+
+        private static string SettingsSnapshot(CodeCaseDocument source)
+        {
+            var settings = new CodeCaseDocument();
+            CopySettings(source, settings);
+            return JsonUtility.ToJson(settings);
+        }
+
+        private static void CopySettings(CodeCaseDocument source, CodeCaseDocument destination)
+        {
+            destination.title = source.title;
+            destination.initialState = source.initialState;
+            destination.initialObservations = source.initialObservations;
+            destination.translations = source.translations;
+            destination.previewWorldGuid = source.previewWorldGuid;
+        }
 
         private void OnGUI()
         {
@@ -61,15 +103,27 @@ namespace Codetective.CaseEditor
                 return;
             }
 
-            const float top = 23, footer = 29, dividerWidth = 6, minSidebarWidth = 280, minGraphWidth = 300;
-            float maxSidebarWidth = Mathf.Max(minSidebarWidth, position.width - minGraphWidth - dividerWidth);
+            const float top = 23, footer = 29, dividerWidth = 6;
+            float contentWidth = Mathf.Max(20, position.width - dividerWidth);
+            float minSidebarWidth = Mathf.Min(280, contentWidth * 0.44f);
+            float maxSidebarWidth = contentWidth - Mathf.Min(300, contentWidth * 0.56f);
             float inspectorWidth = Mathf.Clamp(sidebarWidth > 0 ? sidebarWidth : position.width * 0.33f, minSidebarWidth, maxSidebarWidth);
-            float contentHeight = Mathf.Max(20, position.height - top - footer);
-            Rect graph = new Rect(0, top, position.width - inspectorWidth - dividerWidth, contentHeight);
-            Rect divider = new Rect(graph.xMax, top, dividerWidth, contentHeight);
-            DrawSidebarDivider(divider, minSidebarWidth, maxSidebarWidth);
-            DrawCanvas(graph);
-            DrawInspector(new Rect(divider.xMax, top, inspectorWidth, contentHeight));
+            float contentHeight = Mathf.Max(40, position.height - top - footer);
+            float workspaceHeight = contentHeight - dividerWidth;
+            float minBrowserHeight = Mathf.Min(118, workspaceHeight * 0.40f);
+            float maxBrowserHeight = workspaceHeight - Mathf.Min(205, workspaceHeight * 0.60f);
+            float assetsHeight = Mathf.Clamp(browserHeight > 0 ? browserHeight : contentHeight * 0.31f, minBrowserHeight, maxBrowserHeight);
+            float workspaceWidth = contentWidth - inspectorWidth;
+            Rect canvas = new Rect(0, top, workspaceWidth, workspaceHeight - assetsHeight);
+            Rect sidebarDivider = new Rect(workspaceWidth, top, dividerWidth, contentHeight);
+            Rect browserDivider = new Rect(0, canvas.yMax, workspaceWidth, dividerWidth);
+            DrawDivider(sidebarDivider, MouseCursor.ResizeHorizontal,
+                point => sidebarWidth = Mathf.Clamp(position.width - point.x - dividerWidth * 0.5f, minSidebarWidth, maxSidebarWidth));
+            DrawDivider(browserDivider, MouseCursor.ResizeVertical,
+                point => browserHeight = Mathf.Clamp(position.height - footer - point.y - dividerWidth * 0.5f, minBrowserHeight, maxBrowserHeight));
+            DrawCanvas(canvas);
+            DrawBrowser(new Rect(0, browserDivider.yMax, workspaceWidth, assetsHeight));
+            DrawInspector(new Rect(sidebarDivider.xMax, top, inspectorWidth, contentHeight));
 
             Rect bottom = new Rect(0, position.height - footer, position.width, footer);
             EditorGUI.DrawRect(bottom, new Color(0.15f, 0.17f, 0.19f));
@@ -78,17 +132,19 @@ namespace Codetective.CaseEditor
                 statusType == MessageType.Error ? EditorStyles.wordWrappedLabel : EditorStyles.miniLabel);
         }
 
-        private void DrawSidebarDivider(Rect divider, float minimum, float maximum)
+        private void DrawDivider(Rect divider, MouseCursor cursor, Action<Vector2> resize)
         {
             int control = GUIUtility.GetControlID(FocusType.Passive);
             Event input = Event.current;
             bool hovered = divider.Contains(input.mousePosition);
             bool draggingDivider = GUIUtility.hotControl == control;
-            EditorGUIUtility.AddCursorRect(divider, MouseCursor.ResizeHorizontal);
+            EditorGUIUtility.AddCursorRect(divider, cursor);
             if (input.type == EventType.Repaint)
             {
                 EditorGUI.DrawRect(divider, new Color(0.13f, 0.15f, 0.17f));
-                EditorGUI.DrawRect(new Rect(divider.center.x - 0.5f, divider.y, 1, divider.height),
+                Rect line = cursor == MouseCursor.ResizeHorizontal ? new Rect(divider.center.x - 0.5f, divider.y, 1, divider.height) :
+                    new Rect(divider.x, divider.center.y - 0.5f, divider.width, 1);
+                EditorGUI.DrawRect(line,
                     hovered || draggingDivider ? new Color(0.40f, 0.67f, 0.77f) : new Color(0.23f, 0.27f, 0.29f));
             }
             switch (input.GetTypeForControl(control))
@@ -99,7 +155,7 @@ namespace Codetective.CaseEditor
                     input.Use();
                     break;
                 case EventType.MouseDrag when draggingDivider:
-                    sidebarWidth = Mathf.Clamp(position.width - input.mousePosition.x - divider.width * 0.5f, minimum, maximum);
+                    resize(input.mousePosition);
                     input.Use();
                     Repaint();
                     break;
@@ -126,7 +182,8 @@ namespace Codetective.CaseEditor
                     if (GUILayout.Button("저장", EditorStyles.toolbarButton)) SaveChanges();
                     if (GUILayout.Button("화면 맞추기", EditorStyles.toolbarButton)) frameGraph = true;
                     if (GUILayout.Button("검증", EditorStyles.toolbarButton)) ValidateDocument();
-                    if (GUILayout.Button("테스트 시작", EditorStyles.toolbarButton)) StartPreview();
+                    if (active != null && GUILayout.Button("케이스 설정", EditorStyles.toolbarButton)) Selection.activeObject = active;
+                    if (GUILayout.Button("테스트 시작", EditorStyles.toolbarButton)) OpenTestWindow();
                 }
                 GUILayout.FlexibleSpace();
                 if (document != null) GUILayout.Label(document.title + (hasUnsavedChanges ? " *" : ""), EditorStyles.miniBoldLabel);
@@ -143,7 +200,7 @@ namespace Codetective.CaseEditor
                 if (File.Exists(path)) throw new CommandException("새 케이스에는 사용 중이지 않은 파일 이름을 지정하세요.");
                 var draft = new CodeCaseDocument { id = NewId("case"), title = Path.GetFileNameWithoutExtension(path) };
                 draft.nodes.Add(new CaseNode { id = "mail", title = "메일 수신", kind = CaseNodeKind.Mail, mail = new CaseMail { subject = draft.title } });
-                WriteFile(path, JsonUtility.ToJson(draft, true));
+                CodeCaseImporter.WriteCaseFile(path, draft);
                 LoadAsset(AssetDatabase.LoadAssetAtPath<CodeCaseAsset>(path));
             });
         }
@@ -164,20 +221,18 @@ namespace Codetective.CaseEditor
             assetGuid = AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(asset));
             savedSource = asset.Source;
             ClearSelection();
-            selectedObject = connecting = "";
-            showObjectDetails = false;
+            connecting = "";
             selectedField = "";
             objectSections.Clear();
             inspectorScroll = Vector2.zero;
+            ResetBrowser();
             dictionaryDrafts.Clear();
             activeText = null;
-            tab = UsesMailGraph ? 1 : 0;
             if (UsesMailGraph) SelectNode(next.EntryMail);
             hasUnsavedChanges = false;
             focusEntry = UsesActionFlow;
             frameGraph = !focusEntry;
             branchPlan = null;
-            StopPreview();
             status = "";
             Repaint();
         }
@@ -196,11 +251,7 @@ namespace Codetective.CaseEditor
             Guard(() =>
             {
                 string path = AssetDatabase.GUIDToAssetPath(assetGuid);
-                if (string.IsNullOrEmpty(path) || !File.Exists(path)) throw new CommandException("원래 케이스 파일을 찾을 수 없습니다.");
-                if (File.ReadAllText(path) != savedSource) throw new CommandException("케이스 파일이 다른 곳에서 수정됐습니다. 다시 열어 변경을 확인하세요.");
-                string json = JsonUtility.ToJson(document, true);
-                WriteFile(path, json);
-                savedSource = json;
+                savedSource = CodeCaseImporter.WriteCaseFile(path, document, savedSource);
                 base.SaveChanges();
                 SetStatus("케이스 저장 완료");
             });
@@ -211,19 +262,6 @@ namespace Codetective.CaseEditor
             string path = AssetDatabase.GUIDToAssetPath(assetGuid);
             if (!string.IsNullOrEmpty(path)) Guard(() => LoadAsset(AssetDatabase.LoadAssetAtPath<CodeCaseAsset>(path)));
             base.DiscardChanges();
-        }
-
-        private static void WriteFile(string path, string json)
-        {
-            string temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
-            try
-            {
-                File.WriteAllText(temporary, json);
-                if (File.Exists(path)) File.Replace(temporary, path, null);
-                else File.Move(temporary, path);
-            }
-            finally { if (File.Exists(temporary)) File.Delete(temporary); }
-            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
         }
 
         private static string NewId(string prefix) => prefix + "_" + Guid.NewGuid().ToString("N");
@@ -238,11 +276,7 @@ namespace Codetective.CaseEditor
         private void Edited(bool affectsRules = true)
         {
             hasUnsavedChanges = true;
-            if (affectsRules)
-            {
-                branchPlan = null;
-                StopPreview();
-            }
+            if (affectsRules) branchPlan = null;
             status = "";
             Repaint();
         }
@@ -254,6 +288,7 @@ namespace Codetective.CaseEditor
             dictionaryDrafts.Clear();
             selectedNodes.RemoveAll(id => Node(id) == null);
             if (!selectedNodes.Contains(selectedNode)) selectedNode = selectedNodes.LastOrDefault() ?? "";
+            if (!document.objects.Any(item => item?.id == selectedObject) || selectedNodes.Count > 0) selectedObject = "";
             Edited();
         }
 
@@ -262,7 +297,7 @@ namespace Codetective.CaseEditor
             Guard(() =>
             {
                 var plan = new CodeCaseCompiler(document);
-                CreatePreviewRuntime();
+                CodeCaseTestWindow.CreateRuntime(document, PreviewWorld);
                 var warnings = plan.Warnings();
                 if (UsesMailGraph)
                     warnings = warnings.Concat(document.nodes.Where(node => !BranchPlan.IsReachable(node))
@@ -271,21 +306,24 @@ namespace Codetective.CaseEditor
             });
         }
 
-        private KernelRuntime CreatePreviewRuntime()
+        private void OpenTestWindow(string command = null)
         {
-            KernelRuntime runtime = sharedWorld != null ? sharedWorld.CreateRuntime() : ClinicScenario.Create();
-            runtime.Language = CommandLocale.Korean;
-            CodeCaseCompiler.Install(runtime, new[] { document });
-            runtime.CaptureScenarioEntityDefaults();
-            return runtime;
+            if (testWindow == null)
+            {
+                testWindow = CreateInstance<CodeCaseTestWindow>();
+                testWindow.Show();
+            }
+            testWindow.OpenCase(JsonUtility.ToJson(document), PreviewWorld, selectedNode, command);
+            testWindow.Focus();
         }
 
         private CodeCaseBranchPlan BuildBranchPlan()
         {
             KernelRuntime catalog = null;
-            if (sharedWorld != null)
+            WorldDefinition world = PreviewWorld;
+            if (world != null)
             {
-                try { catalog = sharedWorld.CreateRuntime(); }
+                try { catalog = world.CreateRuntime(); }
                 catch (CommandException error) { SetStatus(error.Message, MessageType.Error); }
             }
             return new CodeCaseBranchPlan(document, catalog ?? new KernelRuntime());

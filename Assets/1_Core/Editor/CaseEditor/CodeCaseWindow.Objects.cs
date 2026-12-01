@@ -28,9 +28,9 @@ namespace Codetective.CaseEditor
             {
                 var item = new CaseObject { id = NewId("data"), schema = schema.Id, label = "새 " + BranchPlan.SchemaName(schema.Id) };
                 Change("Add case object", () => document.objects.Add(item));
-                if (dataType != "전체") dataType = item.schema;
+                if (dataType != AllData) dataType = item.schema;
                 search = "";
-                OpenObjectDetails(item);
+                SelectObject(item);
             }
         }
 
@@ -47,7 +47,7 @@ namespace Codetective.CaseEditor
                 if (selected != current && selected > 0)
                 {
                     Change("Change case object type", () => item.schema = choices[selected - 1].Id);
-                    if (dataType != "전체") dataType = item.schema;
+                    if (dataType != AllData) dataType = item.schema;
                     selectedField = "";
                 }
                 string label = EditorGUILayout.TextField("표시 이름", item.label ?? "");

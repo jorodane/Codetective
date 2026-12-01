@@ -15,6 +15,7 @@ namespace Codetective.Gameplay
         public int version = CurrentVersion;
         public string id = "";
         public string title = "";
+        public string previewWorldGuid = "";
         public List<CaseObject> objects = new List<CaseObject>();
         public List<CaseNode> nodes = new List<CaseNode>();
         public List<CaseLink> links = new List<CaseLink>();
