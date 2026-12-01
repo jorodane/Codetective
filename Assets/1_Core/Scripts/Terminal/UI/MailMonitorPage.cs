@@ -173,24 +173,9 @@ namespace Codetective.Terminal
 
         private static void AddReadCheck(Transform row, float height)
         {
-            Vector2 size = new Vector2(16, 14);
-            var check = MonitorWidgets.Rect("ReadCheck", row,
-                new Vector2(InboxWidth - (ConfirmationWidth + size.x) * 0.5f, (size.y - height) * 0.5f), size);
-            // The terminal font does not contain a check mark glyph.
-            DrawCheckStroke(check, new Vector2(1, -7), 7, -45);
-            DrawCheckStroke(check, new Vector2(5.8f, -11.8f), 13, 49);
-        }
-
-        private static void DrawCheckStroke(Transform check, Vector2 start, float length, float angle)
-        {
-            var stroke = MonitorWidgets.Rect("Stroke", check, start, new Vector2(length, 2.5f));
-            stroke.pivot = new Vector2(0, 0.5f);
-            stroke.anchoredPosition = start;
-            stroke.localRotation = Quaternion.Euler(0, 0, angle);
-            var image = stroke.gameObject.AddComponent<Image>();
-            image.color = MonitorWidgets.Foreground;
-            image.raycastTarget = false;
-            stroke.gameObject.AddComponent<CrtMeshEffect>();
+            Vector2 size = MonitorWidgets.CheckmarkSize;
+            MonitorWidgets.Checkmark("ReadCheck", row,
+                new Vector2(InboxWidth - (ConfirmationWidth + size.x) * 0.5f, (size.y - height) * 0.5f));
         }
         private void Accept()
         {

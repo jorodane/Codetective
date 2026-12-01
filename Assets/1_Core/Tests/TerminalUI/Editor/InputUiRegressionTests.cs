@@ -490,6 +490,32 @@ namespace Codetective.Terminal.Tests.UI
         }
 
         [Test]
+        public void CompletedCommandChecksFollowTheCandidateAndDraftWithoutChangingText()
+        {
+            KernelRuntime runtime = ClinicScenario.Create();
+            runtime.Store("office", runtime.Reference(runtime.Entity("hq")));
+            Assert.That(runtime.Execute("office.checkComms()").Success, Is.True);
+            var controller = Controller(runtime, out GameObject panel);
+            field.text = "office.checkC";
+            Focus();
+            Invoke(typeof(TerminalController), controller, "LateUpdate");
+
+            Transform candidate = panel.GetComponentInChildren<Button>().transform;
+            Assert.That(candidate.Find("CompletedCheck").gameObject.activeInHierarchy, Is.True);
+            Assert.That(field.text, Is.EqualTo("office.checkC"));
+
+            field.text = "office.checkComms()";
+            Focus();
+            Invoke(typeof(TerminalController), controller, "LateUpdate");
+            Transform draft = field.transform.Find("CompletedCheck");
+            Assert.That(draft.gameObject.activeInHierarchy, Is.True);
+            runtime.Disconnect("thread01");
+            Invoke(typeof(TerminalController), controller, "LateUpdate");
+            Assert.That(draft.gameObject.activeSelf, Is.False);
+            Assert.That(field.text, Is.EqualTo("office.checkComms()"));
+        }
+
+        [Test]
         public void ClickingAnAnswerFillsTheOrdinaryTerminalFieldAndEnterSendsIt()
         {
             var runtime = new KernelRuntime { Language = CommandLocale.Korean };

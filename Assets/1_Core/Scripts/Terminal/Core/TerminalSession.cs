@@ -37,11 +37,13 @@ namespace Codetective.Terminal
     {
         public string DisplayText { get; }
         public string ReplacementText { get; }
+        public bool PreviouslyCompleted { get; }
 
-        public TerminalCompletion(string displayText, string replacementText)
+        public TerminalCompletion(string displayText, string replacementText, bool previouslyCompleted = false)
         {
             DisplayText = displayText;
             ReplacementText = replacementText;
+            PreviouslyCompleted = previouslyCompleted;
         }
     }
 
@@ -101,7 +103,7 @@ namespace Codetective.Terminal
                     .Select(command => new { Code = command, Name = CommandVocabulary.Match(CommandVocabulary.KeywordName(command, Runtime.Language),
                         CommandVocabulary.KeywordNames(command), line, isComposing) }).Where(c => c.Name != null)
                     .Select(command => new TerminalCompletion(command.Name, command.Code == "help" ? command.Name : command.Name + " "))
-                    .Concat(Runtime.Complete(line, isComposing, linkObjects).Select(c => new TerminalCompletion(c.Label, c.Replacement))).ToArray();
+                    .Concat(Runtime.Complete(line, isComposing, linkObjects).Select(c => new TerminalCompletion(c.Label, c.Replacement, c.PreviouslyCompleted))).ToArray();
             }
 
             string enteredCommand = line.Substring(0, separator);
@@ -121,7 +123,7 @@ namespace Codetective.Terminal
                     .Select(key => new TerminalCompletion("[" + key + "]", enteredCommand + " " + key)).ToArray();
             }
             if (canonicalCommand != "free")
-                return Runtime.Complete(line, isComposing, linkObjects).Select(c => new TerminalCompletion(c.Label, c.Replacement)).ToArray();
+                return Runtime.Complete(line, isComposing, linkObjects).Select(c => new TerminalCompletion(c.Label, c.Replacement, c.PreviouslyCompleted)).ToArray();
 
             if (prefix.Any(char.IsWhiteSpace))
                 return Array.Empty<TerminalCompletion>();

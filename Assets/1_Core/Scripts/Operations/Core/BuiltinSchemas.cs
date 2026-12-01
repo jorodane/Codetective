@@ -15,7 +15,7 @@ namespace Codetective.Operations
                 Getter = e => Datum.Text(e.Label, e.LabelKey), Names = Ko("이름") });
             root.Variables.Add(new VariableDefinition { Code = "description", Label = "상세 정보", Kind = DataKind.Text,
                 DefaultValue = Datum.Text(""), Names = Ko("상세정보") });
-            root.Operations.Add(new Operation { Code = "describe", Label = "개체 정보 확인", ReturnKind = DataKind.Text,
+            root.Operations.Add(new Operation { Code = "describe", Label = "개체 정보 확인", ReturnKind = DataKind.Text, ReadOnly = true,
                 Names = Ko("설명보기"), Invoke = c => Datum.Text(c.Runtime.KnownName(c.Target.Id) + " — " + c.Runtime.Format(c.Runtime.LastKnownValue(c.Target.Id, "description"))) });
             registry.Register(root);
             var concept = new EntitySchema("Concept", "추상개념", DataKind.Entity, root) { Names = Ko("추상개념") };

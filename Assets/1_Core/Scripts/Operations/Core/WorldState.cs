@@ -93,6 +93,13 @@ namespace Codetective.Operations
             return Datum.Text("지휘소 지시 접수: " + action);
         }
 
+        internal string HeadquartersOrderContent(string action)
+        {
+            if (action == "lockDoor") return CommandFingerprint.Value(Entity("hq_door")?.GetValue("locked") ?? Datum.Empty);
+            if (action == "turnOffLights") return CommandFingerprint.Value(Entity("hq_lights")?.GetValue("enabled") ?? Datum.Empty);
+            return CommandFingerprint.Value(Datum.Boolean(Facts.Contains(action)));
+        }
+
         public Datum RecordClue(int index)
         {
             if (index < 0 || index >= Consultation.Count) throw new CommandException("상담 기록을 찾을 수 없습니다.");
@@ -143,6 +150,7 @@ namespace Codetective.Operations
             return new KernelSnapshot
             {
                 contentTextVersion = 1,
+                commandExecutions = commandExecutions.Capture(),
                 activeTerminalConversation = activeTerminalConversation, terminalConversations = terminalConversationProgress.Values.Select(p => p.Copy()).ToArray(),
                 day = Day, minute = Minute, calendarStart = GameDateTime.From(calendarStart), knowledgeOnlyIds = knowledgeOnly.ToArray(), occurredEventIds = occurredEvents.ToArray(), suspicion = Suspicion, exposure = Exposure,
                 responseMinutes = ResponseMinutes, consultationIndex = ConsultationIndex, consultationSeed = consultationSeed,
@@ -179,6 +187,7 @@ namespace Codetective.Operations
                     observations = a.Observations.Select(o => o.Copy()).ToArray(), discoveries = a.Discoveries.ToArray(),
                     cipherTable = a.CipherTable.Select(p => new DataSlot { name = p.Key, value = p.Value.Copy() }).ToArray(),
                     knowledgeFlags = a.KnowledgeFlags.ToArray(), grantedAuthorities = a.GrantedAuthorities.ToArray(),
+                    commandExecutions = a.CommandExecutions.Capture(),
                     frames = a.Frames.Select(f => new FrameSnapshot { source = f.Protocol.Source, cursor = f.Cursor,
                         returnTarget = f.ReturnTarget, locals = f.Locals.Select(v => new DataSlot { name = v.Key, value = v.Value.Copy() }).ToArray() }).ToArray()
                 }).ToArray()
@@ -203,6 +212,7 @@ namespace Codetective.Operations
                     Report = saved.report?.Copy() ?? Datum.Empty, Delay = saved.delay, SceneAction = saved.sceneAction };
                 agent.Observations.AddRange((saved.observations ?? Array.Empty<ObservationRecord>()).Select(o => o.Copy()));
                 agent.Discoveries.AddRange(saved.discoveries ?? Array.Empty<string>());
+                agent.CommandExecutions.Restore(saved.commandExecutions);
                 foreach (DataSlot entry in saved.cipherTable ?? Array.Empty<DataSlot>()) agent.CipherTable.Add(entry.name, entry.value.Copy());
                 agent.KnowledgeFlags.UnionWith(saved.knowledgeFlags ?? Array.Empty<string>()); agent.GrantedAuthorities.UnionWith(saved.grantedAuthorities ?? Array.Empty<string>());
                 foreach (FrameSnapshot frame in saved.frames ?? Array.Empty<FrameSnapshot>())
@@ -242,6 +252,7 @@ namespace Codetective.Operations
             RestoreEvidence(snapshot);
             RestoreKnowledge(snapshot);
             RestoreTerminalConversations(snapshot);
+            commandExecutions.Restore(snapshot.commandExecutions);
             completedWorldEvents.Clear(); completedWorldEvents.UnionWith(snapshot.completedWorldEvents ?? Array.Empty<string>());
             Revision++;
         }

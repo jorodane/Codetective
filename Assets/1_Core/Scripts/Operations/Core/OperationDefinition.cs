@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace Codetective.Operations
@@ -94,6 +95,7 @@ namespace Codetective.Operations
         public string[] Discoveries = Array.Empty<string>();
         public string[] Incidents = Array.Empty<string>();
         public ActionResponseDefinition[] Responses = Array.Empty<ActionResponseDefinition>();
+        private int responseIndex = -1;
 
         public OperationDefinition Copy() => new OperationDefinition { Code = Code, Label = Label, Aliases = Aliases.ToArray(),
             Names = Names.Select(n => new LocalizedCommandName(n.language, n.name, n.description)).ToArray(),
@@ -131,35 +133,97 @@ namespace Codetective.Operations
             access.TargetCondition = (r, e) => definition.HasTargets(e);
             return new Operation { Code = Code, Label = Label, Aliases = Aliases.ToArray(), Names = definition.Names,
                 Parameters = Parameters.Select(p => new Parameter(p.Name, p.Kind, p.SchemaId)).ToArray(), ReturnKind = ReturnKind, ReturnSchemaId = ReturnSchemaId,
-                Property = Property, Overrides = Overrides, Minutes = Minutes, Access = access, Invoke = definition.Invoke, DispatchToThread = DispatchToThread };
+                Property = Property, Overrides = Overrides, Minutes = Minutes, Access = access, Invoke = definition.Invoke, DispatchToThread = DispatchToThread,
+                RepeatContent = call => definition.SelectResponse(call).DescribeContent(call) };
         }
 
         private bool HasTargets(Entity entity) => (string.IsNullOrEmpty(ReturnField) || entity.GetVariableDefinition(ReturnField) != null) &&
             FieldWrites.All(w => w.TargetArgumentIndex >= 0 || entity.GetVariableDefinition(w.Field) != null) && MemberChanges.All(m => m.Function ?
                 entity.AllOperations.Any(o => o.Matches(m.Name)) : entity.GetVariableDefinition(m.Name) != null);
 
+        private OperationDefinition SelectResponse(Invocation invocation)
+        {
+            if (Responses.Length == 0) return this;
+            int index = Array.FindIndex(Responses, response => response.Matches(invocation));
+            if (index < 0) throw new CommandException("현재 소재/상황에 해당하는 응답이 없습니다.");
+            ActionResponseDefinition response = Responses[index];
+            var selected = Copy(); selected.Responses = Array.Empty<ActionResponseDefinition>();
+            selected.responseIndex = index;
+            selected.Reports = Reports.Concat(response.reports).ToArray(); selected.Discoveries = Discoveries.Concat(response.discoveries).ToArray();
+            selected.FieldWrites = FieldWrites.Concat(response.writes).ToArray(); selected.Result = response.result.Copy();
+            selected.StoryEffects = new StoryEffects { triggers = StoryEffects.triggers.Concat(response.effects.triggers).ToArray(), quests = StoryEffects.quests.Concat(response.effects.quests).ToArray() };
+            return selected;
+        }
+
+        private IEnumerable<(Entity Target, OperationFieldWrite Definition, Datum Value)> Assignments(Invocation call) =>
+            FieldWrites.SelectMany(write =>
+            {
+                Datum[] subjects = write.TargetArgumentIndex < 0 ? new[] { call.Runtime.Reference(call.Target) } :
+                    call.Arguments[write.TargetArgumentIndex].kind == DataKind.Array
+                        ? call.Arguments[write.TargetArgumentIndex].Elements : new[] { call.Arguments[write.TargetArgumentIndex] };
+                return subjects.Select(subject => (call.Runtime.Entity(subject.id), write,
+                    write.ArgumentIndex >= 0 ? call.Arguments[write.ArgumentIndex] : write.Value));
+            });
+
+        private string DescribeContent(Invocation call)
+        {
+            KernelRuntime runtime = call.Runtime;
+            var content = new CommandFingerprint();
+            content.Add(responseIndex);
+            content.Add(ReturnField); content.Add(ReturnEntityId);
+            content.Add(!string.IsNullOrEmpty(ReturnField) ? call.Target.GetValue(ReturnField) :
+                !string.IsNullOrEmpty(ReturnEntityId) ? runtime.Reference(runtime.Entity(ReturnEntityId)) : Result);
+            foreach (ObservationDefinition report in Reports)
+            {
+                string subjectId = string.IsNullOrEmpty(report.subjectId) ? call.Target.Id : report.subjectId;
+                content.Add("report"); content.Add(subjectId); content.Add(report.field); content.Add(report.keywordId);
+                content.Add(report.sourceId); content.Add(report.source); content.Add(report.sourceKey);
+                content.Add(report.statement); content.Add(report.statementKey); content.Add((int)report.kind);
+                content.Add(report.aboutTime?.ToString()); content.Add(report.observedAt?.ToString());
+                content.Add(report.useCurrentField
+                    ? (runtime.Entity(subjectId) ?? throw new CommandException("관측 대상이 없습니다.")).GetValue(report.field)
+                    : report.value);
+            }
+            foreach (var write in Assignments(call))
+            {
+                Entity target = write.Target ?? throw new CommandException("행동 대상이 없습니다.");
+                content.Add("write"); content.Add(target.Id); content.Add(write.Definition.Field);
+                content.Add(write.Value); content.Add(target.GetValue(write.Definition.Field));
+            }
+            foreach (string id in Discoveries) { content.Add("discover"); content.Add(id); }
+            foreach (string incident in Incidents) { content.Add("incident"); content.Add(incident); }
+            foreach (string flag in UnlockFacts) { content.Add("fact"); content.Add(flag); content.Add(runtime.KnowsFlag(flag) ? 1 : 0); }
+            foreach (string authority in GrantAuthorities)
+            { content.Add("authority"); content.Add(authority); content.Add(runtime.HasAuthority(authority) ? 1 : 0); }
+            foreach (TriggerValue effect in StoryEffects.triggers)
+            {
+                content.Add("trigger"); content.Add(effect.id);
+                content.Add(effect.value ? 1 : 0); content.Add(runtime.GetTrigger(effect.id) ? 1 : 0);
+            }
+            foreach (QuestProgress effect in StoryEffects.quests)
+            {
+                QuestProgress current = runtime.GetQuest(effect.id);
+                content.Add("quest"); content.Add(effect.id); content.Add(effect.stage); content.Add((int)effect.status);
+                content.Add(current.stage); content.Add((int)current.status);
+            }
+            foreach (MemberToggle change in MemberChanges)
+            {
+                content.Add("member"); content.Add(change.Name); content.Add(change.Function ? 1 : 0); content.Add(change.Enabled ? 1 : 0);
+                bool enabled = change.Function ? call.Target.Find(change.Name) != null : call.Target.FindVariable(change.Name) != null;
+                content.Add(enabled ? 1 : 0);
+            }
+            return content.Finish();
+        }
+
         private Datum Invoke(Invocation invocation)
         {
+            OperationDefinition selected = SelectResponse(invocation);
+            if (selected != this) return selected.Invoke(invocation);
             Entity target = invocation.Target; KernelRuntime runtime = invocation.Runtime;
-            if (Responses.Length > 0)
-            {
-                ActionResponseDefinition response = Responses.FirstOrDefault(r => r.Matches(invocation)) ?? throw new CommandException("현재 소재/상황에 해당하는 응답이 없습니다.");
-                var selected = Copy(); selected.Responses = Array.Empty<ActionResponseDefinition>();
-                selected.Reports = Reports.Concat(response.reports).ToArray(); selected.Discoveries = Discoveries.Concat(response.discoveries).ToArray();
-                selected.FieldWrites = FieldWrites.Concat(response.writes).ToArray(); selected.Result = response.result.Copy();
-                selected.StoryEffects = new StoryEffects { triggers = StoryEffects.triggers.Concat(response.effects.triggers).ToArray(), quests = StoryEffects.quests.Concat(response.effects.quests).ToArray() };
-                return selected.Invoke(invocation);
-            }
             if (!HasTargets(target)) throw new CommandException("함수에 필요한 인스턴스 멤버가 없습니다: " + Code);
             runtime.ValidateReports(invocation, Reports, Discoveries);
             Datum returned = string.IsNullOrEmpty(ReturnEntityId) ? null : runtime.Reference(runtime.Entity(ReturnEntityId));
-            var writes = FieldWrites.SelectMany(w =>
-            {
-                Datum[] subjects = w.TargetArgumentIndex < 0 ? new[] { runtime.Reference(target) } :
-                    invocation.Arguments[w.TargetArgumentIndex].kind == DataKind.Array ? invocation.Arguments[w.TargetArgumentIndex].Elements : new[] { invocation.Arguments[w.TargetArgumentIndex] };
-                return subjects.Select(s => new { Target = runtime.Entity(s.id), Definition = w,
-                    Value = w.ArgumentIndex >= 0 ? invocation.Arguments[w.ArgumentIndex].Copy() : w.Value.Copy() });
-            }).ToArray();
+            var writes = Assignments(invocation).ToArray();
             foreach (var write in writes)
             {
                 VariableDefinition field = write.Target?.GetVariableDefinition(write.Definition.Field) ?? throw new CommandException("행동 대상의 변수가 없습니다: " + write.Definition.Field);
@@ -173,6 +237,7 @@ namespace Codetective.Operations
             foreach (MemberToggle change in MemberChanges)
                 if (change.Function) target.SetFunctionEnabled(change.Name, change.Enabled); else target.SetVariableEnabled(change.Name, change.Enabled);
             runtime.ApplyReports(invocation, Reports, Discoveries, Incidents);
+            invocation.CompletedContent = () => DescribeContent(invocation);
             return !string.IsNullOrEmpty(ReturnField) ? target.GetValue(ReturnField) : returned ?? Result.Copy();
         }
     }

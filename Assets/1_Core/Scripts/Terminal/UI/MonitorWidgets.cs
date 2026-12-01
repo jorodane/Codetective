@@ -10,6 +10,7 @@ namespace Codetective.Terminal
         public static readonly Color Foreground = new Color(0.70f, 0.93f, 0.78f);
         public static readonly Color ButtonColor = new Color(0.075f, 0.16f, 0.12f);
         public static readonly Color SelectedButtonColor = new Color(0.16f, 0.32f, 0.23f);
+        public static readonly Vector2 CheckmarkSize = new Vector2(16, 14);
         public static RectTransform Rect(string name, Transform parent, Vector2 position, Vector2 size)
         {
             var rect = (RectTransform)new GameObject(name, typeof(RectTransform)).transform;
@@ -26,6 +27,25 @@ namespace Codetective.Terminal
             text.color = Foreground; text.supportRichText = false; text.raycastTarget = false;
             rect.gameObject.AddComponent<CrtMeshEffect>();
             return text;
+        }
+        public static RectTransform Checkmark(string name, Transform parent, Vector2 position)
+        {
+            var check = Rect(name, parent, position, CheckmarkSize);
+            // The terminal font has no check mark glyph.
+            DrawCheckStroke(check, new Vector2(1, -7), 7, -45);
+            DrawCheckStroke(check, new Vector2(5.8f, -11.8f), 13, 49);
+            return check;
+        }
+        private static void DrawCheckStroke(Transform check, Vector2 start, float length, float angle)
+        {
+            var stroke = Rect("Stroke", check, start, new Vector2(length, 2.5f));
+            stroke.pivot = new Vector2(0, 0.5f);
+            stroke.anchoredPosition = start;
+            stroke.localRotation = Quaternion.Euler(0, 0, angle);
+            var image = stroke.gameObject.AddComponent<Image>();
+            image.color = Foreground;
+            image.raycastTarget = false;
+            stroke.gameObject.AddComponent<CrtMeshEffect>();
         }
         public static Button Button(Transform parent, Font font, Vector2 position, Vector2 size, string value, Action action)
         {

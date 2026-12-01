@@ -14,6 +14,7 @@ namespace Codetective.Operations
             {
                 var operation = new Operation { Code = code, Label = name, Names = Ko(name), Parameters = parameters,
                     Minutes = 1, DispatchToThread = true, ReturnKind = DataKind.Any, Invoke = c => c.Runtime.StandardAction(c, code) };
+                if (code == "look") operation.RepeatContent = c => c.Runtime.SurveyContent(c.Target);
                 operation.Access.TargetCondition = (world, target) => code == "look" || code == "enter" && parameters.Length == 0 ||
                     target.EffectiveOperations.Any(o => o.Key == operation.Key && !ReferenceEquals(o, operation));
                 r.Require(type).Operations.Add(operation);
@@ -62,13 +63,22 @@ namespace Codetective.Operations
                 ("Organization", DataViewerKind.Organization), ("Time", DataViewerKind.Time), ("Relationship", DataViewerKind.Relationship) })
                 r.Require(pair.Item1).Viewer = new DataViewerDefinition { kind = pair.Item2 };
             r.Require("Thread").Operations.Add(new Operation { Code = "move", Names = Ko("이동"), Parameters = new[] { P("place", "Place") },
-                ReturnKind = DataKind.Task, Invoke = c => c.Runtime.DispatchAction(c.Target.Id, c.Runtime.Entity(c.Arguments[0].id), "enter") });
+                ReturnKind = DataKind.Task, Invoke = c => c.Runtime.DispatchAction(c.Target.Id, c.Runtime.Entity(c.Arguments[0].id), "enter"),
+                RepeatRedirect = c => c.Runtime.DescribeDispatch(c, "enter") });
             r.Require("Thread").Operations.Add(new Operation { Code = "ask", Names = Ko("질문하기"), Parameters = new[] { P("person", "Person"), P("topic", "Keyword") },
-                ReturnKind = DataKind.Task, Invoke = c => c.Runtime.DispatchAction(c.Target.Id, c.Runtime.Entity(c.Arguments[0].id), "ask", c.Arguments[1]) });
+                ReturnKind = DataKind.Task, Invoke = c => c.Runtime.DispatchAction(c.Target.Id, c.Runtime.Entity(c.Arguments[0].id), "ask", c.Arguments[1]),
+                RepeatRedirect = c => c.Runtime.DescribeDispatch(c, "ask") });
         }
     }
     public sealed partial class KernelRuntime
     {
+        internal string SurveyContent(Entity target)
+        {
+            var content = new CommandFingerprint();
+            AddObjectState(content, target);
+            return content.Finish();
+        }
+
         internal Datum StandardAction(Invocation call, string action)
         {
             if (action == "look")

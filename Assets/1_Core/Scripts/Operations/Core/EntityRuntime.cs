@@ -123,11 +123,13 @@ namespace Codetective.Operations
                 return DispatchAction(ready.Id, target, operation.Code, arguments);
             }
             Datum result;
+            var call = new Invocation { Runtime = this, Target = target, Arguments = arguments, AgentId = agent };
             bool previous = invokingAction; invokingAction = true;
-            try { result = NormalizeReference(operation.Invoke(new Invocation { Runtime = this, Target = target, Arguments = arguments, AgentId = agent })); }
+            try { result = NormalizeReference(operation.Invoke(call)); }
             finally { invokingAction = previous; }
             if (result.kind != DataKind.Empty && !string.IsNullOrEmpty(operation.ReturnSchemaId) && !Schemas.Accepts(operation.ReturnKind, operation.ReturnSchemaId, result, Entity))
                 throw new CommandException("함수의 반환 자료형이 맞지 않습니다: " + operation.Code);
+            if (!DryRun && result.kind != DataKind.Task) RememberAction(operation, call);
             return result;
         }
         private void CheckEntityAccess(Entity entity, Dictionary<string, Datum> locals = null)

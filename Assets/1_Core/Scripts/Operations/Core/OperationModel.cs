@@ -111,6 +111,9 @@ namespace Codetective.Operations
         public AccessRule Access = new AccessRule();
         public Func<Invocation, Datum> Invoke;
         public bool DispatchToThread;
+        internal bool ReadOnly;
+        internal Func<Invocation, string> RepeatContent;
+        internal Func<Invocation, (Operation Operation, Invocation Call)> RepeatRedirect;
         public string Key => Code + (Property ? ":property" : "(" + string.Join(",", Parameters.Select(p => p.Kind + ":" + p.SchemaId)) + (Variadic ? ",..." : "") + ")");
         public string Signature => Property ? Code : Code + "(" +
             string.Join(", ", Parameters.Select(p => p.TypeName(CommandLocale.English) + " " + p.Name)) + (Variadic ? ", ..." : "") + ")";
@@ -149,12 +152,15 @@ namespace Codetective.Operations
         public Entity Target;
         public Datum[] Arguments;
         public string AgentId;
+        internal Func<string> CompletedContent;
     }
 
     public sealed class Completion
     {
         public string Label;
         public string Replacement;
+        public bool PreviouslyCompleted => ExecutionRecord?.completed == true;
+        internal CommandExecutionRecord ExecutionRecord { get; set; }
         public Completion(string label, string replacement) { Label = label; Replacement = replacement; }
     }
 
@@ -239,6 +245,7 @@ namespace Codetective.Operations
         public DailyLedger dayLedger;
         public DailyRecord[] dailyRecords;
         public ConfirmedReservation[] confirmedReservations;
+        public CommandExecutionRecord[] commandExecutions;
     }
 
     [Serializable]
@@ -278,6 +285,7 @@ namespace Codetective.Operations
         public ObservationRecord[] observations;
         public string[] discoveries;
         public FrameSnapshot[] frames;
+        public CommandExecutionRecord[] commandExecutions;
     }
 
     [Serializable]

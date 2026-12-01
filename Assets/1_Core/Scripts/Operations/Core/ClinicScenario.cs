@@ -15,56 +15,61 @@ namespace Codetective.Operations
             hqType.Operations.Add(new Operation { Code = "requestCoffee", Label = "커피 요청", Aliases = new[] { "커피요청" }, ReturnKind = DataKind.Task,
                 Access = new AccessRule { Authorities = new[] { "clinic.basic" }, NeedsReadyThread = true,
                     Condition = r => !r.Threads.Any(t => t.SceneAction == "coffee") }, Invoke = c => c.Runtime.RequestCoffee() });
-            hqType.Operations.Add(new Operation { Code = "coffee", Label = "전달받은 내 커피", Property = true, ReturnKind = DataKind.Item,
+            hqType.Operations.Add(new Operation { Code = "coffee", Label = "전달받은 내 커피", Property = true, ReturnKind = DataKind.Item, ReadOnly = true,
                 Access = new AccessRule { Facts = new[] { "coffee_received" } },
                 Invoke = c => Datum.Ref(DataKind.Item, "coffee", "Kernel의 커피") });
-            hqType.Operations.Add(new Operation { Code = "checkComms", Label = "통신 확인", Aliases = new[] { "통신확인" }, ReturnKind = DataKind.Text,
+            hqType.Operations.Add(new Operation { Code = "checkComms", Label = "통신 확인", Aliases = new[] { "통신확인" }, ReturnKind = DataKind.Text, ReadOnly = true,
                 Invoke = c => Datum.Text(string.Join(" / ", c.Runtime.Threads.Select(t => t.Id + " " + t.State))) });
-            hqType.Operations.Add(new Operation { Code = "requestSupplies", Label = "물품 요청", Aliases = new[] { "물품요청" }, ReturnKind = DataKind.Item,
+            hqType.Operations.Add(new Operation { Code = "requestSupplies", Label = "물품 요청", Aliases = new[] { "물품요청" }, ReturnKind = DataKind.Item, ReadOnly = true,
                 Access = new AccessRule { Facts = new[] { "coffee_received" } }, Invoke = c => Datum.Ref(DataKind.Item, "toolkit", "작업 도구") });
             foreach (string action in new[] { "lockDoor", "turnOffLights", "callPolice" })
             {
                 string key = action;
                 hqType.Operations.Add(new Operation { Code = key, Label = "지휘소 방어 지시", ReturnKind = DataKind.Text,
                     Access = new AccessRule { Facts = new[] { "enemy_at_clinic" } },
-                    Invoke = c => c.Runtime.HeadquartersOrder(key) });
+                    Invoke = c => c.Runtime.HeadquartersOrder(key), RepeatContent = c => c.Runtime.HeadquartersOrderContent(key) });
             }
             EntitySchema doorType = Define(runtime, "ClinicDoor", "상담소문형", DataKind.Item);
             doorType.Variables.Add(new VariableDefinition { Code = "locked", Label = "잠금 상태", Kind = DataKind.Boolean,
                 DefaultValue = Datum.Boolean(false), Names = BuiltinSchemas.Ko("잠김") });
             var door = new Entity("hq_door", "상담소 문", doorType) { Aliases = new[] { "문" } };
             doorType.Operations.Add(new Operation { Code = "lock", Label = "문을 잠근다", Aliases = new[] { "잠근다" }, ReturnKind = DataKind.Text,
-                Access = new AccessRule { Facts = new[] { "enemy_at_clinic" } }, Invoke = c => c.Runtime.HeadquartersOrder("lockDoor") });
+                Access = new AccessRule { Facts = new[] { "enemy_at_clinic" } }, Invoke = c => c.Runtime.HeadquartersOrder("lockDoor"),
+                RepeatContent = c => c.Runtime.HeadquartersOrderContent("lockDoor") });
             hq.Children.Add("door", door);
             EntitySchema lightsType = Define(runtime, "ClinicLights", "상담소조명형", DataKind.Item);
             lightsType.Variables.Add(new VariableDefinition { Code = "enabled", Label = "점등 상태", Kind = DataKind.Boolean,
                 DefaultValue = Datum.Boolean(true), Names = BuiltinSchemas.Ko("켜짐") });
             var lights = new Entity("hq_lights", "상담소 조명", lightsType) { Aliases = new[] { "조명" } };
             lightsType.Operations.Add(new Operation { Code = "turnOff", Label = "조명을 끈다", Aliases = new[] { "끈다" }, ReturnKind = DataKind.Text,
-                Access = new AccessRule { Facts = new[] { "enemy_at_clinic" } }, Invoke = c => c.Runtime.HeadquartersOrder("turnOffLights") });
+                Access = new AccessRule { Facts = new[] { "enemy_at_clinic" } }, Invoke = c => c.Runtime.HeadquartersOrder("turnOffLights"),
+                RepeatContent = c => c.Runtime.HeadquartersOrderContent("turnOffLights") });
             hq.Children.Add("lights", lights);
             ClinicCommandNames.Apply(hq);
             runtime.Register(hq);
 
             EntitySchema archiveType = Define(runtime, "Archive", "자료실형", DataKind.Place);
             var archive = new Entity("archive", "현장 자료실", archiveType) { Aliases = new[] { "자료실" } };
-            archiveType.Operations.Add(new Operation { Code = "inspect", Label = "현장 자료 조사", Aliases = new[] { "조사" }, Minutes = 5,
+            archiveType.Operations.Add(new OperationDefinition { Code = "inspect", Label = "현장 자료 조사", Aliases = new[] { "조사" }, Minutes = 5,
                 ReturnKind = DataKind.Document, Access = new AccessRule { Facts = new[] { "basement_noise" } },
-                Invoke = c => { c.Runtime.GrantKnowledge(new[] { "archive_inspected" }, Array.Empty<string>()); return Datum.Ref(DataKind.Document, "archive_record", "야간 출입 기록", "상담 진술과 대조할 수 있는 현장 자료"); } });
+                UnlockFacts = new[] { "archive_inspected" },
+                Result = Datum.Ref(DataKind.Document, "archive_record", "야간 출입 기록", "상담 진술과 대조할 수 있는 현장 자료") }.Compile());
             archiveType.Operations.Add(new Operation { Code = "analyze", Label = "자료 분석", Aliases = new[] { "분석" }, Minutes = 8,
                 Parameters = new[] { new Parameter("document", DataKind.Document) }, ReturnKind = DataKind.Analysis,
                 Access = new AccessRule { Facts = new[] { "archive_inspected" }, RequiredData = DataKind.Document },
+                RepeatContent = c => CommandFingerprint.Value(Datum.Text(c.Arguments[0].label)),
                 Invoke = c => { c.Runtime.GrantKnowledge(new[] { "record_analyzed" }, Array.Empty<string>()); return Datum.Ref(DataKind.Analysis, "record_analysis", "출입 기록 분석", c.Arguments[0].label + " 분석 완료"); } });
             ClinicCommandNames.Apply(archive);
             runtime.Register(archive);
             EntitySchema clientType = Define(runtime, "Client", "상담손님형", DataKind.Person);
             var client = new Entity("client", "상담 손님", clientType) { Aliases = new[] { "상담손님" } };
-            clientType.Operations.Add(new Operation { Code = "identity", Label = "기본 프로필", Property = true, ReturnKind = DataKind.Text,
+            clientType.Operations.Add(new Operation { Code = "identity", Label = "기본 프로필", Property = true, ReturnKind = DataKind.Text, ReadOnly = true,
                 Invoke = c => Datum.Text("상담 예약자 / 진술 확인 중") });
-            clientType.Operations.Add(new Operation { Code = "showEvidence", Label = "분석 결과를 보여준다", Aliases = new[] { "증거를보여준다" },
-                Parameters = new[] { new Parameter("evidence", DataKind.Analysis) }, ReturnKind = DataKind.Statement,
+            clientType.Operations.Add(new OperationDefinition { Code = "showEvidence", Label = "분석 결과를 보여준다", Aliases = new[] { "증거를보여준다" },
+                Parameters = new[] { new OperationInput { Name = "evidence", Kind = DataKind.Analysis } }, ReturnKind = DataKind.Statement,
                 Access = new AccessRule { Facts = new[] { "record_analyzed" } },
-                Invoke = c => { c.Runtime.GrantKnowledge(new[] { "testimony_crosschecked" }, Array.Empty<string>()); return Datum.Ref(DataKind.Statement, "revised_statement", "추가 진술", "분석 결과를 제시하여 새로운 진술을 확보했습니다."); } });
+                UnlockFacts = new[] { "testimony_crosschecked" },
+                Result = Datum.Ref(DataKind.Statement, "revised_statement", "추가 진술", "분석 결과를 제시하여 새로운 진술을 확보했습니다.") }.Compile());
             ClinicCommandNames.Apply(client);
             runtime.Register(client);
             clientType.Variables.Add(new VariableDefinition { Code = "occupation", Label = "직업", Kind = DataKind.Text, DefaultValue = Datum.Text("회사원"), Overrides = true, Names = BuiltinSchemas.Ko("직업") });
@@ -79,7 +84,7 @@ namespace Codetective.Operations
             EntitySchema coffeeType = Define(runtime, "Coffee", "커피형", DataKind.Item);
             coffeeType.Access.Facts = new[] { "coffee_received" };
             var coffee = new Entity("coffee", "Kernel의 커피", coffeeType);
-            coffeeType.Operations.Add(new Operation { Code = "inspect", Label = "커피 확인", ReturnKind = DataKind.Text,
+            coffeeType.Operations.Add(new Operation { Code = "inspect", Label = "커피 확인", ReturnKind = DataKind.Text, ReadOnly = true,
                 Invoke = c => Datum.Text("손님용 컵과 동일한 컵으로 전달받은 Kernel의 커피입니다.") });
             ClinicCommandNames.Apply(coffee);
             runtime.Register(coffee);
@@ -133,9 +138,9 @@ namespace Codetective.Operations
 
         private static void DefineThread(EntitySchema schema)
         {
-            schema.Operations.Add(new Operation { Code = "status", Label = "현재 상태", Property = true, ReturnKind = DataKind.Text,
+            schema.Operations.Add(new Operation { Code = "status", Label = "현재 상태", Property = true, ReturnKind = DataKind.Text, ReadOnly = true,
                 Invoke = c => c.Runtime.Agent(c.Target.Id) is ThreadAgent a ? Datum.Text(a.State + " / " + a.Message) : Datum.Text("실행 컨텍스트가 없습니다.") });
-            schema.Operations.Add(new Operation { Code = "report", Label = "마지막 보고", Property = true, ReturnKind = DataKind.Any,
+            schema.Operations.Add(new Operation { Code = "report", Label = "마지막 보고", Property = true, ReturnKind = DataKind.Any, ReadOnly = true,
                 Access = new AccessRule { TargetCondition = (r, e) => r.Agent(e.Id) is ThreadAgent a && a.Report.kind != DataKind.Empty }, Invoke = c => c.Runtime.Agent(c.Target.Id).Report.Copy() });
             schema.Operations.Add(new Operation { Code = "run", Label = "프로토콜 배정", Aliases = new[] { "프로토콜실행" },
                 Parameters = new[] { new Parameter("protocol", DataKind.Protocol) }, Variadic = true, ReturnKind = DataKind.Task,

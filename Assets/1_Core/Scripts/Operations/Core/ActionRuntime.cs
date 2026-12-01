@@ -61,12 +61,23 @@ namespace Codetective.Operations
                 ") { return target." + operation.Code + "(" + string.Join(", ", arguments.Select((a, i) => "input" + i)) + "); }";
             Protocol protocol = new CommandParser(source).ReadProtocol(source, legacyDeclarations: true);
             agent.Frames.Clear(); agent.Observations.Clear(); agent.Discoveries.Clear();
+            agent.CommandExecutions.Clear();
             agent.CipherTable.Clear(); foreach (var pair in data) agent.CipherTable[pair.Key] = pair.Value.value.Copy();
             agent.KnowledgeFlags.Clear(); agent.GrantedAuthorities.Clear();
             agent.Frames.Add(new ProtocolFrame { Protocol = protocol, Locals = Bind(protocol, new[] { Reference(target) }.Concat(arguments).ToArray(), agent.CipherTable) });
             agent.Delay = -1; agent.State = AgentState.Executing; agent.Message = target.Label + " / " + operation.NameFor(Language);
             Report(threadId + " / 명령 송신: " + agent.Message);
             return Datum.Ref(DataKind.Task, threadId, agent.Message);
+        }
+
+        internal (Operation, Invocation) DescribeDispatch(Invocation command, string action)
+        {
+            if (Agent(command.Target.Id)?.State != AgentState.Ready) return default;
+            Entity target = ReferenceTarget(command.Arguments[0]);
+            if (target == null) return default;
+            Datum[] arguments = command.Arguments.Skip(1).ToArray();
+            return (ResolveOperation(target, action, arguments, null),
+                new Invocation { Runtime = this, Target = target, Arguments = arguments, AgentId = command.Target.Id });
         }
         public void RecordIncident(string subjectId, string description, GameDateTime at = null)
         {

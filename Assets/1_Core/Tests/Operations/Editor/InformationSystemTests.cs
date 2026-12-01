@@ -50,13 +50,116 @@ namespace Codetective.Tests.Operations
             r.Observe(Claim("공식 행사 기록", false, "Victor Hale / 개인 사정 불참"));
             Assert.That(r.Execute("피해자.attended").Value.number, Is.Zero);
             Assert.That(r.Entity("VictorHale").GetValue("attended").number, Is.EqualTo(1));
-            Assert.That(r.Execute("Rachel.질문하기(참석여부)").Success, Is.True); r.Tick(3);
+            Assert.That(r.Execute("Rachel.질문하기(참석여부)").Success, Is.True);
+            Assert.That(r.IsCompletedCommand("Rachel.질문하기(참석여부)"), Is.False);
+            r.Tick(3);
+            Assert.That(r.IsCompletedCommand("Rachel.질문하기(참석여부)"), Is.True);
+            Assert.That(r.IsCompletedCommand("Thread01.질문하기(Rachel, 참석여부)"), Is.True);
             Assert.That(r.Execute("Evelyn.질문하기(참석여부)").Success, Is.True); r.Tick(3);
             ObservationRecord[] claims = r.Observations.Where(o => o.subjectId == "VictorHale" && o.field == "attended").ToArray();
             Assert.That(claims.Select(c => c.source), Is.EqualTo(new[] { "Maggie", "공식 행사 기록", "Rachel" }));
             Assert.That(claims.Select(c => c.number).Distinct().Count(), Is.EqualTo(3));
             Assert.That(r.Observations.Any(o => o.source == "Evelyn" && o.statement.Contains("공식 참석자")), Is.True);
             Assert.That(r.Entity("VictorHale").GetValue("attended").number, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void CompletionChecksRequireTheSameResolvedTargetAndEveryArgument()
+        {
+            var runtime = new KernelRuntime();
+            Entity witness = runtime.CreateInstance("Person", "witness", "Witness");
+            Entity otherWitness = runtime.CreateInstance("Person", "otherWitness", "Other witness");
+            Entity first = runtime.CreateInstance("Keyword", "topicFirst", "First topic");
+            Entity second = runtime.CreateInstance("Keyword", "topicSecond", "Second topic");
+            var question = new OperationDefinition
+            {
+                Code = "compareTopics", Result = Datum.Text("Answer"),
+                Parameters = new[] { new OperationInput { Name = "first", Kind = DataKind.Keyword },
+                    new OperationInput { Name = "second", Kind = DataKind.Keyword } }
+            };
+            witness.AddFunction(question);
+            otherWitness.AddFunction(question);
+            witness.AddFunction(new OperationDefinition { Code = question.Code, Result = question.Result,
+                Parameters = new[] { question.Parameters[0] } });
+            runtime.Store("topicAlias", runtime.Reference(second));
+
+            Assert.That(runtime.Execute("witness.compareTopics(topicFirst, topicSecond)").Success, Is.True);
+            Assert.That(runtime.IsCompletedCommand("witness.compareTopics(topicFirst, topicAlias);"), Is.True);
+            Assert.That(runtime.IsCompletedCommand("witness.compareTopics(topicSecond, topicFirst)"), Is.False);
+            Assert.That(runtime.IsCompletedCommand("otherWitness.compareTopics(topicFirst, topicSecond)"), Is.False);
+            Assert.That(runtime.Complete("witness.compareTopics(").Any(c => c.PreviouslyCompleted), Is.False);
+            var lastArgument = runtime.Complete("witness.compareTopics(topicFirst, topic");
+            Assert.That(lastArgument.Where(c => c.PreviouslyCompleted).Select(c => c.Replacement),
+                Is.EquivalentTo(new[] { "witness.compareTopics(topicFirst, topicSecond", "witness.compareTopics(topicFirst, topicAlias" }));
+            string linkedPrefix = CommandObjectReference.Write(witness.Id) + ".compareTopics(" + CommandObjectReference.Write(first.Id) + ", ";
+            Assert.That(runtime.Complete(linkedPrefix + "topicS", linkObjects: true)
+                .Single(c => c.Replacement == linkedPrefix + CommandObjectReference.Write(second.Id)).PreviouslyCompleted, Is.True);
+            runtime.Store("topicAlias", runtime.Reference(first));
+            Assert.That(runtime.IsCompletedCommand("witness.compareTopics(topicFirst, topicAlias)"), Is.False);
+        }
+
+        [Test]
+        public void AChangedConditionSelectsItsOwnExecutionRecordAndBothRecordsSurviveLoading()
+        {
+            var runtime = new KernelRuntime();
+            Entity witness = runtime.CreateInstance("Person", "witness", "Witness");
+            witness.AddFunction(new OperationDefinition
+            {
+                Code = "reportCase",
+                Responses = new[]
+                {
+                    new ActionResponseDefinition { condition = new StoryCondition { triggersOn = new[] { "later" } },
+                        result = Datum.Text("Answer") },
+                    new ActionResponseDefinition { result = Datum.Text("Answer") }
+                }
+            });
+            const string call = "witness.reportCase()";
+            bool Checked(KernelRuntime world) => world.Complete("witness.reportCase").Single().PreviouslyCompleted;
+
+            Assert.That(Checked(runtime), Is.False);
+            Assert.That(runtime.Execute(call).Success, Is.True);
+            runtime.SetTrigger("unrelated", true);
+            Assert.That(Checked(runtime), Is.True);
+
+            runtime.SetTrigger("later", true);
+            Assert.That(Checked(runtime), Is.False);
+            Assert.That(runtime.Execute(call).Success, Is.True);
+            Assert.That(Checked(runtime), Is.True);
+            runtime.SetTrigger("later", false);
+            Assert.That(Checked(runtime), Is.True);
+
+            KernelSnapshot save = runtime.Capture();
+            Assert.That(save.commandExecutions.Select(record => record.conditions).Distinct().Count(), Is.EqualTo(2));
+            var loaded = new KernelRuntime();
+            loaded.Restore(save);
+            Assert.That(Checked(loaded), Is.True);
+            loaded.SetTrigger("later", true);
+            Assert.That(Checked(loaded), Is.True);
+            save.commandExecutions = null;
+            loaded.Restore(save);
+            Assert.That(Checked(loaded), Is.False);
+        }
+
+        [Test]
+        public void ACurrentFieldReportLosesItsCheckWhenThatReportWouldChange()
+        {
+            KernelRuntime runtime = World();
+            runtime.Entity("Maggie").AddFunction(new OperationDefinition
+            {
+                Code = "checkAttendance",
+                Reports = new[] { new ObservationDefinition { subjectId = "VictorHale", field = "attended", useCurrentField = true } }
+            });
+            const string call = "Maggie.checkAttendance()";
+            Assert.That(runtime.Execute(call).Success, Is.True);
+            int reports = runtime.Observations.Count;
+            int revision = runtime.Revision;
+            Assert.That(runtime.Complete("Maggie.checkAtt").Single().PreviouslyCompleted, Is.True);
+            Assert.That(runtime.Observations.Count, Is.EqualTo(reports));
+            Assert.That(runtime.Revision, Is.EqualTo(revision));
+            runtime.Entity("VictorHale").SetValue("attended", Datum.Boolean(false));
+            Assert.That(runtime.IsCompletedCommand(call), Is.False);
+            Assert.That(runtime.Execute(call).Success, Is.True);
+            Assert.That(runtime.IsCompletedCommand(call), Is.True);
         }
         [Test]
         public void AliasesStayLiveWhileKnowledgeStaysAtTheLastObservation()

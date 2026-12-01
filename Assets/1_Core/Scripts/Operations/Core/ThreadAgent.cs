@@ -27,6 +27,7 @@ namespace Codetective.Operations
         internal readonly Dictionary<string, Datum> CipherTable = new Dictionary<string, Datum>(StringComparer.Ordinal);
         internal readonly HashSet<string> KnowledgeFlags = new HashSet<string>(StringComparer.Ordinal);
         internal readonly HashSet<string> GrantedAuthorities = new HashSet<string>(StringComparer.Ordinal);
+        internal readonly CommandExecutionHistory CommandExecutions = new CommandExecutionHistory();
         public string ProtocolName => Frames.Count > 0 ? Frames[0].Protocol.Name : SceneAction ?? "";
         public string CurrentCommand
         {
@@ -54,6 +55,7 @@ namespace Codetective.Operations
             agent.Frames.Clear();
             agent.Observations.Clear(); agent.Discoveries.Clear();
             agent.KnowledgeFlags.Clear(); agent.GrantedAuthorities.Clear();
+            agent.CommandExecutions.Clear();
             // Each running operation keeps its authored source, independently of later edits.
             Protocol snapshot = new CommandParser(protocol.Source).ReadProtocol(protocol.Source, legacyDeclarations: true);
             agent.Frames.Add(new ProtocolFrame { Protocol = snapshot, Locals = locals });
@@ -100,6 +102,7 @@ namespace Codetective.Operations
             agent.State = AgentState.Ready;
             agent.Observations.Clear(); agent.Discoveries.Clear(); agent.CipherTable.Clear();
             agent.KnowledgeFlags.Clear(); agent.GrantedAuthorities.Clear();
+            agent.CommandExecutions.Clear();
             agent.Message = "복귀 완료";
         }
 
@@ -176,6 +179,7 @@ namespace Codetective.Operations
         private void FinishAgent(ThreadAgent agent, Datum value)
         {
             DeliverAgentKnowledge(agent);
+            agent.CommandExecutions.PublishTo(commandExecutions);
             if (dayLedger != null) dayLedger.completedThreadTasks++;
             agent.Frames.Clear();
             agent.State = AgentState.Ready;

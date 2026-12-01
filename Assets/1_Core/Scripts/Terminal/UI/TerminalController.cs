@@ -29,6 +29,9 @@ namespace Codetective.Terminal
         private bool restoreCommandFocus;
         private Button commandAction;
         private Text commandActionLabel;
+        private RectTransform draftCheck;
+        private RectTransform[] completionChecks;
+        private const float CheckSpace = 34f;
         private bool AcceptsInput => interactionEnabled && pageVisible && !CommandInputBlocked;
 
         public void SetPageVisible(bool visible)
@@ -245,8 +248,19 @@ namespace Codetective.Terminal
             buttonRect.anchorMin = buttonRect.anchorMax = Vector2.one;
             buttonRect.anchoredPosition = new Vector2(-reservedWidth, -inset);
             commandActionLabel = commandAction.GetComponentInChildren<Text>();
-            input.textComponent.rectTransform.offsetMax -= new Vector2(reservedWidth, 0);
+            draftCheck = BuildCompletedCheck(field, reservedWidth + 7f);
+            input.textComponent.rectTransform.offsetMax -= new Vector2(reservedWidth + CheckSpace, 0);
             if (input.placeholder != null) input.placeholder.rectTransform.offsetMax -= new Vector2(reservedWidth, 0);
+        }
+
+        private static RectTransform BuildCompletedCheck(Transform parent, float inset)
+        {
+            Vector2 size = MonitorWidgets.CheckmarkSize;
+            RectTransform check = MonitorWidgets.Checkmark("CompletedCheck", parent, Vector2.zero);
+            check.anchorMin = check.anchorMax = new Vector2(1, 0.5f);
+            check.anchoredPosition = new Vector2(-inset - size.x, size.y * 0.5f);
+            check.gameObject.SetActive(false);
+            return check;
         }
 
         private void RefreshCommandAction(TerminalCompletionInput current)
@@ -383,6 +397,8 @@ namespace Codetective.Terminal
             }
 
             string command = input.EncodeReferences(current.Text);
+            if (draftCheck != null)
+                draftCheck.gameObject.SetActive(AcceptsInput && !current.IsComposing && Runtime.IsCompletedCommand(command, linkObjects: true));
             completions = visibility.ShouldShow(current, lastFocus, AcceptsInput)
                 ? session.Complete(command, current.IsComposing, linkObjects: true)
                 : Array.Empty<TerminalCompletion>();
@@ -404,6 +420,15 @@ namespace Codetective.Terminal
                 return;
 
             int visibleRows = completionButtons.Length;
+            if (completionChecks == null)
+            {
+                completionChecks = new RectTransform[visibleRows];
+                for (int row = 0; row < visibleRows; row++)
+                {
+                    completionChecks[row] = BuildCompletedCheck(completionButtons[row].transform, 12f);
+                    completionLabels[row].rectTransform.offsetMax -= new Vector2(CheckSpace, 0);
+                }
+            }
             firstVisibleCompletion = Mathf.Clamp(selectedCompletion - visibleRows + 1, 0,
                 Mathf.Max(0, completions.Count - visibleRows));
             completionHeading.text = (session.Runtime.Language == CommandLocale.Korean ? "권한 목록  " : "COMMANDS  ") + $"{selectedCompletion + 1}/{completions.Count}";
@@ -414,6 +439,7 @@ namespace Codetective.Terminal
                 if (index >= completions.Count)
                     continue;
                 completionLabels[row].text = completions[index].DisplayText;
+                completionChecks[row].gameObject.SetActive(completions[index].PreviouslyCompleted);
                 completionButtons[row].image.color = index == selectedCompletion ? SelectedColor : NormalColor;
             }
         }

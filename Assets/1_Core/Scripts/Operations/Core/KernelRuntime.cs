@@ -265,9 +265,11 @@ namespace Codetective.Operations
             return value;
         }
 
-        internal Datum Evaluate(Expression expression, Dictionary<string, Datum> locals, string agent)
+        internal Datum Evaluate(Expression expression, Dictionary<string, Datum> locals, string agent, bool inspectOnly = false)
         {
-            if (expression.Elements != null) return CollectionValue.Create(expression.Dictionary ? DataKind.Dictionary : DataKind.Array, expression.Elements.Select(e => Evaluate(e, locals, agent)));
+            if (inspectOnly && expression.IsCall) throw new CommandException("행동을 실행하지 않고 입력값을 확인할 수 없습니다.");
+            if (expression.Elements != null) return CollectionValue.Create(expression.Dictionary ? DataKind.Dictionary : DataKind.Array,
+                expression.Elements.Select(e => Evaluate(e, locals, agent, inspectOnly)));
             if (expression.Literal != null) return expression.Literal.Copy();
             string[] path = expression.Path;
             if (expression.IsCall && path.Length == 1 && protocols.TryGetValue(path[0], out Protocol protocol))
@@ -300,11 +302,21 @@ namespace Codetective.Operations
                 if (field != null)
                 {
                     CheckVariableAccess(target, field, locals);
-                    return ObserveEvidence(ReadPlayerField(target, field), locals, agent);
+                    Datum value = ReadPlayerField(target, field);
+                    if (inspectOnly) return value;
+                    if (!DryRun)
+                        RememberCommand(CommandIdentity(target, field.Code + ":field", Array.Empty<Datum>()), CommandFingerprint.Value(value), agent);
+                    return ObserveEvidence(value, locals, agent);
                 }
                 Operation property = target.Find(path.Last());
                 if (property == null || !property.Property) throw new CommandException("알 수 없는 데이터/속성입니다: " + path.Last());
                 CheckOperationAccess(target, property, locals);
+                if (inspectOnly)
+                {
+                    if (!property.ReadOnly) throw new CommandException("행동을 실행하지 않고 입력값을 확인할 수 없습니다.");
+                    Datum value = property.Invoke(new Invocation { Runtime = this, Target = target, Arguments = Array.Empty<Datum>() });
+                    return TagReference((value ?? Datum.Empty).Copy());
+                }
                 return ObserveEvidence(Invoke(target, property, Array.Empty<Datum>(), agent), locals, agent, true);
             }
         }
@@ -384,7 +396,19 @@ namespace Codetective.Operations
             return Math.Max(0, ResolveOperation(target, e.Path.Last(), arguments, locals).Minutes);
         }
 
-        public IReadOnlyList<Completion> Complete(string source, bool composing = false, bool linkObjects = false) => Complete(source, composing, null, linkObjects);
+        public IReadOnlyList<Completion> Complete(string source, bool composing = false, bool linkObjects = false)
+        {
+            IReadOnlyList<Completion> candidates = Complete(source, composing, null, linkObjects);
+            if (!commandExecutions.Any || string.IsNullOrEmpty(source) || !source.Contains(".")) return candidates;
+            bool insideArguments = source != null && source.LastIndexOf('(') > source.LastIndexOf(')');
+            foreach (Completion candidate in candidates)
+            {
+                if (candidate.Replacement.EndsWith("(", StringComparison.Ordinal) || candidate.Replacement.EndsWith(".", StringComparison.Ordinal)) continue;
+                string proposed = insideArguments ? candidate.Replacement + ")" : candidate.Replacement;
+                candidate.ExecutionRecord = FindCommandExecution(proposed, linkObjects);
+            }
+            return candidates;
+        }
 
         private IReadOnlyList<Completion> Complete(string source, bool composing, Dictionary<string, Datum> locals, bool linkObjects = false)
         {
