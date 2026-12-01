@@ -430,9 +430,8 @@ namespace Codetective.Operations
                 int start = Math.Max(open, comma) + 1;
                 string prefix = input.Substring(start).TrimStart();
                 string before = leading + input.Substring(0, start) + input.Substring(start, input.Substring(start).Length - prefix.Length);
-                if (prefix.Contains("."))
-                    return Complete(prefix, composing, locals, linkObjects).Select(c => new Completion(c.Label, before + c.Replacement)).ToArray();
                 Parameter[] expected = { new Parameter("input", DataKind.Any) };
+                HashSet<string> boundArguments = null;
                 try
                 {
                     string[] call = input.Substring(0, open).Trim().Split('.');
@@ -442,13 +441,29 @@ namespace Codetective.Operations
                     {
                         if (linkObjects) RequireLinkedObject(call[0]);
                         Entity target = ResolveCompletionEntity(call.Take(call.Length - 1).ToArray(), locals);
-                        Parameter[] options = target.EffectiveOperations.Where(o => o.Matches(call.Last()) && OperationDenial(target, o, locals) == null && argumentIndex < o.Parameters.Length)
-                            .Select(o => o.Parameters[argumentIndex]).ToArray();
-                        if (options.Length > 0) expected = options;
+                        Operation[] matching = target.EffectiveOperations.Where(o => !o.Property && o.Matches(call.Last())).ToArray();
+                        Operation[] permitted = matching.Where(o => OperationDenial(target, o, locals) == null && argumentIndex < o.Parameters.Length).ToArray();
+                        Parameter[] options = permitted.Where(o => o.CaseBindings == null).Select(o => o.Parameters[argumentIndex]).ToArray();
+                        if (matching.Any(o => o.CaseBindings != null))
+                        {
+                            expected = options;
+                            boundArguments = new HashSet<string>(StringComparer.Ordinal);
+                            string earlier = start == open + 1 ? "" : input.Substring(open + 1, start - open - 2);
+                            Expression priorCall = new CommandParser("arguments(" + earlier + ")").ReadSingle().Value;
+                            string[] previousIds = priorCall.Arguments.Select(argument => Evaluate(argument, locals, executingAgent, inspectOnly: true).id).ToArray();
+                            foreach (Operation action in permitted.Where(o => o.CaseBindings != null))
+                                foreach (ActionResponseDefinition binding in ActiveCaseBindings(action))
+                                    if (binding.argumentIds.Length > previousIds.Length && binding.argumentIds.Take(previousIds.Length).SequenceEqual(previousIds))
+                                        boundArguments.Add(binding.argumentIds[previousIds.Length]);
+                        }
+                        else if (options.Length > 0) expected = options;
                     }
                 }
                 catch (CommandException) { }
-                return AvailableValues(locals, prefix, composing).Where(v => expected.Any(p => Accepts(p, v.Value)) && Prefix(v.Key, prefix, composing))
+                if (boundArguments == null && prefix.Contains("."))
+                    return Complete(prefix, composing, locals, linkObjects).Select(c => new Completion(c.Label, before + c.Replacement)).ToArray();
+                return AvailableValues(locals, prefix, composing, boundObjects: boundArguments).Where(v =>
+                        (boundArguments?.Contains(v.Value.id) == true || expected.Any(p => Accepts(p, v.Value))) && Prefix(v.Key, prefix, composing))
                     .Select(v => new Completion(v.Key + " : " + KindName(v.Value.kind), before + CompletionSpelling(v, linkObjects))).ToArray();
             }
             int dot = input.LastIndexOf('.');
@@ -504,11 +519,13 @@ namespace Codetective.Operations
             linkObjects && candidate.Value.CanReferenceEntity && !data.ContainsKey(candidate.Key)
                 ? CommandObjectReference.Write(candidate.Value.id) : candidate.Key;
 
-        private IEnumerable<KeyValuePair<string, Datum>> AvailableValues(Dictionary<string, Datum> locals, string prefix, bool composing, bool includeObjects = true)
+        private IEnumerable<KeyValuePair<string, Datum>> AvailableValues(Dictionary<string, Datum> locals, string prefix, bool composing,
+            bool includeObjects = true, ISet<string> boundObjects = null)
         {
             if (locals != null) foreach (var local in locals) if (!local.Key.StartsWith("\u0001", StringComparison.Ordinal) && PlayerValueVisible(local.Value, locals)) yield return local;
             foreach (var slot in data) if ((locals == null || !locals.ContainsKey(slot.Key)) && PlayerValueVisible(slot.Value.value, locals)) yield return new KeyValuePair<string, Datum>(slot.Key, slot.Value.value);
-            if (includeObjects) foreach (var root in roots.Concat(entities.Where(e => IsDiscovered(e.Key) && !roots.ContainsKey(e.Key) && discoveries[e.Key].source != "초기 작전망" &&
+            if (includeObjects) foreach (var root in roots.Concat(entities.Where(e => IsDiscovered(e.Key) && !roots.ContainsKey(e.Key) &&
+                (boundObjects?.Contains(e.Key) == true || discoveries[e.Key].source != "초기 작전망") &&
                 !data.Values.Any(s => s.value.CanReferenceEntity && s.value.id == e.Key))))
                 if (root.Key == root.Value.Id && EntityDenial(root.Value) == null)
                 {

@@ -176,6 +176,149 @@ namespace Codetective.Tests.Authoring
             Assert.That(() => new CodeCaseCompiler(document), Throws.TypeOf<CommandException>().With.Message.Contains("연결"));
         }
 
+        private static CodeCaseDocument MailCase()
+        {
+            var document = new CodeCaseDocument { id = "mailCase" };
+            document.objects.AddRange(new[]
+            {
+                new CaseObject { id = "witness", schema = "Person" },
+                new CaseObject { id = "victimTopic", schema = "Keyword" },
+                new CaseObject { id = "otherTopic", schema = "Keyword" },
+                new CaseObject { id = "testimony", schema = "Statement" },
+                new CaseObject { id = "record", schema = "Document" }
+            });
+            Add(document, CaseNodeKind.Mail, "mail");
+            foreach (string id in document.objects.Select(item => item.id))
+                Add(document, CaseNodeKind.Information, id).informationId = id;
+            Wire(document, "mail", "witness");
+            Wire(document, "mail", "victimTopic");
+            Wire(document, "askVictim", "testimony");
+            Wire(document, "readReport", "record");
+            Wire(document, "readReport", "otherTopic");
+            Add(document, CaseNodeKind.All, "bothReports");
+            Wire(document, "testimony", "bothReports");
+            Wire(document, "record", "bothReports");
+            return document;
+        }
+
+        private static CaseNode Grant(CodeCaseDocument document, string id, string gate, string owner, string signature, bool thread = false)
+        {
+            CaseNode grant = Add(document, CaseNodeKind.Command, id);
+            grant.command = new CaseCommand { targetId = owner, templateKey = signature, dispatchToThread = thread };
+            Wire(document, gate, id);
+            return grant;
+        }
+
+        private static void Bind(CodeCaseDocument document, string grant, string response, params string[] arguments)
+        {
+            CaseNode node = Add(document, CaseNodeKind.Response, response);
+            node.response.argumentIds = arguments;
+            node.response.result = Datum.Text(response);
+            Wire(document, grant, response);
+        }
+
+        [Test]
+        public void EditorProjectsTypedBranchesFromDiscoveriesWithoutInventingActions()
+        {
+            CodeCaseDocument document = MailCase();
+            var catalog = new KernelRuntime();
+            CaseNode ask = Grant(document, "ask", "witness", "witness", "ask(Keyword:)");
+            var before = new CodeCaseBranchPlan(document, catalog);
+            Assert.That(before.Candidates(ask).Select(args => args.Single()), Is.EqualTo(new[] { "victimTopic" }));
+            Assert.That(before.KnownAt(document.EntryMail).Select(item => item.id), Is.EquivalentTo(new[] { "witness", "victimTopic" }));
+            Assert.That(before.IsReachable(document.nodes.Single(node => node.id == "bothReports")), Is.False);
+
+            Bind(document, ask.id, "askVictim", "victimTopic");
+            Grant(document, "look", "witness", "witness", "look()");
+            Bind(document, "look", "readReport");
+            var after = new CodeCaseBranchPlan(document, catalog);
+            Assert.That(after.Candidates(ask).Select(args => args.Single()), Is.EqualTo(new[] { "otherTopic" }));
+            Assert.That(after.IsReachable(document.nodes.Single(node => node.id == "bothReports")), Is.True);
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void MailAndSpecificBindingsGateActualCommandsAndBothReportsConverge(bool askFirst)
+        {
+            CodeCaseDocument document = MailCase();
+            Grant(document, "ask", "witness", "witness", "ask(Keyword:)", thread: true);
+            Bind(document, "ask", "askVictim", "victimTopic");
+            Grant(document, "look", "witness", "witness", "look()");
+            Bind(document, "look", "readReport");
+            Grant(document, "compare", "bothReports", "record", "describe()");
+            Bind(document, "compare", "compared");
+            Add(document, CaseNodeKind.Outcome, "solved");
+            Wire(document, "compared", "solved");
+
+            KernelRuntime runtime = Play(document);
+            string mailId = CodeCaseCompiler.MailId(document.id);
+            Assert.That(runtime.Inbox(Mailbox.Kernel).Any(mail => mail.id == mailId), Is.True);
+            Assert.That(runtime.IsDiscovered("witness"), Is.False);
+            Assert.That(runtime.Execute("witness.ask(victimTopic)").Success, Is.False);
+            runtime.ReadMail(mailId);
+            Assert.That(runtime.IsDiscovered("witness") && runtime.IsDiscovered("victimTopic"), Is.True);
+            Assert.That(runtime.IsDiscovered("record") || runtime.IsDiscovered("testimony"), Is.False);
+            Assert.That(runtime.Execute("witness.describe()").Success, Is.False);
+            Assert.That(runtime.Complete("witness.ask(").Select(candidate => candidate.Replacement), Is.EqualTo(new[] { "witness.ask(victimTopic" }));
+
+            if (askFirst)
+            {
+                Assert.That(runtime.Execute("witness.ask(victimTopic)").Value.kind, Is.EqualTo(DataKind.Task));
+                Assert.That(runtime.IsDiscovered("testimony"), Is.False);
+                runtime.Tick(1);
+                Assert.That(runtime.IsDiscovered("testimony"), Is.True);
+                Assert.That(runtime.Execute("record.describe()").Success, Is.False);
+                Assert.That(runtime.Execute("witness.look()").Success, Is.True);
+            }
+            else
+            {
+                Assert.That(runtime.Execute("witness.look()").Success, Is.True);
+                Assert.That(runtime.IsDiscovered("otherTopic"), Is.True);
+                Assert.That(runtime.Complete("witness.ask(other").Count, Is.Zero);
+                Assert.That(runtime.Execute("witness.ask(otherTopic)").Success, Is.False);
+                Assert.That(runtime.Execute("record.describe()").Success, Is.False);
+                Assert.That(runtime.Execute("witness.ask(victimTopic)").Value.kind, Is.EqualTo(DataKind.Task));
+                Assert.That(runtime.Execute("record.describe()").Success, Is.False);
+                runtime.Tick(1);
+            }
+
+            Assert.That(runtime.Execute("record.describe()").Success, Is.True);
+            Assert.That(runtime.GetTrigger("case.mailCase.outcome.solved"), Is.True);
+        }
+
+        [Test]
+        public void MultiArgumentCompletionKeepsExactTuplesAfterRestoringASave()
+        {
+            var document = new CodeCaseDocument { id = "boundCase" };
+            Add(document, CaseNodeKind.Mail, "mail");
+            foreach (string id in new[] { "witness", "office", "station" })
+            {
+                document.objects.Add(new CaseObject { id = id, schema = id == "witness" ? "Person" : "Place" });
+                Add(document, CaseNodeKind.Information, id).informationId = id;
+                Wire(document, "mail", id);
+            }
+            string signature = BuiltinSchemas.Create().Require("Person").EffectiveOperations
+                .Single(operation => operation.Code == "checkRelationship" && operation.Parameters.Length == 2).Key;
+            Grant(document, "compare", "witness", "witness", signature);
+            Bind(document, "compare", "officeStation", "office", "station");
+            Bind(document, "compare", "stationOffice", "station", "office");
+
+            KernelRuntime original = Play(document);
+            original.ReadMail(CodeCaseCompiler.MailId(document.id));
+            Assert.That(original.Execute("witness.checkRelationship(office, station)").Success, Is.True);
+            KernelRuntime restored = Play(document);
+            restored.Restore(original.Capture());
+
+            string witness = CommandObjectReference.Write("witness");
+            string office = CommandObjectReference.Write("office");
+            string station = CommandObjectReference.Write("station");
+            string input = witness + ".checkRelationship(" + office + ", ";
+            Assert.That(restored.Complete(input, linkObjects: true).Single().Replacement, Is.EqualTo(input + station));
+            Assert.That(restored.Complete(input, linkObjects: true).Single().PreviouslyCompleted, Is.True);
+            Assert.That(restored.Execute("witness.checkRelationship(office, office)").Success, Is.False);
+            Assert.That(restored.Execute("witness.describe()").Success, Is.False);
+        }
+
 #if UNITY_EDITOR
         [Test]
         public void DraftImportsAsAnAssetAndRunsInAScenario()
@@ -187,9 +330,13 @@ namespace Codetective.Tests.Authoring
             {
                 scenario.cases = new[] { asset };
                 KernelRuntime runtime = scenario.CreateRuntime();
-                Assert.That(runtime.Execute("공식기록.확인()").Success, Is.True);
-                Assert.That(runtime.Execute("행사사진.확인()").Success, Is.True);
-                Assert.That(runtime.Execute("대조자료.대조()").Success, Is.True);
+                Assert.That(runtime.IsDiscovered("draftReporter"), Is.False);
+                runtime.ReadMail(CodeCaseCompiler.MailId("case01_editor_draft"));
+                Assert.That(runtime.Execute("draftReporter.살펴보기()").Success, Is.True);
+                Assert.That(runtime.Execute("draftAccessLog.설명보기()").Success, Is.False);
+                Assert.That(runtime.Execute("draftReporter.질문하기(draftVictimTopic)").Value.kind, Is.EqualTo(DataKind.Task));
+                runtime.Tick(1);
+                Assert.That(runtime.Execute("draftAccessLog.설명보기()").Success, Is.True);
                 Assert.That(runtime.GetTrigger("case01_editor_draft.discrepancy_confirmed"), Is.True);
             }
             finally { UnityEngine.Object.DestroyImmediate(scenario); }

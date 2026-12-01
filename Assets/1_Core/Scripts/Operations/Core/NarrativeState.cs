@@ -20,6 +20,7 @@ namespace Codetective.Operations
         public int minutesAfterAppointment;
         public string[] requiredFacts = Array.Empty<string>();
         public string[] readFacts = Array.Empty<string>();
+        public string[] readDiscoveries = Array.Empty<string>();
         public bool requiresAcceptance;
         public string acceptLabel = "확인";
         public string pageOnAccept = "";
@@ -36,7 +37,8 @@ namespace Codetective.Operations
         public bool HasReservation => isReservationInquiry || (choices ?? Array.Empty<MailChoice>()).Any(c => c != null && c.approvesReservation);
         public StoryMail Copy() => new StoryMail { id = id, mailbox = mailbox, sender = sender, recipient = recipient, subject = subject, body = body, day = day,
             afterConversation = afterConversation, afterAppointmentId = afterAppointmentId, minutesAfterAppointment = minutesAfterAppointment,
-            requiredFacts = requiredFacts.ToArray(), readFacts = readFacts.ToArray(), requiresAcceptance = requiresAcceptance, acceptLabel = acceptLabel, pageOnAccept = pageOnAccept,
+            requiredFacts = requiredFacts.ToArray(), readFacts = readFacts.ToArray(), readDiscoveries = (readDiscoveries ?? Array.Empty<string>()).ToArray(),
+            requiresAcceptance = requiresAcceptance, acceptLabel = acceptLabel, pageOnAccept = pageOnAccept,
             acceptFacts = acceptFacts.ToArray(), grantAuthorities = grantAuthorities.ToArray(), condition = condition?.Copy() ?? new StoryCondition(),
             onRead = onRead?.Copy() ?? new StoryEffects(), onAccept = onAccept?.Copy() ?? new StoryEffects(),
             choices = (choices ?? Array.Empty<MailChoice>()).Select(c => c.Copy()).ToArray(), isReservationInquiry = HasReservation,
@@ -111,6 +113,8 @@ namespace Codetective.Operations
                 (string.IsNullOrEmpty(message.afterAppointmentId) ? message.minutesAfterAppointment != 0 : !appointmentDefinitions.ContainsKey(message.afterAppointmentId)))
                 throw new CommandException("메일이 도착할 상담 예약과 대기 시간을 확인하세요.");
             message.onRead?.Validate(); message.onAccept?.Validate();
+            foreach (string id in message.readDiscoveries ?? Array.Empty<string>())
+                if (Entity(id) == null) throw new CommandException("메일로 발견할 자료가 없습니다. " + id);
             ValidateMailChoices(message);
             if (message.HasReservation) RegisterReservation(message.id, message.reservation);
             mail.Add(message.id, message.Copy()); Revision++;
@@ -119,7 +123,17 @@ namespace Codetective.Operations
         {
             StoryMail message = RequireMail(id);
             if (!mailProgress.TryGetValue(id, out MailProgress state)) mailProgress[id] = state = new MailProgress { id = id };
-            if (!state.read) { state.read = true; Facts.UnionWith(message.readFacts); ApplyStoryEffects(message.onRead); Report("메일 확인: " + message.subject); NarrativeUpdated(); }
+            if (!state.read)
+            {
+                state.read = true;
+                Facts.UnionWith(message.readFacts);
+                foreach (string targetId in message.readDiscoveries)
+                    Discover(targetId, "메일 / " + message.subject);
+                ApplyStoryEffects(message.onRead);
+                CheckCaseOutcomes();
+                Report("메일 확인: " + message.subject);
+                NarrativeUpdated();
+            }
             return message.Copy();
         }
         public void AcceptMail(string id)

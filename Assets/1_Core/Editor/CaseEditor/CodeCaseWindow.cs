@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Codetective.Gameplay;
@@ -14,6 +15,7 @@ namespace Codetective.CaseEditor
         [SerializeField] private string assetGuid, savedSource;
         [SerializeField] private WorldDefinition sharedWorld;
         [SerializeField] private string selectedNode = "", selectedObject = "";
+        [SerializeField] private List<string> selectedNodes = new List<string>();
         [SerializeField] private int tab;
 
         private string status;
@@ -22,6 +24,9 @@ namespace Codetective.CaseEditor
         private CodeCaseCompiler previewGraph;
         private KernelSnapshot checkpoint;
         private Vector2 inspectorScroll;
+        private CodeCaseBranchPlan branchPlan;
+        private bool UsesMailGraph => document.EntryMail != null;
+        private CodeCaseBranchPlan BranchPlan => branchPlan ??= BuildBranchPlan();
 
         [MenuItem("Tools/Codetective/Case Editor")]
         public static void ShowEditor() => GetWindow<CodeCaseWindow>("Case Editor");
@@ -36,6 +41,7 @@ namespace Codetective.CaseEditor
         private void OnEnable()
         {
             minSize = new Vector2(900, 530);
+            wantsMouseMove = true;
             saveChangesMessage = "편집한 .codecase 파일을 저장할까요?";
             Undo.undoRedoPerformed += OnUndoRedo;
         }
@@ -63,7 +69,7 @@ namespace Codetective.CaseEditor
             Rect bottom = new Rect(0, position.height - footer, position.width, footer);
             EditorGUI.DrawRect(bottom, new Color(0.15f, 0.17f, 0.19f));
             GUI.Label(new Rect(10, bottom.y + 4, bottom.width - 20, 20),
-                string.IsNullOrEmpty(status) ? "휠 확대 · 가운데 버튼 이동 · 우클릭으로 노드 추가 · 포트에서 연결" : status,
+                string.IsNullOrEmpty(status) ? "드래그 다중 선택 · Delete 삭제 · 휠 확대 · 가운데 버튼 이동 · 포트에서 연결" : status,
                 statusType == MessageType.Error ? EditorStyles.wordWrappedLabel : EditorStyles.miniLabel);
         }
 
@@ -96,6 +102,7 @@ namespace Codetective.CaseEditor
             {
                 if (File.Exists(path)) throw new CommandException("새 케이스에는 사용 중이지 않은 파일 이름을 지정하세요.");
                 var draft = new CodeCaseDocument { id = NewId("case"), title = Path.GetFileNameWithoutExtension(path) };
+                draft.nodes.Add(new CaseNode { id = "mail", title = "메일 수신", kind = CaseNodeKind.Mail, mail = new CaseMail { subject = draft.title } });
                 WriteFile(path, JsonUtility.ToJson(draft, true));
                 LoadAsset(AssetDatabase.LoadAssetAtPath<CodeCaseAsset>(path));
             });
@@ -116,10 +123,13 @@ namespace Codetective.CaseEditor
             document = next;
             assetGuid = AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(asset));
             savedSource = asset.Source;
-            selectedNode = selectedObject = connecting = "";
-            tab = 0;
+            ClearSelection();
+            selectedObject = connecting = "";
+            tab = UsesMailGraph ? 1 : 0;
+            if (UsesMailGraph) SelectNode(next.EntryMail);
             hasUnsavedChanges = false;
             frameGraph = true;
+            branchPlan = null;
             StopPreview();
             status = "";
             Repaint();
@@ -181,7 +191,11 @@ namespace Codetective.CaseEditor
         private void Edited(bool affectsRules = true)
         {
             hasUnsavedChanges = true;
-            if (affectsRules) StopPreview();
+            if (affectsRules)
+            {
+                branchPlan = null;
+                StopPreview();
+            }
             status = "";
             Repaint();
         }
@@ -189,6 +203,8 @@ namespace Codetective.CaseEditor
         private void OnUndoRedo()
         {
             if (document == null) return;
+            selectedNodes.RemoveAll(id => Node(id) == null);
+            if (!selectedNodes.Contains(selectedNode)) selectedNode = selectedNodes.LastOrDefault() ?? "";
             Edited();
         }
 
@@ -199,6 +215,9 @@ namespace Codetective.CaseEditor
                 var plan = new CodeCaseCompiler(document);
                 CreatePreviewRuntime();
                 var warnings = plan.Warnings();
+                if (UsesMailGraph)
+                    warnings = warnings.Concat(document.nodes.Where(node => !BranchPlan.IsReachable(node))
+                        .Select(node => node.DisplayName + " · 배열한 자료와 권한에서 이 노드에 도달할 수 없습니다.")).Distinct().ToArray();
                 SetStatus(warnings.Count == 0 ? "자료와 연결 검증 완료" : string.Join(" · ", warnings), warnings.Count == 0 ? MessageType.Info : MessageType.Warning);
             });
         }
@@ -210,6 +229,17 @@ namespace Codetective.CaseEditor
             CodeCaseCompiler.Install(runtime, new[] { document });
             runtime.CaptureScenarioEntityDefaults();
             return runtime;
+        }
+
+        private CodeCaseBranchPlan BuildBranchPlan()
+        {
+            KernelRuntime catalog = null;
+            if (sharedWorld != null)
+            {
+                try { catalog = sharedWorld.CreateRuntime(); }
+                catch (CommandException error) { SetStatus(error.Message, MessageType.Error); }
+            }
+            return new CodeCaseBranchPlan(document, catalog ?? new KernelRuntime());
         }
 
         private void SetStatus(string message, MessageType type = MessageType.Info)

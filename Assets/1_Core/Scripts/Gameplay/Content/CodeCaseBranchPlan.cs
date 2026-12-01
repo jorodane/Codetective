@@ -1,0 +1,171 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Codetective.Operations;
+
+namespace Codetective.Gameplay
+{
+    /// <summary>Projects possible discoveries and typed calls while a case is being authored.</summary>
+    public sealed class CodeCaseBranchPlan
+    {
+        private readonly CodeCaseDocument document;
+        private readonly KernelRuntime catalog;
+        private readonly Dictionary<string, Datum> objects = new Dictionary<string, Datum>(StringComparer.Ordinal);
+        private readonly Dictionary<string, CaseNode> nodes = new Dictionary<string, CaseNode>(StringComparer.Ordinal);
+        private readonly ILookup<string, CaseNode> inputs, outputs;
+        private readonly HashSet<string> initial = new HashSet<string>(StringComparer.Ordinal);
+        private readonly HashSet<string> known = new HashSet<string>(StringComparer.Ordinal);
+        private readonly HashSet<string> reached = new HashSet<string>(StringComparer.Ordinal);
+
+        public CodeCaseBranchPlan(CodeCaseDocument document, KernelRuntime catalog)
+        {
+            this.document = document;
+            this.catalog = catalog;
+            foreach (Entity shared in catalog.Entities.Values)
+            {
+                objects[shared.Id] = catalog.Reference(shared);
+                if (catalog.IsPlayerVisible(shared)) initial.Add(shared.Id);
+            }
+            foreach (CaseObject item in document.objects.Where(item => !string.IsNullOrEmpty(item?.id)))
+            {
+                EntitySchema schema = catalog.Schemas.Find(item.schema);
+                if (schema == null) continue;
+                Datum value = Datum.Ref(schema.Kind, item.id, string.IsNullOrWhiteSpace(item.label) ? item.id : item.label);
+                value.schemaId = schema.Id;
+                objects[item.id] = value;
+                if (item.knownAtStart) initial.Add(item.id);
+            }
+            foreach (CaseNode node in document.nodes.Where(node => !string.IsNullOrEmpty(node?.id)))
+                nodes.TryAdd(node.id, node);
+            CaseLink[] links = document.links.Where(link => link?.from != null && link.to != null &&
+                nodes.ContainsKey(link.from) && nodes.ContainsKey(link.to)).ToArray();
+            inputs = links.ToLookup(link => link.to, link => nodes[link.from], StringComparer.Ordinal);
+            outputs = links.ToLookup(link => link.from, link => nodes[link.to], StringComparer.Ordinal);
+            known.UnionWith(initial);
+            ProjectDiscoveries();
+        }
+
+        public static IEnumerable<Operation> Templates(EntitySchema schema) =>
+            schema?.EffectiveOperations.Where(operation => !operation.Property && !operation.Variadic &&
+                operation.Parameters.All(parameter => CanBindObject(parameter)) && (schema.Kind != DataKind.Thread || !operation.DispatchToThread))
+            ?? Enumerable.Empty<Operation>();
+
+        public static Operation FindTemplate(EntitySchema schema, string key) => Templates(schema).FirstOrDefault(operation => operation.Key == key);
+
+        private static bool CanBindObject(Parameter parameter) =>
+            !DataTypes.IsArray(parameter.SchemaId) && DataTypes.DictionaryTypes(parameter.SchemaId) == null &&
+            Datum.Ref(parameter.Kind == DataKind.Any ? DataKind.Entity : parameter.Kind, "", "").CanReferenceEntity;
+
+        public IEnumerable<Datum> Objects => objects.Values.OrderBy(value => value.label, StringComparer.Ordinal).Select(value => value.Copy());
+        public Datum Object(string id) => id != null && objects.TryGetValue(id, out Datum value) ? value.Copy() : null;
+        public EntitySchema Schema(string id) => id != null && objects.TryGetValue(id, out Datum value) ? catalog.Schemas.Find(value.schemaId) : null;
+        public string SchemaName(string schemaId) => catalog.Schemas.Find(schemaId)?.NameFor(CommandLocale.Korean) ?? schemaId;
+        public string Label(string id) => Object(id)?.label ?? id;
+        public Operation Template(CaseNode grant) => FindTemplate(Schema(grant.command.targetId), grant.command.templateKey);
+        public IEnumerable<CaseNode> Responses(CaseNode grant) => outputs[grant.id].Where(node => node.kind == CaseNodeKind.Response);
+        public CaseNode Grant(CaseNode response) => inputs[response.id].FirstOrDefault(node => node.kind == CaseNodeKind.Command);
+
+        public IEnumerable<Datum> KnownAt(CaseNode source)
+        {
+            var result = new HashSet<string>(initial, StringComparer.Ordinal);
+            var visited = new HashSet<string>(StringComparer.Ordinal);
+            var pending = new Stack<CaseNode>();
+            pending.Push(source);
+            while (pending.Count > 0)
+            {
+                CaseNode node = pending.Pop();
+                if (!reached.Contains(node.id) || !visited.Add(node.id)) continue;
+                result.UnionWith(DiscoveriesFrom(node));
+                if (node.kind == CaseNodeKind.Information) result.Add(node.informationId);
+                if (node.kind == CaseNodeKind.Condition && node.condition?.kind == CaseCheckKind.Discovered && !node.condition.negate)
+                    result.Add(node.condition.subject);
+                if (node.kind == CaseNodeKind.Response) result.UnionWith(node.response?.argumentIds ?? Array.Empty<string>());
+                foreach (CaseNode parent in inputs[node.id]) pending.Push(parent);
+            }
+            return result.Where(id => id != null && objects.ContainsKey(id)).Select(Object).OrderBy(value => value.label, StringComparer.Ordinal);
+        }
+
+        public IEnumerable<string[]> Candidates(CaseNode grant, KernelRuntime state = null)
+        {
+            Operation template = Template(grant);
+            if (template == null || (state == null ? !reached.Contains(grant.id) :
+                !state.IsPlayerVisible(state.Entity(grant.command.targetId)))) yield break;
+            string[][] bound = Responses(grant).Where(node => node.response != null).Select(node => node.response.argumentIds).ToArray();
+            Datum[] available = (state == null ? known.Select(Object) : state.Discoveries.Select(record => Object(record.entityId)))
+                .Where(value => value != null && value.CanReferenceEntity).OrderBy(value => value.label, StringComparer.Ordinal).ToArray();
+            Datum[][] choices = template.Parameters.Select(parameter => available.Where(value =>
+                catalog.Schemas.Accepts(parameter.Kind, parameter.SchemaId, value, catalog.Entity)).ToArray()).ToArray();
+            var combination = new string[choices.Length];
+            foreach (string[] arguments in Combine(0))
+                if (!bound.Any(existing => existing != null && existing.SequenceEqual(arguments))) yield return arguments;
+
+            IEnumerable<string[]> Combine(int index)
+            {
+                if (index == choices.Length) { yield return combination.ToArray(); yield break; }
+                foreach (Datum value in choices[index])
+                {
+                    combination[index] = value.id;
+                    foreach (string[] next in Combine(index + 1)) yield return next;
+                }
+            }
+        }
+
+        public bool IsReachable(CaseNode node) => reached.Contains(node.id);
+
+        private void ProjectDiscoveries()
+        {
+            bool changed;
+            do
+            {
+                changed = false;
+                foreach (CaseNode node in nodes.Values)
+                {
+                    if (reached.Contains(node.id) || !CanReach(node)) continue;
+                    reached.Add(node.id);
+                    changed = true;
+                    known.UnionWith(DiscoveriesFrom(node).Where(id => id != null && objects.ContainsKey(id)));
+                }
+            } while (changed);
+        }
+
+        private bool CanReach(CaseNode node)
+        {
+            IEnumerable<CaseNode> parents = inputs[node.id];
+            bool all = parents.Any() && parents.All(parent => reached.Contains(parent.id));
+            switch (node.kind)
+            {
+                case CaseNodeKind.Mail: return node == document.EntryMail;
+                case CaseNodeKind.Information: return known.Contains(node.informationId);
+                case CaseNodeKind.Condition:
+                    return node.condition != null && (node.condition.negate || node.condition.kind != CaseCheckKind.Discovered ||
+                        known.Contains(node.condition.subject));
+                case CaseNodeKind.Any: return parents.Any(parent => reached.Contains(parent.id));
+                case CaseNodeKind.Command: return all && node.command != null && known.Contains(node.command.targetId) && Template(node) != null;
+                case CaseNodeKind.Response:
+                    CaseNode grant = Grant(node);
+                    return all && grant != null && node.response != null && BindingKnown(Template(grant), node.response.argumentIds);
+                default: return all;
+            }
+        }
+
+        private bool BindingKnown(Operation template, string[] ids) =>
+            template != null && ids != null && template.Parameters.Length == ids.Length &&
+            template.Parameters.Select((parameter, i) => known.Contains(ids[i]) && objects.TryGetValue(ids[i], out Datum value) &&
+                catalog.Schemas.Accepts(parameter.Kind, parameter.SchemaId, value, catalog.Entity)).All(match => match);
+
+        private IEnumerable<string> DiscoveriesFrom(CaseNode node)
+        {
+            if (node.kind != CaseNodeKind.Mail && node.kind != CaseNodeKind.Response) yield break;
+            foreach (CaseNode output in outputs[node.id].Where(output => output.kind == CaseNodeKind.Information))
+                yield return output.informationId;
+            if (node.kind != CaseNodeKind.Response || node.response == null) yield break;
+            foreach (string id in node.response.discoveries ?? Array.Empty<string>()) yield return id;
+            foreach (ObservationDefinition report in node.response.reports ?? Array.Empty<ObservationDefinition>())
+            {
+                if (report == null) continue;
+                yield return report.subjectId;
+                if (!report.useCurrentField && report.value?.CanReferenceEntity == true) yield return report.value.id;
+            }
+        }
+    }
+}

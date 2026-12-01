@@ -1,10 +1,11 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Codetective.Operations;
 
 namespace Codetective.Gameplay
 {
-    public enum CaseNodeKind { Command, Response, Condition, All, Any, Outcome }
+    public enum CaseNodeKind { Command, Response, Condition, All, Any, Outcome, Mail, Information }
 
     [Serializable]
     public sealed class CodeCaseDocument
@@ -19,6 +20,7 @@ namespace Codetective.Gameplay
         public StoryEffects initialState = new StoryEffects();
         public ObservationDefinition[] initialObservations = Array.Empty<ObservationDefinition>();
         public TextTranslation[] translations = Array.Empty<TextTranslation>();
+        public CaseNode EntryMail => nodes.FirstOrDefault(node => node?.kind == CaseNodeKind.Mail);
     }
 
     [Serializable]
@@ -50,6 +52,8 @@ namespace Codetective.Gameplay
         public CaseResponse response = new CaseResponse();
         public CaseCheck condition = new CaseCheck();
         public StoryEffects outcome = new StoryEffects();
+        public CaseMail mail = new CaseMail();
+        public string informationId = "";
 
         public string DisplayName => string.IsNullOrWhiteSpace(title) ? id : title;
     }
@@ -58,11 +62,19 @@ namespace Codetective.Gameplay
     public sealed class CaseCommand
     {
         public string targetId = "", code = "";
+        public string templateKey = "";
         public LocalizedCommandName[] names = Array.Empty<LocalizedCommandName>();
         public OperationInput[] parameters = Array.Empty<OperationInput>();
         public bool overrides;
         public bool dispatchToThread;
         public float minutes = 1;
+    }
+
+    [Serializable]
+    public sealed class CaseMail
+    {
+        public string sender = "현장지원과", subject = "신고 접수", body = "";
+        public int day = 1;
     }
 
     [Serializable]

@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Codetective.Gameplay;
+using Codetective.Operations;
 using UnityEditor;
 using UnityEngine;
 
@@ -11,31 +13,45 @@ namespace Codetective.CaseEditor
         private static readonly Vector2 NodeSize = new Vector2(224, 72);
         private static readonly Color CanvasColor = new Color(0.105f, 0.14f, 0.17f);
         private static readonly Color NodeColor = new Color(0.17f, 0.21f, 0.25f);
+        private const float MinimumZoom = 0.22f;
         [SerializeField] private Vector2 pan = new Vector2(36, 36);
         [SerializeField] private float zoom = 1;
         private Vector2 canvasSize;
         private string connecting = "", dragging = "";
-        private bool panning, frameGraph;
+        private bool panning, frameGraph, canvasFocused, selecting, extendSelection, moved, collapseOnClick;
+        private Vector2 selectionStart;
+        private Rect selectionBox;
+        private readonly List<(CaseNode grant, string[] arguments, Rect rect)> suggestions = new List<(CaseNode, string[], Rect)>();
         private GUIStyle nodeHeading, nodeSubtitle;
 
         private void DrawCanvas(Rect area)
         {
             canvasSize = area.size;
             if (frameGraph) FrameGraph();
+            if (Event.current.type == EventType.MouseDown)
+                canvasFocused = area.Contains(Event.current.mousePosition);
             GUI.BeginGroup(area);
             Rect local = new Rect(Vector2.zero, area.size);
             EditorGUI.DrawRect(local, CanvasColor);
             Event input = Event.current;
+            int control = GUIUtility.GetControlID(FocusType.Passive);
             if (input.type == EventType.Repaint)
             {
                 PrepareNodeStyles();
                 DrawGrid(local);
+                CollectSuggestions(local);
                 DrawWires(input.mousePosition);
+                foreach (var suggestion in suggestions) DrawSuggestion(suggestion.grant, suggestion.arguments, suggestion.rect);
                 foreach (CaseNode node in document.nodes.Where(node => node != null)) DrawNode(node);
+                if (selecting)
+                {
+                    EditorGUI.DrawRect(selectionBox, new Color(0.29f, 0.63f, 0.79f, 0.16f));
+                    DrawBorder(selectionBox, new Color(0.43f, 0.72f, 0.85f));
+                }
                 if (document.nodes.Count == 0)
                     GUI.Label(new Rect(24, 25, local.width - 48, 24), "우클릭으로 명령이나 조건을 추가하세요.", EditorStyles.label);
             }
-            HandleCanvas(input, local);
+            HandleCanvas(input, local, control);
             GUI.EndGroup();
         }
 
@@ -71,8 +87,19 @@ namespace Codetective.CaseEditor
                 CaseNode source = Node(wire.from), target = Node(wire.to);
                 if (source == null || target == null) continue;
                 Color color = source.kind == CaseNodeKind.Command ? Tint(CaseNodeKind.Command) : Tint(source.kind);
-                if (wire.from != selectedNode && wire.to != selectedNode) color.a = 0.62f;
+                if (!selectedNodes.Contains(wire.from) && !selectedNodes.Contains(wire.to)) color.a = 0.62f;
                 Wire(Output(NodeRect(source)).center, Input(NodeRect(target)).center, color);
+            }
+            Color pendingColor = Tint(CaseNodeKind.Response);
+            pendingColor.a = 0.42f;
+            foreach (var suggestion in suggestions)
+            {
+                Wire(Output(NodeRect(suggestion.grant)).center, Input(suggestion.rect).center, pendingColor);
+                Color information = Tint(CaseNodeKind.Information);
+                information.a = 0.25f;
+                foreach (string id in suggestion.arguments.Distinct(StringComparer.Ordinal))
+                    if (InformationNode(id) is CaseNode prerequisite)
+                        Wire(Output(NodeRect(prerequisite)).center, Input(suggestion.rect).center, information);
             }
             CaseNode pending = Node(connecting);
             if (pending != null) Wire(Output(NodeRect(pending)).center, pointer, Tint(pending.kind));
@@ -89,7 +116,7 @@ namespace Codetective.CaseEditor
         {
             Rect rect = NodeRect(node);
             Color accent = Tint(node.kind);
-            bool selected = node.id == selectedNode;
+            bool selected = selectedNodes.Contains(node.id) || selecting && selectionBox.Overlaps(rect);
             if (selected) EditorGUI.DrawRect(new Rect(rect.x - 2, rect.y - 2, rect.width + 4, rect.height + 4), accent);
             EditorGUI.DrawRect(rect, NodeColor);
             EditorGUI.DrawRect(new Rect(rect.x, rect.y, rect.width, 3), accent);
@@ -103,20 +130,53 @@ namespace Codetective.CaseEditor
         {
             if (node.kind == CaseNodeKind.Command && node.command != null)
             {
+                if (UsesMailGraph)
+                    return "권한 해금 · " + GrantCaption(node);
                 string signature = node.command.targetId + "." + node.command.code + "()";
                 return string.IsNullOrEmpty(node.command.targetId) ? "명령 · 대상 선택" : signature;
             }
+            if (node.kind == CaseNodeKind.Mail) return "시작 · " + node.mail.subject;
+            if (node.kind == CaseNodeKind.Information)
+                return "획득 자료 · " + (BranchPlan.Schema(node.informationId)?.NameFor(CommandLocale.Korean) ?? node.informationId);
+            if (node.kind == CaseNodeKind.Response && UsesMailGraph && BranchPlan.Grant(node) is CaseNode grant)
+                return (preview != null && preview.GetTrigger(CodeCaseCompiler.ReportFlag(document.id, node.id)) ? "✓ " : "") +
+                    CallCaption(grant, node.response.argumentIds);
             if (node.kind == CaseNodeKind.Response && preview != null && preview.GetTrigger(CodeCaseCompiler.ReportFlag(document.id, node.id)))
                 return "보고 수신됨 · 우선순위 " + node.priority;
             return node.kind == CaseNodeKind.Response ? "실행안 · 우선순위 " + node.priority : KindName(node.kind);
         }
 
-        private void HandleCanvas(Event input, Rect bounds)
+        private void HandleCanvas(Event input, Rect bounds, int control)
         {
+            if (input.type == EventType.KeyDown && input.keyCode == KeyCode.Delete && canvasFocused && !EditorGUIUtility.editingTextField)
+            {
+                if (selectedNodes.Count > 0) { DeleteSelection(); input.Use(); }
+                return;
+            }
             if (input.type == EventType.MouseUp)
             {
+                if (input.button == 0 && selecting)
+                {
+                    if (!extendSelection) ClearSelection();
+                    if (moved)
+                        foreach (CaseNode node in document.nodes.Where(node => node != null && selectionBox.Overlaps(NodeRect(node))))
+                            if (!selectedNodes.Contains(node.id)) selectedNodes.Add(node.id);
+                    selectedNode = selectedNodes.LastOrDefault() ?? "";
+                    if (selectedNodes.Count > 0)
+                    {
+                        tab = 1;
+                        inspectorScroll = Vector2.zero;
+                        branchPage = 0;
+                    }
+                    selecting = false;
+                    input.Use();
+                    Repaint();
+                }
+                if (input.button == 0 && collapseOnClick && !moved && Node(dragging) is CaseNode clicked) SelectNode(clicked);
                 dragging = "";
+                collapseOnClick = false;
                 panning = false;
+                if (GUIUtility.hotControl == control) GUIUtility.hotControl = 0;
                 if (input.button == 0 && !string.IsNullOrEmpty(connecting) && bounds.Contains(input.mousePosition))
                 {
                     CaseNode destination = Hit(input.mousePosition, Input, HasInput);
@@ -124,25 +184,38 @@ namespace Codetective.CaseEditor
                 }
                 return;
             }
-            if (input.type == EventType.MouseDrag && (panning || !string.IsNullOrEmpty(dragging)))
+            if (input.type == EventType.MouseDrag && (panning || selecting || !string.IsNullOrEmpty(dragging)))
             {
                 if (panning) pan += input.delta;
-                else if (Node(dragging) is CaseNode moving)
+                else if (selecting)
                 {
-                    moving.x += input.delta.x / zoom;
-                    moving.y += input.delta.y / zoom;
+                    Vector2 point = input.mousePosition;
+                    selectionBox = Rect.MinMaxRect(Mathf.Min(selectionStart.x, point.x), Mathf.Min(selectionStart.y, point.y),
+                        Mathf.Max(selectionStart.x, point.x), Mathf.Max(selectionStart.y, point.y));
+                }
+                else
+                {
+                    if (!moved) Undo.RegisterCompleteObjectUndo(this, "Move case nodes");
+                    foreach (CaseNode node in document.nodes.Where(node => node != null && selectedNodes.Contains(node.id)))
+                    {
+                        node.x += input.delta.x / zoom;
+                        node.y += input.delta.y / zoom;
+                    }
                     Edited(false);
                 }
+                moved = true;
                 input.Use();
                 Repaint();
                 return;
             }
             if (!bounds.Contains(input.mousePosition)) return;
 
-            if (input.type == EventType.ScrollWheel)
+            if ((input.type == EventType.MouseMove && suggestions.Count > 0) ||
+                (input.type == EventType.MouseDrag && !string.IsNullOrEmpty(connecting))) Repaint();
+            else if (input.type == EventType.ScrollWheel)
             {
                 Vector2 target = GraphPoint(input.mousePosition);
-                zoom = Mathf.Clamp(zoom * Mathf.Pow(1.10f, -input.delta.y), 0.35f, 1.65f);
+                zoom = Mathf.Clamp(zoom * Mathf.Pow(1.10f, -input.delta.y), MinimumZoom, 1.65f);
                 pan = input.mousePosition - target * zoom;
                 input.Use();
                 Repaint();
@@ -151,8 +224,8 @@ namespace Codetective.CaseEditor
             {
                 Vector2 at = GraphPoint(input.mousePosition);
                 CaseNode clicked = Hit(input.mousePosition, rect => rect, node => true);
-                if (clicked != null) SelectNode(clicked);
-                ShowNodeMenu(at);
+                if (clicked != null && !selectedNodes.Contains(clicked.id)) SelectNode(clicked);
+                ShowNodeMenu(at, clicked);
                 input.Use();
             }
             else if (input.type == EventType.MouseDown)
@@ -160,27 +233,52 @@ namespace Codetective.CaseEditor
                 if (input.button == 2 || (input.button == 0 && input.alt))
                 {
                     panning = true;
+                    GUIUtility.hotControl = control;
                     input.Use();
                     return;
                 }
                 if (input.button != 0) return;
 
+                moved = false;
+                collapseOnClick = false;
+                GUI.FocusControl(null);
+                GUIUtility.keyboardControl = 0;
                 CaseNode destination = Hit(input.mousePosition, Input, HasInput);
                 if (destination != null && !string.IsNullOrEmpty(connecting)) Connect(destination);
                 else if (Hit(input.mousePosition, Output, HasOutput) is CaseNode source)
                 {
                     connecting = source.id;
                     SelectNode(source);
+                    GUIUtility.hotControl = control;
                 }
                 else if (Hit(input.mousePosition, rect => rect, node => true) is CaseNode node)
                 {
                     connecting = "";
-                    SelectNode(node);
-                    Undo.RecordObject(this, "Move case node");
-                    dragging = node.id;
+                    if (input.shift && selectedNodes.Remove(node.id))
+                        selectedNode = selectedNodes.LastOrDefault() ?? "";
+                    else
+                    {
+                        collapseOnClick = !input.shift && selectedNodes.Count > 1 && selectedNodes.Contains(node.id);
+                        if (!selectedNodes.Contains(node.id) && !input.shift) ClearSelection();
+                        FocusNode(node);
+                        dragging = node.id;
+                        GUIUtility.hotControl = control;
+                    }
                 }
-                else { selectedNode = connecting = ""; }
-                GUI.FocusControl(null);
+                else if (suggestions.LastOrDefault(suggestion => suggestion.rect.Contains(input.mousePosition)) is var suggestion && suggestion.grant != null)
+                {
+                    connecting = "";
+                    CreateCall(suggestion.grant, suggestion.arguments, GraphPoint(suggestion.rect.position));
+                }
+                else
+                {
+                    connecting = "";
+                    selecting = true;
+                    extendSelection = input.shift;
+                    selectionStart = input.mousePosition;
+                    selectionBox = new Rect(selectionStart, Vector2.zero);
+                    GUIUtility.hotControl = control;
+                }
                 input.Use();
                 Repaint();
             }
@@ -192,7 +290,7 @@ namespace Codetective.CaseEditor
         private Vector2 GraphPoint(Vector2 point) => (point - pan) / zoom;
         private static Rect Input(Rect rect) => new Rect(rect.x - 5, rect.center.y - 5, 10, 10);
         private static Rect Output(Rect rect) => new Rect(rect.xMax - 5, rect.center.y - 5, 10, 10);
-        private static bool HasInput(CaseNode node) => node.kind != CaseNodeKind.Condition;
+        private static bool HasInput(CaseNode node) => node.kind != CaseNodeKind.Condition && node.kind != CaseNodeKind.Mail;
         private static bool HasOutput(CaseNode node) => node.kind != CaseNodeKind.Outcome;
 
         private void Connect(CaseNode destination)
@@ -224,18 +322,27 @@ namespace Codetective.CaseEditor
             Vector2 minimum = new Vector2(nodes.Min(node => node.x), nodes.Min(node => node.y));
             Vector2 maximum = new Vector2(nodes.Max(node => node.x), nodes.Max(node => node.y)) + NodeSize;
             Vector2 extent = maximum - minimum;
-            zoom = Mathf.Clamp(Mathf.Min((canvasSize.x - 65) / extent.x, (canvasSize.y - 65) / extent.y), 0.35f, 1.10f);
+            zoom = Mathf.Clamp(Mathf.Min((canvasSize.x - 65) / extent.x, (canvasSize.y - 65) / extent.y), MinimumZoom, 1.10f);
             pan = canvasSize * 0.5f - (minimum + extent * 0.5f) * zoom;
         }
 
-        private void ShowNodeMenu(Vector2 at)
+        private void ShowNodeMenu(Vector2 at, CaseNode clicked)
         {
             var menu = new GenericMenu();
             foreach (CaseNodeKind kind in Enum.GetValues(typeof(CaseNodeKind)))
             {
+                if (kind == CaseNodeKind.Mail || kind == CaseNodeKind.Information ||
+                    UsesMailGraph && (kind == CaseNodeKind.Command || kind == CaseNodeKind.Response)) continue;
                 CaseNodeKind choice = kind;
                 menu.AddItem(new GUIContent(KindName(choice) + " 추가"), false, () => AddNode(choice, at));
             }
+            if (UsesMailGraph && clicked != null)
+            {
+                if (CanGrantAt(clicked)) AddGrantMenuItems(menu, clicked, at + new Vector2(NodeSize.x + 76, 0));
+                if (CanOutputInformation(clicked)) AddInformationMenuItems(menu, clicked);
+            }
+            if (selectedNodes.Any(id => Node(id)?.kind != CaseNodeKind.Mail))
+                menu.AddItem(new GUIContent("선택 삭제"), false, DeleteSelection);
             menu.ShowAsContext();
         }
 
@@ -268,9 +375,45 @@ namespace Codetective.CaseEditor
 
         private void SelectNode(CaseNode node)
         {
+            ClearSelection();
+            FocusNode(node);
+        }
+
+        private void FocusNode(CaseNode node)
+        {
+            if (!selectedNodes.Contains(node.id)) selectedNodes.Add(node.id);
             selectedNode = node.id;
+            branchPage = 0;
             tab = 1;
             inspectorScroll = Vector2.zero;
+        }
+
+        private void ClearSelection()
+        {
+            selectedNode = "";
+            selectedNodes.Clear();
+        }
+
+        private void DeleteSelection()
+        {
+            var deleting = new HashSet<string>(selectedNodes.Where(id => Node(id) is CaseNode node && node.kind != CaseNodeKind.Mail), StringComparer.Ordinal);
+            if (deleting.Count == 0) return;
+            Change("Delete case nodes", () =>
+            {
+                document.nodes.RemoveAll(node => node != null && deleting.Contains(node.id));
+                document.links.RemoveAll(link => link != null && (deleting.Contains(link.from) || deleting.Contains(link.to)));
+                selectedNodes.RemoveAll(deleting.Contains);
+                selectedNode = selectedNodes.LastOrDefault() ?? "";
+                connecting = "";
+            });
+        }
+
+        private static void DrawBorder(Rect rect, Color color)
+        {
+            EditorGUI.DrawRect(new Rect(rect.x, rect.y, rect.width, 1), color);
+            EditorGUI.DrawRect(new Rect(rect.x, rect.yMax - 1, rect.width, 1), color);
+            EditorGUI.DrawRect(new Rect(rect.x, rect.y, 1, rect.height), color);
+            EditorGUI.DrawRect(new Rect(rect.xMax - 1, rect.y, 1, rect.height), color);
         }
 
         private static string KindName(CaseNodeKind kind)
@@ -283,6 +426,8 @@ namespace Codetective.CaseEditor
                 case CaseNodeKind.All: return "모두 충족 (AND)";
                 case CaseNodeKind.Any: return "하나 이상 충족 (OR)";
                 case CaseNodeKind.Outcome: return "케이스 결과";
+                case CaseNodeKind.Mail: return "메일 수신";
+                case CaseNodeKind.Information: return "자료 획득";
                 default: return kind.ToString();
             }
         }
@@ -296,6 +441,8 @@ namespace Codetective.CaseEditor
                 case CaseNodeKind.All:
                 case CaseNodeKind.Any: return new Color(0.69f, 0.58f, 0.84f);
                 case CaseNodeKind.Outcome: return new Color(0.82f, 0.66f, 0.38f);
+                case CaseNodeKind.Mail: return new Color(0.84f, 0.68f, 0.42f);
+                case CaseNodeKind.Information: return new Color(0.56f, 0.74f, 0.47f);
                 default: return new Color(0.56f, 0.66f, 0.71f);
             }
         }

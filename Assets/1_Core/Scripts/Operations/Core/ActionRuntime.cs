@@ -13,8 +13,11 @@ namespace Codetective.Operations
             Operation[] typed = named.Where(o => arguments.Length >= o.Parameters.Length && (o.Variadic || arguments.Length == o.Parameters.Length) &&
                 o.Parameters.Select((p, i) => Accepts(p, arguments[i])).All(v => v)).ToArray();
             if (typed.Length == 0) throw new CommandException("일치하는 입력 자료형/개수의 행동이 없습니다: " + name);
-            Operation[] permitted = typed.Where(o => OperationDenial(target, o, locals) == null).ToArray();
-            if (permitted.Length == 0) { CheckOperationAccess(target, typed[0], locals); throw new CommandException("행동 권한이 없습니다."); }
+            Operation[] accessible = typed.Where(o => OperationDenial(target, o, locals) == null).ToArray();
+            if (accessible.Length == 0) { CheckOperationAccess(target, typed[0], locals); throw new CommandException("행동 권한이 없습니다."); }
+            Operation[] permitted = accessible.Where(operation => operation.CaseBindings == null ||
+                MatchesCaseBinding(operation, target, arguments)).ToArray();
+            if (permitted.Length == 0) throw new CommandException("현재 상황에서 열려 있는 자료 조합이 아닙니다.");
             // Prefer an overload only when every input is at least as specific. Incomparable
             // signatures stay ambiguous rather than winning by a summed inheritance-depth score.
             bool MoreSpecific(Operation left, Operation right)
@@ -33,6 +36,14 @@ namespace Codetective.Operations
             if (choices.Length != 1) throw new CommandException("행동 입력이 여러 오버로드와 일치합니다: " + name);
             return choices[0];
         }
+
+        private bool MatchesCaseBinding(Operation operation, Entity target, Datum[] arguments)
+        {
+            var call = new Invocation { Runtime = this, Target = target, Arguments = arguments, AgentId = executingAgent };
+            return ActiveCaseBindings(operation).Any(binding =>
+                binding.argumentIds.SequenceEqual(arguments.Select(argument => argument.id)) && binding.Matches(call));
+        }
+
         private bool InputSubtype(Parameter actual, Parameter expected)
         {
             if (expected.Kind == DataKind.Any && string.IsNullOrEmpty(expected.SchemaId)) return true;

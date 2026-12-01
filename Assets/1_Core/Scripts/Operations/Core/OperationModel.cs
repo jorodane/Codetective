@@ -115,6 +115,7 @@ namespace Codetective.Operations
         internal Func<Invocation, string> RepeatContent;
         internal Func<Invocation, (Operation Operation, Invocation Call)> RepeatRedirect;
         internal string StableHistoryId;
+        internal ActionResponseDefinition[] CaseBindings;
         internal string HistoryKey => string.IsNullOrEmpty(StableHistoryId) ? Key : "case:" + StableHistoryId;
         public string Key => Code + (Property ? ":property" : "(" + string.Join(",", Parameters.Select(p => p.Kind + ":" + p.SchemaId)) + (Variadic ? ",..." : "") + ")");
         public string Signature => Property ? Code : Code + "(" +
@@ -130,6 +131,7 @@ namespace Codetective.Operations
     public sealed partial class Entity
     {
         public string Id;
+        public bool CaseActionsOnly;
         public string Label;
         public string LabelKey = "";
         public DataKind Kind;

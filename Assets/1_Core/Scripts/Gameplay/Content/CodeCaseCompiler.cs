@@ -11,6 +11,7 @@ namespace Codetective.Gameplay
         private readonly CodeCaseDocument document;
         private readonly Dictionary<string, CaseNode> nodes;
         private readonly ILookup<string, CaseNode> inputs;
+        private readonly CaseNode entryMail;
 
         public CodeCaseCompiler(CodeCaseDocument document)
         {
@@ -19,6 +20,12 @@ namespace Codetective.Gameplay
                 throw new CommandException("케이스 ID 또는 파일 버전이 유효하지 않습니다.");
             UniqueIds(document.objects.Select(item => item?.id), "자료");
             UniqueIds(document.nodes.Select(node => node?.id), "노드");
+            entryMail = document.EntryMail;
+            if (document.nodes.Count(node => node.kind == CaseNodeKind.Mail) > 1)
+                throw new CommandException("시작 메일은 하나만 둘 수 있습니다.");
+            if (entryMail != null && document.nodes.Where(node => node.kind == CaseNodeKind.Command)
+                .GroupBy(node => (node.command?.targetId, node.command?.templateKey)).Any(group => group.Count() > 1))
+                throw new CommandException("같은 대상의 같은 행동은 하나의 권한 노드에서 해금하세요.");
             nodes = document.nodes.ToDictionary(node => node.id, StringComparer.Ordinal);
             var wires = new HashSet<(string, string)>();
             foreach (CaseLink link in document.links)
@@ -33,12 +40,14 @@ namespace Codetective.Gameplay
 
         public static bool CanConnect(CaseNode from, CaseNode to)
         {
-            if (from == null || to == null || from == to) return false;
+            if (from == null || to == null || from == to || to.kind == CaseNodeKind.Mail || from.kind == CaseNodeKind.Outcome) return false;
+            if (to.kind == CaseNodeKind.Information) return from.kind == CaseNodeKind.Mail || from.kind == CaseNodeKind.Response;
             if (from.kind == CaseNodeKind.Command) return to.kind == CaseNodeKind.Response;
-            return from.kind != CaseNodeKind.Outcome && (to.kind == CaseNodeKind.Command || to.kind == CaseNodeKind.Response ||
-                to.kind == CaseNodeKind.All || to.kind == CaseNodeKind.Any || to.kind == CaseNodeKind.Outcome);
+            return to.kind == CaseNodeKind.Command || to.kind == CaseNodeKind.Response ||
+                to.kind == CaseNodeKind.All || to.kind == CaseNodeKind.Any || to.kind == CaseNodeKind.Outcome;
         }
 
+        public static string MailId(string caseId) => "case." + caseId + ".mail";
         public static string ReportFlag(string caseId, string responseId) => "case." + caseId + ".response." + responseId;
 
         public StoryCondition Conditions(CaseNode node)
@@ -54,6 +63,10 @@ namespace Codetective.Gameplay
                 CaseCheck check;
                 if (source.kind == CaseNodeKind.Response)
                     check = new CaseCheck { kind = CaseCheckKind.Flag, subject = ReportFlag(document.id, source.id), label = source.DisplayName + " 보고 수신" };
+                else if (source.kind == CaseNodeKind.Mail)
+                    check = new CaseCheck { kind = CaseCheckKind.MailRead, subject = MailId(document.id), label = source.DisplayName + " 확인" };
+                else if (source.kind == CaseNodeKind.Information)
+                    check = new CaseCheck { kind = CaseCheckKind.Discovered, subject = source.informationId, label = source.DisplayName + " 획득" };
                 else if (source.kind == CaseNodeKind.Condition)
                 {
                     check = source.condition.Copy();
@@ -69,19 +82,24 @@ namespace Codetective.Gameplay
                 return checks.Count - 1;
             }
 
-            if (node.kind == CaseNodeKind.Condition || node.kind == CaseNodeKind.All || node.kind == CaseNodeKind.Any)
-                Visit(node);
-            else
+            if (node.kind == CaseNodeKind.Command || node.kind == CaseNodeKind.Outcome || node.kind == CaseNodeKind.Response)
             {
-                int[] prerequisites = inputs[node.id].Where(parent => parent.kind != CaseNodeKind.Command).Select(Visit).ToArray();
+                IEnumerable<CaseNode> sources = inputs[node.id].Where(parent => parent.kind != CaseNodeKind.Command);
+                if (entryMail != null && (node.kind == CaseNodeKind.Command || node.kind == CaseNodeKind.Outcome))
+                    sources = sources.Append(entryMail);
+                int[] prerequisites = sources.Distinct().Select(Visit).ToArray();
                 if (prerequisites.Length > 1)
                     checks.Add(new CaseCheck { kind = CaseCheckKind.All, inputs = prerequisites, label = node.DisplayName + " 조건" });
             }
+            else Visit(node);
             return new StoryCondition { checks = checks.ToArray() };
         }
 
         public CaseNode[] Responses(CaseNode command) => document.links.Where(link => link.from == command.id)
             .Select(link => nodes[link.to]).OrderByDescending(node => node.priority).ThenBy(node => node.id, StringComparer.Ordinal).ToArray();
+
+        private IEnumerable<string> InformationOutputs(CaseNode node) => document.links.Where(link => link.from == node.id)
+            .Select(link => nodes[link.to]).Where(target => target.kind == CaseNodeKind.Information).Select(target => target.informationId);
 
         private void ValidateNode(CaseNode node)
         {
@@ -95,8 +113,17 @@ namespace Codetective.Gameplay
                 throw new CommandException("입력 조건을 연결하세요. " + node.DisplayName);
             if (node.kind == CaseNodeKind.Response && (node.response == null || inputs[node.id].Count(n => n.kind == CaseNodeKind.Command) != 1))
                 throw new CommandException("실행안에는 명령 하나를 연결하세요. " + node.DisplayName);
-            if (node.kind == CaseNodeKind.Command && (node.command == null || !CommandParser.IsIdentifier(node.command.code) || Responses(node).Length == 0))
-                throw new CommandException("명령 이름과 실행안을 설정하세요. " + node.DisplayName);
+            if (node.kind == CaseNodeKind.Mail && (node.mail == null || node.mail.day < 1 || string.IsNullOrWhiteSpace(node.mail.subject)))
+                throw new CommandException("시작 메일의 제목과 수신일을 설정하세요. " + node.DisplayName);
+            if (node.kind == CaseNodeKind.Information && (!CommandParser.IsIdentifier(node.informationId) || !inputs[node.id].Any()))
+                throw new CommandException("획득할 자료를 지정하고 어떤 메일이나 실행에서 얻는지 연결하세요. " + node.DisplayName);
+            if (node.kind == CaseNodeKind.Command)
+            {
+                if (entryMail == null && (node.command == null || !CommandParser.IsIdentifier(node.command.code) || Responses(node).Length == 0))
+                    throw new CommandException("명령 이름과 실행안을 설정하세요. " + node.DisplayName);
+                if (entryMail != null && (node.command == null || string.IsNullOrEmpty(node.command.templateKey) || !inputs[node.id].Any()))
+                    throw new CommandException("대상의 행동을 선택하고 권한을 해금할 조건을 연결하세요. " + node.DisplayName);
+            }
             Conditions(node);
         }
 
@@ -110,7 +137,7 @@ namespace Codetective.Gameplay
                 changed = false;
                 foreach (CaseNode node in document.nodes)
                 {
-                    bool available = node.kind == CaseNodeKind.Any ? inputs[node.id].Any(parent => reachable.Contains(parent.id)) :
+                    bool available = node.kind == CaseNodeKind.Any || node.kind == CaseNodeKind.Information ? inputs[node.id].Any(parent => reachable.Contains(parent.id)) :
                         inputs[node.id].All(parent => reachable.Contains(parent.id));
                     if (available && reachable.Add(node.id)) changed = true;
                 }
@@ -153,6 +180,7 @@ namespace Codetective.Gameplay
                 Entity target = runtime.CreateInstance(item.schema, item.id, string.IsNullOrWhiteSpace(item.label) ? item.id : item.label, false);
                 target.LabelKey = item.labelKey ?? "";
                 target.Names = item.names ?? Array.Empty<LocalizedCommandName>();
+                target.CaseActionsOnly = entryMail != null;
                 runtime.Register(target, false);
             }
         }
@@ -187,19 +215,37 @@ namespace Codetective.Gameplay
                 if (node.kind != CaseNodeKind.Command) continue;
                 CaseCommand command = node.command;
                 Entity owner = RequireObject(runtime, command.targetId);
-                OperationInput[] parameters = command.parameters ?? Array.Empty<OperationInput>();
+                Operation template = entryMail == null ? null : CodeCaseBranchPlan.FindTemplate(owner.Schema, command.templateKey)
+                    ?? throw new CommandException("이 대상의 자료형에 해당 행동이 없습니다. " + node.DisplayName);
+                OperationInput[] parameters = template == null ? command.parameters ?? Array.Empty<OperationInput>() :
+                    template.Parameters.Select(parameter => new OperationInput
+                    {
+                        Name = parameter.Name, Kind = parameter.Kind, SchemaId = parameter.SchemaId
+                    }).ToArray();
                 owner.AddFunction(new OperationDefinition
                 {
-                    Code = command.code, Label = node.DisplayName, CaseNodeId = document.id + "." + node.id,
-                    Names = command.names ?? Array.Empty<LocalizedCommandName>(), Parameters = parameters,
-                    Overrides = command.overrides, DispatchToThread = command.dispatchToThread, Minutes = command.minutes,
-                    ReturnKind = DataKind.Any, Access = new AccessRule { Story = condition },
-                    Responses = Responses(node).Select(response => BuildResponse(runtime, owner, response, parameters.Length)).ToArray()
+                    Code = template?.Code ?? command.code, Label = node.DisplayName, CaseNodeId = document.id + "." + node.id,
+                    Aliases = template?.Aliases ?? Array.Empty<string>(), Names = template?.Names ?? command.names ?? Array.Empty<LocalizedCommandName>(),
+                    Parameters = parameters, Overrides = template != null || command.overrides,
+                    DispatchToThread = command.dispatchToThread, Minutes = command.minutes,
+                    ReturnKind = template?.ReturnKind ?? DataKind.Any, ReturnSchemaId = template?.ReturnSchemaId ?? "",
+                    CaseArgumentsOnly = template != null, Access = new AccessRule { Story = condition },
+                    Responses = Responses(node).Select(response => BuildResponse(runtime, owner, response, parameters)).ToArray()
+                });
+            }
+            if (entryMail != null)
+            {
+                CaseMail mail = entryMail.mail;
+                runtime.RegisterMail(new StoryMail
+                {
+                    id = MailId(document.id), mailbox = Mailbox.Kernel, sender = mail.sender, recipient = "Kernel",
+                    subject = mail.subject, body = mail.body, day = mail.day,
+                    readDiscoveries = InformationOutputs(entryMail).Distinct(StringComparer.Ordinal).ToArray()
                 });
             }
         }
 
-        private ActionResponseDefinition BuildResponse(KernelRuntime runtime, Entity owner, CaseNode node, int arity)
+        private ActionResponseDefinition BuildResponse(KernelRuntime runtime, Entity owner, CaseNode node, OperationInput[] parameters)
         {
             CaseResponse authored = node.response;
             StoryEffects onReport = authored.onReport?.Copy() ?? new StoryEffects();
@@ -208,7 +254,7 @@ namespace Codetective.Gameplay
             {
                 variantId = document.id + "." + node.id, condition = Conditions(node),
                 argumentIds = authored.argumentIds ?? Array.Empty<string>(),
-                discoveries = authored.discoveries ?? Array.Empty<string>(),
+                discoveries = (authored.discoveries ?? Array.Empty<string>()).Concat(InformationOutputs(node)).Distinct(StringComparer.Ordinal).ToArray(),
                 reports = authored.reports ?? Array.Empty<ObservationDefinition>(),
                 writes = authored.writes ?? Array.Empty<OperationFieldWrite>(),
                 memberChanges = authored.memberChanges ?? Array.Empty<MemberToggle>(),
@@ -216,11 +262,15 @@ namespace Codetective.Gameplay
             };
             foreach (string id in response.argumentIds.Where(id => !string.IsNullOrEmpty(id)).Concat(response.discoveries))
                 RequireObject(runtime, id);
+            if (entryMail != null && (response.argumentIds.Length != parameters.Length || parameters.Where((parameter, index) =>
+                string.IsNullOrEmpty(response.argumentIds[index]) || !runtime.Schemas.Accepts(parameter.Kind, parameter.SchemaId,
+                    runtime.Reference(RequireObject(runtime, response.argumentIds[index])), runtime.Entity)).Any()))
+                throw new CommandException("실행안의 자료 조합이 행동의 매개변수와 일치하지 않습니다. " + node.DisplayName);
             foreach (ObservationDefinition report in response.reports) ValidateReport(runtime, owner, report);
             foreach (OperationFieldWrite write in response.writes)
             {
                 ValidateValue(runtime, write.Value);
-                if (write.TargetArgumentIndex >= arity || write.ArgumentIndex >= arity ||
+                if (write.TargetArgumentIndex >= parameters.Length || write.ArgumentIndex >= parameters.Length ||
                     (write.TargetArgumentIndex >= 0 && !string.IsNullOrEmpty(write.TargetEntityId)))
                     throw new CommandException("변경에 사용할 인자가 없습니다. " + node.DisplayName);
                 if (write.TargetArgumentIndex >= 0) continue;

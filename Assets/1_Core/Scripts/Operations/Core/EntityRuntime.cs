@@ -143,11 +143,22 @@ namespace Codetective.Operations
             !entity.Exposed("entity", "", entity.AccessRules) ? "현재 제공되지 않는 대상입니다." : entity.AccessRules.Select(r => r.Denial(this, locals?.Values, entity, true)).FirstOrDefault(d => d != null);
         private void CheckOperationAccess(Entity target, Operation operation, Dictionary<string, Datum> locals)
         {
-            if (!target.Exposed("function", operation.Code, target.OperationRules(operation))) throw new CommandException("현재 제공되지 않는 함수입니다.");
-            foreach (AccessRule rule in target.OperationRules(operation)) CheckAccess(rule, locals, target);
+            string denial = OperationDenial(target, operation, locals);
+            if (denial != null) throw new CommandException(denial);
         }
-        private string OperationDenial(Entity target, Operation operation, Dictionary<string, Datum> locals) =>
-            !target.Exposed("function", operation.Code, target.OperationRules(operation)) ? "현재 제공되지 않는 함수입니다." : target.OperationRules(operation).Select(r => r.Denial(this, locals?.Values, target, true)).FirstOrDefault(d => d != null);
+        private string OperationDenial(Entity target, Operation operation, Dictionary<string, Datum> locals)
+        {
+            if (!target.Exposed("function", operation.Code, target.OperationRules(operation)) ||
+                target.CaseActionsOnly && operation.CaseBindings == null)
+                return "현재 제공되지 않는 함수입니다.";
+            string denial = target.OperationRules(operation).Select(r => r.Denial(this, locals?.Values, target, true)).FirstOrDefault(d => d != null);
+            if (denial != null) return denial;
+            return operation.CaseBindings != null && !ActiveCaseBindings(operation).Any() ? "아직 이 명령에 사용할 자료 조합이 없습니다." : null;
+        }
+
+        private IEnumerable<ActionResponseDefinition> ActiveCaseBindings(Operation operation) =>
+            operation.CaseBindings.Where(binding => binding.condition.Matches(this) &&
+                binding.argumentIds.All(id => IsDiscovered(id) && IsPlayerVisible(Entity(id))));
         private string VariableDenial(Entity target, VariableDefinition field, Dictionary<string, Datum> locals) =>
             !target.Exposed("variable", field.Code, target.VariableRules(field)) ? "현재 제공되지 않는 변수입니다." : target.VariableRules(field).Select(r => r.Denial(this, locals?.Values, target, true)).FirstOrDefault(d => d != null);
         private void CheckVariableAccess(Entity target, VariableDefinition field, Dictionary<string, Datum> locals)
@@ -204,7 +215,8 @@ namespace Codetective.Operations
             foreach (Entity original in entities.Values)
             {
                 var clone = new Entity(original.Id, original.Label, original.Schema)
-                { Aliases = original.Aliases.ToArray(), Names = original.Names.ToArray(), Access = original.Access, LabelKey = original.LabelKey };
+                { Aliases = original.Aliases.ToArray(), Names = original.Names.ToArray(), Access = original.Access, LabelKey = original.LabelKey,
+                    CaseActionsOnly = original.CaseActionsOnly };
                 clone.Operations.AddRange(original.Operations);
                 foreach (OperationDefinition action in original.CaptureLocalFunctions().Where(f => !string.IsNullOrEmpty(f.CaseNodeId)))
                     clone.AddFunction(action);
@@ -246,6 +258,7 @@ namespace Codetective.Operations
                 if (entities.TryGetValue(saved.id, out Entity original))
                 {
                     entity.Access = original.Access;
+                    entity.CaseActionsOnly = original.CaseActionsOnly;
                     if (legacyText && string.IsNullOrEmpty(entity.LabelKey) && entity.Label == original.Label) entity.LabelKey = original.LabelKey;
                     entity.Viewer = original.Viewer?.Copy();
                     entity.Operations.AddRange(original.Operations);

@@ -1,69 +1,80 @@
 {
   "version": 1,
   "id": "case01_editor_draft",
-  "title": "CASE 01 · 참석 기록 대조",
+  "title": "CASE 01 · Victor Hale 실종 신고",
   "objects": [
     {
-      "id": "draftRachel",
+      "id": "draftReporter",
       "schema": "Person",
-      "label": "Rachel Kim",
-      "labelKey": "",
-      "knownAtStart": true,
-      "names": [
-        {
-          "language": 0,
-          "name": "draftRachel",
-          "description": ""
-        },
-        {
-          "language": 1,
-          "name": "레이첼",
-          "description": ""
-        }
-      ],
-      "fields": []
-    },
-    {
-      "id": "draftVictor",
-      "schema": "Person",
-      "label": "Victor Hale",
+      "label": "신고자",
       "labelKey": "",
       "knownAtStart": false,
-      "names": [],
-      "fields": []
-    },
-    {
-      "id": "draftAttendance",
-      "schema": "Keyword",
-      "label": "행사 참석 여부",
-      "labelKey": "",
-      "knownAtStart": true,
       "names": [
         {
-          "language": 0,
-          "name": "draftAttendance",
-          "description": ""
-        },
-        {
           "language": 1,
-          "name": "참석여부",
+          "name": "신고자",
           "description": ""
         }
       ],
       "fields": []
     },
     {
-      "id": "draftOfficialRecord",
+      "id": "draftVictimTopic",
+      "schema": "Keyword",
+      "label": "피해자",
+      "labelKey": "",
+      "knownAtStart": false,
+      "names": [
+        {
+          "language": 1,
+          "name": "피해자",
+          "description": ""
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "label": "실종 신고에 언급된 Victor Hale",
+            "text": "실종 신고에 언급된 Victor Hale",
+            "textKey": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "draftTestimony",
+      "schema": "Statement",
+      "label": "신고자 진술",
+      "labelKey": "",
+      "knownAtStart": false,
+      "names": [
+        {
+          "language": 1,
+          "name": "신고자진술",
+          "description": ""
+        }
+      ],
+      "fields": [
+        {
+          "code": "content",
+          "value": {
+            "kind": 3,
+            "label": "오후 두 시쯤 Victor Hale가 행사장에 들어가는 것을 직접 봤습니다.",
+            "text": "오후 두 시쯤 Victor Hale가 행사장에 들어가는 것을 직접 봤습니다.",
+            "textKey": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "draftAccessLog",
       "schema": "Document",
       "label": "공식 참석 기록",
       "labelKey": "",
-      "knownAtStart": true,
+      "knownAtStart": false,
       "names": [
-        {
-          "language": 0,
-          "name": "draftOfficialRecord",
-          "description": ""
-        },
         {
           "language": 1,
           "name": "공식기록",
@@ -75,58 +86,23 @@
           "code": "description",
           "value": {
             "kind": 3,
-            "label": "Victor Hale / 개인 사정으로 불참",
-            "text": "Victor Hale / 개인 사정으로 불참",
+            "label": "Victor Hale / 불참으로 처리됨",
+            "text": "Victor Hale / 불참으로 처리됨",
             "textKey": ""
           }
         }
       ]
     },
     {
-      "id": "draftPhoto",
-      "schema": "Photo",
-      "label": "행사장 사진",
+      "id": "draftAttendanceTopic",
+      "schema": "Keyword",
+      "label": "참석 여부",
       "labelKey": "",
-      "knownAtStart": true,
+      "knownAtStart": false,
       "names": [
         {
-          "language": 0,
-          "name": "draftPhoto",
-          "description": ""
-        },
-        {
           "language": 1,
-          "name": "행사사진",
-          "description": ""
-        }
-      ],
-      "fields": [
-        {
-          "code": "description",
-          "value": {
-            "kind": 3,
-            "label": "입구에서 명찰을 받는 Victor Hale",
-            "text": "입구에서 명찰을 받는 Victor Hale",
-            "textKey": ""
-          }
-        }
-      ]
-    },
-    {
-      "id": "draftDossier",
-      "schema": "Document",
-      "label": "참석 여부 대조 자료",
-      "labelKey": "",
-      "knownAtStart": true,
-      "names": [
-        {
-          "language": 0,
-          "name": "draftDossier",
-          "description": ""
-        },
-        {
-          "language": 1,
-          "name": "대조자료",
+          "name": "참석여부",
           "description": ""
         }
       ],
@@ -135,255 +111,147 @@
   ],
   "nodes": [
     {
-      "id": "readRecord",
-      "title": "공식 기록 확인",
-      "kind": 0,
+      "id": "mail",
+      "title": "메일 수신",
+      "kind": 6,
       "x": 0,
-      "y": 0,
+      "y": 164,
       "priority": 0,
-      "command": {
-        "targetId": "draftOfficialRecord",
-        "code": "readRecord",
-        "names": [
-          {
-            "language": 0,
-            "name": "readRecord",
-            "description": ""
-          },
-          {
-            "language": 1,
-            "name": "확인",
-            "description": ""
-          }
-        ],
-        "parameters": [],
-        "overrides": false,
-        "dispatchToThread": false,
-        "minutes": 1
+      "mail": {
+        "sender": "국가기록보안국 / 현장지원과",
+        "subject": "Victor Hale 실종 신고 접수",
+        "day": 1,
+        "body": "Global Mind Fair 현장을 담당하는 경찰이 실종 신고를 접수했습니다.\n\n신고자: [[draftReporter|Margaret Maggie Sloan]]\n신고 내용: 계약을 진행하던 상대인 [[draftVictimTopic|피해자 Victor Hale]]가 행사 도중 사라졌습니다."
       }
     },
     {
-      "id": "recordFound",
-      "title": "불참 표기 확인",
-      "kind": 1,
-      "x": 295,
-      "y": 0,
+      "id": "reporter",
+      "title": "신고자 · Maggie Sloan",
+      "kind": 7,
+      "x": 246,
+      "y": 76,
       "priority": 0,
-      "response": {
-        "result": {
-          "kind": 3,
-          "label": "Victor Hale은 공식 기록에 불참으로 표기되어 있습니다.",
-          "text": "Victor Hale은 공식 기록에 불참으로 표기되어 있습니다.",
-          "textKey": ""
-        },
-        "argumentIds": [],
-        "discoveries": [],
-        "reports": [],
-        "writes": [],
-        "memberChanges": [],
-        "onExecute": {
-          "triggers": [],
-          "quests": [],
-          "withdrawEvidence": [],
-          "releaseReferences": []
-        },
-        "onReport": {
-          "triggers": [],
-          "quests": [],
-          "withdrawEvidence": [],
-          "releaseReferences": []
-        }
-      }
+      "informationId": "draftReporter"
     },
     {
-      "id": "askRachel",
-      "title": "Rachel에게 질문",
+      "id": "victim",
+      "title": "신고 내용 · 피해자",
+      "kind": 7,
+      "x": 246,
+      "y": 266,
+      "priority": 0,
+      "informationId": "draftVictimTopic"
+    },
+    {
+      "id": "askReporter",
+      "title": "질문하기 해금",
       "kind": 0,
-      "x": 0,
-      "y": 145,
+      "x": 492,
+      "y": 32,
       "priority": 0,
       "command": {
-        "targetId": "draftRachel",
-        "code": "askAttendance",
-        "names": [
-          {
-            "language": 0,
-            "name": "askAttendance",
-            "description": ""
-          },
-          {
-            "language": 1,
-            "name": "참석질문",
-            "description": ""
-          }
-        ],
-        "parameters": [
-          {
-            "Name": "topic",
-            "Kind": 23,
-            "SchemaId": ""
-          }
-        ],
-        "overrides": false,
+        "targetId": "draftReporter",
+        "templateKey": "ask(Keyword:)",
+        "code": "ask",
         "dispatchToThread": true,
         "minutes": 1
       }
     },
     {
-      "id": "badgeTestimony",
-      "title": "명찰 전달 증언",
-      "kind": 1,
-      "x": 295,
-      "y": 130,
-      "priority": 0,
-      "response": {
-        "result": {
-          "kind": 3,
-          "label": "제가 직접 Hale 대표님께 명찰을 전달했어요.",
-          "text": "제가 직접 Hale 대표님께 명찰을 전달했어요.",
-          "textKey": ""
-        },
-        "argumentIds": [
-          "draftAttendance"
-        ],
-        "discoveries": [
-          "draftVictor"
-        ],
-        "reports": [
-          {
-            "subjectId": "draftVictor",
-            "keywordId": "draftAttendance",
-            "field": "",
-            "sourceId": "draftRachel",
-            "source": "Rachel Kim",
-            "kind": 1,
-            "statement": "제가 직접 Hale 대표님께 명찰을 전달했어요.",
-            "useCurrentField": false,
-            "value": {
-              "kind": 3,
-              "label": "제가 직접 Hale 대표님께 명찰을 전달했어요.",
-              "text": "제가 직접 Hale 대표님께 명찰을 전달했어요.",
-              "textKey": ""
-            }
-          }
-        ],
-        "writes": [],
-        "memberChanges": [],
-        "onExecute": {
-          "triggers": [],
-          "quests": [],
-          "withdrawEvidence": [],
-          "releaseReferences": []
-        },
-        "onReport": {
-          "triggers": [],
-          "quests": [],
-          "withdrawEvidence": [],
-          "releaseReferences": []
-        }
-      }
-    },
-    {
-      "id": "recordTestimony",
-      "title": "기록을 보여준 뒤의 증언",
-      "kind": 1,
-      "x": 295,
-      "y": 265,
-      "priority": 10,
-      "response": {
-        "result": {
-          "kind": 3,
-          "label": "불참으로 적혀 있네요. 명찰을 건넬 때 이름을 직접 확인했어요.",
-          "text": "불참으로 적혀 있네요. 명찰을 건넬 때 이름을 직접 확인했어요.",
-          "textKey": ""
-        },
-        "argumentIds": [
-          "draftAttendance"
-        ],
-        "discoveries": [
-          "draftVictor"
-        ],
-        "reports": [
-          {
-            "subjectId": "draftVictor",
-            "keywordId": "draftAttendance",
-            "field": "",
-            "sourceId": "draftRachel",
-            "source": "Rachel Kim",
-            "kind": 1,
-            "statement": "명찰을 건넬 때 Victor Hale의 이름을 직접 확인했습니다.",
-            "useCurrentField": false,
-            "value": {
-              "kind": 3,
-              "label": "명찰을 건넬 때 Victor Hale의 이름을 직접 확인했습니다.",
-              "text": "명찰을 건넬 때 Victor Hale의 이름을 직접 확인했습니다.",
-              "textKey": ""
-            }
-          }
-        ],
-        "writes": [],
-        "memberChanges": [],
-        "onExecute": {
-          "triggers": [],
-          "quests": [],
-          "withdrawEvidence": [],
-          "releaseReferences": []
-        },
-        "onReport": {
-          "triggers": [],
-          "quests": [],
-          "withdrawEvidence": [],
-          "releaseReferences": []
-        }
-      }
-    },
-    {
-      "id": "readPhoto",
-      "title": "행사 사진 확인",
+      "id": "lookAtReport",
+      "title": "살펴보기 해금",
       "kind": 0,
-      "x": 0,
-      "y": 411,
+      "x": 492,
+      "y": 222,
       "priority": 0,
       "command": {
-        "targetId": "draftPhoto",
-        "code": "readPhoto",
-        "names": [
-          {
-            "language": 0,
-            "name": "readPhoto",
-            "description": ""
-          },
-          {
-            "language": 1,
-            "name": "확인",
-            "description": ""
-          }
-        ],
-        "parameters": [],
-        "overrides": false,
+        "targetId": "draftReporter",
+        "templateKey": "look()",
+        "code": "look",
         "dispatchToThread": false,
-        "minutes": 1
+        "minutes": 0
       }
     },
     {
-      "id": "photoFound",
-      "title": "입구 사진 확인",
+      "id": "askAboutVictim",
+      "title": "피해자에 대한 진술",
       "kind": 1,
-      "x": 295,
-      "y": 411,
+      "x": 738,
+      "y": 32,
       "priority": 0,
       "response": {
         "result": {
           "kind": 3,
-          "label": "행사장 입구 사진에서 명찰을 받는 Victor Hale를 확인했습니다.",
-          "text": "행사장 입구 사진에서 명찰을 받는 Victor Hale를 확인했습니다.",
+          "label": "오후 두 시쯤 Victor Hale가 행사장에 들어가는 것을 직접 봤습니다.",
+          "text": "오후 두 시쯤 Victor Hale가 행사장에 들어가는 것을 직접 봤습니다.",
+          "textKey": ""
+        },
+        "argumentIds": [
+          "draftVictimTopic"
+        ],
+        "discoveries": [],
+        "reports": [
+          {
+            "subjectId": "draftTestimony",
+            "field": "content",
+            "kind": 0,
+            "keywordId": "",
+            "sourceId": "",
+            "source": "Maggie Sloan",
+            "statement": "",
+            "useCurrentField": true,
+            "value": {
+              "kind": 0
+            }
+          }
+        ],
+        "writes": [],
+        "memberChanges": [],
+        "onExecute": {
+          "triggers": [],
+          "quests": [],
+          "withdrawEvidence": [],
+          "releaseReferences": []
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": [],
+          "withdrawEvidence": [],
+          "releaseReferences": []
+        }
+      }
+    },
+    {
+      "id": "reviewReport",
+      "title": "신고 첨부기록 확인",
+      "kind": 1,
+      "x": 738,
+      "y": 222,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "label": "신고에 첨부된 [[draftAccessLog|공식 참석 기록]]을 확보했습니다. 기록에는 피해자의 [[draftAttendanceTopic|참석 여부]]가 표시되어 있습니다.",
+          "text": "신고에 첨부된 [[draftAccessLog|공식 참석 기록]]을 확보했습니다. 기록에는 피해자의 [[draftAttendanceTopic|참석 여부]]가 표시되어 있습니다.",
           "textKey": ""
         },
         "argumentIds": [],
-        "discoveries": [
-          "draftVictor"
+        "discoveries": [],
+        "reports": [
+          {
+            "subjectId": "draftAccessLog",
+            "field": "description",
+            "kind": 0,
+            "keywordId": "",
+            "sourceId": "",
+            "source": "신고서 첨부",
+            "statement": "",
+            "useCurrentField": true,
+            "value": {
+              "kind": 0
+            }
+          }
         ],
-        "reports": [],
         "writes": [],
         "memberChanges": [],
         "onExecute": {
@@ -401,61 +269,67 @@
       }
     },
     {
-      "id": "witnessOrPhoto",
-      "title": "현장 자료 중 하나",
-      "kind": 4,
-      "x": 570,
-      "y": 280,
-      "priority": 0
+      "id": "testimony",
+      "title": "신고자 진술",
+      "kind": 7,
+      "x": 984,
+      "y": 32,
+      "priority": 0,
+      "informationId": "draftTestimony"
     },
     {
-      "id": "twoSources",
-      "title": "공식 기록과 현장 자료",
+      "id": "accessLog",
+      "title": "공식 참석 기록",
+      "kind": 7,
+      "x": 984,
+      "y": 222,
+      "priority": 0,
+      "informationId": "draftAccessLog"
+    },
+    {
+      "id": "attendanceTopic",
+      "title": "질문 소재 · 참석 여부",
+      "kind": 7,
+      "x": 984,
+      "y": 332,
+      "priority": 0,
+      "informationId": "draftAttendanceTopic"
+    },
+    {
+      "id": "enough",
+      "title": "진술과 기록을 모두 확보",
       "kind": 3,
-      "x": 855,
-      "y": 155,
+      "x": 1230,
+      "y": 126,
       "priority": 0
     },
     {
       "id": "compare",
-      "title": "참석 기록 대조",
+      "title": "기록 대조 해금",
       "kind": 0,
-      "x": 570,
-      "y": 528,
+      "x": 1476,
+      "y": 126,
       "priority": 0,
       "command": {
-        "targetId": "draftDossier",
-        "code": "compareRecords",
-        "names": [
-          {
-            "language": 0,
-            "name": "compareRecords",
-            "description": ""
-          },
-          {
-            "language": 1,
-            "name": "대조",
-            "description": ""
-          }
-        ],
-        "parameters": [],
-        "overrides": false,
+        "targetId": "draftAccessLog",
+        "templateKey": "describe()",
+        "code": "describe",
         "dispatchToThread": false,
-        "minutes": 1
+        "minutes": 0
       }
     },
     {
       "id": "compared",
-      "title": "기록 불일치 확인",
+      "title": "기록의 불일치 확인",
       "kind": 1,
-      "x": 855,
-      "y": 528,
+      "x": 1722,
+      "y": 126,
       "priority": 0,
       "response": {
         "result": {
           "kind": 3,
-          "label": "공식 불참 표기와 현장 자료가 일치하지 않습니다.",
-          "text": "공식 불참 표기와 현장 자료가 일치하지 않습니다.",
+          "label": "공식 기록에는 불참으로 적혀 있지만, 신고자는 Victor Hale의 입장을 목격했습니다.",
+          "text": "공식 기록에는 불참으로 적혀 있지만, 신고자는 Victor Hale의 입장을 목격했습니다.",
           "textKey": ""
         },
         "argumentIds": [],
@@ -479,10 +353,10 @@
     },
     {
       "id": "comparisonOutcome",
-      "title": "기록 불일치를 다음 단계로",
+      "title": "기록 불일치 등록",
       "kind": 5,
-      "x": 1140,
-      "y": 528,
+      "x": 1968,
+      "y": 126,
       "priority": 0,
       "outcome": {
         "triggers": [
@@ -499,47 +373,55 @@
   ],
   "links": [
     {
-      "from": "readRecord",
-      "to": "recordFound"
+      "from": "mail",
+      "to": "reporter"
     },
     {
-      "from": "askRachel",
-      "to": "badgeTestimony"
+      "from": "mail",
+      "to": "victim"
     },
     {
-      "from": "askRachel",
-      "to": "recordTestimony"
+      "from": "reporter",
+      "to": "askReporter"
     },
     {
-      "from": "recordFound",
-      "to": "recordTestimony"
+      "from": "reporter",
+      "to": "lookAtReport"
     },
     {
-      "from": "readPhoto",
-      "to": "photoFound"
+      "from": "askReporter",
+      "to": "askAboutVictim"
     },
     {
-      "from": "badgeTestimony",
-      "to": "witnessOrPhoto"
+      "from": "victim",
+      "to": "askAboutVictim"
     },
     {
-      "from": "recordTestimony",
-      "to": "witnessOrPhoto"
+      "from": "lookAtReport",
+      "to": "reviewReport"
     },
     {
-      "from": "photoFound",
-      "to": "witnessOrPhoto"
+      "from": "askAboutVictim",
+      "to": "testimony"
     },
     {
-      "from": "recordFound",
-      "to": "twoSources"
+      "from": "reviewReport",
+      "to": "accessLog"
     },
     {
-      "from": "witnessOrPhoto",
-      "to": "twoSources"
+      "from": "reviewReport",
+      "to": "attendanceTopic"
     },
     {
-      "from": "twoSources",
+      "from": "testimony",
+      "to": "enough"
+    },
+    {
+      "from": "accessLog",
+      "to": "enough"
+    },
+    {
+      "from": "enough",
       "to": "compare"
     },
     {

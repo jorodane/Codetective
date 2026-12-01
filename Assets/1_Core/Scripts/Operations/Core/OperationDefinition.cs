@@ -79,6 +79,7 @@ namespace Codetective.Operations
     {
         public int FormatVersion = 2;
         public string CaseNodeId = "";
+        public bool CaseArgumentsOnly;
         public string Code;
         public string Label;
         public string[] Aliases = Array.Empty<string>();
@@ -107,7 +108,8 @@ namespace Codetective.Operations
         private int responseIndex = -1;
         private string responseId = "";
 
-        public OperationDefinition Copy() => new OperationDefinition { Code = Code, Label = Label, CaseNodeId = CaseNodeId, Aliases = Aliases.ToArray(),
+        public OperationDefinition Copy() => new OperationDefinition { Code = Code, Label = Label, CaseNodeId = CaseNodeId,
+            CaseArgumentsOnly = CaseArgumentsOnly, Aliases = Aliases.ToArray(),
             Names = Names.Select(n => new LocalizedCommandName(n.language, n.name, n.description)).ToArray(),
             Parameters = Parameters.Select(p => p.Copy()).ToArray(), ReturnKind = ReturnKind, ReturnSchemaId = ReturnSchemaId,
             Property = Property, Overrides = Overrides, Minutes = Minutes, Access = Access.Copy(), Result = Result.Copy(),
@@ -149,7 +151,8 @@ namespace Codetective.Operations
             return new Operation { Code = Code, Label = Label, Aliases = Aliases.ToArray(), Names = definition.Names,
                 Parameters = Parameters.Select(p => new Parameter(p.Name, p.Kind, p.SchemaId)).ToArray(), ReturnKind = ReturnKind, ReturnSchemaId = ReturnSchemaId,
                 Property = Property, Overrides = Overrides, Minutes = Minutes, Access = access, Invoke = definition.Invoke, DispatchToThread = DispatchToThread,
-                StableHistoryId = CaseNodeId, RepeatContent = call => definition.SelectResponse(call).DescribeContent(call) };
+                StableHistoryId = CaseNodeId, CaseBindings = CaseArgumentsOnly ? definition.Responses : null,
+                RepeatContent = call => definition.SelectResponse(call).DescribeContent(call) };
         }
 
         private bool HasTargets(Entity entity) => (string.IsNullOrEmpty(ReturnField) || entity.GetVariableDefinition(ReturnField) != null) &&
