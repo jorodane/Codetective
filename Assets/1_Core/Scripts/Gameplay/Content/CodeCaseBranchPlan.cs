@@ -57,9 +57,15 @@ namespace Codetective.Gameplay
             Datum.Ref(parameter.Kind == DataKind.Any ? DataKind.Entity : parameter.Kind, "", "").CanReferenceEntity;
 
         public IEnumerable<Datum> Objects => objects.Values.OrderBy(value => value.label, StringComparer.Ordinal).Select(value => value.Copy());
+        public SchemaRegistry Schemas => catalog.Schemas;
         public Datum Object(string id) => id != null && objects.TryGetValue(id, out Datum value) ? value.Copy() : null;
         public EntitySchema Schema(string id) => id != null && objects.TryGetValue(id, out Datum value) ? catalog.Schemas.Find(value.schemaId) : null;
-        public string SchemaName(string schemaId) => catalog.Schemas.Find(schemaId)?.NameFor(CommandLocale.Korean) ?? schemaId;
+        public string SchemaName(string schemaId)
+        {
+            EntitySchema schema = Schemas.Find(schemaId);
+            return schema == null ? schemaId : catalog.Text(schema.LabelKey,
+                string.IsNullOrWhiteSpace(schema.Label) ? schema.NameFor(CommandLocale.Korean) : schema.Label);
+        }
         public string Label(string id) => Object(id)?.label ?? id;
         public Operation Template(CaseNode grant) => FindTemplate(Schema(grant.command.targetId), grant.command.templateKey);
         public IEnumerable<CaseNode> Responses(CaseNode grant) => outputs[grant.id].Where(node => node.kind == CaseNodeKind.Response);

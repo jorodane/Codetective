@@ -17,6 +17,7 @@ namespace Codetective.CaseEditor
         [SerializeField] private string selectedNode = "", selectedObject = "";
         [SerializeField] private List<string> selectedNodes = new List<string>();
         [SerializeField] private int tab;
+        [SerializeField] private float sidebarWidth;
 
         private string status;
         private MessageType statusType;
@@ -59,18 +60,56 @@ namespace Codetective.CaseEditor
                 return;
             }
 
-            const float top = 23, footer = 29;
-            float inspectorWidth = Mathf.Clamp(position.width * 0.33f, 322, 420);
+            const float top = 23, footer = 29, dividerWidth = 6, minSidebarWidth = 280, minGraphWidth = 300;
+            float maxSidebarWidth = Mathf.Max(minSidebarWidth, position.width - minGraphWidth - dividerWidth);
+            float inspectorWidth = Mathf.Clamp(sidebarWidth > 0 ? sidebarWidth : position.width * 0.33f, minSidebarWidth, maxSidebarWidth);
             float contentHeight = Mathf.Max(20, position.height - top - footer);
-            Rect graph = new Rect(0, top, position.width - inspectorWidth, contentHeight);
+            Rect graph = new Rect(0, top, position.width - inspectorWidth - dividerWidth, contentHeight);
+            Rect divider = new Rect(graph.xMax, top, dividerWidth, contentHeight);
+            DrawSidebarDivider(divider, minSidebarWidth, maxSidebarWidth);
             DrawCanvas(graph);
-            DrawInspector(new Rect(graph.xMax + 1, top, inspectorWidth - 1, contentHeight));
+            DrawInspector(new Rect(divider.xMax, top, inspectorWidth, contentHeight));
 
             Rect bottom = new Rect(0, position.height - footer, position.width, footer);
             EditorGUI.DrawRect(bottom, new Color(0.15f, 0.17f, 0.19f));
             GUI.Label(new Rect(10, bottom.y + 4, bottom.width - 20, 20),
                 string.IsNullOrEmpty(status) ? "드래그 다중 선택 · Delete 삭제 · 휠 확대 · 가운데 버튼 이동 · 포트에서 연결" : status,
                 statusType == MessageType.Error ? EditorStyles.wordWrappedLabel : EditorStyles.miniLabel);
+        }
+
+        private void DrawSidebarDivider(Rect divider, float minimum, float maximum)
+        {
+            int control = GUIUtility.GetControlID(FocusType.Passive);
+            Event input = Event.current;
+            bool hovered = divider.Contains(input.mousePosition);
+            bool draggingDivider = GUIUtility.hotControl == control;
+            EditorGUIUtility.AddCursorRect(divider, MouseCursor.ResizeHorizontal);
+            if (input.type == EventType.Repaint)
+            {
+                EditorGUI.DrawRect(divider, new Color(0.13f, 0.15f, 0.17f));
+                EditorGUI.DrawRect(new Rect(divider.center.x - 0.5f, divider.y, 1, divider.height),
+                    hovered || draggingDivider ? new Color(0.40f, 0.67f, 0.77f) : new Color(0.23f, 0.27f, 0.29f));
+            }
+            switch (input.GetTypeForControl(control))
+            {
+                case EventType.MouseDown when hovered && input.button == 0:
+                    GUIUtility.hotControl = control;
+                    canvasFocused = false;
+                    input.Use();
+                    break;
+                case EventType.MouseDrag when draggingDivider:
+                    sidebarWidth = Mathf.Clamp(position.width - input.mousePosition.x - divider.width * 0.5f, minimum, maximum);
+                    input.Use();
+                    Repaint();
+                    break;
+                case EventType.MouseUp when draggingDivider && input.button == 0:
+                    GUIUtility.hotControl = 0;
+                    input.Use();
+                    break;
+                case EventType.MouseMove:
+                    Repaint();
+                    break;
+            }
         }
 
         private void DrawToolbar()
@@ -125,6 +164,9 @@ namespace Codetective.CaseEditor
             savedSource = asset.Source;
             ClearSelection();
             selectedObject = connecting = "";
+            inspectorScroll = Vector2.zero;
+            dictionaryDrafts.Clear();
+            activeText = null;
             tab = UsesMailGraph ? 1 : 0;
             if (UsesMailGraph) SelectNode(next.EntryMail);
             hasUnsavedChanges = false;
@@ -203,6 +245,8 @@ namespace Codetective.CaseEditor
         private void OnUndoRedo()
         {
             if (document == null) return;
+            activeText = null;
+            dictionaryDrafts.Clear();
             selectedNodes.RemoveAll(id => Node(id) == null);
             if (!selectedNodes.Contains(selectedNode)) selectedNode = selectedNodes.LastOrDefault() ?? "";
             Edited();

@@ -244,6 +244,26 @@ namespace Codetective.Terminal.Tests
         }
 
         [Test]
+        public void EditingCaseProseRetainsObjectLinksAndProducesReadableLabels()
+        {
+            const string source = "[[reporter|매기]]가 현장에서 [[victim|빅터]]를 봤다.";
+            ObjectReferenceText story = ObjectReferenceText.Parse(source);
+            Assert.That(story.ToSource(), Is.EqualTo(source));
+
+            const string edited = "어제 매기가 현장에서 빅터를 봤다.";
+            story = story.WithText(edited);
+            int location = edited.IndexOf("현장", System.StringComparison.Ordinal);
+            story = story.InsertReference(location, "현장".Length, "site", "현장");
+            Assert.That(story.Text, Is.EqualTo(edited));
+            Assert.That(story.ToSource(), Is.EqualTo("어제 [[reporter|매기]]가 [[site|현장]]에서 [[victim|빅터]]를 봤다."));
+
+            story = story.WithText(edited.Replace("빅터", "휴고"));
+            ObjectReferenceText restored = ObjectReferenceText.Parse(story.RemoveReference(1).ToSource());
+            Assert.That(restored.Text, Is.EqualTo("어제 매기가 현장에서 휴고를 봤다."));
+            Assert.That(restored.Spans.Select(span => span.Id), Is.EqualTo(new[] { "reporter", "victim" }));
+        }
+
+        [Test]
         public void ThePermissionListKeepsAnInsertedReferenceWhenCompletingItsMember()
         {
             var runtime = ClinicScenario.Create();

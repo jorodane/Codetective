@@ -11,12 +11,12 @@ namespace Codetective.CaseEditor
     public sealed partial class CodeCaseWindow
     {
         private static readonly string[] Tabs = { "자료", "노드", "케이스", "테스트" };
-        private static readonly string[] Types = BuiltinSchemas.Create().All.Select(schema => schema.Id).OrderBy(id => id, StringComparer.Ordinal).ToArray();
         private static readonly string[] MainTypes = { "전체", "Person", "Place", "Item", "Keyword", "Document", "Statement", "Event", "Organization", "Photo" };
         private static readonly string[] CheckKinds = { "조건 기록", "발견한 자료", "확보한 증거", "관측 정보", "치환 참조", "세계 속성" };
         [SerializeField] private string dataType = "전체";
         [SerializeField] private string search = "";
-        private Vector2 typeTabsScroll;
+        private float inspectorContentWidth;
+        private GUIStyle inspectorColumn, wrappedButton, wrappedTextArea;
         private readonly List<string> testLog = new List<string>();
         private string testCommand = "";
 
@@ -24,73 +24,99 @@ namespace Codetective.CaseEditor
         {
             GUILayout.BeginArea(area);
             tab = GUILayout.Toolbar(tab, Tabs, EditorStyles.toolbarButton);
-            inspectorScroll = EditorGUILayout.BeginScrollView(inspectorScroll);
-            using (new EditorGUILayout.VerticalScope(GUILayout.ExpandWidth(true)))
+            GUIStyle scrollbar = GUI.skin.verticalScrollbar;
+            inspectorContentWidth = Mathf.Floor(area.width - scrollbar.fixedWidth - scrollbar.margin.left - 12);
+            inspectorColumn ??= new GUIStyle();
+            inspectorColumn.fixedWidth = inspectorContentWidth;
+            inspectorScroll.x = 0;
+            inspectorScroll = EditorGUILayout.BeginScrollView(inspectorScroll, false, true, GUIStyle.none, scrollbar, GUIStyle.none);
+            float previousLabelWidth = EditorGUIUtility.labelWidth;
+            EditorGUIUtility.labelWidth = Mathf.Clamp(inspectorContentWidth * 0.40f, 90, 185);
+            try
             {
-                if (!string.IsNullOrEmpty(status) && statusType != MessageType.Info)
-                    EditorGUILayout.HelpBox(status, statusType);
-                using var serialized = new SerializedObject(this);
-                SerializedProperty content = serialized.FindProperty(nameof(document));
-                switch (tab)
+                using (new EditorGUILayout.HorizontalScope())
                 {
-                    case 0: DrawObjects(content); break;
-                    case 1: DrawSelectedNode(content); break;
-                    case 2: DrawCaseSettings(content); break;
-                    case 3: DrawTesting(); break;
+                    GUILayout.Space(6);
+                    using (new GUILayout.VerticalScope(inspectorColumn))
+                    {
+                        if (!string.IsNullOrEmpty(status) && statusType != MessageType.Info)
+                            EditorGUILayout.HelpBox(status, statusType);
+                        if (tab == 0) DrawObjects();
+                        else if (tab == 3) DrawTesting();
+                        else
+                        {
+                            using var serialized = new SerializedObject(this);
+                            SerializedProperty content = serialized.FindProperty(nameof(document));
+                            if (tab == 1) DrawSelectedNode(content);
+                            else DrawCaseSettings(content);
+                            if (serialized.ApplyModifiedProperties()) Edited();
+                        }
+                    }
                 }
-                if (serialized.ApplyModifiedProperties()) Edited();
             }
-            EditorGUILayout.EndScrollView();
-            GUILayout.EndArea();
+            finally
+            {
+                EditorGUIUtility.labelWidth = previousLabelWidth;
+                EditorGUILayout.EndScrollView();
+                GUILayout.EndArea();
+            }
         }
 
-        private void DrawObjects(SerializedProperty content)
+        private void DrawObjects()
         {
-            string[] supported = MainTypes.Concat(Types).Concat(document.objects.Where(item => item != null).Select(item => item.schema))
-                .Concat(sharedWorld != null ? sharedWorld.schemas.Where(schema => schema != null).Select(schema => schema.schemaId) : Array.Empty<string>())
+            string[] supported = MainTypes.Concat(BranchPlan.Schemas.All.Select(schema => schema.Id).OrderBy(id => id, StringComparer.Ordinal))
+                .Concat(document.objects.Where(item => item != null).Select(item => item.schema))
                 .Where(id => !string.IsNullOrEmpty(id)).Distinct(StringComparer.Ordinal).ToArray();
             if (!supported.Contains(dataType)) dataType = "전체";
-            typeTabsScroll = EditorGUILayout.BeginScrollView(typeTabsScroll, GUILayout.Height(38));
-            using (new EditorGUILayout.HorizontalScope())
-                foreach (string type in supported)
-                {
-                    string label = BranchPlan.SchemaName(type);
-                    if (GUILayout.Toggle(dataType == type, new GUIContent(label, type), EditorStyles.toolbarButton, GUILayout.MinWidth(46)))
-                        dataType = type;
-                }
-            EditorGUILayout.EndScrollView();
+            DrawTypeTabs(supported);
             search = EditorGUILayout.TextField("검색", search);
-            if (GUILayout.Button("자료 추가"))
-            {
-                var item = new CaseObject { id = NewId("data"), schema = dataType == "전체" ? "Person" : dataType, label = "새 자료" };
-                Change("Add case object", () => document.objects.Add(item));
-                selectedObject = item.id;
-                search = "";
-            }
+            if (GUILayout.Button("자료 추가")) AddCaseObject();
             foreach (CaseObject item in document.objects.Where(item => item != null && (dataType == "전체" || item.schema == dataType) &&
-                (string.IsNullOrWhiteSpace(search) || (item.label + " " + item.id).IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0)))
+                (string.IsNullOrWhiteSpace(search) || (item.label ?? "").IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0)))
             {
-                if (GUILayout.Toggle(selectedObject == item.id, item.label + " · " + BranchPlan.SchemaName(item.schema), "Button")) selectedObject = item.id;
+                if (GUILayout.Toggle(selectedObject == item.id, item.label + " · " + BranchPlan.SchemaName(item.schema), WrappedButton))
+                    selectedObject = item.id;
             }
 
-            int index = document.objects.FindIndex(item => item != null && item.id == selectedObject && (dataType == "전체" || item.schema == dataType));
-            if (index < 0) return;
-            CaseObject current = document.objects[index];
+            CaseObject current = document.objects.Find(item => item != null && item.id == selectedObject && (dataType == "전체" || item.schema == dataType));
+            if (current == null) return;
             EditorGUILayout.Space(8);
-            FixedId(current.id);
-            SerializedProperty itemProperty = content.FindPropertyRelative("objects").GetArrayElementAtIndex(index);
-            Property(itemProperty, "label", "표시 이름");
-            Property(itemProperty, "labelKey", "번역 키");
-            Property(itemProperty, "schema", "스키마 ID");
-            Property(itemProperty, "knownAtStart", "처음부터 알려짐");
-            Property(itemProperty, "names", "언어별 명령 이름");
-            Property(itemProperty, "fields", "세계의 초기 속성");
+            DrawCaseObject(current);
             using (new EditorGUILayout.HorizontalScope())
             {
                 if (!UsesMailGraph && GUILayout.Button("이 자료로 명령 만들기"))
                     AddNode(CaseNodeKind.Command, GraphPoint(canvasSize * 0.35f));
                 if (GUILayout.Button("자료 삭제", GUILayout.Width(76)))
                     Change("Remove case object", () => document.objects.Remove(current));
+            }
+        }
+
+        private GUIStyle WrappedButton => wrappedButton ??= new GUIStyle(GUI.skin.button) { wordWrap = true, stretchWidth = true, fixedHeight = 0 };
+        private GUIStyle WrappedTextArea => wrappedTextArea ??= new GUIStyle(EditorStyles.textArea) { wordWrap = true };
+
+        private void DrawTypeTabs(string[] schemaIds)
+        {
+            const float gap = 3;
+            float rowHeight = EditorGUIUtility.singleLineHeight + 4;
+            var style = EditorStyles.toolbarButton;
+            int row = 0;
+            float left = 0;
+            var tabs = new List<(string id, GUIContent label, Rect rect)>();
+            foreach (string id in schemaIds)
+            {
+                string name = BranchPlan.SchemaName(id);
+                var label = new GUIContent(name, name);
+                float width = Mathf.Min(inspectorContentWidth, Mathf.Max(46, Mathf.Ceil(style.CalcSize(label).x + 12)));
+                if (left > 0 && left + width > inspectorContentWidth) { row++; left = 0; }
+                tabs.Add((id, label, new Rect(left, row * (rowHeight + gap), width, rowHeight)));
+                left += width + gap;
+            }
+            Rect bounds = GUILayoutUtility.GetRect(inspectorContentWidth, (row + 1) * (rowHeight + gap));
+            foreach (var entry in tabs)
+            {
+                Rect rect = entry.rect;
+                rect.position += bounds.position;
+                if (GUI.Toggle(rect, dataType == entry.id, entry.label, style)) dataType = entry.id;
             }
         }
 
@@ -110,7 +136,6 @@ namespace Codetective.CaseEditor
             }
             CaseNode node = document.nodes[index];
             EditorGUILayout.LabelField(UsesMailGraph && node.kind == CaseNodeKind.Command ? "권한 해금" : KindName(node.kind), EditorStyles.boldLabel);
-            FixedId(node.id);
             SerializedProperty field = content.FindPropertyRelative("nodes").GetArrayElementAtIndex(index);
             Property(field, "title", "이름");
             switch (node.kind)
@@ -147,7 +172,7 @@ namespace Codetective.CaseEditor
                 DrawGeneratedCalls(node);
                 return;
             }
-            DrawObjectId(command.FindPropertyRelative("targetId"), "대상 ID");
+            DrawObjectId(command.FindPropertyRelative("targetId"), "대상");
             Property(command, "code", "명령 이름");
             Property(command, "names", "언어별 명령 이름");
             Property(command, "parameters", "매개변수");
@@ -206,7 +231,7 @@ namespace Codetective.CaseEditor
             CaseCheckKind mode = (CaseCheckKind)kind.enumValueIndex;
             if (mode == CaseCheckKind.Flag || mode == CaseCheckKind.Reference)
                 Property(check, "subject", mode == CaseCheckKind.Flag ? "조건 ID" : "치환문 이름");
-            else DrawObjectId(check.FindPropertyRelative("subject"), "자료 ID");
+            else DrawObjectId(check.FindPropertyRelative("subject"), "자료", allowRawId: mode == CaseCheckKind.Evidence);
             if (mode == CaseCheckKind.Observation || mode == CaseCheckKind.WorldField)
             {
                 Property(check, "field", "속성");
@@ -216,8 +241,16 @@ namespace Codetective.CaseEditor
             Property(check, "negate", "조건 부정");
         }
 
-        private void DrawObjectId(SerializedProperty id, string title)
+        private void DrawObjectId(SerializedProperty id, string title, bool allowRawId = false)
         {
+            if (UsesMailGraph && !allowRawId)
+            {
+                string path = id.propertyPath;
+                EditorGUILayout.LabelField(title);
+                DrawObjectPicker(id.stringValue, "자료 선택", new Parameter("", DataKind.Any),
+                    item => SetSerializedText(path, item?.id ?? ""));
+                return;
+            }
             string[] ids = document.objects.Where(item => item != null).Select(item => item.id).ToArray();
             if (ids.Length > 0)
             {
@@ -230,7 +263,7 @@ namespace Codetective.CaseEditor
             EditorGUILayout.PropertyField(id, new GUIContent(ids.Length == 0 ? title : "고정 ID"));
         }
 
-        private static void DrawValue(SerializedProperty value)
+        private void DrawValue(SerializedProperty value)
         {
             SerializedProperty type = value.FindPropertyRelative("kind");
             EditorGUILayout.PropertyField(type, new GUIContent("자료형"));
@@ -238,7 +271,7 @@ namespace Codetective.CaseEditor
             {
                 case DataKind.Empty: break;
                 case DataKind.Text:
-                    value.FindPropertyRelative("text").stringValue = EditorGUILayout.TextArea(value.FindPropertyRelative("text").stringValue, GUILayout.MinHeight(62));
+                    DrawLinkedText(value.FindPropertyRelative("text"), 62);
                     Property(value, "textKey", "번역 키");
                     break;
                 case DataKind.Number: Property(value, "number", "값"); break;
@@ -261,7 +294,7 @@ namespace Codetective.CaseEditor
                 {
                     string other = link.to == node.id ? link.from : link.to;
                     string label = Node(other)?.DisplayName ?? other;
-                    EditorGUILayout.LabelField((link.to == node.id ? "← " : "→ ") + label);
+                    EditorGUILayout.LabelField((link.to == node.id ? "← " : "→ ") + label, EditorStyles.wordWrappedLabel, GUILayout.MinWidth(0));
                     if (GUILayout.Button("끊기", GUILayout.Width(44))) Change("Disconnect case nodes", () => document.links.Remove(link));
                 }
             }
@@ -269,7 +302,6 @@ namespace Codetective.CaseEditor
 
         private void DrawCaseSettings(SerializedProperty content)
         {
-            FixedId(document.id);
             Property(content, "title", "케이스 이름");
             Property(content, "initialState", "초기 조건과 상태");
             Property(content, "initialObservations", "초기 관측 정보");
@@ -414,10 +446,9 @@ namespace Codetective.CaseEditor
         private void LogPreview(string message)
         {
             if (testLog.Count == 60) testLog.RemoveAt(0);
-            testLog.Add(message);
+            testLog.Add(ObjectReferenceText.PlainText(message));
         }
 
-        private static void FixedId(string id) => EditorGUILayout.SelectableLabel(id, EditorStyles.miniLabel, GUILayout.Height(17));
         private static void Property(SerializedProperty parent, string name, string label) =>
             EditorGUILayout.PropertyField(parent.FindPropertyRelative(name), new GUIContent(label), true);
     }

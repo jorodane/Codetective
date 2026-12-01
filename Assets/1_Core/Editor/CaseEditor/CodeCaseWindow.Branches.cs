@@ -22,8 +22,7 @@ namespace Codetective.CaseEditor
             Property(mail, "sender", "보낸 사람");
             Property(mail, "subject", "제목");
             EditorGUILayout.LabelField("본문");
-            SerializedProperty body = mail.FindPropertyRelative("body");
-            body.stringValue = EditorGUILayout.TextArea(body.stringValue, GUILayout.MinHeight(85));
+            DrawLinkedText(mail.FindPropertyRelative("body"), 85);
             DrawInformationButton(node);
         }
 
@@ -43,10 +42,9 @@ namespace Codetective.CaseEditor
                 menu.AddDisabledItem(new GUIContent("획득 자료 연결/자료 탭에서 먼저 자료를 추가하세요"));
                 return;
             }
-            foreach (Datum item in available)
+            foreach (var (item, name) in NamedObjects(available))
             {
-                string schema = BranchPlan.Schema(item.id)?.NameFor(CommandLocale.Korean) ?? item.schemaId;
-                string label = "획득 자료 연결/" + MenuText(schema) + "/" + MenuText(item.label) + " (" + item.id + ")";
+                string label = "획득 자료 연결/" + name;
                 CaseNode existing = InformationNode(item.id);
                 bool connected = existing != null && document.links.Any(link => link?.from == source.id && link.to == existing.id);
                 if (connected) menu.AddDisabledItem(new GUIContent(label + " ✓"));
@@ -86,8 +84,8 @@ namespace Codetective.CaseEditor
 
         private void AddGrantMenuItems(GenericMenu menu, CaseNode source, Vector2 at)
         {
-            var choices = BranchPlan.KnownAt(source).SelectMany(item => CodeCaseBranchPlan.Templates(BranchPlan.Schema(item.id))
-                .Select(template => (item, template)))
+            var choices = NamedObjects(BranchPlan.KnownAt(source)).SelectMany(named => CodeCaseBranchPlan.Templates(BranchPlan.Schema(named.item.id))
+                .Select(template => (named.item, named.label, template)))
                 .Where(choice => !document.nodes.Any(node => node?.kind == CaseNodeKind.Command &&
                     node.command.targetId == choice.item.id && node.command.templateKey == choice.template.Key)).ToArray();
             if (choices.Length == 0)
@@ -97,7 +95,7 @@ namespace Codetective.CaseEditor
             }
             foreach (var choice in choices)
             {
-                string label = "권한 해금/" + MenuText(choice.item.label) + " (" + choice.item.id + ")/" +
+                string label = "권한 해금/" + choice.label + "/" +
                     MenuText(choice.template.SignatureFor(CommandLocale.Korean));
                 menu.AddItem(new GUIContent(label), false, () => CreateGrant(source, choice.item, choice.template, at));
             }
@@ -172,12 +170,12 @@ namespace Codetective.CaseEditor
             EditorGUILayout.Space(8);
             EditorGUILayout.LabelField("이 권한으로 열리는 명령", EditorStyles.boldLabel);
             foreach (CaseNode response in BranchPlan.Responses(grant))
-                if (GUILayout.Button(CallCaption(grant, response.response.argumentIds), EditorStyles.miniButton)) SelectNode(response);
+                if (GUILayout.Button(CallCaption(grant, response.response.argumentIds), WrappedButton)) SelectNode(response);
             string[][] page = CandidatePage(grant, branchPage, BranchPageSize);
             if (page.Length == 0 && !BranchPlan.Responses(grant).Any())
                 EditorGUILayout.LabelField("조건이 충족되고 자료형이 맞는 인자를 얻으면 명령 후보가 표시됩니다.", EditorStyles.wordWrappedLabel);
             foreach (string[] arguments in page.Take(BranchPageSize))
-                if (GUILayout.Button("+  " + CallCaption(grant, arguments))) CreateCall(grant, arguments, NextColumn(grant));
+                if (GUILayout.Button("+  " + CallCaption(grant, arguments), WrappedButton)) CreateCall(grant, arguments, NextColumn(grant));
             if (branchPage > 0 || page.Length > BranchPageSize)
             {
                 using (new EditorGUILayout.HorizontalScope())

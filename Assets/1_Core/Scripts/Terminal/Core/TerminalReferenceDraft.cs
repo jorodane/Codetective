@@ -14,17 +14,8 @@ namespace Codetective.Terminal
         public void Set(ObjectReferenceText content) => Content = content;
         public void Update(string text, int editStart = int.MaxValue) => Content = View(text, editStart);
 
-        public ObjectReferenceText View(string text, int editStart = int.MaxValue)
-        {
-            string before = Content.Text;
-            if (text == before) return Content;
-            if (Content.Spans.Count == 0) return new ObjectReferenceText(text);
-            int start = 0, oldEnd = before.Length, newEnd = text.Length;
-            int prefixLimit = Math.Min(editStart, Math.Min(oldEnd, newEnd));
-            while (start < prefixLimit && before[start] == text[start]) start++;
-            while (oldEnd > start && newEnd > start && before[oldEnd - 1] == text[newEnd - 1]) { oldEnd--; newEnd--; }
-            return new ObjectReferenceText(text, TranslateSpans(start, oldEnd, newEnd - oldEnd).ToArray());
-        }
+        public ObjectReferenceText View(string text, int editStart = int.MaxValue) =>
+            Content.WithText(text, editStart, preserveEditedLabels: false);
 
         private IEnumerable<ObjectReferenceSpan> TranslateSpans(int start, int end, int shift)
         {
