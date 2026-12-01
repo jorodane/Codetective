@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "id": "case01_editor_draft",
   "title": "CASE 01 · Victor Hale 실종 신고",
   "objects": [
@@ -115,21 +115,82 @@
       "title": "메일 수신",
       "kind": 6,
       "x": 0,
-      "y": 164,
+      "y": 152,
       "priority": 0,
       "mail": {
         "sender": "국가기록보안국 / 현장지원과",
         "subject": "Victor Hale 실종 신고 접수",
         "day": 1,
-        "body": "Global Mind Fair 현장을 담당하는 경찰이 실종 신고를 접수했습니다.\n\n신고자: [[draftReporter|Margaret Maggie Sloan]]\n신고 내용: 계약을 진행하던 상대인 [[draftVictimTopic|피해자 Victor Hale]]가 행사 도중 사라졌습니다."
+        "body": "Global Mind Fair 현장에서 Victor Hale의 실종 신고가 접수됐습니다.\n\n신고자 Margaret Maggie Sloan이 직접 설명하겠다고 합니다."
+      }
+    },
+    {
+      "id": "callReporter",
+      "title": "신고자 연결",
+      "kind": 8,
+      "x": 246,
+      "y": 76,
+      "priority": 0
+    },
+    {
+      "id": "declineCall",
+      "title": "연결하지 않기",
+      "kind": 8,
+      "x": 246,
+      "y": 251,
+      "priority": 0
+    },
+    {
+      "id": "reporterCall",
+      "title": "Maggie와 연결",
+      "kind": 9,
+      "x": 492,
+      "y": 76,
+      "priority": 0,
+      "contactId": "draftReporter"
+    },
+    {
+      "id": "reporterIntroduction",
+      "title": "신고자 소개",
+      "kind": 10,
+      "x": 738,
+      "y": 76,
+      "priority": 0,
+      "dialogue": {
+        "text": "안녕하세요. 실종 신고를 한 [[draftReporter|Margaret Maggie Sloan]]입니다.",
+        "textKey": "",
+        "speaker": "",
+        "speakerKey": "",
+        "charactersPerSecond": 32,
+        "pauseAfter": 0.7,
+        "emotion": 0,
+        "effectSeconds": 0.55
+      }
+    },
+    {
+      "id": "reporterAccount",
+      "title": "실종 내용 전달",
+      "kind": 10,
+      "x": 984,
+      "y": 76,
+      "priority": 0,
+      "dialogue": {
+        "text": "계약을 진행하던 [[draftVictimTopic|Victor Hale]]가 행사 도중 사라졌어요. 진행 기록도 같이 보내드렸습니다.",
+        "textKey": "",
+        "speaker": "",
+        "speakerKey": "",
+        "charactersPerSecond": 32,
+        "pauseAfter": 0.7,
+        "emotion": 0,
+        "effectSeconds": 0.55
       }
     },
     {
       "id": "reporter",
       "title": "신고자 · Maggie Sloan",
       "kind": 7,
-      "x": 246,
-      "y": 76,
+      "x": 984,
+      "y": 253,
       "priority": 0,
       "informationId": "draftReporter"
     },
@@ -137,47 +198,47 @@
       "id": "victim",
       "title": "신고 내용 · 피해자",
       "kind": 7,
-      "x": 246,
-      "y": 266,
+      "x": 1230,
+      "y": 76,
       "priority": 0,
       "informationId": "draftVictimTopic"
     },
     {
       "id": "askReporter",
-      "title": "질문하기 해금",
+      "title": "신고자.질문하기(피해자)",
       "kind": 0,
-      "x": 492,
-      "y": 32,
+      "x": 1476,
+      "y": 76,
       "priority": 0,
       "command": {
         "targetId": "draftReporter",
         "templateKey": "ask(Keyword:)",
         "code": "ask",
-        "dispatchToThread": true,
-        "minutes": 1
+        "argumentIds": [
+          "draftVictimTopic"
+        ]
       }
     },
     {
       "id": "lookAtReport",
-      "title": "살펴보기 해금",
+      "title": "신고자.살펴보기()",
       "kind": 0,
-      "x": 492,
-      "y": 222,
+      "x": 1230,
+      "y": 253,
       "priority": 0,
       "command": {
         "targetId": "draftReporter",
         "templateKey": "look()",
         "code": "look",
-        "dispatchToThread": false,
-        "minutes": 0
+        "argumentIds": []
       }
     },
     {
       "id": "askAboutVictim",
       "title": "피해자에 대한 진술",
       "kind": 1,
-      "x": 738,
-      "y": 32,
+      "x": 1722,
+      "y": 76,
       "priority": 0,
       "response": {
         "result": {
@@ -186,9 +247,6 @@
           "text": "오후 두 시쯤 Victor Hale가 행사장에 들어가는 것을 직접 봤습니다.",
           "textKey": ""
         },
-        "argumentIds": [
-          "draftVictimTopic"
-        ],
         "discoveries": [],
         "reports": [
           {
@@ -225,8 +283,8 @@
       "id": "reviewReport",
       "title": "신고 첨부기록 확인",
       "kind": 1,
-      "x": 738,
-      "y": 222,
+      "x": 1476,
+      "y": 253,
       "priority": 0,
       "response": {
         "result": {
@@ -235,7 +293,6 @@
           "text": "신고에 첨부된 [[draftAccessLog|공식 참석 기록]]을 확보했습니다. 기록에는 피해자의 [[draftAttendanceTopic|참석 여부]]가 표시되어 있습니다.",
           "textKey": ""
         },
-        "argumentIds": [],
         "discoveries": [],
         "reports": [
           {
@@ -272,8 +329,8 @@
       "id": "testimony",
       "title": "신고자 진술",
       "kind": 7,
-      "x": 984,
-      "y": 32,
+      "x": 1968,
+      "y": 76,
       "priority": 0,
       "informationId": "draftTestimony"
     },
@@ -281,8 +338,8 @@
       "id": "accessLog",
       "title": "공식 참석 기록",
       "kind": 7,
-      "x": 984,
-      "y": 222,
+      "x": 1968,
+      "y": 253,
       "priority": 0,
       "informationId": "draftAccessLog"
     },
@@ -290,8 +347,8 @@
       "id": "attendanceTopic",
       "title": "질문 소재 · 참석 여부",
       "kind": 7,
-      "x": 984,
-      "y": 332,
+      "x": 1722,
+      "y": 367,
       "priority": 0,
       "informationId": "draftAttendanceTopic"
     },
@@ -299,31 +356,30 @@
       "id": "enough",
       "title": "진술과 기록을 모두 확보",
       "kind": 3,
-      "x": 1230,
-      "y": 126,
+      "x": 2214,
+      "y": 158,
       "priority": 0
     },
     {
       "id": "compare",
-      "title": "기록 대조 해금",
+      "title": "공식 참석 기록.설명보기()",
       "kind": 0,
-      "x": 1476,
-      "y": 126,
+      "x": 2460,
+      "y": 158,
       "priority": 0,
       "command": {
         "targetId": "draftAccessLog",
         "templateKey": "describe()",
         "code": "describe",
-        "dispatchToThread": false,
-        "minutes": 0
+        "argumentIds": []
       }
     },
     {
       "id": "compared",
       "title": "기록의 불일치 확인",
       "kind": 1,
-      "x": 1722,
-      "y": 126,
+      "x": 2706,
+      "y": 158,
       "priority": 0,
       "response": {
         "result": {
@@ -332,7 +388,6 @@
           "text": "공식 기록에는 불참으로 적혀 있지만, 신고자는 Victor Hale의 입장을 목격했습니다.",
           "textKey": ""
         },
-        "argumentIds": [],
         "discoveries": [],
         "reports": [],
         "writes": [],
@@ -355,8 +410,8 @@
       "id": "comparisonOutcome",
       "title": "기록 불일치 등록",
       "kind": 5,
-      "x": 1968,
-      "y": 126,
+      "x": 2952,
+      "y": 158,
       "priority": 0,
       "outcome": {
         "triggers": [
@@ -374,14 +429,34 @@
   "links": [
     {
       "from": "mail",
-      "to": "reporter"
+      "to": "callReporter"
     },
     {
       "from": "mail",
+      "to": "declineCall"
+    },
+    {
+      "from": "callReporter",
+      "to": "reporterCall"
+    },
+    {
+      "from": "reporterCall",
+      "to": "reporterIntroduction"
+    },
+    {
+      "from": "reporterIntroduction",
+      "to": "reporterAccount"
+    },
+    {
+      "from": "reporterIntroduction",
+      "to": "reporter"
+    },
+    {
+      "from": "reporterAccount",
       "to": "victim"
     },
     {
-      "from": "reporter",
+      "from": "victim",
       "to": "askReporter"
     },
     {
@@ -390,10 +465,6 @@
     },
     {
       "from": "askReporter",
-      "to": "askAboutVictim"
-    },
-    {
-      "from": "victim",
       "to": "askAboutVictim"
     },
     {

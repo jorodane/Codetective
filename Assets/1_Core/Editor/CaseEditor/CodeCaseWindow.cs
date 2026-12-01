@@ -27,6 +27,7 @@ namespace Codetective.CaseEditor
         private Vector2 inspectorScroll;
         private CodeCaseBranchPlan branchPlan;
         private bool UsesMailGraph => document.EntryMail != null;
+        private bool UsesActionFlow => document.UsesActionFlow;
         private CodeCaseBranchPlan BranchPlan => branchPlan ??= BuildBranchPlan();
 
         [MenuItem("Tools/Codetective/Case Editor")]
@@ -164,13 +165,17 @@ namespace Codetective.CaseEditor
             savedSource = asset.Source;
             ClearSelection();
             selectedObject = connecting = "";
+            showObjectDetails = false;
+            selectedField = "";
+            objectSections.Clear();
             inspectorScroll = Vector2.zero;
             dictionaryDrafts.Clear();
             activeText = null;
             tab = UsesMailGraph ? 1 : 0;
             if (UsesMailGraph) SelectNode(next.EntryMail);
             hasUnsavedChanges = false;
-            frameGraph = true;
+            focusEntry = UsesActionFlow;
+            frameGraph = !focusEntry;
             branchPlan = null;
             StopPreview();
             status = "";

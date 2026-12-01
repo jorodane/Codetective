@@ -30,7 +30,7 @@ namespace Codetective.Tests.Authoring
 
         private static CodeCaseDocument Draft()
         {
-            var document = new CodeCaseDocument { id = "testCase" };
+            var document = new CodeCaseDocument { version = 1, id = "testCase" };
             document.objects.Add(new CaseObject { id = "caseDesk", label = "Desk", schema = "Place", knownAtStart = true });
             return document;
         }
@@ -178,7 +178,7 @@ namespace Codetective.Tests.Authoring
 
         private static CodeCaseDocument MailCase()
         {
-            var document = new CodeCaseDocument { id = "mailCase" };
+            var document = new CodeCaseDocument { version = 1, id = "mailCase" };
             document.objects.AddRange(new[]
             {
                 new CaseObject { id = "witness", schema = "Person" },
@@ -289,7 +289,7 @@ namespace Codetective.Tests.Authoring
         [Test]
         public void MultiArgumentCompletionKeepsExactTuplesAfterRestoringASave()
         {
-            var document = new CodeCaseDocument { id = "boundCase" };
+            var document = new CodeCaseDocument { version = 1, id = "boundCase" };
             Add(document, CaseNodeKind.Mail, "mail");
             foreach (string id in new[] { "witness", "office", "station" })
             {
@@ -319,6 +319,122 @@ namespace Codetective.Tests.Authoring
             Assert.That(restored.Execute("witness.describe()").Success, Is.False);
         }
 
+        private static CodeCaseDocument CaseWithConversation()
+        {
+            var document = new CodeCaseDocument { id = "actionFlow" };
+            Add(document, CaseNodeKind.Mail, "mail");
+            Add(document, CaseNodeKind.MailChoice, "connect").title = "신고자 연결";
+            Add(document, CaseNodeKind.MailChoice, "decline").title = "연결하지 않기";
+            Add(document, CaseNodeKind.Conversation, "call").contactId = "sourceWitness";
+            Wire(document, "mail", "connect");
+            Wire(document, "mail", "decline");
+            Wire(document, "connect", "call");
+            Add(document, CaseNodeKind.Dialogue, "intro").dialogue.text = "제가 신고했습니다.";
+            Add(document, CaseNodeKind.Dialogue, "account").dialogue.text = "Victor Hale를 마지막으로 본 곳을 말씀드리겠습니다.";
+            Wire(document, "call", "intro");
+            Wire(document, "intro", "account");
+            AddDelivery("sourceWitness", "Person", "intro");
+            AddDelivery("initialTopic", "Keyword", "account");
+            return document;
+
+            void AddDelivery(string objectId, string schema, string source)
+            {
+                document.objects.Add(new CaseObject { id = objectId, schema = schema, label = objectId });
+                Add(document, CaseNodeKind.Information, objectId).informationId = objectId;
+                Wire(document, source, objectId);
+            }
+        }
+
+        [Test]
+        public void ACaseMailButtonStartsItsWiredConversationAndLinesDeliverIndividually()
+        {
+            CodeCaseDocument document = CaseWithConversation();
+            KernelRuntime runtime = Play(document);
+            string mail = CodeCaseCompiler.MailId(document.id);
+            string conversation = CodeCaseCompiler.ConversationId(document.id, "call");
+            Assert.That(runtime.Inbox(Mailbox.Kernel).Single(entry => entry.id == mail).choices.Select(choice => choice.label),
+                Is.EqualTo(new[] { "신고자 연결", "연결하지 않기" }));
+            Assert.That(runtime.MailChoiceDenial(mail, "connect"), Is.Not.Null);
+            runtime.ReadMail(mail);
+            Assert.That(runtime.TryPlaceTerminalCall(conversation), Is.False);
+            Assert.That(runtime.IsDiscovered("sourceWitness"), Is.False);
+            runtime.RegisterTerminalConversation(new TerminalConversationDefinition
+            {
+                id = "otherCall", steps = new[] { new TerminalConversationStep { id = "line", lines = new[] { new TerminalDialogueLine { text = "다른 연결" } } } }
+            });
+            runtime.StartTerminalConversation("otherCall");
+            Assert.That(() => runtime.ChooseMail(mail, "connect"), Throws.TypeOf<CommandException>());
+            Assert.That(runtime.SelectedMailChoice(mail), Is.Null);
+            runtime.AdvanceTerminalConversation(30);
+            runtime.ChooseMail(mail, "connect");
+            Assert.That(runtime.TerminalConversationId, Is.EqualTo(conversation));
+            Assert.That(runtime.IsDiscovered("sourceWitness"), Is.False);
+
+            KernelRuntime restored = Play(document);
+            restored.Restore(runtime.Capture());
+            restored.AdvanceTerminalConversation(30);
+            Assert.That(restored.IsDiscovered("sourceWitness"), Is.False);
+            Assert.That(restored.ContinueTerminalLine(), Is.True);
+            Assert.That(restored.IsDiscovered("sourceWitness"), Is.True);
+            Assert.That(restored.IsDiscovered("initialTopic"), Is.False);
+            restored.AdvanceTerminalConversation(30);
+            Assert.That(restored.IsDiscovered("initialTopic"), Is.True);
+
+            KernelRuntime declined = Play(document);
+            declined.ReadMail(mail);
+            declined.ChooseMail(mail, "decline");
+            Assert.That(declined.TryPlaceTerminalCall(conversation), Is.False);
+            Assert.That(declined.IsDiscovered("sourceWitness"), Is.False);
+        }
+
+        [Test]
+        public void ADiscoveryGeneratesExactCommandsAndAReportCanUnlockAnotherArgument()
+        {
+            CodeCaseDocument document = CaseWithConversation();
+            CaseNode witnessInfo = document.nodes.Single(node => node.id == "sourceWitness");
+            CaseNode topicInfo = document.nodes.Single(node => node.id == "initialTopic");
+            var plan = new CodeCaseBranchPlan(document, new KernelRuntime());
+            Assert.That(plan.UnlockedCommands(witnessInfo).Any(command => command.code == "ask"), Is.False);
+            CaseCommand ask = plan.UnlockedCommands(topicInfo).Single(command => command.code == "ask");
+            Assert.That(ask.targetId, Is.EqualTo("sourceWitness"));
+            Assert.That(ask.argumentIds, Is.EqualTo(new[] { "initialTopic" }));
+            Add(document, CaseNodeKind.Command, "askInitial").command = ask;
+            Wire(document, "initialTopic", "askInitial");
+            Bind(document, "askInitial", "answered");
+            document.objects.Add(new CaseObject { id = "followupTopic", schema = "Keyword" });
+            CaseNode followup = Add(document, CaseNodeKind.Information, "followup");
+            followup.informationId = "followupTopic";
+            Wire(document, "answered", "followup");
+
+            plan = new CodeCaseBranchPlan(document, new KernelRuntime());
+            CaseCommand next = plan.UnlockedCommands(followup).Single(command => command.code == "ask");
+            Assert.That(next.argumentIds, Is.EqualTo(new[] { "followupTopic" }));
+            Add(document, CaseNodeKind.Command, "askFollowup").command = next;
+            Wire(document, "followup", "askFollowup");
+            Bind(document, "askFollowup", "clarified");
+
+            KernelRuntime runtime = Play(document);
+            string mail = CodeCaseCompiler.MailId(document.id);
+            runtime.ReadMail(mail);
+            runtime.ChooseMail(mail, "connect");
+            runtime.AdvanceTerminalConversation(30);
+            runtime.ContinueTerminalLine();
+            runtime.AdvanceTerminalConversation(30);
+            Assert.That(runtime.CaseCommandDenial("sourceWitness", "actionFlow.askInitial"), Is.Null);
+            Assert.That(runtime.CaseCommandDenial("sourceWitness", "actionFlow.askFollowup"), Is.Not.Null);
+            // Knowing a topic through another source does not deliver the report connected to this branch.
+            runtime.Discover("followupTopic", "other report");
+            Assert.That(runtime.Execute("sourceWitness.ask(followupTopic)").Success, Is.False);
+            Assert.That(runtime.Execute("reporter = sourceWitness").Success, Is.True);
+            Assert.That(runtime.Execute("topic = initialTopic").Success, Is.True);
+            Assert.That(runtime.Execute("reporter.ask(topic)").Value.kind, Is.EqualTo(DataKind.Task));
+            runtime.Tick(1);
+            Assert.That(runtime.CaseCommandDenial("sourceWitness", "actionFlow.askFollowup"), Is.Null);
+            Assert.That(runtime.Execute("reporter.ask(followupTopic)").Value.kind, Is.EqualTo(DataKind.Task));
+            runtime.Tick(1);
+            Assert.That(runtime.GetTrigger(CodeCaseCompiler.ReportFlag(document.id, "clarified")), Is.True);
+        }
+
 #if UNITY_EDITOR
         [Test]
         public void DraftImportsAsAnAssetAndRunsInAScenario()
@@ -331,8 +447,15 @@ namespace Codetective.Tests.Authoring
                 scenario.cases = new[] { asset };
                 KernelRuntime runtime = scenario.CreateRuntime();
                 Assert.That(runtime.IsDiscovered("draftReporter"), Is.False);
-                runtime.ReadMail(CodeCaseCompiler.MailId("case01_editor_draft"));
+                string mail = CodeCaseCompiler.MailId("case01_editor_draft");
+                runtime.ReadMail(mail);
+                Assert.That(runtime.IsDiscovered("draftReporter"), Is.False);
+                runtime.ChooseMail(mail, "callReporter");
+                runtime.AdvanceTerminalConversation(30);
+                runtime.ContinueTerminalLine();
+                runtime.AdvanceTerminalConversation(30);
                 Assert.That(runtime.Execute("draftReporter.살펴보기()").Success, Is.True);
+                runtime.Tick(1);
                 Assert.That(runtime.Execute("draftAccessLog.설명보기()").Success, Is.False);
                 Assert.That(runtime.Execute("draftReporter.질문하기(draftVictimTopic)").Value.kind, Is.EqualTo(DataKind.Task));
                 runtime.Tick(1);

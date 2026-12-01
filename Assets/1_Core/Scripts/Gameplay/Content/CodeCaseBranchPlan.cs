@@ -67,7 +67,9 @@ namespace Codetective.Gameplay
                 string.IsNullOrWhiteSpace(schema.Label) ? schema.NameFor(CommandLocale.Korean) : schema.Label);
         }
         public string Label(string id) => Object(id)?.label ?? id;
-        public Operation Template(CaseNode grant) => FindTemplate(Schema(grant.command.targetId), grant.command.templateKey);
+        public Operation Template(CaseNode grant) => Template(grant.command);
+        public Operation Template(CaseCommand command) => FindTemplate(Schema(command.targetId), command.templateKey);
+        public IEnumerable<CaseNode> Children(CaseNode node) => outputs[node.id];
         public IEnumerable<CaseNode> Responses(CaseNode grant) => outputs[grant.id].Where(node => node.kind == CaseNodeKind.Response);
         public CaseNode Grant(CaseNode response) => inputs[response.id].FirstOrDefault(node => node.kind == CaseNodeKind.Command);
 
@@ -85,7 +87,13 @@ namespace Codetective.Gameplay
                 if (node.kind == CaseNodeKind.Information) result.Add(node.informationId);
                 if (node.kind == CaseNodeKind.Condition && node.condition?.kind == CaseCheckKind.Discovered && !node.condition.negate)
                     result.Add(node.condition.subject);
-                if (node.kind == CaseNodeKind.Response) result.UnionWith(node.response?.argumentIds ?? Array.Empty<string>());
+                if (node.kind == CaseNodeKind.Command && document.UsesActionFlow)
+                {
+                    result.Add(node.command.targetId);
+                    result.UnionWith(node.command.argumentIds ?? Array.Empty<string>());
+                }
+                if (node.kind == CaseNodeKind.Response && !document.UsesActionFlow)
+                    result.UnionWith(node.response?.argumentIds ?? Array.Empty<string>());
                 foreach (CaseNode parent in inputs[node.id]) pending.Push(parent);
             }
             return result.Where(id => id != null && objects.ContainsKey(id)).Select(Object).OrderBy(value => value.label, StringComparer.Ordinal);
@@ -99,12 +107,39 @@ namespace Codetective.Gameplay
             string[][] bound = Responses(grant).Where(node => node.response != null).Select(node => node.response.argumentIds).ToArray();
             Datum[] available = (state == null ? known.Select(Object) : state.Discoveries.Select(record => Object(record.entityId)))
                 .Where(value => value != null && value.CanReferenceEntity).OrderBy(value => value.label, StringComparer.Ordinal).ToArray();
+            foreach (string[] arguments in Bindings(template, available))
+                if (!bound.Any(existing => existing != null && existing.SequenceEqual(arguments))) yield return arguments;
+        }
+
+        public IEnumerable<CaseCommand> UnlockedCommands(CaseNode source, KernelRuntime state = null)
+        {
+            if (!document.UsesActionFlow || !IsReachable(source) ||
+                (source.kind != CaseNodeKind.Information && source.kind != CaseNodeKind.All)) yield break;
+            Datum[] available = KnownAt(source).Where(value => state == null || state.IsPlayerVisible(state.Entity(value.id))).ToArray();
+            foreach (Datum target in available)
+            {
+                foreach (Operation template in Templates(Schema(target.id)))
+                {
+                    CaseCommand[] existing = nodes.Values.Where(node => node.kind == CaseNodeKind.Command &&
+                        node.command?.targetId == target.id && node.command.templateKey == template.Key).Select(node => node.command).ToArray();
+                    foreach (string[] arguments in Bindings(template, available))
+                    {
+                        if (source.kind == CaseNodeKind.Information && source.informationId != target.id &&
+                            !arguments.Contains(source.informationId)) continue;
+                        if (existing.Any(command => (command.argumentIds ?? Array.Empty<string>()).SequenceEqual(arguments))) continue;
+                        yield return new CaseCommand { targetId = target.id, code = template.Code, templateKey = template.Key,
+                            argumentIds = arguments, dispatchToThread = template.DispatchToThread, minutes = (float)template.Minutes };
+                    }
+                }
+            }
+        }
+
+        private IEnumerable<string[]> Bindings(Operation template, Datum[] available)
+        {
             Datum[][] choices = template.Parameters.Select(parameter => available.Where(value =>
                 catalog.Schemas.Accepts(parameter.Kind, parameter.SchemaId, value, catalog.Entity)).ToArray()).ToArray();
             var combination = new string[choices.Length];
-            foreach (string[] arguments in Combine(0))
-                if (!bound.Any(existing => existing != null && existing.SequenceEqual(arguments))) yield return arguments;
-
+            return Combine(0);
             IEnumerable<string[]> Combine(int index)
             {
                 if (index == choices.Length) { yield return combination.ToArray(); yield break; }
@@ -141,15 +176,19 @@ namespace Codetective.Gameplay
             switch (node.kind)
             {
                 case CaseNodeKind.Mail: return node == document.EntryMail;
-                case CaseNodeKind.Information: return known.Contains(node.informationId);
+                case CaseNodeKind.Information:
+                    return known.Contains(node.informationId) && (!document.UsesActionFlow || parents.Any(parent => reached.Contains(parent.id)));
                 case CaseNodeKind.Condition:
                     return node.condition != null && (node.condition.negate || node.condition.kind != CaseCheckKind.Discovered ||
                         known.Contains(node.condition.subject));
                 case CaseNodeKind.Any: return parents.Any(parent => reached.Contains(parent.id));
-                case CaseNodeKind.Command: return all && node.command != null && known.Contains(node.command.targetId) && Template(node) != null;
+                case CaseNodeKind.Command:
+                    return all && node.command != null && known.Contains(node.command.targetId) && Template(node) is Operation template &&
+                        (!document.UsesActionFlow || BindingKnown(template, node.command.argumentIds));
                 case CaseNodeKind.Response:
                     CaseNode grant = Grant(node);
-                    return all && grant != null && node.response != null && BindingKnown(Template(grant), node.response.argumentIds);
+                    return all && grant != null && node.response != null &&
+                        (document.UsesActionFlow || BindingKnown(Template(grant), node.response.argumentIds));
                 default: return all;
             }
         }
@@ -161,7 +200,8 @@ namespace Codetective.Gameplay
 
         private IEnumerable<string> DiscoveriesFrom(CaseNode node)
         {
-            if (node.kind != CaseNodeKind.Mail && node.kind != CaseNodeKind.Response) yield break;
+            if (node.kind != CaseNodeKind.Mail && node.kind != CaseNodeKind.Response &&
+                node.kind != CaseNodeKind.MailChoice && node.kind != CaseNodeKind.Dialogue) yield break;
             foreach (CaseNode output in outputs[node.id].Where(output => output.kind == CaseNodeKind.Information))
                 yield return output.informationId;
             if (node.kind != CaseNodeKind.Response || node.response == null) yield break;

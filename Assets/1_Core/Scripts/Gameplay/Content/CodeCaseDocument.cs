@@ -5,12 +5,13 @@ using Codetective.Operations;
 
 namespace Codetective.Gameplay
 {
-    public enum CaseNodeKind { Command, Response, Condition, All, Any, Outcome, Mail, Information }
+    public enum CaseNodeKind { Command, Response, Condition, All, Any, Outcome, Mail, Information, MailChoice, Conversation, Dialogue }
 
     [Serializable]
     public sealed class CodeCaseDocument
     {
-        public const int CurrentVersion = 1;
+        public const int CurrentVersion = 2;
+        public static bool SupportsVersion(int value) => value == 1 || value == CurrentVersion;
         public int version = CurrentVersion;
         public string id = "";
         public string title = "";
@@ -21,6 +22,7 @@ namespace Codetective.Gameplay
         public ObservationDefinition[] initialObservations = Array.Empty<ObservationDefinition>();
         public TextTranslation[] translations = Array.Empty<TextTranslation>();
         public CaseNode EntryMail => nodes.FirstOrDefault(node => node?.kind == CaseNodeKind.Mail);
+        public bool UsesActionFlow => version >= 2;
     }
 
     [Serializable]
@@ -54,6 +56,8 @@ namespace Codetective.Gameplay
         public StoryEffects outcome = new StoryEffects();
         public CaseMail mail = new CaseMail();
         public string informationId = "";
+        public string contactId = "";
+        public TerminalDialogueLine dialogue = new TerminalDialogueLine();
 
         public string DisplayName => string.IsNullOrWhiteSpace(title) ? id : title;
     }
@@ -63,6 +67,7 @@ namespace Codetective.Gameplay
     {
         public string targetId = "", code = "";
         public string templateKey = "";
+        public string[] argumentIds = Array.Empty<string>();
         public LocalizedCommandName[] names = Array.Empty<LocalizedCommandName>();
         public OperationInput[] parameters = Array.Empty<OperationInput>();
         public bool overrides;

@@ -220,8 +220,11 @@ namespace Codetective.Terminal
                 choiceButtons[i].interactable = Interactive && denial == null;
                 bool chosen = runtime.SelectedMailChoice(selected.id) == choices[i].id;
                 choiceButtons[i].GetComponentInChildren<Text>(true).text = (chosen ? "✓ " : "") + choices[i].label + (chosen ? " [답변 완료]" : "");
-                if (string.IsNullOrEmpty(runtime.SelectedMailChoice(selected.id)) && choices[i].approvesReservation && denial != null && runtime.IsMailRead(selected.id))
-                    body += "\n\n승인 불가: " + denial;
+                if (string.IsNullOrEmpty(runtime.SelectedMailChoice(selected.id)) && denial != null && runtime.IsMailRead(selected.id))
+                {
+                    if (choices[i].approvesReservation) body += "\n\n승인 불가: " + denial;
+                    else if (!string.IsNullOrEmpty(choices[i].conversationId)) body += "\n\n연결 대기: " + denial;
+                }
             }
             return body;
         }
@@ -232,6 +235,8 @@ namespace Codetective.Terminal
             {
                 runtime.ChooseMail(selectedId, choiceId);
                 StoryMail selected = runtime.Inbox(mailbox).First(m => m.id == selectedId);
+                if (!string.IsNullOrEmpty(selected.choices.First(choice => choice.id == choiceId).conversationId) &&
+                    (GetComponentInParent<MonitorPageHost>()?.TryNavigate("kernel") ?? false)) return;
                 if (selected.HasReservation && runtime.IsMailAccepted(selectedId))
                 {
                     MonitorPageHost host = GetComponentInParent<MonitorPageHost>();

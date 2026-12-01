@@ -64,7 +64,7 @@ namespace Codetective.Operations
     [Serializable] public sealed class TerminalConversationDefinition
     {
         public string id = "", requiredMailRead = "", pageId = "kernel", variableBase = "practice", speaker = "운영자", speakerKey = "";
-        public string requiredMailAccepted = "";
+        public string requiredMailAccepted = "", requiredMailChoice = "";
         public string introductionTitle = "", introductionSubtitle = "";
         public string koreanVariableBase = "";
         public string contactId = "", legacyReadMailToSkip = "";
@@ -83,7 +83,8 @@ namespace Codetective.Operations
         public int angryAfter = 3;
         public StoryEffects onComplete = new StoryEffects();
         public TerminalConversationDefinition Copy() => new TerminalConversationDefinition { id = id, requiredMailRead = requiredMailRead, pageId = pageId,
-            requiredMailAccepted = requiredMailAccepted, introductionTitle = introductionTitle, introductionSubtitle = introductionSubtitle, useSpeakerPrompt = useSpeakerPrompt,
+            requiredMailAccepted = requiredMailAccepted, requiredMailChoice = requiredMailChoice,
+            introductionTitle = introductionTitle, introductionSubtitle = introductionSubtitle, useSpeakerPrompt = useSpeakerPrompt,
             contactId = contactId, legacyReadMailToSkip = legacyReadMailToSkip, connectionMode = connectionMode, redialSeconds = redialSeconds,
             variableBase = variableBase, koreanVariableBase = koreanVariableBase, speaker = speaker, speakerKey = speakerKey, firstDay = firstDay, lastDay = lastDay, pauseWorld = pauseWorld, replacesStartupGuide = replacesStartupGuide,
             unlockCommandsByStep = unlockCommandsByStep, advanceWithEnter = advanceWithEnter, skipIfMailAlreadyReadOnExistingSave = skipIfMailAlreadyReadOnExistingSave,
@@ -93,6 +94,8 @@ namespace Codetective.Operations
         {
             if (!string.IsNullOrEmpty(koreanVariableBase) && !CommandParser.IsIdentifier(koreanVariableBase))
                 throw new CommandException("한국어 연습용 암호 이름이 유효하지 않습니다.");
+            if (!string.IsNullOrEmpty(requiredMailChoice) && (string.IsNullOrEmpty(requiredMailRead) || !CommandParser.IsIdentifier(requiredMailChoice)))
+                throw new CommandException("터미널 대화에 필요한 메일 선택지를 확인하세요.");
             if (!Enum.IsDefined(typeof(TerminalConnectionMode), connectionMode) || redialSeconds < 0 || !Finite(redialSeconds))
                 throw new CommandException("터미널 연결 방식이나 재연결 대기 시간이 유효하지 않습니다.");
             if (string.IsNullOrWhiteSpace(id) || string.IsNullOrWhiteSpace(pageId) || !CommandParser.IsIdentifier(variableBase) || firstDay < 1 || lastDay < firstDay || angryAfter < 1 ||
@@ -349,7 +352,8 @@ namespace Codetective.Operations
             Day >= definition.firstDay && Day <= definition.lastDay && definition.condition.Matches(this);
         private bool CanOpenNewConversation(TerminalConversationDefinition definition) => ConversationScheduled(definition) &&
             (string.IsNullOrEmpty(definition.requiredMailRead) || IsMailRead(definition.requiredMailRead)) &&
-            (string.IsNullOrEmpty(definition.requiredMailAccepted) || IsMailAccepted(definition.requiredMailAccepted));
+            (string.IsNullOrEmpty(definition.requiredMailAccepted) || IsMailAccepted(definition.requiredMailAccepted)) &&
+            (string.IsNullOrEmpty(definition.requiredMailChoice) || SelectedMailChoice(definition.requiredMailRead) == definition.requiredMailChoice);
 
         public void EnterTerminalPage(string pageId)
         {
@@ -587,6 +591,7 @@ namespace Codetective.Operations
                 ApplyStoryEffects(definition.onComplete);
             }
             else { p.stepId = definition.steps[next].id; BeginConversationSpeech(definition.steps[next].lines, false); }
+            CheckCaseOutcomes();
             ConversationChanged(true);
         }
         private ExecutionResult PrepareTerminalAnswer(string[] words)

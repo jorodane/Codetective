@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Codetective.Gameplay;
 using Codetective.Operations;
@@ -12,7 +13,8 @@ namespace Codetective.CaseEditor
         private const int BranchPageSize = 10;
         private int branchPage;
 
-        private static bool CanOutputInformation(CaseNode node) => node.kind == CaseNodeKind.Mail || node.kind == CaseNodeKind.Response;
+        private static bool CanOutputInformation(CaseNode node) => node.kind == CaseNodeKind.Mail || node.kind == CaseNodeKind.Response ||
+            node.kind == CaseNodeKind.MailChoice || node.kind == CaseNodeKind.Dialogue;
         private static bool CanGrantAt(CaseNode node) => node.kind != CaseNodeKind.Command && node.kind != CaseNodeKind.Outcome;
 
         private void DrawEntryMail(SerializedProperty field, CaseNode node)
@@ -23,7 +25,37 @@ namespace Codetective.CaseEditor
             Property(mail, "subject", "제목");
             EditorGUILayout.LabelField("본문");
             DrawLinkedText(mail.FindPropertyRelative("body"), 85);
+            if (UsesActionFlow) DrawFlowChildren(node, CaseNodeKind.MailChoice, "메일 버튼 추가");
             DrawInformationButton(node);
+        }
+
+        private void DrawFlowChildren(CaseNode parent, CaseNodeKind kind, string addLabel, bool multiple = true)
+        {
+            CaseNode[] children = BranchPlan.Children(parent).Where(node => node.kind == kind).ToArray();
+            EditorGUILayout.Space(8);
+            foreach (CaseNode child in children)
+                if (GUILayout.Button("→ " + child.DisplayName, WrappedButton)) SelectNode(child);
+            if ((multiple || children.Length == 0) && GUILayout.Button(addLabel))
+                AddNode(kind, FreePosition(NextColumn(parent)), parent);
+        }
+
+        private void DrawConversation(CaseNode node)
+        {
+            EditorGUILayout.LabelField("연결할 인물");
+            DrawObjectPicker(node.contactId, "인물 선택", new Parameter("", DataKind.Person),
+                contact => Change("Set case contact", () => node.contactId = contact?.id ?? ""));
+            DrawFlowChildren(node, CaseNodeKind.Dialogue, "첫 대사 추가", false);
+        }
+
+        private void DrawDialogue(SerializedProperty field, CaseNode node)
+        {
+            SerializedProperty line = field.FindPropertyRelative("dialogue");
+            Property(line, "speaker", "별도 화자 표시");
+            EditorGUILayout.LabelField("대사");
+            DrawLinkedText(line.FindPropertyRelative("text"), 64);
+            Property(line, "textKey", "번역 키");
+            DrawInformationButton(node);
+            DrawFlowChildren(node, CaseNodeKind.Dialogue, "다음 대사 추가", false);
         }
 
         private void DrawInformationButton(CaseNode node)
@@ -45,7 +77,8 @@ namespace Codetective.CaseEditor
             foreach (var (item, name) in NamedObjects(available))
             {
                 string label = "획득 자료 연결/" + name;
-                CaseNode existing = InformationNode(item.id);
+                CaseNode existing = UsesActionFlow ? BranchPlan.Children(source).FirstOrDefault(child => child.kind == CaseNodeKind.Information &&
+                    child.informationId == item.id) : InformationNode(item.id);
                 bool connected = existing != null && document.links.Any(link => link?.from == source.id && link.to == existing.id);
                 if (connected) menu.AddDisabledItem(new GUIContent(label + " ✓"));
                 else menu.AddItem(new GUIContent(label), false, () => LinkInformation(source, item));
@@ -59,7 +92,7 @@ namespace Codetective.CaseEditor
 
         private void LinkInformation(CaseNode source, Datum item)
         {
-            CaseNode info = InformationNode(item.id);
+            CaseNode info = UsesActionFlow ? null : InformationNode(item.id);
             Change("Link case discovery", () =>
             {
                 if (info == null)
@@ -122,10 +155,12 @@ namespace Codetective.CaseEditor
         private string GrantCaption(CaseNode grant) => BranchPlan.Label(grant.command.targetId) + "." +
             (BranchPlan.Template(grant)?.SignatureFor(CommandLocale.Korean) ?? "행동을 찾을 수 없음");
 
-        private string CallCaption(CaseNode grant, string[] arguments)
+        private string CallCaption(CaseNode grant, string[] arguments) => CallCaption(grant.command, arguments);
+
+        private string CallCaption(CaseCommand command, string[] arguments)
         {
-            string name = BranchPlan.Template(grant)?.NameFor(CommandLocale.Korean) ?? grant.command.code;
-            return BranchPlan.Label(grant.command.targetId) + "." + name + "(" +
+            string name = BranchPlan.Template(command)?.NameFor(CommandLocale.Korean) ?? command.code;
+            return BranchPlan.Label(command.targetId) + "." + name + "(" +
                 string.Join(", ", (arguments ?? Array.Empty<string>()).Select(BranchPlan.Label)) + ")";
         }
 
@@ -152,11 +187,56 @@ namespace Codetective.CaseEditor
             {
                 document.nodes.Add(node);
                 document.links.Add(new CaseLink { from = grant.id, to = node.id });
-                foreach (string id in arguments.Distinct(StringComparer.Ordinal))
-                    if (InformationNode(id) is CaseNode info)
-                        document.links.Add(new CaseLink { from = info.id, to = node.id });
+                if (!UsesActionFlow)
+                    foreach (string id in arguments.Distinct(StringComparer.Ordinal))
+                        if (InformationNode(id) is CaseNode info)
+                            document.links.Add(new CaseLink { from = info.id, to = node.id });
             });
             SelectNode(node);
+        }
+
+        private void CreateCommandBranch(CaseNode source, CaseCommand command, Vector2 at)
+        {
+            at = FreePosition(at);
+            var trigger = new CaseNode { id = NewId("command"), kind = CaseNodeKind.Command, command = command,
+                title = CallCaption(command, command.argumentIds), x = at.x, y = at.y };
+            Vector2 next = FreePosition(NextColumn(trigger));
+            var response = new CaseNode { id = NewId("response"), kind = CaseNodeKind.Response, title = "명령 응답", x = next.x, y = next.y };
+            Change("Connect command response", () =>
+            {
+                document.nodes.Add(trigger);
+                document.nodes.Add(response);
+                document.links.Add(new CaseLink { from = source.id, to = trigger.id });
+                document.links.Add(new CaseLink { from = trigger.id, to = response.id });
+            });
+            SelectNode(response);
+        }
+
+        private IEnumerable<CaseCommand> CommandsFrom(CaseNode source) =>
+            previewGraph == null || previewGraph.Conditions(source).Matches(preview) ? BranchPlan.UnlockedCommands(source, preview) : Array.Empty<CaseCommand>();
+
+        private void DrawUnlockedCommands(CaseNode source)
+        {
+            var commands = CommandsFrom(source).Skip(branchPage * BranchPageSize).Take(BranchPageSize + 1).ToArray();
+            EditorGUILayout.Space(10);
+            EditorGUILayout.LabelField("자료로 열리는 명령", EditorStyles.boldLabel);
+            foreach (CaseNode trigger in BranchPlan.Children(source).Where(child => child.kind == CaseNodeKind.Command))
+                if (GUILayout.Button("→ " + trigger.DisplayName, WrappedButton)) SelectNode(trigger);
+            foreach (CaseCommand command in commands.Take(BranchPageSize))
+                if (GUILayout.Button("+ " + CallCaption(command, command.argumentIds), WrappedButton))
+                    CreateCommandBranch(source, command, NextColumn(source));
+            if (commands.Length == 0 && branchPage == 0 && !BranchPlan.Children(source).Any(child => child.kind == CaseNodeKind.Command))
+                EditorGUILayout.LabelField("이 자료로 실행할 수 있는 명령 조합이 아직 없습니다.", EditorStyles.wordWrappedLabel);
+            if (branchPage > 0 || commands.Length > BranchPageSize)
+            {
+                using (new EditorGUILayout.HorizontalScope())
+                {
+                    using (new EditorGUI.DisabledScope(branchPage == 0))
+                        if (GUILayout.Button("이전 명령")) branchPage--;
+                    using (new EditorGUI.DisabledScope(commands.Length <= BranchPageSize))
+                        if (GUILayout.Button("다음 명령")) branchPage++;
+                }
+            }
         }
 
         private string[][] CandidatePage(CaseNode grant, int page, int limit)
@@ -192,11 +272,14 @@ namespace Codetective.CaseEditor
         {
             suggestions.Clear();
             if (!UsesMailGraph) return;
-            foreach (CaseNode grant in document.nodes.Where(node => node?.kind == CaseNodeKind.Command))
+            foreach (CaseNode source in document.nodes.Where(node => node != null &&
+                (UsesActionFlow ? node.kind == CaseNodeKind.Information || node.kind == CaseNodeKind.All : node.kind == CaseNodeKind.Command)))
             {
-                Vector2 at = NextColumn(grant);
-                int limit = selectedNode == grant.id ? 4 : 2;
-                foreach (string[] arguments in CandidatePage(grant, 0, limit).Take(limit))
+                Vector2 at = NextColumn(source);
+                int limit = selectedNode == source.id ? 4 : 2;
+                var candidates = UsesActionFlow ? CommandsFrom(source).Select(command => (command, arguments: command.argumentIds)) :
+                    CandidatePage(source, 0, limit).Select(arguments => (command: (CaseCommand)null, arguments));
+                foreach (var (command, arguments) in candidates.Take(limit))
                 {
                     at = FreePosition(at);
                     Rect rect = new Rect(pan + at * zoom, NodeSize * zoom);
@@ -206,21 +289,21 @@ namespace Codetective.CaseEditor
                         at = FreePosition(at);
                         rect.position = pan + at * zoom;
                     }
-                    if (graph.Overlaps(rect)) suggestions.Add((grant, arguments, rect));
+                    if (graph.Overlaps(rect)) suggestions.Add((source, command, arguments, rect));
                     at.y += NodeSize.y + 24;
                 }
             }
         }
 
-        private void DrawSuggestion(CaseNode grant, string[] arguments, Rect rect)
+        private void DrawSuggestion(CaseNode source, CaseCommand command, string[] arguments, Rect rect)
         {
             bool hovered = rect.Contains(Event.current.mousePosition);
             EditorGUI.DrawRect(rect, hovered ? new Color(0.20f, 0.27f, 0.33f) : new Color(0.13f, 0.18f, 0.22f));
             DrawBorder(rect, hovered ? Tint(CaseNodeKind.Response) : new Color(0.32f, 0.45f, 0.57f));
             GUI.Label(new Rect(rect.x + 13 * zoom, rect.y + 9 * zoom, rect.width - 26 * zoom, 25 * zoom),
-                CallCaption(grant, arguments), nodeHeading);
+                CallCaption(command ?? source.command, arguments), nodeHeading);
             GUI.Label(new Rect(rect.x + 13 * zoom, rect.y + 37 * zoom, rect.width - 26 * zoom, 21 * zoom),
-                "+  실행 내용 작성", nodeSubtitle);
+                UsesActionFlow ? "+  명령 응답 연결" : "+  실행 내용 작성", nodeSubtitle);
         }
     }
 }

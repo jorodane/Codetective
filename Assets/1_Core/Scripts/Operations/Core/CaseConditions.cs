@@ -4,7 +4,7 @@ using System.Linq;
 
 namespace Codetective.Operations
 {
-    public enum CaseCheckKind { Flag, Discovered, Evidence, Observation, Reference, WorldField, All, Any, MailRead }
+    public enum CaseCheckKind { Flag, Discovered, Evidence, Observation, Reference, WorldField, All, Any, MailRead, MailChoice }
 
     [Serializable]
     public sealed class CaseCheck
@@ -34,6 +34,7 @@ namespace Codetective.Operations
             {
                 case CaseCheckKind.Flag: matches = runtime.GetTrigger(subject); break;
                 case CaseCheckKind.MailRead: matches = runtime.IsMailRead(subject); break;
+                case CaseCheckKind.MailChoice: matches = runtime.SelectedMailChoice(subject) == field; break;
                 case CaseCheckKind.Discovered: matches = runtime.IsDiscovered(subject); break;
                 case CaseCheckKind.Evidence: matches = runtime.HasCaseEvidence(subject); break;
                 case CaseCheckKind.Observation: matches = runtime.HasCaseObservation(subject, field, expected); break;
@@ -73,8 +74,13 @@ namespace Codetective.Operations
             string denial = EntityDenial(target);
             if (denial != null) return denial;
             if (IsDayEnded) return "오늘의 업무 시간이 끝났습니다.";
-            Operation action = target.EffectiveOperations.FirstOrDefault(operation => operation.StableHistoryId == nodeId);
-            return action == null ? "현재 제공되지 않는 명령입니다." : OperationDenial(target, action, null);
+            Operation action = target.EffectiveOperations.FirstOrDefault(operation => operation.StableHistoryId == nodeId ||
+                operation.CaseBindings?.Any(binding => binding.caseCommandNodeId == nodeId) == true);
+            if (action == null) return "현재 제공되지 않는 명령입니다.";
+            denial = OperationDenial(target, action, null);
+            if (denial != null || action.StableHistoryId == nodeId) return denial;
+            return ActiveCaseBindings(action).Any(binding => binding.caseCommandNodeId == nodeId) ? null :
+                "현재 상황에서 열려 있는 자료 조합이 아닙니다.";
         }
 
         public void RegisterCaseOutcome(string caseId, string outcomeId, int priority, StoryCondition condition, StoryEffects effects)

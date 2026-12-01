@@ -27,7 +27,8 @@ namespace Codetective.CaseEditor
             return string.IsNullOrEmpty(type.SchemaId) ? type.Kind : DataKind.Entity;
         }
 
-        private void DrawTypedValue(string path, Parameter type, Datum value, Action<Datum> assign, bool allowEmpty = true, bool narrative = false)
+        private void DrawTypedValue(string path, Parameter type, Datum value, Action<Datum> assign, bool allowEmpty = true,
+            bool narrative = false, string fieldLabel = "값")
         {
             value ??= Datum.Empty;
             DataKind kind = ValueKind(type);
@@ -63,7 +64,7 @@ namespace Codetective.CaseEditor
                 case DataKind.Number:
                     using (new EditorGUILayout.HorizontalScope())
                     {
-                        double number = EditorGUILayout.DelayedDoubleField(value.number);
+                        double number = EditorGUILayout.DelayedDoubleField(new GUIContent(fieldLabel), value.number);
                         bool setNumber = value.kind == DataKind.Empty && GUILayout.Button("설정", GUILayout.Width(42));
                         if (number != value.number || setNumber) assign(Datum.Number(number));
                     }

@@ -11,13 +11,14 @@ namespace Codetective.CaseEditor
     public sealed partial class CodeCaseWindow
     {
         private static readonly string[] Tabs = { "자료", "노드", "케이스", "테스트" };
-        private static readonly string[] MainTypes = { "전체", "Person", "Place", "Item", "Keyword", "Document", "Statement", "Event", "Organization", "Photo" };
         private static readonly string[] CheckKinds = { "조건 기록", "발견한 자료", "확보한 증거", "관측 정보", "치환 참조", "세계 속성" };
         [SerializeField] private string dataType = "전체";
         [SerializeField] private string search = "";
         private float inspectorContentWidth;
         private GUIStyle inspectorColumn, wrappedButton, wrappedTextArea;
+        private GUIStyle dataRowTitle, dataRowDetail;
         private readonly List<string> testLog = new List<string>();
+        [SerializeField] private bool showObjectDetails;
         private string testCommand = "";
 
         private void DrawInspector(Rect area)
@@ -64,31 +65,82 @@ namespace Codetective.CaseEditor
 
         private void DrawObjects()
         {
-            string[] supported = MainTypes.Concat(BranchPlan.Schemas.All.Select(schema => schema.Id).OrderBy(id => id, StringComparer.Ordinal))
-                .Concat(document.objects.Where(item => item != null).Select(item => item.schema))
-                .Where(id => !string.IsNullOrEmpty(id)).Distinct(StringComparer.Ordinal).ToArray();
-            if (!supported.Contains(dataType)) dataType = "전체";
-            DrawTypeTabs(supported);
-            search = EditorGUILayout.TextField("검색", search);
-            if (GUILayout.Button("자료 추가")) AddCaseObject();
-            foreach (CaseObject item in document.objects.Where(item => item != null && (dataType == "전체" || item.schema == dataType) &&
-                (string.IsNullOrWhiteSpace(search) || (item.label ?? "").IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0)))
+            CaseObject current = document.objects.Find(item => item?.id == selectedObject);
+            if (showObjectDetails && current != null)
             {
-                if (GUILayout.Toggle(selectedObject == item.id, item.label + " · " + BranchPlan.SchemaName(item.schema), WrappedButton))
-                    selectedObject = item.id;
-            }
-
-            CaseObject current = document.objects.Find(item => item != null && item.id == selectedObject && (dataType == "전체" || item.schema == dataType));
-            if (current == null) return;
-            EditorGUILayout.Space(8);
-            DrawCaseObject(current);
-            using (new EditorGUILayout.HorizontalScope())
-            {
+                if (GUILayout.Button("‹ 자료 목록", EditorStyles.miniButton))
+                {
+                    showObjectDetails = false;
+                    inspectorScroll = Vector2.zero;
+                }
+                EditorGUILayout.Space(8);
+                EditorGUILayout.LabelField(current.label, EditorStyles.wordWrappedLabel);
+                DrawCaseObject(current);
+                EditorGUILayout.Space(10);
                 if (!UsesMailGraph && GUILayout.Button("이 자료로 명령 만들기"))
                     AddNode(CaseNodeKind.Command, GraphPoint(canvasSize * 0.35f));
-                if (GUILayout.Button("자료 삭제", GUILayout.Width(76)))
+                if (GUILayout.Button("자료 삭제", EditorStyles.miniButton))
+                {
                     Change("Remove case object", () => document.objects.Remove(current));
+                    showObjectDetails = false;
+                }
+                return;
             }
+
+            CaseObject[] items = document.objects.Where(item => item != null).ToArray();
+            string[] supported = items.Select(item => item.schema).Where(id => !string.IsNullOrEmpty(id))
+                .Distinct(StringComparer.Ordinal).OrderBy(BranchPlan.SchemaName, StringComparer.Ordinal).Prepend("전체").ToArray();
+            if (!supported.Contains(dataType)) dataType = "전체";
+            EditorGUILayout.Space(6);
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                GUILayout.Label("검색", GUILayout.Width(34));
+                search = EditorGUILayout.TextField(search);
+                if (GUILayout.Button("자료 추가", GUILayout.Width(78))) AddCaseObject();
+            }
+            EditorGUILayout.Space(5);
+            DrawTypeTabs(supported);
+            CaseObject[] visible = items.Where(item => (dataType == "전체" || item.schema == dataType) &&
+                (string.IsNullOrWhiteSpace(search) || (item.label ?? "").IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0))
+                .OrderBy(item => item.label, StringComparer.Ordinal).ToArray();
+            if (visible.Length == 0)
+            {
+                EditorGUILayout.HelpBox(items.Length == 0 ? "아직 이 케이스에 자료가 없습니다." : "검색과 자료형에 맞는 자료가 없습니다.", MessageType.Info);
+                return;
+            }
+            using (new GUILayout.VerticalScope(GUI.skin.box))
+            {
+                foreach (CaseObject item in visible)
+                    if (DataRow(item.label, BranchPlan.SchemaName(item.schema), selectedObject == item.id))
+                        OpenObjectDetails(item);
+            }
+        }
+
+        private bool DataRow(string title, string detail, bool selected, float height = 31)
+        {
+            dataRowTitle ??= new GUIStyle(EditorStyles.label) { clipping = TextClipping.Clip };
+            dataRowDetail ??= new GUIStyle(EditorStyles.miniLabel) { clipping = TextClipping.Clip, alignment = TextAnchor.MiddleRight };
+            Rect row = GUILayoutUtility.GetRect(0f, height, GUILayout.ExpandWidth(true));
+            if (Event.current.type == EventType.Repaint)
+            {
+                Color fill = selected ? new Color(0.23f, 0.36f, 0.44f) : row.Contains(Event.current.mousePosition) ?
+                    new Color(0.23f, 0.26f, 0.29f) : new Color(0.19f, 0.21f, 0.23f);
+                EditorGUI.DrawRect(row, fill);
+                EditorGUI.DrawRect(new Rect(row.x, row.yMax - 1, row.width, 1), new Color(0.29f, 0.32f, 0.35f));
+                if (selected) EditorGUI.DrawRect(new Rect(row.x, row.y, 2, row.height - 1), new Color(0.43f, 0.74f, 0.83f));
+            }
+            float detailWidth = Mathf.Min(row.width * 0.46f, Mathf.Max(30, dataRowDetail.CalcSize(new GUIContent(detail)).x + 8));
+            GUI.Label(new Rect(row.x + 9, row.y, Mathf.Max(0, row.width - detailWidth - 18), row.height), new GUIContent(title, title), dataRowTitle);
+            GUI.Label(new Rect(row.xMax - detailWidth - 9, row.y, detailWidth, row.height), new GUIContent(detail, detail), dataRowDetail);
+            return GUI.Button(row, GUIContent.none, GUIStyle.none);
+        }
+
+        private void OpenObjectDetails(CaseObject item)
+        {
+            selectedObject = item.id;
+            showObjectDetails = true;
+            selectedField = "";
+            inspectorScroll = Vector2.zero;
         }
 
         private GUIStyle WrappedButton => wrappedButton ??= new GUIStyle(GUI.skin.button) { wordWrap = true, stretchWidth = true, fixedHeight = 0 };
@@ -135,12 +187,19 @@ namespace Codetective.CaseEditor
                 return;
             }
             CaseNode node = document.nodes[index];
-            EditorGUILayout.LabelField(UsesMailGraph && node.kind == CaseNodeKind.Command ? "권한 해금" : KindName(node.kind), EditorStyles.boldLabel);
+            EditorGUILayout.LabelField(UsesMailGraph && !UsesActionFlow && node.kind == CaseNodeKind.Command ? "권한 해금" : KindName(node.kind), EditorStyles.boldLabel);
             SerializedProperty field = content.FindPropertyRelative("nodes").GetArrayElementAtIndex(index);
-            Property(field, "title", "이름");
+            if (!UsesActionFlow || node.kind != CaseNodeKind.Command)
+                Property(field, "title", node.kind == CaseNodeKind.MailChoice ? "버튼 문구" : "이름");
             switch (node.kind)
             {
                 case CaseNodeKind.Mail: DrawEntryMail(field, node); break;
+                case CaseNodeKind.MailChoice:
+                    DrawFlowChildren(node, CaseNodeKind.Conversation, "대화 시작 연결", false);
+                    DrawInformationButton(node);
+                    break;
+                case CaseNodeKind.Conversation: DrawConversation(node); break;
+                case CaseNodeKind.Dialogue: DrawDialogue(field, node); break;
                 case CaseNodeKind.Information:
                     EditorGUILayout.LabelField(BranchPlan.Label(node.informationId), EditorStyles.boldLabel);
                     EditorGUILayout.LabelField(BranchPlan.SchemaName(BranchPlan.Object(node.informationId)?.schemaId ?? ""), EditorStyles.miniLabel);
@@ -154,7 +213,9 @@ namespace Codetective.CaseEditor
                     break;
             }
 
-            if (UsesMailGraph && CanGrantAt(node)) DrawGrantButton(node);
+            if (UsesActionFlow && (node.kind == CaseNodeKind.Information || node.kind == CaseNodeKind.All))
+                DrawUnlockedCommands(node);
+            else if (UsesMailGraph && !UsesActionFlow && CanGrantAt(node)) DrawGrantButton(node);
             if (previewGraph != null) DrawConditionStatus(node);
             DrawConnections(node);
             EditorGUILayout.Space(8);
@@ -163,6 +224,13 @@ namespace Codetective.CaseEditor
 
         private void DrawCommand(SerializedProperty field, CaseNode node)
         {
+            if (UsesActionFlow)
+            {
+                EditorGUILayout.LabelField(CallCaption(node, node.command.argumentIds), EditorStyles.wordWrappedLabel);
+                DrawFlowChildren(node, CaseNodeKind.Response, "명령 응답 추가");
+                DrawTestCommand(node, node.command.argumentIds);
+                return;
+            }
             SerializedProperty command = field.FindPropertyRelative("command");
             if (UsesMailGraph)
             {
@@ -194,7 +262,8 @@ namespace Codetective.CaseEditor
         private void DrawResponse(SerializedProperty field, CaseNode node)
         {
             CaseNode grant = UsesMailGraph ? BranchPlan.Grant(node) : null;
-            if (grant != null) EditorGUILayout.LabelField(CallCaption(grant, node.response.argumentIds), EditorStyles.wordWrappedLabel);
+            string[] arguments = UsesActionFlow && grant != null ? grant.command.argumentIds : node.response.argumentIds;
+            if (grant != null) EditorGUILayout.LabelField(CallCaption(grant, arguments), EditorStyles.wordWrappedLabel);
             Property(field, "priority", "우선순위");
             SerializedProperty response = field.FindPropertyRelative("response");
             EditorGUILayout.Space(6);
@@ -214,12 +283,17 @@ namespace Codetective.CaseEditor
             if (!UsesMailGraph && GUILayout.Button("이 보고로 열리는 명령 추가"))
                 AddNode(CaseNodeKind.Command, new Vector2(node.x + NodeSize.x + 80, node.y), node);
             if (grant == null) return;
-            if (GUILayout.Button("이 명령의 조건부 실행안 추가"))
-                CreateCall(grant, node.response.argumentIds, new Vector2(node.x, node.y + NodeSize.y + 24), node.priority + 1);
+            if (GUILayout.Button(UsesActionFlow ? "조건부 응답 추가" : "이 명령의 조건부 실행안 추가"))
+                CreateCall(grant, arguments, new Vector2(node.x, node.y + NodeSize.y + 24), node.priority + 1);
+            DrawTestCommand(grant, arguments);
+        }
+
+        private void DrawTestCommand(CaseNode command, string[] arguments)
+        {
             if (GUILayout.Button("테스트 입력에 넣기"))
             {
-                testCommand = grant.command.targetId + "." + BranchPlan.Template(grant)?.NameFor(CommandLocale.Korean) + "(" +
-                    string.Join(", ", node.response.argumentIds) + ")";
+                testCommand = command.command.targetId + "." + BranchPlan.Template(command)?.NameFor(CommandLocale.Korean) + "(" +
+                    string.Join(", ", arguments ?? Array.Empty<string>()) + ")";
                 tab = 3;
             }
         }
@@ -356,6 +430,14 @@ namespace Codetective.CaseEditor
                 EditorGUILayout.LabelField(entry == null ? "시작 메일 수신 대기" : preview.IsMailRead(id) ? "시작 메일 확인 완료" : entry.subject);
                 if (entry != null && !preview.IsMailRead(id) && GUILayout.Button("시작 메일 읽기"))
                     PreviewChange(() => preview.ReadMail(id));
+                if (entry != null && preview.IsMailRead(id))
+                    foreach (MailChoice choice in entry.choices)
+                    {
+                        bool selected = preview.SelectedMailChoice(id) == choice.id;
+                        using (new EditorGUI.DisabledScope(preview.MailChoiceDenial(id, choice.id) != null))
+                            if (GUILayout.Button((selected ? "✓ " : "") + choice.label, WrappedButton))
+                                PreviewChange(() => preview.ChooseMail(id, choice.id));
+                    }
                 if (entry == null && preview.Day < document.EntryMail.mail.day)
                 {
                     if (preview.IsDayEnded)
@@ -364,6 +446,17 @@ namespace Codetective.CaseEditor
                     }
                     else if (GUILayout.Button("마감까지 진행")) PreviewChange(() => preview.Tick(1080 - preview.Minute));
                 }
+            }
+            if (UsesActionFlow && preview.TerminalConversationId != null)
+            {
+                EditorGUILayout.Space(6);
+                EditorGUILayout.LabelField(preview.TerminalConversationTranscript(), EditorStyles.wordWrappedLabel);
+                if (preview.TerminalCanContinueLine && GUILayout.Button("다음 대사"))
+                    PreviewChange(() =>
+                    {
+                        preview.AdvanceTerminalConversation(600);
+                        if (preview.TerminalCanContinueLine) preview.ContinueTerminalLine();
+                    });
             }
             if (preview.GetTrigger("case." + document.id + ".resolved"))
                 EditorGUILayout.HelpBox("케이스 결과가 기록됐습니다.", MessageType.Info);
@@ -436,7 +529,7 @@ namespace Codetective.CaseEditor
             foreach (CaseNode variant in previewGraph.Responses(node))
             {
                 bool eligible = denial == null && previewGraph.Conditions(variant).Matches(preview) &&
-                    (!UsesMailGraph || variant.response.argumentIds.All(preview.CanLinkObject));
+                    (!UsesMailGraph || (UsesActionFlow ? node.command.argumentIds : variant.response.argumentIds).All(preview.CanLinkObject));
                 bool completed = preview.GetTrigger(CodeCaseCompiler.ReportFlag(document.id, variant.id));
                 string caption = (eligible ? "실행 조건 충족" : "실행 조건 대기") + " · " + variant.DisplayName + (completed ? " ✓" : "");
                 EditorGUILayout.LabelField(caption, EditorStyles.wordWrappedLabel);
