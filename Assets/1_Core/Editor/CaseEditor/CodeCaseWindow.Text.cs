@@ -85,12 +85,10 @@ namespace Codetective.CaseEditor
             return string.IsNullOrWhiteSpace(label) ? "자료" : label;
         }
 
-        private void ShowObjectMenu(IEnumerable<Datum> items, string selectedId, Action<Datum> choose)
+        private void ShowObjectMenu(IEnumerable<Datum> items, string selectedId, Action<Datum> choose, Parameter type = null)
         {
             var menu = new GenericMenu();
-            Datum[] choices = items.ToArray();
-            if (choices.Length == 0) menu.AddDisabledItem(new GUIContent("이 자료형에 맞는 자료가 없습니다"));
-            foreach (var (item, label) in NamedObjects(choices))
+            foreach (var (item, label) in NamedObjects(items))
             {
                 menu.AddItem(new GUIContent(label), item.id == selectedId, () =>
                 {
@@ -98,7 +96,17 @@ namespace Codetective.CaseEditor
                     Repaint();
                 });
             }
+            AddCreateObjectItems(menu, "새 자료 만들기/", type ?? new Parameter("", DataKind.Any), choose);
             menu.ShowAsContext();
+        }
+
+        private void AddCreateObjectItems(GenericMenu menu, string prefix, Parameter type, Action<Datum> bind)
+        {
+            foreach (EntitySchema schema in ObjectSchemas().Where(schema => AcceptsValue(type, ObjectReference(schema))))
+            {
+                string label = MenuText(BranchPlan.SchemaName(schema.Id));
+                menu.AddItem(new GUIContent(prefix + label), false, () => Guard(() => CreateObject(schema, bind)));
+            }
         }
 
         private IEnumerable<(Datum item, string label)> NamedObjects(IEnumerable<Datum> items)

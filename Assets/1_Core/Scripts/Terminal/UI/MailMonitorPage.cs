@@ -209,7 +209,8 @@ namespace Codetective.Terminal
                 for (int i = 0; i < choices.Length; i++)
                 {
                     string choiceId = choices[i].id;
-                    choiceButtons.Add(MonitorWidgets.Button(choiceList, font, new Vector2(0, -i * 48), new Vector2(DetailWidth, 42), choices[i].label, () => Choose(choiceId)));
+                    choiceButtons.Add(MonitorWidgets.Button(choiceList, font, new Vector2(0, -i * 48), new Vector2(DetailWidth, 42),
+                        runtime.MailChoiceLabel(choices[i]), () => Choose(choiceId)));
                 }
                 choiceList.sizeDelta = new Vector2(DetailWidth, Math.Max(144, choices.Length * 48));
                 choiceList.anchoredPosition = Vector2.zero;
@@ -219,7 +220,7 @@ namespace Codetective.Terminal
                 string denial = runtime.MailChoiceDenial(selected.id, choices[i].id);
                 choiceButtons[i].interactable = Interactive && denial == null;
                 bool chosen = runtime.SelectedMailChoice(selected.id) == choices[i].id;
-                choiceButtons[i].GetComponentInChildren<Text>(true).text = (chosen ? "✓ " : "") + choices[i].label + (chosen ? " [답변 완료]" : "");
+                choiceButtons[i].GetComponentInChildren<Text>(true).text = (chosen ? "✓ " : "") + runtime.MailChoiceLabel(choices[i]) + (chosen ? " [답변 완료]" : "");
                 if (string.IsNullOrEmpty(runtime.SelectedMailChoice(selected.id)) && denial != null && runtime.IsMailRead(selected.id))
                 {
                     if (choices[i].approvesReservation) body += "\n\n승인 불가: " + denial;

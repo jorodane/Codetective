@@ -59,21 +59,27 @@ namespace Codetective.CaseEditor
         }
     }
 
-    [CustomEditor(typeof(CodeCaseAsset))]
-    internal sealed class CodeCaseAssetInspector : Editor
+    [CustomEditor(typeof(CodeCaseImporter))]
+    internal sealed class CodeCaseImporterInspector : ScriptedImporterEditor
     {
         private CodeCaseSettingsDraft localDraft;
         private string localSource, error;
         private bool localChanges;
 
-        private void OnDisable()
+        public override bool showImportedObject => false;
+        protected override bool needsApplyRevert => false;
+
+        public override void OnDisable()
         {
             if (localDraft != null) DestroyImmediate(localDraft);
+            base.OnDisable();
         }
 
         public override void OnInspectorGUI()
         {
-            var asset = (CodeCaseAsset)target;
+            if (target is not CodeCaseImporter importer) return;
+            CodeCaseAsset asset = AssetDatabase.LoadAssetAtPath<CodeCaseAsset>(importer.assetPath);
+            if (asset == null) return;
             try
             {
                 CodeCaseWindow editor = CodeCaseWindow.Editing(asset);
@@ -100,7 +106,7 @@ namespace Codetective.CaseEditor
             if (localDraft == null)
             {
                 localDraft = CreateInstance<CodeCaseSettingsDraft>();
-                localDraft.hideFlags = HideFlags.HideAndDontSave;
+                localDraft.hideFlags = HideFlags.HideInHierarchy | HideFlags.DontSave;
             }
             if (localDraft.document == null || (!localChanges && localSource != asset.Source)) Reload(asset);
             using (var data = new SerializedObject(localDraft))
@@ -138,9 +144,10 @@ namespace Codetective.CaseEditor
 
         private static bool DrawSettings(SerializedObject data)
         {
+            data.Update();
             SerializedProperty fields = data.FindProperty("document");
-            EditorGUILayout.LabelField("케이스 설정", EditorStyles.boldLabel);
-            EditorGUILayout.PropertyField(fields.FindPropertyRelative("title"), new GUIContent("케이스 이름"));
+            SerializedProperty title = fields.FindPropertyRelative("title");
+            title.stringValue = EditorGUILayout.TextField("케이스 이름", title.stringValue);
             SerializedProperty worldGuid = fields.FindPropertyRelative("previewWorldGuid");
             WorldDefinition world = CodeCaseImporter.PreviewWorld(worldGuid.stringValue);
             var selected = (WorldDefinition)EditorGUILayout.ObjectField("테스트용 공용 세계", world, typeof(WorldDefinition), false);
@@ -148,7 +155,12 @@ namespace Codetective.CaseEditor
                 worldGuid.stringValue = selected == null ? "" : AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(selected));
             else if (world == null && !string.IsNullOrEmpty(worldGuid.stringValue) && GUILayout.Button("누락된 공용 세계 참조 해제"))
                 worldGuid.stringValue = "";
-            EditorGUILayout.PropertyField(fields.FindPropertyRelative("initialState"), new GUIContent("초기 조건과 상태"), true);
+            EditorGUILayout.LabelField("초기 조건과 상태", EditorStyles.boldLabel);
+            SerializedProperty state = fields.FindPropertyRelative("initialState");
+            EditorGUILayout.PropertyField(state.FindPropertyRelative("triggers"), new GUIContent("트리거"), true);
+            EditorGUILayout.PropertyField(state.FindPropertyRelative("quests"), new GUIContent("퀘스트 상태"), true);
+            EditorGUILayout.PropertyField(state.FindPropertyRelative("withdrawEvidence"), new GUIContent("회수할 증거"), true);
+            EditorGUILayout.PropertyField(state.FindPropertyRelative("releaseReferences"), new GUIContent("해제할 치환 참조"), true);
             EditorGUILayout.PropertyField(fields.FindPropertyRelative("initialObservations"), new GUIContent("초기 관측 정보"), true);
             EditorGUILayout.PropertyField(fields.FindPropertyRelative("translations"), new GUIContent("번역 문구"), true);
             return data.ApplyModifiedProperties();

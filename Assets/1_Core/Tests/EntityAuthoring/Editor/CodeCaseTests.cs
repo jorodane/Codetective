@@ -388,6 +388,69 @@ namespace Codetective.Tests.Authoring
         }
 
         [Test]
+        public void ACaseMailButtonAndItsRecordedReplyUseTheCurrentTranslation()
+        {
+            CodeCaseDocument document = CaseWithConversation();
+            CaseNode decline = document.nodes.Single(node => node.id == "decline");
+            decline.title = "";
+            decline.titleKey = "test.mail.decline";
+            document.objects.Single(item => item.id == "sourceWitness").labelKey = "test.witness";
+            document.translations = new[]
+            {
+                new TextTranslation { key = decline.titleKey, language = "ko", text = "나중에 연결" },
+                new TextTranslation { key = decline.titleKey, language = "en", text = "Call later" },
+                new TextTranslation { key = "test.witness", language = "ko", text = "신고자" }
+            };
+            var plan = new CodeCaseBranchPlan(document, new KernelRuntime());
+            Assert.That(plan.Label("sourceWitness"), Is.EqualTo("신고자"));
+            Assert.That(plan.Text(decline.titleKey, decline.DisplayName), Is.EqualTo("나중에 연결"));
+
+            KernelRuntime runtime = Play(document);
+            string mail = CodeCaseCompiler.MailId(document.id);
+            MailChoice choice = runtime.Inbox(Mailbox.Kernel).Single(entry => entry.id == mail).choices.Single(item => item.id == decline.id);
+            Assert.That(runtime.MailChoiceLabel(choice), Is.EqualTo("나중에 연결"));
+            runtime.ReadMail(mail);
+            runtime.ChooseMail(mail, choice.id);
+            runtime.DisplayLanguage = "en";
+            Assert.That(runtime.MailChoiceLabel(choice), Is.EqualTo("Call later"));
+            Assert.That(runtime.SelectedMailChoiceLabel(mail), Is.EqualTo("Call later"));
+        }
+
+        [Test]
+        public void TwoIndependentDiscoveriesCanConnectDirectlyToOneTypedCommand()
+        {
+            CodeCaseDocument document = CaseWithConversation();
+            CaseNode witness = document.nodes.Single(node => node.id == "sourceWitness");
+            CaseNode topic = document.nodes.Single(node => node.id == "initialTopic");
+            document.objects.Add(new CaseObject { id = "searchRoom", schema = "Place", knownAtStart = true });
+            Grant(document, "search", "mail", "searchRoom", "look()");
+            Bind(document, "search", "searchReport");
+            document.links.Single(link => link.to == topic.id).from = "searchReport";
+            var plan = new CodeCaseBranchPlan(document, new KernelRuntime());
+            Assert.That(plan.UnlockedCommands(witness).Any(command => command.code == "ask"), Is.False);
+            Assert.That(plan.UnlockedCommands(topic).Any(command => command.code == "ask"), Is.False);
+            CaseCommand ask = plan.UnlockedCommands(new[] { witness, topic }).Single(command => command.code == "ask");
+            Assert.That(ask.argumentIds, Is.EqualTo(new[] { topic.id }));
+            Add(document, CaseNodeKind.Command, "askBoth").command = ask;
+            Wire(document, topic.id, "askBoth");
+            Wire(document, witness.id, "askBoth");
+            Bind(document, "askBoth", "answered");
+
+            KernelRuntime runtime = Play(document);
+            string mail = CodeCaseCompiler.MailId(document.id);
+            runtime.ReadMail(mail);
+            Assert.That(runtime.CaseCommandDenial(witness.id, "actionFlow.askBoth"), Is.Not.Null);
+            runtime.ChooseMail(mail, "connect");
+            runtime.AdvanceTerminalConversation(30);
+            runtime.ContinueTerminalLine();
+            Assert.That(runtime.CaseCommandDenial(witness.id, "actionFlow.askBoth"), Is.Not.Null);
+            runtime.AdvanceTerminalConversation(30);
+            Assert.That(runtime.Execute("searchRoom.look()").Value.kind, Is.EqualTo(DataKind.Task));
+            runtime.Tick(1);
+            Assert.That(runtime.CaseCommandDenial(witness.id, "actionFlow.askBoth"), Is.Null);
+        }
+
+        [Test]
         public void ADiscoveryGeneratesExactCommandsAndAReportCanUnlockAnotherArgument()
         {
             CodeCaseDocument document = CaseWithConversation();

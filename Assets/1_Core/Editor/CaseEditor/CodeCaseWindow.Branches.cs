@@ -34,16 +34,15 @@ namespace Codetective.CaseEditor
             CaseNode[] children = BranchPlan.Children(parent).Where(node => node.kind == kind).ToArray();
             EditorGUILayout.Space(8);
             foreach (CaseNode child in children)
-                if (GUILayout.Button("→ " + child.DisplayName, WrappedButton)) SelectNode(child);
+                if (GUILayout.Button("→ " + NodeCaption(child), WrappedButton)) SelectNode(child);
             if ((multiple || children.Length == 0) && GUILayout.Button(addLabel))
                 AddNode(kind, FreePosition(NextColumn(parent)), parent);
         }
 
         private void DrawConversation(CaseNode node)
         {
-            EditorGUILayout.LabelField("연결할 인물");
             DrawObjectPicker(node.contactId, "인물 선택", new Parameter("", DataKind.Person),
-                contact => Change("Set case contact", () => node.contactId = contact?.id ?? ""));
+                contact => Change("Set case contact", () => node.contactId = contact?.id ?? ""), fieldLabel: "연결할 인물");
             DrawFlowChildren(node, CaseNodeKind.Dialogue, "첫 대사 추가", false);
         }
 
@@ -66,23 +65,19 @@ namespace Codetective.CaseEditor
             menu.ShowAsContext();
         }
 
-        private void AddInformationMenuItems(GenericMenu menu, CaseNode source)
+        private void AddInformationMenuItems(GenericMenu menu, CaseNode source, Vector2? at = null)
         {
-            Datum[] available = BranchPlan.Objects.ToArray();
-            if (available.Length == 0)
+            const string prefix = "자료 획득/";
+            foreach (var (item, name) in NamedObjects(BranchPlan.Objects))
             {
-                menu.AddDisabledItem(new GUIContent("획득 자료 연결/자료 탭에서 먼저 자료를 추가하세요"));
-                return;
-            }
-            foreach (var (item, name) in NamedObjects(available))
-            {
-                string label = "획득 자료 연결/" + name;
+                string label = prefix + name;
                 CaseNode existing = UsesActionFlow ? BranchPlan.Children(source).FirstOrDefault(child => child.kind == CaseNodeKind.Information &&
                     child.informationId == item.id) : InformationNode(item.id);
                 bool connected = existing != null && document.links.Any(link => link?.from == source.id && link.to == existing.id);
                 if (connected) menu.AddDisabledItem(new GUIContent(label + " ✓"));
-                else menu.AddItem(new GUIContent(label), false, () => LinkInformation(source, item));
+                else menu.AddItem(new GUIContent(label), false, () => LinkInformation(source, item, at));
             }
+            AddCreateObjectItems(menu, prefix + "새 자료 만들기/", new Parameter("", DataKind.Any), item => LinkInformation(source, item, at));
         }
 
         private static string MenuText(string label) => label.Replace('/', '／');
@@ -90,14 +85,14 @@ namespace Codetective.CaseEditor
         private CaseNode InformationNode(string id) =>
             document.nodes.FirstOrDefault(node => node?.kind == CaseNodeKind.Information && node.informationId == id);
 
-        private void LinkInformation(CaseNode source, Datum item)
+        private void LinkInformation(CaseNode source, Datum item, Vector2? location)
         {
             CaseNode info = UsesActionFlow ? null : InformationNode(item.id);
             Change("Link case discovery", () =>
             {
                 if (info == null)
                 {
-                    Vector2 at = FreePosition(NextColumn(source));
+                    Vector2 at = FreePosition(location ?? NextColumn(source));
                     info = new CaseNode { id = NewId("info"), kind = CaseNodeKind.Information, title = item.label,
                         informationId = item.id, x = at.x, y = at.y };
                     document.nodes.Add(info);
@@ -195,7 +190,10 @@ namespace Codetective.CaseEditor
             SelectNode(node);
         }
 
-        private void CreateCommandBranch(CaseNode source, CaseCommand command, Vector2 at)
+        private void CreateCommandBranch(CaseNode source, CaseCommand command, Vector2 at) =>
+            CreateCommandBranch(new[] { source }, command, at);
+
+        private void CreateCommandBranch(IReadOnlyList<CaseNode> sources, CaseCommand command, Vector2 at)
         {
             at = FreePosition(at);
             var trigger = new CaseNode { id = NewId("command"), kind = CaseNodeKind.Command, command = command,
@@ -206,7 +204,8 @@ namespace Codetective.CaseEditor
             {
                 document.nodes.Add(trigger);
                 document.nodes.Add(response);
-                document.links.Add(new CaseLink { from = source.id, to = trigger.id });
+                foreach (CaseNode source in sources)
+                    document.links.Add(new CaseLink { from = source.id, to = trigger.id });
                 document.links.Add(new CaseLink { from = trigger.id, to = response.id });
             });
             SelectNode(response);

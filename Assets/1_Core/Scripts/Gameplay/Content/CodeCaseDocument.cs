@@ -47,7 +47,7 @@ namespace Codetective.Gameplay
     [Serializable]
     public sealed class CaseNode
     {
-        public string id = "", title = "";
+        public string id = "", title = "", titleKey = "";
         public CaseNodeKind kind;
         public float x, y;
         public int priority;
@@ -60,7 +60,7 @@ namespace Codetective.Gameplay
         public string contactId = "";
         public TerminalDialogueLine dialogue = new TerminalDialogueLine();
 
-        public string DisplayName => string.IsNullOrWhiteSpace(title) ? id : title;
+        public string DisplayName => !string.IsNullOrWhiteSpace(title) ? title : string.IsNullOrWhiteSpace(titleKey) ? id : titleKey;
     }
 
     [Serializable]

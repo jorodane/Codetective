@@ -141,7 +141,7 @@ namespace Codetective.CaseEditor
                     {
                         bool selected = preview.SelectedMailChoice(id) == choice.id;
                         using (new EditorGUI.DisabledScope(preview.MailChoiceDenial(id, choice.id) != null))
-                            if (GUILayout.Button((selected ? "✓ " : "") + choice.label, WrappedButton))
+                            if (GUILayout.Button((selected ? "✓ " : "") + preview.MailChoiceLabel(choice), WrappedButton))
                                 PreviewChange(() => preview.ChooseMail(id, choice.id));
                     }
                 if (entry == null && preview.Day < document.EntryMail.mail.day)

@@ -136,9 +136,10 @@ namespace Codetective.Gameplay
                 throw new CommandException("노드가 유효하지 않습니다. " + node.id);
             if (!Flow && node.kind >= CaseNodeKind.MailChoice)
                 throw new CommandException("메일 선택지와 대화에는 새 케이스 파일 형식이 필요합니다.");
-            if (node.kind == CaseNodeKind.MailChoice && (inputs[node.id].Count() != 1 || string.IsNullOrWhiteSpace(node.title) ||
+            if (node.kind == CaseNodeKind.MailChoice && (inputs[node.id].Count() != 1 ||
+                (string.IsNullOrWhiteSpace(node.title) && string.IsNullOrWhiteSpace(node.titleKey)) ||
                 outputs[node.id].Count(output => output.kind == CaseNodeKind.Conversation) > 1))
-                throw new CommandException("메일 선택지에는 제목과 메일을 지정하고 연결할 대화는 하나만 두세요. " + node.DisplayName);
+                throw new CommandException("메일 선택지에는 버튼 문구 또는 번역 키와 메일을 지정하고 연결할 대화는 하나만 두세요. " + node.DisplayName);
             if (node.kind == CaseNodeKind.Conversation && (inputs[node.id].Count() != 1 || DialogueChildren(node).Count() != 1))
                 throw new CommandException("대화 시작에 메일 선택지와 첫 대사를 하나씩 연결하세요. " + node.DisplayName);
             if (node.kind == CaseNodeKind.Dialogue && (node.dialogue == null || inputs[node.id].Count() != 1 ||
@@ -285,7 +286,7 @@ namespace Codetective.Gameplay
             CaseNode start = outputs[node.id].SingleOrDefault(child => child.kind == CaseNodeKind.Conversation);
             return new MailChoice
             {
-                id = node.id, label = node.title, discoveries = InformationOutputs(node),
+                id = node.id, label = node.title, labelKey = node.titleKey, discoveries = InformationOutputs(node),
                 conversationId = start == null ? "" : ConversationId(document.id, start.id)
             };
         }

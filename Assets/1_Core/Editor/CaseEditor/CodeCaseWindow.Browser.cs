@@ -37,8 +37,9 @@ namespace Codetective.CaseEditor
                 .Distinct(StringComparer.Ordinal).OrderBy(BranchPlan.SchemaName, StringComparer.Ordinal).Prepend(AllData).ToArray();
             if (!types.Contains(dataType)) dataType = AllData;
             CaseObject[] visible = items.Where(item => (dataType == AllData || item.schema == dataType) &&
-                (string.IsNullOrWhiteSpace(search) || (item.label ?? "").IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0))
-                .OrderBy(item => item.label, StringComparer.Ordinal).ToArray();
+                (string.IsNullOrWhiteSpace(search) || BranchPlan.Label(item.id).IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    (item.labelKey ?? "").IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0))
+                .OrderBy(item => BranchPlan.Label(item.id), StringComparer.Ordinal).ToArray();
 
             float typeWidth = Mathf.Min(area.width * 0.46f, Mathf.Clamp(area.width * 0.25f, 98, 154));
             Rect folders = new Rect(area.x, area.y + toolbarHeight, typeWidth, area.height - toolbarHeight);
@@ -93,7 +94,7 @@ namespace Codetective.CaseEditor
                 CaseObject item = items[i];
                 bool selected = selectedObject == item.id;
                 string type = BranchPlan.SchemaName(item.schema) ?? "자료";
-                string label = string.IsNullOrWhiteSpace(item.label) ? "이름 없는 자료" : item.label;
+                string label = BranchPlan.Label(item.id);
                 if (Event.current.type == EventType.Repaint)
                 {
                     Color fill = selected ? new Color(0.23f, 0.36f, 0.44f) : tile.Contains(Event.current.mousePosition) ?
@@ -104,7 +105,12 @@ namespace Codetective.CaseEditor
                 GUI.Label(new Rect(tile.center.x - 11, tile.y + 5, 22, 22), new GUIContent(dataIcon));
                 GUI.Label(new Rect(tile.x + 6, tile.y + 30, tile.width - 12, 30), new GUIContent(label, label), tileName);
                 GUI.Label(new Rect(tile.x + 6, tile.yMax - 17, tile.width - 12, 15), type, tileType);
-                if (GUI.Button(tile, GUIContent.none, GUIStyle.none)) SelectObject(item);
+                if (GUI.Button(tile, GUIContent.none, GUIStyle.none))
+                {
+                    GUI.FocusControl(null);
+                    GUIUtility.keyboardControl = 0;
+                    SelectObject(item);
+                }
             }
             GUI.EndScrollView();
         }
@@ -124,9 +130,7 @@ namespace Codetective.CaseEditor
             if (selectedObject == item.id) return;
             ClearSelection();
             connecting = "";
-            canvasFocused = false;
             selectedObject = item.id;
-            selectedField = "";
             inspectorScroll = Vector2.zero;
             Repaint();
         }

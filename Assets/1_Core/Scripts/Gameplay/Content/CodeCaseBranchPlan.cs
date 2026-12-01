@@ -10,6 +10,7 @@ namespace Codetective.Gameplay
     {
         private readonly CodeCaseDocument document;
         private readonly KernelRuntime catalog;
+        private readonly ContentTextCatalog caseText = new ContentTextCatalog();
         private readonly Dictionary<string, Datum> objects = new Dictionary<string, Datum>(StringComparer.Ordinal);
         private readonly Dictionary<string, CaseNode> nodes = new Dictionary<string, CaseNode>(StringComparer.Ordinal);
         private readonly ILookup<string, CaseNode> inputs, outputs;
@@ -21,6 +22,8 @@ namespace Codetective.Gameplay
         {
             this.document = document;
             this.catalog = catalog;
+            try { caseText.Install(document.translations); }
+            catch (CommandException) { /* An unfinished translation table should not disable graph editing. */ }
             foreach (Entity shared in catalog.Entities.Values)
             {
                 objects[shared.Id] = catalog.Reference(shared);
@@ -30,7 +33,8 @@ namespace Codetective.Gameplay
             {
                 EntitySchema schema = catalog.Schemas.Find(item.schema);
                 if (schema == null) continue;
-                Datum value = Datum.Ref(schema.Kind, item.id, string.IsNullOrWhiteSpace(item.label) ? item.id : item.label);
+                string fallback = string.IsNullOrWhiteSpace(item.label) ? item.id : item.label;
+                Datum value = Datum.Ref(schema.Kind, item.id, Text(item.labelKey, string.IsNullOrEmpty(item.labelKey) ? fallback : item.labelKey));
                 value.schemaId = schema.Id;
                 objects[item.id] = value;
                 if (item.knownAtStart) initial.Add(item.id);
@@ -66,7 +70,9 @@ namespace Codetective.Gameplay
             return schema == null ? schemaId : catalog.Text(schema.LabelKey,
                 string.IsNullOrWhiteSpace(schema.Label) ? schema.NameFor(CommandLocale.Korean) : schema.Label);
         }
-        public string Label(string id) => Object(id)?.label ?? id;
+        public string Label(string id) => id != null && objects.TryGetValue(id, out Datum value) ? value.label : id;
+        public string Text(string key, string fallback) => ObjectReferenceText.PlainText(
+            caseText.Resolve(key, catalog.Text(key, fallback), catalog.DisplayLanguage));
         public Operation Template(CaseNode grant) => Template(grant.command);
         public Operation Template(CaseCommand command) => FindTemplate(Schema(command.targetId), command.templateKey);
         public IEnumerable<CaseNode> Children(CaseNode node) => outputs[node.id];
@@ -111,11 +117,17 @@ namespace Codetective.Gameplay
                 if (!bound.Any(existing => existing != null && existing.SequenceEqual(arguments))) yield return arguments;
         }
 
-        public IEnumerable<CaseCommand> UnlockedCommands(CaseNode source, KernelRuntime state = null)
+        public IEnumerable<CaseCommand> UnlockedCommands(CaseNode source, KernelRuntime state = null) =>
+            UnlockedCommands(new[] { source }, state);
+
+        public IEnumerable<CaseCommand> UnlockedCommands(IReadOnlyList<CaseNode> sources, KernelRuntime state = null)
         {
-            if (!document.UsesActionFlow || !IsReachable(source) ||
-                (source.kind != CaseNodeKind.Information && source.kind != CaseNodeKind.All)) yield break;
-            Datum[] available = KnownAt(source).Where(value => state == null || state.IsPlayerVisible(state.Entity(value.id))).ToArray();
+            if (!document.UsesActionFlow || sources.Count == 0 || sources.Any(source => source == null ||
+                !IsReachable(source) || (source.kind != CaseNodeKind.Information && source.kind != CaseNodeKind.All))) yield break;
+            string[] discoveries = sources.Where(source => source.kind == CaseNodeKind.Information)
+                .Select(source => source.informationId).Distinct(StringComparer.Ordinal).ToArray();
+            Datum[] available = sources.SelectMany(KnownAt).GroupBy(value => value.id, StringComparer.Ordinal).Select(group => group.First())
+                .Where(value => state == null || state.IsPlayerVisible(state.Entity(value.id))).ToArray();
             foreach (Datum target in available)
             {
                 foreach (Operation template in Templates(Schema(target.id)))
@@ -124,8 +136,7 @@ namespace Codetective.Gameplay
                         node.command?.targetId == target.id && node.command.templateKey == template.Key).Select(node => node.command).ToArray();
                     foreach (string[] arguments in Bindings(template, available))
                     {
-                        if (source.kind == CaseNodeKind.Information && source.informationId != target.id &&
-                            !arguments.Contains(source.informationId)) continue;
+                        if (discoveries.Any(id => id != target.id && !arguments.Contains(id))) continue;
                         if (existing.Any(command => (command.argumentIds ?? Array.Empty<string>()).SequenceEqual(arguments))) continue;
                         yield return new CaseCommand { targetId = target.id, code = template.Code, templateKey = template.Key,
                             argumentIds = arguments, dispatchToThread = template.DispatchToThread, minutes = (float)template.Minutes };

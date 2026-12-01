@@ -124,11 +124,12 @@ namespace Codetective.CaseEditor
             DrawCanvas(canvas);
             DrawBrowser(new Rect(0, browserDivider.yMax, workspaceWidth, assetsHeight));
             DrawInspector(new Rect(sidebarDivider.xMax, top, inspectorWidth, contentHeight));
+            HandleDelete(Event.current);
 
             Rect bottom = new Rect(0, position.height - footer, position.width, footer);
             EditorGUI.DrawRect(bottom, new Color(0.15f, 0.17f, 0.19f));
             GUI.Label(new Rect(10, bottom.y + 4, bottom.width - 20, 20),
-                string.IsNullOrEmpty(status) ? "드래그 다중 선택 · Delete 삭제 · 휠 확대 · 가운데 버튼 이동 · 포트에서 연결" : status,
+                string.IsNullOrEmpty(status) ? "포트 드래그 연결 / 노드 만들기 · Alt+클릭 연결 끊기 · Delete 선택 삭제 · 휠 확대 · 가운데 버튼 이동" : status,
                 statusType == MessageType.Error ? EditorStyles.wordWrappedLabel : EditorStyles.miniLabel);
         }
 
@@ -151,7 +152,6 @@ namespace Codetective.CaseEditor
             {
                 case EventType.MouseDown when hovered && input.button == 0:
                     GUIUtility.hotControl = control;
-                    canvasFocused = false;
                     input.Use();
                     break;
                 case EventType.MouseDrag when draggingDivider:
@@ -182,7 +182,6 @@ namespace Codetective.CaseEditor
                     if (GUILayout.Button("저장", EditorStyles.toolbarButton)) SaveChanges();
                     if (GUILayout.Button("화면 맞추기", EditorStyles.toolbarButton)) frameGraph = true;
                     if (GUILayout.Button("검증", EditorStyles.toolbarButton)) ValidateDocument();
-                    if (active != null && GUILayout.Button("케이스 설정", EditorStyles.toolbarButton)) Selection.activeObject = active;
                     if (GUILayout.Button("테스트 시작", EditorStyles.toolbarButton)) OpenTestWindow();
                 }
                 GUILayout.FlexibleSpace();
@@ -222,8 +221,7 @@ namespace Codetective.CaseEditor
             savedSource = asset.Source;
             ClearSelection();
             connecting = "";
-            selectedField = "";
-            objectSections.Clear();
+            expandedCollections.Clear();
             inspectorScroll = Vector2.zero;
             ResetBrowser();
             dictionaryDrafts.Clear();
@@ -235,6 +233,23 @@ namespace Codetective.CaseEditor
             branchPlan = null;
             status = "";
             Repaint();
+        }
+
+        private void HandleDelete(Event input)
+        {
+            if (input.type != EventType.KeyDown || input.keyCode != KeyCode.Delete || EditorGUIUtility.editingTextField) return;
+            if (selectedNodes.Count > 0) DeleteSelection();
+            else
+            {
+                CaseObject item = document.objects.Find(candidate => candidate?.id == selectedObject);
+                if (item == null) return;
+                Change("Delete case object", () =>
+                {
+                    document.objects.Remove(item);
+                    selectedObject = "";
+                });
+            }
+            input.Use();
         }
 
         private bool CanSwitchDocument()

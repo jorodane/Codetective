@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using Codetective.Operations;
 using UnityEditor;
@@ -12,7 +13,9 @@ namespace Codetective.CaseEditor
         private static readonly DataKind[] ValueKinds =
             { DataKind.Empty, DataKind.Text, DataKind.Number, DataKind.Boolean, DataKind.Entity, DataKind.Array, DataKind.Dictionary };
         private static readonly string[] ValueKindLabels = ValueKinds.Select(kind => CommandVocabulary.KindName(kind, CommandLocale.Korean)).ToArray();
+        private readonly HashSet<string> expandedCollections = new HashSet<string>(StringComparer.Ordinal);
         private readonly Dictionary<string, DictionaryEntryDraft> dictionaryDrafts = new Dictionary<string, DictionaryEntryDraft>();
+        private GUIStyle referenceButton;
 
         private sealed class DictionaryEntryDraft
         {
@@ -36,12 +39,12 @@ namespace Codetective.CaseEditor
             {
                 kind = value.CanReferenceEntity ? DataKind.Entity : value.kind;
                 int current = Mathf.Max(0, Array.IndexOf(ValueKinds, kind));
-                int next = EditorGUILayout.Popup("값 형식", current, ValueKindLabels);
+                int next = EditorGUILayout.Popup(fieldLabel, current, ValueKindLabels);
                 if (next != current)
                 {
                     DataKind selection = ValueKinds[next];
                     if (selection == DataKind.Entity)
-                        ShowObjectMenu(BranchPlan.Objects, null, assign);
+                        ShowReferenceMenu(type, null, assign);
                     else if (selection != DataKind.Empty || allowEmpty)
                         assign(NewValue(selection));
                     return;
@@ -53,74 +56,97 @@ namespace Codetective.CaseEditor
                 case DataKind.Empty: break;
                 case DataKind.Text:
                     string text = value.kind == DataKind.Text ? (string.IsNullOrEmpty(value.text) ? value.label : value.text) ?? "" : "";
-                    string edited = narrative || ObjectReferenceText.Parse(text).Spans.Count > 0
-                        ? DrawLinkedText(path, text, 52, next => assign(Datum.Text(next, value.textKey)))
-                        : EditorGUILayout.TextArea(text, WrappedTextArea, GUILayout.ExpandWidth(true));
+                    string edited;
                     string key = value.textKey ?? "";
-                    if (narrative) key = EditorGUILayout.TextField("번역 키", key);
-                    bool setEmpty = value.kind == DataKind.Empty && GUILayout.Button("빈 글로 설정", EditorStyles.miniButton);
-                    if (edited != text || key != (value.textKey ?? "") || setEmpty) assign(Datum.Text(edited, key));
+                    if (narrative || text.Contains("\n") || ObjectReferenceText.Parse(text).Spans.Count > 0)
+                    {
+                        EditorGUILayout.LabelField(fieldLabel);
+                        edited = DrawLinkedText(path, text, 44, next => assign(Datum.Text(next, value.textKey)));
+                        key = EditorGUILayout.TextField("번역 키", key);
+                    }
+                    else edited = EditorGUILayout.TextField(fieldLabel, text);
+                    if (edited != text || key != (value.textKey ?? "")) assign(Datum.Text(edited, key));
                     break;
                 case DataKind.Number:
-                    using (new EditorGUILayout.HorizontalScope())
+                    CultureInfo culture = CultureInfo.CurrentCulture;
+                    string currentNumber = value.kind == DataKind.Number ? value.number.ToString("R", culture) : "";
+                    string numberText = EditorGUILayout.DelayedTextField(fieldLabel, currentNumber);
+                    if (numberText != currentNumber)
                     {
-                        double number = EditorGUILayout.DelayedDoubleField(new GUIContent(fieldLabel), value.number);
-                        bool setNumber = value.kind == DataKind.Empty && GUILayout.Button("설정", GUILayout.Width(42));
-                        if (number != value.number || setNumber) assign(Datum.Number(number));
+                        if (allowEmpty && string.IsNullOrWhiteSpace(numberText)) assign(Datum.Empty);
+                        else if (double.TryParse(numberText, NumberStyles.Float, culture, out double number) &&
+                            !double.IsNaN(number) && !double.IsInfinity(number)) assign(Datum.Number(number));
+                        else SetStatus(fieldLabel + "에 숫자를 입력하세요.", MessageType.Warning);
                     }
                     break;
                 case DataKind.Boolean:
-                    using (new EditorGUILayout.HorizontalScope())
-                    {
-                        bool state = EditorGUILayout.Toggle("값", value.number != 0);
-                        bool setBoolean = value.kind == DataKind.Empty && GUILayout.Button("설정", GUILayout.Width(42));
-                        if (state != (value.number != 0) || setBoolean) assign(Datum.Boolean(state));
-                    }
+                    bool state = EditorGUILayout.Toggle(fieldLabel, value.number != 0);
+                    if (state != (value.number != 0)) assign(Datum.Boolean(state));
                     break;
                 case DataKind.Array:
                 case DataKind.Dictionary:
-                    DrawTypedCollection(path, type, kind, value, assign);
+                    DrawTypedCollection(path, type, kind, value, assign, fieldLabel);
                     break;
                 case DataKind.Task:
                 case DataKind.Protocol:
-                    EditorGUILayout.LabelField("실행 중에 기록되는 값", EditorStyles.miniLabel);
+                    EditorGUILayout.LabelField(fieldLabel, "실행 중에 기록되는 값");
                     break;
                 default:
-                    DrawObjectPicker(value.id, "자료 선택", type, selected => assign(selected ?? Datum.Empty), allowEmpty);
+                    DrawObjectPicker(value.id, "자료 선택", type, selected => assign(selected ?? Datum.Empty), allowEmpty, fieldLabel);
                     break;
             }
         }
 
-        private void DrawObjectPicker(string id, string emptyLabel, Parameter type, Action<Datum> assign, bool allowEmpty = true)
+        private void DrawObjectPicker(string id, string emptyLabel, Parameter type, Action<Datum> assign,
+            bool allowEmpty = true, string fieldLabel = "")
         {
             Datum item = BranchPlan.Object(id);
+            referenceButton ??= new GUIStyle(EditorStyles.miniButton) { clipping = TextClipping.Clip };
             using (new EditorGUILayout.HorizontalScope())
             {
+                if (!string.IsNullOrEmpty(fieldLabel)) EditorGUILayout.PrefixLabel(fieldLabel);
                 string label = item != null ? ObjectLabel(item) : string.IsNullOrEmpty(id) ? emptyLabel : "연결할 자료 없음";
-                if (GUILayout.Button(label, WrappedButton, GUILayout.MinWidth(0)))
-                    ShowObjectMenu(BranchPlan.Objects.Where(value => AcceptsValue(type, value)), id, assign);
+                if (GUILayout.Button(new GUIContent(label, item == null && !string.IsNullOrEmpty(id) ? id : label),
+                    referenceButton, GUILayout.MinWidth(0)))
+                    ShowReferenceMenu(type, id, assign);
                 if (allowEmpty && !string.IsNullOrEmpty(id) && GUILayout.Button(new GUIContent("×", "자료 연결 해제"), GUILayout.Width(25)))
                     assign(null);
             }
         }
 
-        private void DrawTypedCollection(string path, Parameter type, DataKind kind, Datum value, Action<Datum> assign)
+        private void ShowReferenceMenu(Parameter type, string id, Action<Datum> assign) =>
+            ShowObjectMenu(BranchPlan.Objects.Where(value => AcceptsValue(type, value)), id, assign, type);
+
+        private void DrawTypedCollection(string path, Parameter type, DataKind kind, Datum value, Action<Datum> assign, string label)
         {
-            Datum[] items;
-            try { items = value.kind == kind ? value.Elements : Array.Empty<Datum>(); }
+            Datum[] items = Array.Empty<Datum>();
+            string problem = "";
+            try { if (value.kind == kind) items = value.Elements; }
             catch (CommandException error)
             {
-                EditorGUILayout.HelpBox(error.Message, MessageType.Warning);
-                if (GUILayout.Button("비우기", EditorStyles.miniButton)) assign(NewValue(kind));
-                return;
+                problem = error.Message;
             }
 
             bool isDictionary = kind == DataKind.Dictionary;
+            int stride = isDictionary ? 2 : 1;
+            bool expanded = EditorGUILayout.Foldout(expandedCollections.Contains(path),
+                label + " (" + (string.IsNullOrEmpty(problem) ? items.Length / stride + "개" : "확인 필요") + ")", true);
+            if (!expanded)
+            {
+                expandedCollections.Remove(path);
+                return;
+            }
+            expandedCollections.Add(path);
+            if (!string.IsNullOrEmpty(problem))
+            {
+                EditorGUILayout.HelpBox(problem, MessageType.Warning);
+                if (GUILayout.Button("비우기", EditorStyles.miniButton)) assign(NewValue(kind));
+                return;
+            }
             string[] pair = DataTypes.DictionaryTypes(type.SchemaId);
             Parameter entryType = DataTypes.IsArray(type.SchemaId) ? DataTypes.Parameter("", type.SchemaId.Substring(0, type.SchemaId.Length - 2)) :
                 pair != null ? DataTypes.Parameter("", pair[1]) : new Parameter("", DataKind.Any);
             Parameter keyType = pair != null ? DataTypes.Parameter("", pair[0]) : new Parameter("", DataKind.Any);
-            int stride = isDictionary ? 2 : 1;
 
             for (int i = 0; i < items.Length; i += stride)
             {
@@ -140,9 +166,8 @@ namespace Codetective.CaseEditor
                     }
                     if (isDictionary)
                     {
-                        EditorGUILayout.LabelField("키", EditorStyles.miniLabel);
-                        DrawTypedValue(path + "/" + i + "/key", keyType, items[i], next => Replace(index, next), allowEmpty: false);
-                        EditorGUILayout.LabelField("값", EditorStyles.miniLabel);
+                        DrawTypedValue(path + "/" + i + "/key", keyType, items[i], next => Replace(index, next),
+                            allowEmpty: false, fieldLabel: "키");
                     }
                     DrawTypedValue(path + "/" + i, entryType, items[i + stride - 1], next => Replace(index + stride - 1, next), allowEmpty: false);
                 }
@@ -158,7 +183,7 @@ namespace Codetective.CaseEditor
             DataKind elementKind = ValueKind(entryType);
             Datum initial = NewValue(elementKind);
             if (initial.kind == DataKind.Empty && elementKind != DataKind.Empty)
-                ShowObjectMenu(BranchPlan.Objects.Where(item => AcceptsValue(entryType, item)), null, next => Save(items.Append(next)));
+                ShowReferenceMenu(entryType, null, next => Save(items.Append(next)));
             else Save(items.Append(initial));
 
             void Save(IEnumerable<Datum> next) => Guard(() => assign(CollectionValue.Create(kind, next)));
@@ -180,9 +205,7 @@ namespace Codetective.CaseEditor
             }
             using (new GUILayout.VerticalScope(GUI.skin.box))
             {
-                EditorGUILayout.LabelField("키", EditorStyles.miniLabel);
-                DrawTypedValue(path + "/new-key", keyType, draft.Key, next => draft.Key = next, allowEmpty: false);
-                EditorGUILayout.LabelField("값", EditorStyles.miniLabel);
+                DrawTypedValue(path + "/new-key", keyType, draft.Key, next => draft.Key = next, allowEmpty: false, fieldLabel: "키");
                 DrawTypedValue(path + "/new-value", valueType, draft.Value, next => draft.Value = next, allowEmpty: false);
                 using (new EditorGUILayout.HorizontalScope())
                 {
