@@ -148,7 +148,7 @@ namespace Codetective.Operations
             try
             {
                 string content = invocation.CompletedContent?.Invoke() ?? ActionContent(operation, invocation);
-                RememberCommand(CommandIdentity(invocation.Target, operation.Key, invocation.Arguments), content, invocation.AgentId);
+                RememberCommand(CommandIdentity(invocation.Target, operation.HistoryKey, invocation.Arguments), content, invocation.AgentId);
             }
             catch (CommandException) { /* An unavailable comparison does not undo a completed action. */ }
         }
@@ -250,7 +250,7 @@ namespace Codetective.Operations
                     (operation, call) = operation.RepeatRedirect(call);
                     if (operation == null) return null;
                 }
-                var invocation = CommandIdentity(call.Target, operation.Key, call.Arguments);
+                var invocation = CommandIdentity(call.Target, operation.HistoryKey, call.Arguments);
                 return commandExecutions.Contains(invocation) ? commandExecutions.Select(invocation, ActionContent(operation, call)) : null;
             }
             catch (CommandException) { return null; }

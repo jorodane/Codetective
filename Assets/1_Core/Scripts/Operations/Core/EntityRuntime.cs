@@ -193,6 +193,9 @@ namespace Codetective.Operations
             var registry = new SchemaRegistry();
             foreach (EntitySchema schema in Schemas.All) registry.Register(schema);
             var copy = new KernelRuntime(registry) { DryRun = true, Language = Language, StoryStartFact = StoryStartFact };
+            foreach (var caseEntry in caseOutcomes)
+                foreach (CaseOutcome outcome in caseEntry.Value)
+                    copy.RegisterCaseOutcome(caseEntry.Key, outcome.id, outcome.priority, outcome.condition, outcome.effects);
             Texts.CopyTo(copy.Texts); copy.DisplayLanguage = DisplayLanguage;
             foreach (TerminalConversationDefinition definition in terminalConversations.Values) copy.RegisterTerminalConversation(definition);
             foreach (StoryMail message in mail.Values) copy.mail.Add(message.id, message.Copy());
@@ -203,6 +206,8 @@ namespace Codetective.Operations
                 var clone = new Entity(original.Id, original.Label, original.Schema)
                 { Aliases = original.Aliases.ToArray(), Names = original.Names.ToArray(), Access = original.Access, LabelKey = original.LabelKey };
                 clone.Operations.AddRange(original.Operations);
+                foreach (OperationDefinition action in original.CaptureLocalFunctions().Where(f => !string.IsNullOrEmpty(f.CaseNodeId)))
+                    clone.AddFunction(action);
                 copy.entities.Add(clone.Id, clone);
             }
             foreach (var root in roots) copy.roots.Add(root.Key, copy.entities[root.Value.Id]);
@@ -252,7 +257,10 @@ namespace Codetective.Operations
             {
                 Entity original = Entity(saved.id);
                 VariableDefinition[] fields = (saved.localVariables ?? original?.CaptureLocalVariables() ?? Array.Empty<VariableDefinition>()).Select(f => f.Copy()).ToArray();
-                OperationDefinition[] functions = (saved.localFunctions ?? original?.CaptureLocalFunctions() ?? Array.Empty<OperationDefinition>()).Select(f => f.Copy()).ToArray();
+                OperationDefinition[] authored = original?.CaptureLocalFunctions() ?? Array.Empty<OperationDefinition>();
+                // Case files own their command definitions, while saved instance commands retain their state.
+                OperationDefinition[] functions = (saved.localFunctions ?? authored).Where(f => string.IsNullOrEmpty(f.CaseNodeId))
+                    .Concat(authored.Where(f => !string.IsNullOrEmpty(f.CaseNodeId))).Select(f => f.Copy()).ToArray();
                 if (legacyKnowledge)
                 {
                     foreach (VariableDefinition field in fields)

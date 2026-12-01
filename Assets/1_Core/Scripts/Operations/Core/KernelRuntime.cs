@@ -142,6 +142,7 @@ namespace Codetective.Operations
                     AddConversationLog(new TerminalConversationLog { text = (result.Success ? "" : "오류 ") + result.Message, complete = true, commandResult = true });
                     ObserveTerminalCommand(terminalCommandTrace, result);
                 }
+                if (result.Success) CheckCaseOutcomes();
                 return result;
             }
             finally { terminalCommandTrace = previous; }

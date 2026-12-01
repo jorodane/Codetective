@@ -61,6 +61,7 @@ namespace Codetective.Operations
                 ") { return target." + operation.Code + "(" + string.Join(", ", arguments.Select((a, i) => "input" + i)) + "); }";
             Protocol protocol = new CommandParser(source).ReadProtocol(source, legacyDeclarations: true);
             agent.Frames.Clear(); agent.Observations.Clear(); agent.Discoveries.Clear();
+            agent.ReportEffects.Clear();
             agent.CommandExecutions.Clear();
             agent.CipherTable.Clear(); foreach (var pair in data) agent.CipherTable[pair.Key] = pair.Value.value.Copy();
             agent.KnowledgeFlags.Clear(); agent.GrantedAuthorities.Clear();

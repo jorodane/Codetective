@@ -18,6 +18,7 @@ namespace Codetective.Gameplay
         public EntitySchemaAsset[] schemas = Array.Empty<EntitySchemaAsset>();
         public EntityInstanceAsset[] instances = Array.Empty<EntityInstanceAsset>();
         public WorldDefinition worldData;
+        public CodeCaseAsset[] cases = Array.Empty<CodeCaseAsset>();
         public EntityDefinition[] additionalObjects = Array.Empty<EntityDefinition>();
         public StoryMailAsset[] mail = Array.Empty<StoryMailAsset>();
         public NewspaperArticleAsset[] newspaper = Array.Empty<NewspaperArticleAsset>();
@@ -49,6 +50,8 @@ namespace Codetective.Gameplay
             runtime.ApplyStoryEffects(initialStoryState);
             runtime.RefreshInitialKnowledge();
             worldData?.ApplyInformation(runtime);
+            if (cases?.Length > 0)
+                CodeCaseCompiler.Install(runtime, cases.Where(asset => asset != null).Select(asset => asset.Read()), evaluateOutcomes: false);
             foreach (NewspaperArticleAsset item in newspaper) if (item != null && !item.supplemental) runtime.RegisterNews(item.article);
             runtime.DeliverNewspaper();
             foreach (ConsultationPoolAsset pool in consultationPools ?? Array.Empty<ConsultationPoolAsset>())
@@ -60,6 +63,7 @@ namespace Codetective.Gameplay
             foreach (string id in initialDiscoveries ?? Array.Empty<string>()) runtime.Discover(id, "초기 작전 자료");
             foreach (ObservationDefinition report in initialObservations ?? Array.Empty<ObservationDefinition>()) runtime.Observe(report);
             foreach (WorldScheduleEntry entry in worldEvents ?? Array.Empty<WorldScheduleEntry>()) runtime.RegisterWorldEvent(entry);
+            runtime.CheckCaseOutcomes();
             runtime.CaptureScenarioEntityDefaults();
             return runtime;
         }

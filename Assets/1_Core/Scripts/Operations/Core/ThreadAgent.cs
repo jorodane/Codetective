@@ -23,6 +23,7 @@ namespace Codetective.Operations
         internal double Delay = -1;
         internal string SceneAction;
         internal readonly List<ObservationRecord> Observations = new List<ObservationRecord>();
+        internal readonly List<StoryEffects> ReportEffects = new List<StoryEffects>();
         internal readonly List<string> Discoveries = new List<string>();
         internal readonly Dictionary<string, Datum> CipherTable = new Dictionary<string, Datum>(StringComparer.Ordinal);
         internal readonly HashSet<string> KnowledgeFlags = new HashSet<string>(StringComparer.Ordinal);
@@ -54,6 +55,7 @@ namespace Codetective.Operations
             Dictionary<string, Datum> locals = Bind(protocol, arguments, agent.CipherTable);
             agent.Frames.Clear();
             agent.Observations.Clear(); agent.Discoveries.Clear();
+            agent.ReportEffects.Clear();
             agent.KnowledgeFlags.Clear(); agent.GrantedAuthorities.Clear();
             agent.CommandExecutions.Clear();
             // Each running operation keeps its authored source, independently of later edits.
@@ -101,6 +103,7 @@ namespace Codetective.Operations
             agent.Frames.Clear();
             agent.State = AgentState.Ready;
             agent.Observations.Clear(); agent.Discoveries.Clear(); agent.CipherTable.Clear();
+            agent.ReportEffects.Clear();
             agent.KnowledgeFlags.Clear(); agent.GrantedAuthorities.Clear();
             agent.CommandExecutions.Clear();
             agent.Message = "복귀 완료";
@@ -189,6 +192,9 @@ namespace Codetective.Operations
             {
                 CollectEvidence(value, agent.Id, true, true, false);
             }
+            foreach (StoryEffects effects in agent.ReportEffects) ApplyStoryEffects(effects);
+            agent.ReportEffects.Clear();
+            CheckCaseOutcomes();
             Report(agent.Id + ": " + agent.Message);
         }
 

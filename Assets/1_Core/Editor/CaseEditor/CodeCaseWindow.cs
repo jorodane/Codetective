@@ -1,0 +1,228 @@
+using System;
+using System.IO;
+using System.Linq;
+using Codetective.Gameplay;
+using Codetective.Operations;
+using UnityEditor;
+using UnityEngine;
+
+namespace Codetective.CaseEditor
+{
+    public sealed partial class CodeCaseWindow : EditorWindow
+    {
+        [SerializeField] private CodeCaseDocument document;
+        [SerializeField] private string assetGuid, savedSource;
+        [SerializeField] private WorldDefinition sharedWorld;
+        [SerializeField] private string selectedNode = "", selectedObject = "";
+        [SerializeField] private int tab;
+
+        private string status;
+        private MessageType statusType;
+        private KernelRuntime preview;
+        private CodeCaseCompiler previewGraph;
+        private KernelSnapshot checkpoint;
+        private Vector2 inspectorScroll;
+
+        [MenuItem("Tools/Codetective/Case Editor")]
+        public static void ShowEditor() => GetWindow<CodeCaseWindow>("Case Editor");
+
+        public static void Open(CodeCaseAsset asset)
+        {
+            CodeCaseWindow window = GetWindow<CodeCaseWindow>("Case Editor");
+            window.OpenAsset(asset);
+            window.Focus();
+        }
+
+        private void OnEnable()
+        {
+            minSize = new Vector2(900, 530);
+            saveChangesMessage = "편집한 .codecase 파일을 저장할까요?";
+            Undo.undoRedoPerformed += OnUndoRedo;
+        }
+
+        private void OnDisable() => Undo.undoRedoPerformed -= OnUndoRedo;
+
+        private void OnGUI()
+        {
+            DrawToolbar();
+            if (document == null)
+            {
+                GUILayout.Space(18);
+                EditorGUILayout.HelpBox(".codecase 파일을 만들거나 프로젝트에서 열어 편집할 수 있어요.", MessageType.Info);
+                if (!string.IsNullOrEmpty(status)) EditorGUILayout.HelpBox(status, statusType);
+                return;
+            }
+
+            const float top = 23, footer = 29;
+            float inspectorWidth = Mathf.Clamp(position.width * 0.33f, 322, 420);
+            float contentHeight = Mathf.Max(20, position.height - top - footer);
+            Rect graph = new Rect(0, top, position.width - inspectorWidth, contentHeight);
+            DrawCanvas(graph);
+            DrawInspector(new Rect(graph.xMax + 1, top, inspectorWidth - 1, contentHeight));
+
+            Rect bottom = new Rect(0, position.height - footer, position.width, footer);
+            EditorGUI.DrawRect(bottom, new Color(0.15f, 0.17f, 0.19f));
+            GUI.Label(new Rect(10, bottom.y + 4, bottom.width - 20, 20),
+                string.IsNullOrEmpty(status) ? "휠 확대 · 가운데 버튼 이동 · 우클릭으로 노드 추가 · 포트에서 연결" : status,
+                statusType == MessageType.Error ? EditorStyles.wordWrappedLabel : EditorStyles.miniLabel);
+        }
+
+        private void DrawToolbar()
+        {
+            using (new EditorGUILayout.HorizontalScope(EditorStyles.toolbar))
+            {
+                if (GUILayout.Button("새 케이스", EditorStyles.toolbarButton)) NewDocument();
+                CodeCaseAsset active = string.IsNullOrEmpty(assetGuid) ? null : AssetDatabase.LoadAssetAtPath<CodeCaseAsset>(AssetDatabase.GUIDToAssetPath(assetGuid));
+                CodeCaseAsset opened = (CodeCaseAsset)EditorGUILayout.ObjectField(active, typeof(CodeCaseAsset), false, GUILayout.Width(180));
+                if (opened != null && opened != active) OpenAsset(opened);
+                using (new EditorGUI.DisabledScope(document == null))
+                {
+                    if (GUILayout.Button("저장", EditorStyles.toolbarButton)) SaveChanges();
+                    if (GUILayout.Button("화면 맞추기", EditorStyles.toolbarButton)) frameGraph = true;
+                    if (GUILayout.Button("검증", EditorStyles.toolbarButton)) ValidateDocument();
+                    if (GUILayout.Button("테스트 시작", EditorStyles.toolbarButton)) StartPreview();
+                }
+                GUILayout.FlexibleSpace();
+                if (document != null) GUILayout.Label(document.title + (hasUnsavedChanges ? " *" : ""), EditorStyles.miniBoldLabel);
+            }
+        }
+
+        private void NewDocument()
+        {
+            if (!CanSwitchDocument()) return;
+            string path = EditorUtility.SaveFilePanelInProject("새 케이스 파일", "NewCase", "codecase", "케이스를 저장할 프로젝트 폴더를 고르세요.");
+            if (string.IsNullOrEmpty(path)) return;
+            Guard(() =>
+            {
+                if (File.Exists(path)) throw new CommandException("새 케이스에는 사용 중이지 않은 파일 이름을 지정하세요.");
+                var draft = new CodeCaseDocument { id = NewId("case"), title = Path.GetFileNameWithoutExtension(path) };
+                WriteFile(path, JsonUtility.ToJson(draft, true));
+                LoadAsset(AssetDatabase.LoadAssetAtPath<CodeCaseAsset>(path));
+            });
+        }
+
+        private void OpenAsset(CodeCaseAsset asset)
+        {
+            string guid = AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(asset));
+            if (assetGuid == guid && document != null && savedSource == asset.Source) return;
+            if (CanSwitchDocument()) Guard(() => LoadAsset(asset));
+        }
+
+        private void LoadAsset(CodeCaseAsset asset)
+        {
+            if (asset == null) throw new CommandException("프로젝트에서 .codecase 파일을 가져올 수 없습니다.");
+            CodeCaseDocument next = asset.Read();
+            Undo.ClearUndo(this);
+            document = next;
+            assetGuid = AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(asset));
+            savedSource = asset.Source;
+            selectedNode = selectedObject = connecting = "";
+            tab = 0;
+            hasUnsavedChanges = false;
+            frameGraph = true;
+            StopPreview();
+            status = "";
+            Repaint();
+        }
+
+        private bool CanSwitchDocument()
+        {
+            if (!hasUnsavedChanges) return true;
+            int choice = EditorUtility.DisplayDialogComplex("케이스 변경", saveChangesMessage, "저장", "취소", "변경 취소");
+            if (choice == 0) { SaveChanges(); return !hasUnsavedChanges; }
+            return choice == 2;
+        }
+
+        public override void SaveChanges()
+        {
+            if (document == null) return;
+            Guard(() =>
+            {
+                string path = AssetDatabase.GUIDToAssetPath(assetGuid);
+                if (string.IsNullOrEmpty(path) || !File.Exists(path)) throw new CommandException("원래 케이스 파일을 찾을 수 없습니다.");
+                if (File.ReadAllText(path) != savedSource) throw new CommandException("케이스 파일이 다른 곳에서 수정됐습니다. 다시 열어 변경을 확인하세요.");
+                string json = JsonUtility.ToJson(document, true);
+                WriteFile(path, json);
+                savedSource = json;
+                base.SaveChanges();
+                SetStatus("케이스 저장 완료");
+            });
+        }
+
+        public override void DiscardChanges()
+        {
+            string path = AssetDatabase.GUIDToAssetPath(assetGuid);
+            if (!string.IsNullOrEmpty(path)) Guard(() => LoadAsset(AssetDatabase.LoadAssetAtPath<CodeCaseAsset>(path)));
+            base.DiscardChanges();
+        }
+
+        private static void WriteFile(string path, string json)
+        {
+            string temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+            try
+            {
+                File.WriteAllText(temporary, json);
+                if (File.Exists(path)) File.Replace(temporary, path, null);
+                else File.Move(temporary, path);
+            }
+            finally { if (File.Exists(temporary)) File.Delete(temporary); }
+            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
+        }
+
+        private static string NewId(string prefix) => prefix + "_" + Guid.NewGuid().ToString("N");
+        private CaseNode Node(string id) => document.nodes.FirstOrDefault(node => node != null && node.id == id);
+        private void Change(string undo, Action change)
+        {
+            Undo.RecordObject(this, undo);
+            change();
+            Edited();
+        }
+
+        private void Edited(bool affectsRules = true)
+        {
+            hasUnsavedChanges = true;
+            if (affectsRules) StopPreview();
+            status = "";
+            Repaint();
+        }
+
+        private void OnUndoRedo()
+        {
+            if (document == null) return;
+            Edited();
+        }
+
+        private void ValidateDocument()
+        {
+            Guard(() =>
+            {
+                var plan = new CodeCaseCompiler(document);
+                CreatePreviewRuntime();
+                var warnings = plan.Warnings();
+                SetStatus(warnings.Count == 0 ? "자료와 연결 검증 완료" : string.Join(" · ", warnings), warnings.Count == 0 ? MessageType.Info : MessageType.Warning);
+            });
+        }
+
+        private KernelRuntime CreatePreviewRuntime()
+        {
+            KernelRuntime runtime = sharedWorld != null ? sharedWorld.CreateRuntime() : ClinicScenario.Create();
+            runtime.Language = CommandLocale.Korean;
+            CodeCaseCompiler.Install(runtime, new[] { document });
+            runtime.CaptureScenarioEntityDefaults();
+            return runtime;
+        }
+
+        private void SetStatus(string message, MessageType type = MessageType.Info)
+        {
+            status = message;
+            statusType = type;
+            Repaint();
+        }
+
+        private void Guard(Action action)
+        {
+            try { action(); }
+            catch (Exception error) { SetStatus(error.Message, MessageType.Error); }
+        }
+    }
+}

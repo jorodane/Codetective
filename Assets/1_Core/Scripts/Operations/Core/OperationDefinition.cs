@@ -16,8 +16,10 @@ namespace Codetective.Operations
         public string Field;
         public int ArgumentIndex = -1;
         public int TargetArgumentIndex = -1;
+        public string TargetEntityId = "";
         public Datum Value = Datum.Empty;
-        public OperationFieldWrite Copy() => new OperationFieldWrite { Field = Field, ArgumentIndex = ArgumentIndex, TargetArgumentIndex = TargetArgumentIndex, Value = Value.Copy() };
+        public OperationFieldWrite Copy() => new OperationFieldWrite { Field = Field, ArgumentIndex = ArgumentIndex, TargetArgumentIndex = TargetArgumentIndex,
+            TargetEntityId = TargetEntityId, Value = Value.Copy() };
     }
     [Serializable] public sealed class MemberToggle
     {
@@ -39,7 +41,7 @@ namespace Codetective.Operations
             if (subject == null || subject.GetVariableDefinition(field) == null) return false;
             return SameValue(subject.GetValue(field), expected);
         }
-        private static bool SameValue(Datum actual, Datum expected)
+        internal static bool SameValue(Datum actual, Datum expected)
         {
             if (actual.CanReferenceEntity && expected.CanReferenceEntity) return actual.id == expected.id;
             if (actual.kind != expected.kind) return false;
@@ -60,9 +62,14 @@ namespace Codetective.Operations
         public string[] discoveries = Array.Empty<string>();
         public OperationFieldWrite[] writes = Array.Empty<OperationFieldWrite>();
         public StoryEffects effects = new StoryEffects();
+        public StoryEffects onReport = new StoryEffects();
+        public MemberToggle[] memberChanges = Array.Empty<MemberToggle>();
+        public string variantId = "";
         public Datum result = Datum.Empty;
         public ActionResponseDefinition Copy() => new ActionResponseDefinition { argumentIds = argumentIds.ToArray(), condition = condition.Copy(), world = world.Select(w => w.Copy()).ToArray(),
-            reports = reports.Select(r => r.Copy()).ToArray(), discoveries = discoveries.ToArray(), writes = writes.Select(w => w.Copy()).ToArray(), effects = effects.Copy(), result = result.Copy() };
+            reports = reports.Select(r => r.Copy()).ToArray(), discoveries = discoveries.ToArray(), writes = writes.Select(w => w.Copy()).ToArray(),
+            effects = effects.Copy(), onReport = onReport?.Copy() ?? new StoryEffects(), memberChanges = (memberChanges ?? Array.Empty<MemberToggle>()).Select(m => m.Copy()).ToArray(),
+            variantId = variantId, result = result.Copy() };
         public bool Matches(Invocation call) => condition.Matches(call.Runtime) && world.All(w => w.Matches(call)) && argumentIds.Length <= call.Arguments.Length &&
             argumentIds.Select((id, i) => string.IsNullOrEmpty(id) || call.Arguments[i].id == id).All(v => v);
     }
@@ -71,6 +78,7 @@ namespace Codetective.Operations
     [Serializable] public sealed class OperationDefinition
     {
         public int FormatVersion = 2;
+        public string CaseNodeId = "";
         public string Code;
         public string Label;
         public string[] Aliases = Array.Empty<string>();
@@ -90,20 +98,22 @@ namespace Codetective.Operations
         public string[] GrantAuthorities = Array.Empty<string>();
         public MemberToggle[] MemberChanges = Array.Empty<MemberToggle>();
         public StoryEffects StoryEffects = new StoryEffects();
+        public StoryEffects ReportEffects = new StoryEffects();
         public bool DispatchToThread;
         public ObservationDefinition[] Reports = Array.Empty<ObservationDefinition>();
         public string[] Discoveries = Array.Empty<string>();
         public string[] Incidents = Array.Empty<string>();
         public ActionResponseDefinition[] Responses = Array.Empty<ActionResponseDefinition>();
         private int responseIndex = -1;
+        private string responseId = "";
 
-        public OperationDefinition Copy() => new OperationDefinition { Code = Code, Label = Label, Aliases = Aliases.ToArray(),
+        public OperationDefinition Copy() => new OperationDefinition { Code = Code, Label = Label, CaseNodeId = CaseNodeId, Aliases = Aliases.ToArray(),
             Names = Names.Select(n => new LocalizedCommandName(n.language, n.name, n.description)).ToArray(),
             Parameters = Parameters.Select(p => p.Copy()).ToArray(), ReturnKind = ReturnKind, ReturnSchemaId = ReturnSchemaId,
             Property = Property, Overrides = Overrides, Minutes = Minutes, Access = Access.Copy(), Result = Result.Copy(),
             ReturnField = ReturnField, ReturnEntityId = ReturnEntityId, FieldWrites = FieldWrites.Select(CopyWrite).ToArray(),
             UnlockFacts = UnlockFacts.ToArray(), GrantAuthorities = GrantAuthorities.ToArray(), MemberChanges = MemberChanges.Select(m => m.Copy()).ToArray(), StoryEffects = StoryEffects?.Copy() ?? new StoryEffects(),
-            DispatchToThread = DispatchToThread, Reports = (Reports ?? Array.Empty<ObservationDefinition>()).Select(r => r.Copy()).ToArray(),
+            DispatchToThread = DispatchToThread, ReportEffects = ReportEffects?.Copy() ?? new StoryEffects(), Reports = (Reports ?? Array.Empty<ObservationDefinition>()).Select(r => r.Copy()).ToArray(),
             Discoveries = (Discoveries ?? Array.Empty<string>()).ToArray(), Incidents = (Incidents ?? Array.Empty<string>()).ToArray(),
             Responses = (Responses ?? Array.Empty<ActionResponseDefinition>()).Select(r => r.Copy()).ToArray() };
         private OperationFieldWrite CopyWrite(OperationFieldWrite write)
@@ -113,6 +123,8 @@ namespace Codetective.Operations
         {
             if (FormatVersion < 2) return Copy().Compile();
             StoryEffects?.Validate();
+            ReportEffects?.Validate();
+            Access.Story?.ValidateChecks();
             if (Access.Condition != null || Access.TargetCondition != null)
                 throw new CommandException("저장 가능한 함수 선언에는 사실/권한 조건을 사용하세요.");
             if (!CommandParser.IsIdentifier(Code) || CommandParser.IsAllocationKeyword(Code) || double.IsNaN(Minutes) || double.IsInfinity(Minutes) || Minutes < 0)
@@ -124,8 +136,11 @@ namespace Codetective.Operations
             foreach (ActionResponseDefinition response in Responses ?? Array.Empty<ActionResponseDefinition>())
             {
                 response.effects.Validate();
+                response.onReport?.Validate();
+                response.condition.ValidateChecks();
                 if (response.argumentIds.Length > Parameters.Length || response.world.Any(w => !CommandParser.IsIdentifier(w.field) || w.argumentIndex < -1 || w.argumentIndex >= Parameters.Length) ||
-                    response.writes.Any(w => !CommandParser.IsIdentifier(w.Field) || w.ArgumentIndex < -1 || w.ArgumentIndex >= Parameters.Length || w.TargetArgumentIndex < -1 || w.TargetArgumentIndex >= Parameters.Length))
+                    response.writes.Any(w => !CommandParser.IsIdentifier(w.Field) || w.ArgumentIndex < -1 || w.ArgumentIndex >= Parameters.Length || w.TargetArgumentIndex < -1 || w.TargetArgumentIndex >= Parameters.Length) ||
+                    (response.memberChanges ?? Array.Empty<MemberToggle>()).Any(m => !CommandParser.IsIdentifier(m.Name)))
                     throw new CommandException("대상별 응답의 입력/조건/변경 설정이 유효하지 않습니다: " + Code);
             }
             OperationDefinition definition = Copy();
@@ -134,11 +149,11 @@ namespace Codetective.Operations
             return new Operation { Code = Code, Label = Label, Aliases = Aliases.ToArray(), Names = definition.Names,
                 Parameters = Parameters.Select(p => new Parameter(p.Name, p.Kind, p.SchemaId)).ToArray(), ReturnKind = ReturnKind, ReturnSchemaId = ReturnSchemaId,
                 Property = Property, Overrides = Overrides, Minutes = Minutes, Access = access, Invoke = definition.Invoke, DispatchToThread = DispatchToThread,
-                RepeatContent = call => definition.SelectResponse(call).DescribeContent(call) };
+                StableHistoryId = CaseNodeId, RepeatContent = call => definition.SelectResponse(call).DescribeContent(call) };
         }
 
         private bool HasTargets(Entity entity) => (string.IsNullOrEmpty(ReturnField) || entity.GetVariableDefinition(ReturnField) != null) &&
-            FieldWrites.All(w => w.TargetArgumentIndex >= 0 || entity.GetVariableDefinition(w.Field) != null) && MemberChanges.All(m => m.Function ?
+            FieldWrites.All(w => !string.IsNullOrEmpty(w.TargetEntityId) || w.TargetArgumentIndex >= 0 || entity.GetVariableDefinition(w.Field) != null) && MemberChanges.All(m => m.Function ?
                 entity.AllOperations.Any(o => o.Matches(m.Name)) : entity.GetVariableDefinition(m.Name) != null);
 
         private OperationDefinition SelectResponse(Invocation invocation)
@@ -149,15 +164,20 @@ namespace Codetective.Operations
             ActionResponseDefinition response = Responses[index];
             var selected = Copy(); selected.Responses = Array.Empty<ActionResponseDefinition>();
             selected.responseIndex = index;
+            selected.responseId = response.variantId;
             selected.Reports = Reports.Concat(response.reports).ToArray(); selected.Discoveries = Discoveries.Concat(response.discoveries).ToArray();
             selected.FieldWrites = FieldWrites.Concat(response.writes).ToArray(); selected.Result = response.result.Copy();
-            selected.StoryEffects = new StoryEffects { triggers = StoryEffects.triggers.Concat(response.effects.triggers).ToArray(), quests = StoryEffects.quests.Concat(response.effects.quests).ToArray() };
+            selected.StoryEffects = selected.StoryEffects.FollowedBy(response.effects.Copy());
+            selected.ReportEffects = selected.ReportEffects.FollowedBy(response.onReport?.Copy() ?? new StoryEffects());
+            selected.MemberChanges = selected.MemberChanges.Concat(response.memberChanges ?? Array.Empty<MemberToggle>()).ToArray();
             return selected;
         }
 
         private IEnumerable<(Entity Target, OperationFieldWrite Definition, Datum Value)> Assignments(Invocation call) =>
             FieldWrites.SelectMany(write =>
             {
+                if (!string.IsNullOrEmpty(write.TargetEntityId))
+                    return new[] { (call.Runtime.Entity(write.TargetEntityId), write, write.ArgumentIndex >= 0 ? call.Arguments[write.ArgumentIndex] : write.Value) };
                 Datum[] subjects = write.TargetArgumentIndex < 0 ? new[] { call.Runtime.Reference(call.Target) } :
                     call.Arguments[write.TargetArgumentIndex].kind == DataKind.Array
                         ? call.Arguments[write.TargetArgumentIndex].Elements : new[] { call.Arguments[write.TargetArgumentIndex] };
@@ -169,7 +189,7 @@ namespace Codetective.Operations
         {
             KernelRuntime runtime = call.Runtime;
             var content = new CommandFingerprint();
-            content.Add(responseIndex);
+            if (string.IsNullOrEmpty(responseId)) content.Add(responseIndex); else content.Add(responseId);
             content.Add(ReturnField); content.Add(ReturnEntityId);
             content.Add(!string.IsNullOrEmpty(ReturnField) ? call.Target.GetValue(ReturnField) :
                 !string.IsNullOrEmpty(ReturnEntityId) ? runtime.Reference(runtime.Entity(ReturnEntityId)) : Result);
@@ -206,6 +226,15 @@ namespace Codetective.Operations
                 content.Add("quest"); content.Add(effect.id); content.Add(effect.stage); content.Add((int)effect.status);
                 content.Add(current.stage); content.Add((int)current.status);
             }
+            foreach (StoryEffects effects in new[] { StoryEffects, ReportEffects })
+            {
+                foreach (string id in effects.withdrawEvidence) { content.Add("withdraw"); content.Add(id); }
+                foreach (string name in effects.releaseReferences) { content.Add("release"); content.Add(name); }
+            }
+            foreach (TriggerValue effect in ReportEffects.triggers)
+            { content.Add("report-trigger"); content.Add(effect.id); content.Add(effect.value ? 1 : 0); }
+            foreach (QuestProgress effect in ReportEffects.quests)
+            { content.Add("report-quest"); content.Add(effect.id); content.Add(effect.stage); content.Add((int)effect.status); }
             foreach (MemberToggle change in MemberChanges)
             {
                 content.Add("member"); content.Add(change.Name); content.Add(change.Function ? 1 : 0); content.Add(change.Enabled ? 1 : 0);
@@ -237,6 +266,7 @@ namespace Codetective.Operations
             foreach (MemberToggle change in MemberChanges)
                 if (change.Function) target.SetFunctionEnabled(change.Name, change.Enabled); else target.SetVariableEnabled(change.Name, change.Enabled);
             runtime.ApplyReports(invocation, Reports, Discoveries, Incidents);
+            runtime.ApplyReportEffects(ReportEffects);
             invocation.CompletedContent = () => DescribeContent(invocation);
             return !string.IsNullOrEmpty(ReturnField) ? target.GetValue(ReturnField) : returned ?? Result.Copy();
         }

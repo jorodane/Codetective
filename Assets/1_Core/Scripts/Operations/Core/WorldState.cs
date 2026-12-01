@@ -56,6 +56,7 @@ namespace Codetective.Operations
                 if (Exposure >= 1 && Facts.Add("enemy_at_clinic")) Report("상담소 위치가 노출되었습니다. 지휘소 방어 권한을 확인하세요.");
             }
             SyncClinicClock();
+            CheckCaseOutcomes();
             bool assignmentArrived = assignmentDelivery <= Minute + MinuteEpsilon;
             if (Math.Floor(Minute) != previousMinute || assignmentArrived) Revision++;
             if (assignmentArrived) NarrativeUpdated();
@@ -188,6 +189,7 @@ namespace Codetective.Operations
                     cipherTable = a.CipherTable.Select(p => new DataSlot { name = p.Key, value = p.Value.Copy() }).ToArray(),
                     knowledgeFlags = a.KnowledgeFlags.ToArray(), grantedAuthorities = a.GrantedAuthorities.ToArray(),
                     commandExecutions = a.CommandExecutions.Capture(),
+                    reportEffects = a.ReportEffects.Select(effects => effects.Copy()).ToArray(),
                     frames = a.Frames.Select(f => new FrameSnapshot { source = f.Protocol.Source, cursor = f.Cursor,
                         returnTarget = f.ReturnTarget, locals = f.Locals.Select(v => new DataSlot { name = v.Key, value = v.Value.Copy() }).ToArray() }).ToArray()
                 }).ToArray()
@@ -213,6 +215,8 @@ namespace Codetective.Operations
                 agent.Observations.AddRange((saved.observations ?? Array.Empty<ObservationRecord>()).Select(o => o.Copy()));
                 agent.Discoveries.AddRange(saved.discoveries ?? Array.Empty<string>());
                 agent.CommandExecutions.Restore(saved.commandExecutions);
+                foreach (StoryEffects effects in saved.reportEffects ?? Array.Empty<StoryEffects>())
+                { effects.Validate(); agent.ReportEffects.Add(effects.Copy()); }
                 foreach (DataSlot entry in saved.cipherTable ?? Array.Empty<DataSlot>()) agent.CipherTable.Add(entry.name, entry.value.Copy());
                 agent.KnowledgeFlags.UnionWith(saved.knowledgeFlags ?? Array.Empty<string>()); agent.GrantedAuthorities.UnionWith(saved.grantedAuthorities ?? Array.Empty<string>());
                 foreach (FrameSnapshot frame in saved.frames ?? Array.Empty<FrameSnapshot>())
@@ -255,6 +259,7 @@ namespace Codetective.Operations
             commandExecutions.Restore(snapshot.commandExecutions);
             completedWorldEvents.Clear(); completedWorldEvents.UnionWith(snapshot.completedWorldEvents ?? Array.Empty<string>());
             Revision++;
+            CheckCaseOutcomes();
         }
 
         private static DataSlot CloneSlot(DataSlot slot) => new DataSlot { id = slot.id, name = slot.name, value = slot.value.Copy(), declaredType = slot.declaredType };

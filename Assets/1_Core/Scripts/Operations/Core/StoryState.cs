@@ -22,19 +22,56 @@ namespace Codetective.Operations
         public string[] triggersOn = Array.Empty<string>();
         public string[] triggersOff = Array.Empty<string>();
         public QuestRequirement[] quests = Array.Empty<QuestRequirement>();
+        public CaseCheck[] checks = Array.Empty<CaseCheck>();
         public bool Matches(KernelRuntime runtime) => (triggersOn ?? Array.Empty<string>()).All(runtime.GetTrigger) && (triggersOff ?? Array.Empty<string>()).All(id => !runtime.GetTrigger(id)) &&
-            (quests ?? Array.Empty<QuestRequirement>()).All(q => { QuestProgress state = runtime.GetQuest(q.id); return state.stage >= q.minimumStage && state.stage <= q.maximumStage && (q.status == QuestStatus.Any || state.status == q.status); });
-        public StoryCondition Copy() => new StoryCondition { triggersOn = triggersOn?.ToArray() ?? Array.Empty<string>(), triggersOff = triggersOff?.ToArray() ?? Array.Empty<string>(), quests = quests?.Select(q => q.Copy()).ToArray() ?? Array.Empty<QuestRequirement>() };
+            (quests ?? Array.Empty<QuestRequirement>()).All(q => { QuestProgress state = runtime.GetQuest(q.id); return state.stage >= q.minimumStage && state.stage <= q.maximumStage && (q.status == QuestStatus.Any || state.status == q.status); }) &&
+            ((checks?.Length ?? 0) == 0 || EvaluateChecks(runtime).Last());
+        public StoryCondition Copy() => new StoryCondition { triggersOn = triggersOn?.ToArray() ?? Array.Empty<string>(), triggersOff = triggersOff?.ToArray() ?? Array.Empty<string>(),
+            quests = quests?.Select(q => q.Copy()).ToArray() ?? Array.Empty<QuestRequirement>(), checks = checks?.Select(c => c.Copy()).ToArray() ?? Array.Empty<CaseCheck>() };
+
+        public bool[] EvaluateChecks(KernelRuntime runtime)
+        {
+            CaseCheck[] program = checks ?? Array.Empty<CaseCheck>();
+            bool[] values = new bool[program.Length];
+            for (int i = 0; i < values.Length; i++) values[i] = program[i].Matches(runtime, values);
+            return values;
+        }
+
+        internal void ValidateChecks()
+        {
+            CaseCheck[] program = checks ?? Array.Empty<CaseCheck>();
+            for (int i = 0; i < program.Length; i++)
+            {
+                CaseCheck check = program[i];
+                if (check == null || !Enum.IsDefined(typeof(CaseCheckKind), check.kind))
+                    throw new CommandException("케이스 조건이 유효하지 않습니다.");
+                bool group = check.kind == CaseCheckKind.All || check.kind == CaseCheckKind.Any;
+                if (group ? check.inputs == null || check.inputs.Length == 0 || check.inputs.Any(index => index < 0 || index >= i) :
+                    string.IsNullOrWhiteSpace(check.subject) || check.kind == CaseCheckKind.WorldField && string.IsNullOrWhiteSpace(check.field))
+                    throw new CommandException("케이스 조건의 입력이 유효하지 않습니다: " + check.Description);
+            }
+        }
     }
     [Serializable] public sealed class StoryEffects
     {
         public TriggerValue[] triggers = Array.Empty<TriggerValue>();
         public QuestProgress[] quests = Array.Empty<QuestProgress>();
-        public StoryEffects Copy() => new StoryEffects { triggers = triggers?.Select(t => t.Copy()).ToArray() ?? Array.Empty<TriggerValue>(), quests = quests?.Select(q => q.Copy()).ToArray() ?? Array.Empty<QuestProgress>() };
+        public string[] withdrawEvidence = Array.Empty<string>();
+        public string[] releaseReferences = Array.Empty<string>();
+        public StoryEffects Copy() => new StoryEffects { triggers = triggers?.Select(t => t.Copy()).ToArray() ?? Array.Empty<TriggerValue>(), quests = quests?.Select(q => q.Copy()).ToArray() ?? Array.Empty<QuestProgress>(),
+            withdrawEvidence = withdrawEvidence?.ToArray() ?? Array.Empty<string>(), releaseReferences = releaseReferences?.ToArray() ?? Array.Empty<string>() };
+        internal bool HasChanges => (triggers?.Length ?? 0) + (quests?.Length ?? 0) + (withdrawEvidence?.Length ?? 0) + (releaseReferences?.Length ?? 0) > 0;
+        internal StoryEffects FollowedBy(StoryEffects next) => new StoryEffects
+        {
+            triggers = triggers.Concat(next.triggers).ToArray(), quests = quests.Concat(next.quests).ToArray(),
+            withdrawEvidence = withdrawEvidence.Concat(next.withdrawEvidence).ToArray(), releaseReferences = releaseReferences.Concat(next.releaseReferences).ToArray()
+        };
         public void Validate()
         {
             if ((triggers ?? Array.Empty<TriggerValue>()).Any(t => t == null || string.IsNullOrWhiteSpace(t.id)) || (quests ?? Array.Empty<QuestProgress>()).Any(q => q == null || string.IsNullOrWhiteSpace(q.id) || q.stage < 0 || q.status == QuestStatus.Any || !Enum.IsDefined(typeof(QuestStatus), q.status)))
                 throw new CommandException("트리거/퀘스트 변경 값이 유효하지 않습니다.");
+            if ((withdrawEvidence ?? Array.Empty<string>()).Any(string.IsNullOrWhiteSpace) || (releaseReferences ?? Array.Empty<string>()).Any(name => !CommandParser.IsIdentifier(name)))
+                throw new CommandException("회수할 증거 또는 삭제할 치환문의 이름이 유효하지 않습니다.");
         }
     }
     [Serializable] public sealed class PlayerAccessOverride { public string kind; public string member; public PlayerAccess access; }
@@ -64,6 +101,18 @@ namespace Codetective.Operations
             effects.Validate();
             foreach (TriggerValue trigger in effects.triggers ?? Array.Empty<TriggerValue>()) SetTrigger(trigger.id, trigger.value);
             foreach (QuestProgress quest in effects.quests ?? Array.Empty<QuestProgress>()) SetQuestStage(quest.id, quest.stage, quest.status);
+            foreach (string id in effects.withdrawEvidence ?? Array.Empty<string>())
+                if (evidence.Remove(id)) { Revision++; NarrativeUpdated(); }
+            foreach (string name in effects.releaseReferences ?? Array.Empty<string>())
+                if (Free(name)) NarrativeUpdated();
+        }
+
+        internal void ApplyReportEffects(StoryEffects effects)
+        {
+            if (!effects.HasChanges) return;
+            ThreadAgent agent = string.IsNullOrEmpty(executingAgent) ? null : Agent(executingAgent);
+            if (agent == null) ApplyStoryEffects(effects);
+            else agent.ReportEffects.Add(effects.Copy());
         }
         private void RestoreStoryState(KernelSnapshot snapshot)
         {

@@ -114,6 +114,8 @@ namespace Codetective.Operations
         internal bool ReadOnly;
         internal Func<Invocation, string> RepeatContent;
         internal Func<Invocation, (Operation Operation, Invocation Call)> RepeatRedirect;
+        internal string StableHistoryId;
+        internal string HistoryKey => string.IsNullOrEmpty(StableHistoryId) ? Key : "case:" + StableHistoryId;
         public string Key => Code + (Property ? ":property" : "(" + string.Join(",", Parameters.Select(p => p.Kind + ":" + p.SchemaId)) + (Variadic ? ",..." : "") + ")");
         public string Signature => Property ? Code : Code + "(" +
             string.Join(", ", Parameters.Select(p => p.TypeName(CommandLocale.English) + " " + p.Name)) + (Variadic ? ", ..." : "") + ")";
@@ -286,6 +288,7 @@ namespace Codetective.Operations
         public string[] discoveries;
         public FrameSnapshot[] frames;
         public CommandExecutionRecord[] commandExecutions;
+        public StoryEffects[] reportEffects;
     }
 
     [Serializable]
