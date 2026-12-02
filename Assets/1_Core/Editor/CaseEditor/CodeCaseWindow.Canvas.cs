@@ -22,9 +22,7 @@ namespace Codetective.CaseEditor
         private CaseLink pressedWire;
         private Vector2 selectionStart;
         private Rect selectionBox;
-        private readonly List<(CaseNode source, CaseCommand command, string[] arguments, Rect rect)> suggestions =
-            new List<(CaseNode, CaseCommand, string[], Rect)>();
-        private GUIStyle nodeHeading, nodeSubtitle;
+        private GUIStyle nodeHeading, nodeSubtitle, nodeBranchCount;
 
         private void DrawCanvas(Rect area)
         {
@@ -45,9 +43,7 @@ namespace Codetective.CaseEditor
             {
                 PrepareNodeStyles();
                 DrawGrid(local);
-                CollectSuggestions(local);
                 DrawWires(input.mousePosition);
-                foreach (var suggestion in suggestions) DrawSuggestion(suggestion.source, suggestion.command, suggestion.arguments, suggestion.rect);
                 foreach (CaseNode node in document.nodes.Where(node => node != null)) DrawNode(node);
                 if (DragAndDrop.activeControlID == control && local.Contains(input.mousePosition) &&
                     Hit(input.mousePosition, rect => rect, CanOutputInformation) is CaseNode producer)
@@ -93,15 +89,17 @@ namespace Codetective.CaseEditor
 
         private void PrepareNodeStyles()
         {
-            if (nodeHeading == null || nodeSubtitle == null)
+            if (nodeHeading == null || nodeSubtitle == null || nodeBranchCount == null)
             {
                 nodeHeading = new GUIStyle(EditorStyles.boldLabel) { clipping = TextClipping.Clip };
                 nodeSubtitle = new GUIStyle(EditorStyles.miniLabel) { clipping = TextClipping.Clip };
+                nodeBranchCount = new GUIStyle(EditorStyles.miniBoldLabel) { alignment = TextAnchor.MiddleCenter, clipping = TextClipping.Clip };
                 nodeHeading.normal.textColor = new Color(0.88f, 0.93f, 0.94f);
                 nodeSubtitle.normal.textColor = new Color(0.67f, 0.75f, 0.78f);
             }
             nodeHeading.fontSize = Mathf.Max(8, Mathf.RoundToInt(15 * zoom));
             nodeSubtitle.fontSize = Mathf.Max(7, Mathf.RoundToInt(11 * zoom));
+            nodeBranchCount.fontSize = Mathf.Max(8, Mathf.RoundToInt(11 * zoom));
         }
 
         private void DrawGrid(Rect area)
@@ -126,18 +124,6 @@ namespace Codetective.CaseEditor
                 if (!selectedNodes.Contains(wire.from) && !selectedNodes.Contains(wire.to)) color.a = 0.62f;
                 if (wire == pressedWire) color = new Color(0.98f, 0.48f, 0.40f);
                 Wire(Output(NodeRect(source)).center, Input(NodeRect(target)).center, color);
-            }
-            Color pendingColor = Tint(CaseNodeKind.Response);
-            pendingColor.a = 0.42f;
-            foreach (var suggestion in suggestions)
-            {
-                Wire(Output(NodeRect(suggestion.source)).center, Input(suggestion.rect).center, pendingColor);
-                if (UsesActionFlow) continue;
-                Color information = Tint(CaseNodeKind.Information);
-                information.a = 0.25f;
-                foreach (string id in suggestion.arguments.Distinct(StringComparer.Ordinal))
-                    if (InformationNode(id) is CaseNode prerequisite)
-                        Wire(Output(NodeRect(prerequisite)).center, Input(suggestion.rect).center, information);
             }
             CaseNode pending = Node(connecting);
             if (pending != null) Wire(Output(NodeRect(pending)).center, pointer, Tint(pending.kind));
@@ -204,8 +190,21 @@ namespace Codetective.CaseEditor
                 EditorGUI.DrawRect(rect, NodeColor);
                 EditorGUI.DrawRect(new Rect(rect.x, rect.y, rect.width, 3), accent);
             }
-            string heading = NodeCaption(node);
-            GUI.Label(new Rect(rect.x + 13 * zoom, rect.y + 9 * zoom, rect.width - 26 * zoom, 25 * zoom), heading, nodeHeading);
+            Rect heading = new Rect(rect.x + 13 * zoom, rect.y + 9 * zoom, rect.width - 26 * zoom, 25 * zoom);
+            var remaining = BranchPlan.UncreatedBranchCount(node);
+            if (remaining.HasValue)
+            {
+                bool hasBranches = !remaining.Value.IsZero;
+                string count = remaining.Value.ToString();
+                var badgeContent = new GUIContent(hasBranches ? "+" + count : count, "미생성 경로 " + count + "개");
+                float badgeWidth = Mathf.Min(heading.width * 0.5f, Mathf.Max(25 * zoom, nodeBranchCount.CalcSize(badgeContent).x + 10 * zoom));
+                Rect badge = new Rect(heading.xMax - badgeWidth, heading.y, badgeWidth, 22 * zoom);
+                EditorGUI.DrawRect(badge, hasBranches ? new Color(0.24f, 0.32f, 0.29f) : new Color(0.14f, 0.17f, 0.19f));
+                nodeBranchCount.normal.textColor = hasBranches ? accent : new Color(0.57f, 0.63f, 0.65f);
+                GUI.Label(badge, badgeContent, nodeBranchCount);
+                heading.width = Mathf.Max(0, heading.width - badgeWidth - 6 * zoom);
+            }
+            GUI.Label(heading, NodeCaption(node), nodeHeading);
             GUI.Label(new Rect(rect.x + 13 * zoom, rect.y + 37 * zoom, rect.width - 26 * zoom, 21 * zoom), NodeSubtitle(node), nodeSubtitle);
             if (HasInput(node)) EditorGUI.DrawRect(Input(rect), accent);
             if (HasOutput(node)) EditorGUI.DrawRect(Output(rect), connecting == node.id ? Color.white : accent);
@@ -340,7 +339,7 @@ namespace Codetective.CaseEditor
             }
             if (!bounds.Contains(input.mousePosition)) return;
 
-            if (input.type == EventType.MouseMove && (suggestions.Count > 0 || !string.IsNullOrEmpty(connecting))) Repaint();
+            if (input.type == EventType.MouseMove && !string.IsNullOrEmpty(connecting)) Repaint();
             else if (input.type == EventType.ScrollWheel)
             {
                 Vector2 target = GraphPoint(input.mousePosition);
@@ -398,13 +397,6 @@ namespace Codetective.CaseEditor
                         GUIUtility.hotControl = control;
                     }
                 }
-                else if (suggestions.LastOrDefault(suggestion => suggestion.rect.Contains(input.mousePosition)) is var suggestion && suggestion.source != null)
-                {
-                    connecting = "";
-                    Vector2 at = GraphPoint(suggestion.rect.position);
-                    if (suggestion.command != null) CreateCommandBranch(suggestion.source, suggestion.command, at);
-                    else CreateCall(suggestion.source, suggestion.arguments, at);
-                }
                 else
                 {
                     connecting = "";
@@ -434,7 +426,7 @@ namespace Codetective.CaseEditor
                 CaseNode source = Node(connecting);
                 connecting = "";
                 if (source != null && inCanvas && Hit(input.mousePosition, rect => rect, _ => true) == null &&
-                    Hit(input.mousePosition, Output, HasOutput) == null && !suggestions.Any(suggestion => suggestion.rect.Contains(input.mousePosition)))
+                    Hit(input.mousePosition, Output, HasOutput) == null)
                     ShowNodeMenu(GraphPoint(input.mousePosition), source, fromPort: true);
                 input.Use();
                 Repaint();

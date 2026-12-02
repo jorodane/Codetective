@@ -272,42 +272,5 @@ namespace Codetective.CaseEditor
             }
         }
 
-        private void CollectSuggestions(Rect graph)
-        {
-            suggestions.Clear();
-            if (!UsesMailGraph) return;
-            foreach (CaseNode source in document.nodes.Where(node => node != null &&
-                (UsesActionFlow ? node.kind == CaseNodeKind.Information || node.kind == CaseNodeKind.All : node.kind == CaseNodeKind.Command)))
-            {
-                Vector2 at = NextColumn(source);
-                int limit = selectedNode == source.id ? 4 : 2;
-                var candidates = UsesActionFlow ? CommandsFrom(source).Select(command => (command, arguments: command.argumentIds)) :
-                    CandidatePage(source, 0, limit).Select(arguments => (command: (CaseCommand)null, arguments));
-                foreach (var (command, arguments) in candidates.Take(limit))
-                {
-                    at = FreePosition(at);
-                    Rect rect = new Rect(pan + at * zoom, NodeSize * zoom);
-                    while (suggestions.Any(suggestion => suggestion.rect.Overlaps(rect)))
-                    {
-                        at.y += NodeSize.y + 24;
-                        at = FreePosition(at);
-                        rect.position = pan + at * zoom;
-                    }
-                    if (graph.Overlaps(rect)) suggestions.Add((source, command, arguments, rect));
-                    at.y += NodeSize.y + 24;
-                }
-            }
-        }
-
-        private void DrawSuggestion(CaseNode source, CaseCommand command, string[] arguments, Rect rect)
-        {
-            bool hovered = rect.Contains(Event.current.mousePosition);
-            EditorGUI.DrawRect(rect, hovered ? new Color(0.20f, 0.27f, 0.33f) : new Color(0.13f, 0.18f, 0.22f));
-            DrawBorder(rect, hovered ? Tint(CaseNodeKind.Response) : new Color(0.32f, 0.45f, 0.57f));
-            GUI.Label(new Rect(rect.x + 13 * zoom, rect.y + 9 * zoom, rect.width - 26 * zoom, 25 * zoom),
-                CallCaption(command ?? source.command, arguments), nodeHeading);
-            GUI.Label(new Rect(rect.x + 13 * zoom, rect.y + 37 * zoom, rect.width - 26 * zoom, 21 * zoom),
-                UsesActionFlow ? "+  명령 응답 연결" : "+  실행 내용 작성", nodeSubtitle);
-        }
     }
 }

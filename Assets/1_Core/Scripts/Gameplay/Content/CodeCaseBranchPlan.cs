@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 using Codetective.Operations;
 
 namespace Codetective.Gameplay
@@ -17,6 +18,7 @@ namespace Codetective.Gameplay
         private readonly HashSet<string> initial = new HashSet<string>(StringComparer.Ordinal);
         private readonly HashSet<string> known = new HashSet<string>(StringComparer.Ordinal);
         private readonly HashSet<string> reached = new HashSet<string>(StringComparer.Ordinal);
+        private readonly Dictionary<string, BigInteger> uncreatedBranchCounts = new Dictionary<string, BigInteger>(StringComparer.Ordinal);
 
         public CodeCaseBranchPlan(CodeCaseDocument document, KernelRuntime catalog)
         {
@@ -109,14 +111,10 @@ namespace Codetective.Gameplay
 
         public IEnumerable<string[]> Candidates(CaseNode grant, KernelRuntime state = null)
         {
-            Operation template = Template(grant);
-            if (template == null || (state == null ? !reached.Contains(grant.id) :
-                !state.IsPlayerVisible(state.Entity(grant.command.targetId)))) yield break;
-            string[][] bound = Responses(grant).Where(node => node.response != null).Select(node => node.response.argumentIds).ToArray();
-            Datum[] available = (state == null ? known.Select(Object) : state.Discoveries.Select(record => Object(record.entityId)))
-                .Where(value => value != null && value.CanReferenceEntity).OrderBy(value => value.label, StringComparer.Ordinal).ToArray();
-            foreach (string[] arguments in Bindings(template, available))
-                if (!bound.Any(existing => existing != null && existing.SequenceEqual(arguments))) yield return arguments;
+            var options = CallOptions(grant, state);
+            if (!options.HasValue) yield break;
+            foreach (string[] arguments in Bindings(options.Value.Choices))
+                if (!options.Value.Existing.Any(existing => existing != null && existing.SequenceEqual(arguments))) yield return arguments;
         }
 
         public IEnumerable<CaseCommand> UnlockedCommands(CaseNode source, KernelRuntime state = null) =>
@@ -124,41 +122,111 @@ namespace Codetective.Gameplay
 
         public IEnumerable<CaseCommand> UnlockedCommands(IReadOnlyList<CaseNode> sources, KernelRuntime state = null)
         {
-            if (!document.UsesActionFlow || sources.Count == 0 || sources.Any(source => source == null ||
-                !IsReachable(source) || (source.kind != CaseNodeKind.Information && source.kind != CaseNodeKind.All))) yield break;
+            if (!CanUnlockCommands(sources)) yield break;
             string[][] discoveries = sources.Where(source => source.kind == CaseNodeKind.Information)
                 .Select(source => InformationObjects(source).Distinct(StringComparer.Ordinal).ToArray()).ToArray();
-            Datum[] available = sources.SelectMany(KnownAt).GroupBy(value => value.id, StringComparer.Ordinal).Select(group => group.First())
-                .Where(value => state == null || state.IsPlayerVisible(state.Entity(value.id))).ToArray();
-            foreach (Datum target in available)
+            foreach (var (target, template, choices, existing) in CommandOptions(sources, state))
             {
-                foreach (Operation template in Templates(Schema(target.id)))
+                foreach (string[] arguments in Bindings(choices))
                 {
-                    CaseCommand[] existing = nodes.Values.Where(node => node.kind == CaseNodeKind.Command &&
-                        node.command?.targetId == target.id && node.command.templateKey == template.Key).Select(node => node.command).ToArray();
-                    foreach (string[] arguments in Bindings(template, available))
-                    {
-                        if (discoveries.Any(group => !group.Contains(target.id) && !group.Intersect(arguments).Any())) continue;
-                        if (existing.Any(command => (command.argumentIds ?? Array.Empty<string>()).SequenceEqual(arguments))) continue;
-                        yield return new CaseCommand { targetId = target.id, code = template.Code, templateKey = template.Key,
-                            argumentIds = arguments, dispatchToThread = template.DispatchToThread, minutes = (float)template.Minutes };
-                    }
+                    if (discoveries.Any(group => !group.Contains(target.id) && !group.Intersect(arguments).Any())) continue;
+                    if (existing.Any(bound => bound.SequenceEqual(arguments))) continue;
+                    yield return new CaseCommand { targetId = target.id, code = template.Code, templateKey = template.Key,
+                        argumentIds = arguments, dispatchToThread = template.DispatchToThread, minutes = (float)template.Minutes };
                 }
             }
         }
 
-        private IEnumerable<string[]> Bindings(Operation template, Datum[] available)
+        public BigInteger? UncreatedBranchCount(CaseNode source)
         {
-            Datum[][] choices = template.Parameters.Select(parameter => available.Where(value =>
-                catalog.Schemas.Accepts(parameter.Kind, parameter.SchemaId, value, catalog.Entity)).ToArray()).ToArray();
+            if (document.EntryMail == null || source == null || string.IsNullOrEmpty(source.id)) return null;
+            bool eligible = document.UsesActionFlow ? source.kind == CaseNodeKind.Information || source.kind == CaseNodeKind.All :
+                source.kind == CaseNodeKind.Command;
+            if (!eligible) return null;
+            if (uncreatedBranchCounts.TryGetValue(source.id, out BigInteger count)) return count;
+
+            if (document.UsesActionFlow)
+            {
+                CaseNode[] sources = { source };
+                if (CanUnlockCommands(sources))
+                {
+                    var required = source.kind == CaseNodeKind.Information ?
+                        new HashSet<string>(InformationObjects(source), StringComparer.Ordinal) : null;
+                    foreach (var (target, _, choices, existing) in CommandOptions(sources, null))
+                        count += CountMissingBindings(choices, existing, required != null && !required.Contains(target.id) ? required : null);
+                }
+            }
+            else
+            {
+                var options = CallOptions(source, null);
+                if (options.HasValue) count = CountMissingBindings(options.Value.Choices, options.Value.Existing, null);
+            }
+            uncreatedBranchCounts[source.id] = count;
+            return count;
+        }
+
+        private (string[][] Choices, string[][] Existing)? CallOptions(CaseNode grant, KernelRuntime state)
+        {
+            Operation template = Template(grant);
+            if (template == null || (state == null ? !reached.Contains(grant.id) :
+                !state.IsPlayerVisible(state.Entity(grant.command.targetId)))) return null;
+            string[][] bound = Responses(grant).Where(node => node.response != null).Select(node => node.response.argumentIds).ToArray();
+            Datum[] available = (state == null ? known.Select(Object) : state.Discoveries.Select(record => Object(record.entityId)))
+                .Where(value => value != null && value.CanReferenceEntity).OrderBy(value => value.label, StringComparer.Ordinal).ToArray();
+            return (ArgumentChoices(template, available), bound);
+        }
+
+        private bool CanUnlockCommands(IReadOnlyList<CaseNode> sources) =>
+            document.UsesActionFlow && sources.Count > 0 && sources.All(source => source != null && IsReachable(source) &&
+                (source.kind == CaseNodeKind.Information || source.kind == CaseNodeKind.All));
+
+        private IEnumerable<(Datum Target, Operation Template, string[][] Choices, string[][] Existing)> CommandOptions(
+            IReadOnlyList<CaseNode> sources, KernelRuntime state)
+        {
+            Datum[] available = sources.SelectMany(KnownAt).GroupBy(value => value.id, StringComparer.Ordinal).Select(group => group.First())
+                .Where(value => state == null || state.IsPlayerVisible(state.Entity(value.id))).ToArray();
+            foreach (Datum target in available)
+                foreach (Operation template in Templates(Schema(target.id)))
+                {
+                    string[][] existing = nodes.Values.Where(node => node.kind == CaseNodeKind.Command &&
+                        node.command?.targetId == target.id && node.command.templateKey == template.Key)
+                        .Select(node => node.command.argumentIds ?? Array.Empty<string>()).ToArray();
+                    yield return (target, template, ArgumentChoices(template, available), existing);
+                }
+        }
+
+        private string[][] ArgumentChoices(Operation template, Datum[] available) =>
+            template.Parameters.Select(parameter => available.Where(value =>
+                catalog.Schemas.Accepts(parameter.Kind, parameter.SchemaId, value, catalog.Entity)).Select(value => value.id).ToArray()).ToArray();
+
+        private static BigInteger CountMissingBindings(string[][] choices, string[][] existing, HashSet<string> required)
+        {
+            // Count combinations directly, including multi-argument actions, without walking every possible invocation.
+            BigInteger count = Product(choices.Select(options => options.Length));
+            if (required != null) count -= Product(choices.Select(options => options.Count(id => !required.Contains(id))));
+            var authored = new HashSet<string>(StringComparer.Ordinal);
+            foreach (string[] arguments in existing)
+            {
+                if (arguments == null || arguments.Length != choices.Length ||
+                    required != null && !arguments.Any(required.Contains) ||
+                    !choices.Select((options, index) => options.Contains(arguments[index])).All(matches => matches)) continue;
+                authored.Add(string.Join("\n", arguments));
+            }
+            return count - authored.Count;
+
+            static BigInteger Product(IEnumerable<int> factors) => factors.Aggregate(BigInteger.One, (value, factor) => value * factor);
+        }
+
+        private static IEnumerable<string[]> Bindings(string[][] choices)
+        {
             var combination = new string[choices.Length];
             return Combine(0);
             IEnumerable<string[]> Combine(int index)
             {
                 if (index == choices.Length) { yield return combination.ToArray(); yield break; }
-                foreach (Datum value in choices[index])
+                foreach (string value in choices[index])
                 {
-                    combination[index] = value.id;
+                    combination[index] = value;
                     foreach (string[] next in Combine(index + 1)) yield return next;
                 }
             }

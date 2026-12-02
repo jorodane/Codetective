@@ -234,6 +234,7 @@ namespace Codetective.Tests.Authoring
             CaseNode ask = Grant(document, "ask", "witness", "witness", "ask(Keyword:)");
             var before = new CodeCaseBranchPlan(document, catalog);
             Assert.That(before.Candidates(ask).Select(args => args.Single()), Is.EqualTo(new[] { "victimTopic" }));
+            Assert.That(before.UncreatedBranchCount(ask), Is.EqualTo(new System.Numerics.BigInteger(1)));
             Assert.That(before.KnownAt(document.EntryMail).Select(item => item.id), Is.EquivalentTo(new[] { "witness", "victimTopic" }));
             Assert.That(before.IsReachable(document.nodes.Single(node => node.id == "bothReports")), Is.False);
 
@@ -242,7 +243,70 @@ namespace Codetective.Tests.Authoring
             Bind(document, "look", "readReport");
             var after = new CodeCaseBranchPlan(document, catalog);
             Assert.That(after.Candidates(ask).Select(args => args.Single()), Is.EqualTo(new[] { "otherTopic" }));
+            Assert.That(after.UncreatedBranchCount(ask), Is.EqualTo(new System.Numerics.BigInteger(1)));
             Assert.That(after.IsReachable(document.nodes.Single(node => node.id == "bothReports")), Is.True);
+        }
+
+        [Test]
+        public void UncreatedBranchCountsMatchEveryAvailableCommandAndShrinkAfterCreation()
+        {
+            CodeCaseDocument document = CaseWithConversation();
+            CaseNode source = document.nodes.Single(node => node.id == "sourceWitness");
+            for (int i = 0; i < 6; i++)
+            {
+                string id = "extraTopic" + i;
+                document.objects.Add(new CaseObject { id = id, schema = "Keyword" });
+                Reveal(document, "reveal" + i, "intro", id);
+            }
+            document.objects.Add(new CaseObject { id = "extraPlace", schema = "Place" });
+            Reveal(document, "revealPlace", "intro", "extraPlace");
+            var catalog = new KernelRuntime();
+            var plan = new CodeCaseBranchPlan(document, catalog);
+            foreach (CaseNode info in document.nodes.Where(node => node.kind == CaseNodeKind.Information))
+                Assert.That(plan.UncreatedBranchCount(info).Value, Is.EqualTo(new System.Numerics.BigInteger(plan.UnlockedCommands(info).LongCount())));
+            CaseCommand[] candidates = plan.UnlockedCommands(source).ToArray();
+            Assert.That(candidates.Length, Is.GreaterThan(4));
+            Assert.That(plan.UncreatedBranchCount(document.EntryMail), Is.Null);
+
+            CaseNode command = Add(document, CaseNodeKind.Command, "created");
+            command.command = candidates.First(candidate => candidate.argumentIds.Length == 2);
+            Wire(document, source.id, command.id);
+            plan = new CodeCaseBranchPlan(document, catalog);
+            Assert.That(plan.UncreatedBranchCount(source), Is.EqualTo(new System.Numerics.BigInteger(candidates.Length - 1)));
+            document.nodes.Remove(command);
+            document.links.RemoveAll(link => link.to == command.id);
+            plan = new CodeCaseBranchPlan(document, catalog);
+            Assert.That(plan.UncreatedBranchCount(source), Is.EqualTo(new System.Numerics.BigInteger(candidates.Length)));
+        }
+
+        [Test]
+        public void LargeLegacyPathCountsDoNotRequireEnumeratingArgumentCombinations()
+        {
+            var document = new CodeCaseDocument { version = 1, id = "manyBranches" };
+            Add(document, CaseNodeKind.Mail, "mail");
+            var catalog = new KernelRuntime();
+            var schema = new EntitySchema("ManyArguments", "자료 조합", DataKind.Entity, catalog.Schemas.Require("Entity"));
+            var operation = new Operation
+            {
+                Code = "combine",
+                Parameters = Enumerable.Range(0, 12).Select(index => DataTypes.Parameter("input" + index, "Keyword")).ToArray()
+            };
+            schema.Operations.Add(operation);
+            catalog.Schemas.Register(schema);
+            document.objects.Add(new CaseObject { id = "combiner", schema = schema.Id });
+            Reveal(document, "rootInfo", "mail", "combiner");
+            for (int i = 0; i < 10; i++)
+            {
+                string id = "topic" + i;
+                document.objects.Add(new CaseObject { id = id, schema = "Keyword" });
+                Reveal(document, "topicInfo" + i, "mail", id);
+            }
+            CaseNode grant = Grant(document, "combine", "rootInfo", "combiner", operation.Key);
+            var plan = new CodeCaseBranchPlan(document, catalog);
+            Assert.That(plan.UncreatedBranchCount(grant), Is.EqualTo(new System.Numerics.BigInteger(1000000000000L)));
+            Bind(document, grant.id, "created", Enumerable.Repeat("topic0", 12).ToArray());
+            plan = new CodeCaseBranchPlan(document, catalog);
+            Assert.That(plan.UncreatedBranchCount(grant), Is.EqualTo(new System.Numerics.BigInteger(999999999999L)));
         }
 
         [TestCase(true)]
