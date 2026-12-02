@@ -15,6 +15,7 @@ namespace Codetective.CaseEditor
 
         private void DrawInspector(Rect area)
         {
+            inspectorPointerVisible = area.Contains(Event.current.mousePosition);
             GUILayout.BeginArea(area);
             GUIStyle scrollbar = GUI.skin.verticalScrollbar;
             inspectorContentWidth = Mathf.Floor(area.width - scrollbar.fixedWidth - scrollbar.margin.left - 12);
@@ -200,30 +201,19 @@ namespace Codetective.CaseEditor
 
         private void DrawObjectId(SerializedProperty id, string title, bool allowRawId = false)
         {
-            if (UsesMailGraph && !allowRawId)
-            {
-                string path = id.propertyPath;
-                DrawObjectPicker(id.stringValue, "자료 선택", new Parameter("", DataKind.Any),
-                    item => SetSerializedText(path, item?.id ?? ""), fieldLabel: title);
-                return;
-            }
-            string[] ids = document.objects.Where(item => item != null).Select(item => item.id).ToArray();
-            if (ids.Length > 0)
-            {
-                string[] labels = new[] { "직접 입력 / 공용 자료" }.Concat(document.objects.Where(item => item != null)
-                    .Select(item => BranchPlan.Label(item.id) + " (" + item.schema + ")")).ToArray();
-                int previous = Array.IndexOf(ids, id.stringValue) + 1;
-                int selected = EditorGUILayout.Popup(title, previous, labels);
-                if (selected > 0 && selected != previous) id.stringValue = ids[selected - 1];
-            }
-            EditorGUILayout.PropertyField(id, new GUIContent(ids.Length == 0 ? title : "고정 ID"));
+            string path = id.propertyPath;
+            DrawObjectPicker(id.stringValue, "자료 선택", new Parameter("", DataKind.Any),
+                item => SetSerializedText(path, item?.id ?? ""), fieldLabel: title);
+            if (!UsesMailGraph || allowRawId)
+                EditorGUILayout.PropertyField(id, new GUIContent("고정 ID"));
         }
 
         private void DrawValue(SerializedProperty value)
         {
             SerializedProperty type = value.FindPropertyRelative("kind");
             EditorGUILayout.PropertyField(type, new GUIContent("자료형"));
-            switch ((DataKind)type.enumValueIndex)
+            DataKind kind = (DataKind)type.enumValueIndex;
+            switch (kind)
             {
                 case DataKind.Empty: break;
                 case DataKind.Text:
@@ -237,7 +227,18 @@ namespace Codetective.CaseEditor
                     break;
                 case DataKind.Array:
                 case DataKind.Dictionary: Property(value, "collection", "모음"); break;
-                default: Property(value, "id", "참조 ID"); break;
+                default:
+                    if (Datum.Ref(kind, "", "").CanReferenceEntity)
+                    {
+                        SerializedProperty id = value.FindPropertyRelative("id");
+                        string path = value.propertyPath;
+                        DrawObjectPicker(id.stringValue, "자료 선택", new Parameter("", kind),
+                            item => SetSerializedReference(path, item), fieldLabel: "자료");
+                        if (!UsesMailGraph || !string.IsNullOrEmpty(id.stringValue) && BranchPlan.Object(id.stringValue) == null)
+                            Property(value, "id", "참조 ID");
+                    }
+                    else Property(value, "id", "참조 ID");
+                    break;
             }
         }
 

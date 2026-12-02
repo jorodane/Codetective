@@ -32,6 +32,7 @@ namespace Codetective.CaseEditor
             ObjectReferenceText body = ObjectReferenceText.Parse(source);
             GUI.SetNextControlName(key);
             string text = GUILayout.TextArea(body.Text, WrappedTextArea, GUILayout.MinHeight(minimumHeight), GUILayout.ExpandWidth(true));
+            Rect bodyArea = GUILayoutUtility.GetLastRect();
             bool changed = text != body.Text;
             int editStart = activeText == key ? textSelectionStart : int.MaxValue;
             if (GUI.GetNameOfFocusedControl() == key && GUIUtility.keyboardControl != 0)
@@ -43,6 +44,12 @@ namespace Codetective.CaseEditor
                 editStart = Mathf.Min(editStart, textSelectionStart);
             }
             if (changed) body = body.WithText(text, editStart);
+            int insertStart = activeText == key ? Mathf.Clamp(textSelectionStart, 0, text.Length) : text.Length;
+            int insertLength = activeText == key ? Mathf.Clamp(textSelectionLength, 0, text.Length - insertStart) : 0;
+            var referenceType = new Parameter("", DataKind.Any);
+            int bodyDrop = GUIUtility.GetControlID(FocusType.Passive, bodyArea);
+            HandleReferenceDrop(bodyArea, bodyDrop, referenceType, InsertReference);
+            DrawReferenceDropBorder(bodyArea, bodyDrop);
 
             for (int i = 0; i < body.Spans.Count; i++)
             {
@@ -54,27 +61,28 @@ namespace Codetective.CaseEditor
                 {
                     string label = item == null ? caption + " · 연결할 자료 없음" :
                         "↳ " + (caption == item.label ? "" : caption + " → ") + ObjectLabel(item);
-                    if (GUILayout.Button(label, WrappedButton, GUILayout.MinWidth(0)))
-                        ShowObjectMenu(BranchPlan.Objects, span.Id, selected => applyFromMenu(body.InsertReference(span.Start,
-                            span.Length, selected.id, caption).ToSource()));
+                    DrawObjectPicker(span.Id, "자료 선택", referenceType, selected => applyFromMenu(body.InsertReference(span.Start,
+                        span.Length, selected.id, caption).ToSource()), allowEmpty: false, displayLabel: label);
                     if (GUILayout.Button(new GUIContent("×", "본문에서 자료 연결 해제"), GUILayout.Width(25)))
                         return body.RemoveReference(index).ToSource();
                 }
             }
 
-            if (GUILayout.Button("본문에 자료 넣기", EditorStyles.miniButton))
-            {
-                int start = activeText == key ? Mathf.Clamp(textSelectionStart, 0, text.Length) : text.Length;
-                int length = activeText == key ? Mathf.Clamp(textSelectionLength, 0, text.Length - start) : 0;
-                string selection = text.Substring(start, length);
-                ShowObjectMenu(BranchPlan.Objects, null, item =>
-                {
-                    string label = ObjectReferenceText.IsReferenceLabel(selection) ? selection : ReferenceLabel(item);
-                    applyFromMenu(body.InsertReference(start, length, item.id, label).ToSource());
-                    activeText = null;
-                });
-            }
+            Rect insertArea = EditorGUILayout.GetControlRect(false, GUILayout.MinWidth(0), GUILayout.ExpandWidth(true));
+            int insertDrop = GUIUtility.GetControlID(FocusType.Passive, insertArea);
+            HandleReferenceDrop(insertArea, insertDrop, referenceType, InsertReference);
+            if (GUI.Button(insertArea, "본문에 자료 넣기", EditorStyles.miniButton))
+                ShowObjectMenu(BranchPlan.Objects, null, InsertReference);
+            DrawReferenceDropBorder(insertArea, insertDrop);
             return changed ? body.ToSource() : source ?? "";
+
+            void InsertReference(Datum item)
+            {
+                string selection = text.Substring(insertStart, insertLength);
+                string label = ObjectReferenceText.IsReferenceLabel(selection) ? selection : ReferenceLabel(item);
+                applyFromMenu(body.InsertReference(insertStart, insertLength, item.id, label).ToSource());
+                activeText = null;
+            }
         }
 
         private string ObjectLabel(Datum item) => item.label + " · " + BranchPlan.SchemaName(item.schemaId);
@@ -85,9 +93,12 @@ namespace Codetective.CaseEditor
             return string.IsNullOrWhiteSpace(label) ? "자료" : label;
         }
 
-        private void ShowObjectMenu(IEnumerable<Datum> items, string selectedId, Action<Datum> choose, Parameter type = null)
+        private void ShowObjectMenu(IEnumerable<Datum> items, string selectedId, Action<Datum> choose, Parameter type = null,
+            bool allowEmpty = false, Rect? anchor = null)
         {
             var menu = new GenericMenu();
+            if (allowEmpty)
+                menu.AddItem(new GUIContent("없음"), string.IsNullOrEmpty(selectedId), () => Guard(() => choose(null)));
             foreach (var (item, label) in NamedObjects(items))
             {
                 menu.AddItem(new GUIContent(label), item.id == selectedId, () =>
@@ -97,7 +108,8 @@ namespace Codetective.CaseEditor
                 });
             }
             AddCreateObjectItems(menu, "새 자료 만들기/", type ?? new Parameter("", DataKind.Any), choose);
-            menu.ShowAsContext();
+            if (anchor.HasValue) menu.DropDown(anchor.Value);
+            else menu.ShowAsContext();
         }
 
         private void AddCreateObjectItems(GenericMenu menu, string prefix, Parameter type, Action<Datum> bind)

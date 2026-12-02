@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Codetective.Gameplay;
+using Codetective.Operations;
 using UnityEditor;
 using UnityEngine;
 
@@ -9,10 +11,12 @@ namespace Codetective.CaseEditor
     public sealed partial class CodeCaseWindow
     {
         private const string AllData = "전체";
+        private const string SharedData = "공용 자료";
         [SerializeField] private string dataType = AllData;
         [SerializeField] private string search = "";
 
-        private Vector2 typeScroll, dataScroll;
+        private Vector2 typeScroll, dataScroll, browserDragStart;
+        private string pingedObject, revealObject;
         private GUIStyle tileName, tileType;
         private Texture folderIcon, dataIcon;
 
@@ -26,20 +30,29 @@ namespace Codetective.CaseEditor
                 GUILayout.Label("자료", EditorStyles.miniBoldLabel, GUILayout.Width(40));
                 GUILayout.Label("검색", EditorStyles.miniLabel, GUILayout.Width(29));
                 string query = EditorGUILayout.TextField(search);
-                if (query != search) { search = query; dataScroll = Vector2.zero; }
+                if (query != search) { search = query; dataScroll = Vector2.zero; pingedObject = revealObject = null; }
                 if (GUILayout.Button("자료 추가", EditorStyles.toolbarButton, GUILayout.Width(76))) AddCaseObject();
             }
             GUILayout.EndArea();
             if (area.height <= toolbarHeight || area.width < 112) return;
 
             CaseObject[] items = document.objects.Where(item => item != null).ToArray();
+            var localIds = new HashSet<string>(items.Select(item => item.id), StringComparer.Ordinal);
+            Datum[] local = items.Select(item =>
+            {
+                Datum value = BranchPlan.Object(item.id) ?? new Datum { id = item.id, schemaId = item.schema, label = item.label ?? item.id ?? "" };
+                value.labelKey = item.labelKey;
+                return value;
+            }).ToArray();
+            Datum[] shared = BranchPlan.Objects.Where(item => !localIds.Contains(item.id)).ToArray();
             string[] types = items.Select(item => item.schema).Where(schema => !string.IsNullOrEmpty(schema))
                 .Distinct(StringComparer.Ordinal).OrderBy(BranchPlan.SchemaName, StringComparer.Ordinal).Prepend(AllData).ToArray();
+            if (shared.Length > 0) types = types.Append(SharedData).ToArray();
             if (!types.Contains(dataType)) dataType = AllData;
-            CaseObject[] visible = items.Where(item => (dataType == AllData || item.schema == dataType) &&
-                (string.IsNullOrWhiteSpace(search) || BranchPlan.Label(item.id).IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0 ||
-                    (item.labelKey ?? "").IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0))
-                .OrderBy(item => BranchPlan.Label(item.id), StringComparer.Ordinal).ToArray();
+            Datum[] visible = (dataType == SharedData ? shared : local.Where(item => dataType == AllData || item.schemaId == dataType))
+                .Where(item => string.IsNullOrWhiteSpace(search) || (item.label ?? "").IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    (item.labelKey ?? "").IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0)
+                .OrderBy(item => item.label, StringComparer.Ordinal).ToArray();
 
             float typeWidth = Mathf.Min(area.width * 0.46f, Mathf.Clamp(area.width * 0.25f, 98, 154));
             Rect folders = new Rect(area.x, area.y + toolbarHeight, typeWidth, area.height - toolbarHeight);
@@ -47,14 +60,20 @@ namespace Codetective.CaseEditor
             EditorGUI.DrawRect(folders, new Color(0.19f, 0.21f, 0.24f));
             EditorGUI.DrawRect(new Rect(folders.xMax, folders.y, 1, folders.height), new Color(0.29f, 0.32f, 0.35f));
             DrawTypeFolders(folders, types);
-            DrawDataTiles(grid, visible, items.Length == 0);
+            DrawDataTiles(grid, visible, items.Length == 0 && dataType != SharedData);
         }
 
         private void DrawTypeFolders(Rect bounds, string[] types)
         {
             const float rowHeight = 25;
             folderIcon ??= EditorGUIUtility.IconContent("Folder Icon").image;
-            typeScroll = BeginBrowserScroll(bounds, typeScroll, types.Length * rowHeight + 8, out float width);
+            float contentHeight = types.Length * rowHeight + 8;
+            if (revealObject != null)
+            {
+                int index = Array.IndexOf(types, dataType);
+                if (index >= 0) typeScroll.y = RevealScroll(typeScroll.y, bounds.height, 4 + index * rowHeight, rowHeight, contentHeight);
+            }
+            typeScroll = BeginBrowserScroll(bounds, typeScroll, contentHeight, out float width);
             for (int i = 0; i < types.Length; i++)
             {
                 string type = types[i];
@@ -66,11 +85,12 @@ namespace Codetective.CaseEditor
                 if (!GUI.Button(row, GUIContent.none, GUIStyle.none) || type == dataType) continue;
                 dataType = type;
                 dataScroll = Vector2.zero;
+                pingedObject = revealObject = null;
             }
             GUI.EndScrollView();
         }
 
-        private void DrawDataTiles(Rect bounds, CaseObject[] items, bool emptyCase)
+        private void DrawDataTiles(Rect bounds, Datum[] items, bool emptyCase)
         {
             if (items.Length == 0)
             {
@@ -84,35 +104,95 @@ namespace Codetective.CaseEditor
             int columns = Mathf.Max(1, Mathf.FloorToInt(available / targetWidth));
             float tileWidth = available / columns - gap;
             int rows = (items.Length + columns - 1) / columns;
-            dataScroll = BeginBrowserScroll(bounds, dataScroll, rows * (tileHeight + gap) + gap, out _);
+            float contentHeight = rows * (tileHeight + gap) + gap;
+            if (revealObject != null)
+            {
+                int index = Array.FindIndex(items, item => item.id == revealObject);
+                if (index >= 0)
+                    dataScroll.y = RevealScroll(dataScroll.y, bounds.height, gap + index / columns * (tileHeight + gap), tileHeight, contentHeight);
+                if (Event.current.type == EventType.Repaint) revealObject = null;
+            }
+            bool pointerInBrowser = bounds.Contains(Event.current.mousePosition);
+            dataScroll = BeginBrowserScroll(bounds, dataScroll, contentHeight, out _);
             dataIcon ??= EditorGUIUtility.IconContent("ScriptableObject Icon").image;
             tileName ??= new GUIStyle(EditorStyles.label) { alignment = TextAnchor.UpperCenter, wordWrap = true, clipping = TextClipping.Clip };
             tileType ??= new GUIStyle(EditorStyles.miniLabel) { alignment = TextAnchor.MiddleCenter, clipping = TextClipping.Clip };
             for (int i = 0; i < items.Length; i++)
             {
                 Rect tile = new Rect(gap + (i % columns) * (tileWidth + gap), gap + (i / columns) * (tileHeight + gap), tileWidth, tileHeight);
-                CaseObject item = items[i];
+                Datum item = items[i];
                 bool selected = selectedObject == item.id;
-                string type = BranchPlan.SchemaName(item.schema) ?? "자료";
-                string label = BranchPlan.Label(item.id);
+                bool pinged = pingedObject == item.id;
+                string type = BranchPlan.SchemaName(item.schemaId) ?? "자료";
+                string label = item.label;
                 if (Event.current.type == EventType.Repaint)
                 {
-                    Color fill = selected ? new Color(0.23f, 0.36f, 0.44f) : tile.Contains(Event.current.mousePosition) ?
+                    Color fill = selected ? new Color(0.23f, 0.36f, 0.44f) : pinged ? new Color(0.42f, 0.34f, 0.19f) :
+                        pointerInBrowser && tile.Contains(Event.current.mousePosition) ?
                         new Color(0.24f, 0.28f, 0.31f) : new Color(0.19f, 0.22f, 0.25f);
                     EditorGUI.DrawRect(tile, fill);
-                    DrawBorder(tile, selected ? new Color(0.43f, 0.74f, 0.83f) : new Color(0.29f, 0.32f, 0.35f));
+                    DrawBorder(tile, pinged ? new Color(0.98f, 0.76f, 0.36f) :
+                        selected ? new Color(0.43f, 0.74f, 0.83f) : new Color(0.29f, 0.32f, 0.35f));
                 }
                 GUI.Label(new Rect(tile.center.x - 11, tile.y + 5, 22, 22), new GUIContent(dataIcon));
                 GUI.Label(new Rect(tile.x + 6, tile.y + 30, tile.width - 12, 30), new GUIContent(label, label), tileName);
                 GUI.Label(new Rect(tile.x + 6, tile.yMax - 17, tile.width - 12, 15), type, tileType);
-                if (GUI.Button(tile, GUIContent.none, GUIStyle.none))
-                {
-                    GUI.FocusControl(null);
-                    GUIUtility.keyboardControl = 0;
-                    SelectObject(item);
-                }
+                HandleDataTile(tile, item, pointerInBrowser);
             }
             GUI.EndScrollView();
+        }
+
+        private void HandleDataTile(Rect tile, Datum item, bool pointerInBrowser)
+        {
+            int control = GUIUtility.GetControlID(FocusType.Passive, tile);
+            Event input = Event.current;
+            bool hovered = pointerInBrowser && tile.Contains(input.mousePosition);
+            switch (input.GetTypeForControl(control))
+            {
+                case EventType.MouseDown when hovered && input.button == 0:
+                    browserDragStart = input.mousePosition;
+                    GUIUtility.hotControl = control;
+                    input.Use();
+                    break;
+                case EventType.MouseDrag when GUIUtility.hotControl == control:
+                    if ((input.mousePosition - browserDragStart).sqrMagnitude < 16 || BranchPlan.Object(item.id) == null) break;
+                    GUIUtility.hotControl = 0;
+                    GUIUtility.keyboardControl = 0;
+                    EditorGUIUtility.editingTextField = false;
+                    StartReferenceDrag(item);
+                    input.Use();
+                    Repaint();
+                    break;
+                case EventType.MouseUp when GUIUtility.hotControl == control && input.button == 0:
+                    GUIUtility.hotControl = 0;
+                    input.Use();
+                    if (!hovered) break;
+                    GUI.FocusControl(null);
+                    GUIUtility.keyboardControl = 0;
+                    EditorGUIUtility.editingTextField = false;
+                    CaseObject local = document.objects.Find(candidate => candidate?.id == item.id);
+                    if (local != null) SelectObject(local);
+                    else PingReference(item.id);
+                    Repaint();
+                    break;
+            }
+        }
+
+        private void PingReference(string id)
+        {
+            if (BranchPlan.Object(id) == null) return;
+            CaseObject local = document.objects.Find(item => item?.id == id);
+            dataType = local?.schema ?? SharedData;
+            search = "";
+            pingedObject = revealObject = id;
+            Repaint();
+        }
+
+        private static float RevealScroll(float scroll, float viewport, float top, float height, float contentHeight)
+        {
+            if (top < scroll) scroll = top;
+            else if (top + height > scroll + viewport) scroll = top + height - viewport;
+            return Mathf.Clamp(scroll, 0, Mathf.Max(0, contentHeight - viewport));
         }
 
         private static float BrowserContentWidth(Rect bounds) =>
@@ -127,6 +207,7 @@ namespace Codetective.CaseEditor
 
         private void SelectObject(CaseObject item)
         {
+            pingedObject = revealObject = null;
             if (selectedObject == item.id) return;
             ClearSelection();
             connecting = "";
@@ -139,6 +220,7 @@ namespace Codetective.CaseEditor
         {
             dataType = AllData;
             search = "";
+            pingedObject = revealObject = null;
             typeScroll = dataScroll = Vector2.zero;
         }
     }

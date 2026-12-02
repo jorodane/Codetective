@@ -15,7 +15,7 @@ namespace Codetective.CaseEditor
         private static readonly string[] ValueKindLabels = ValueKinds.Select(kind => CommandVocabulary.KindName(kind, CommandLocale.Korean)).ToArray();
         private readonly HashSet<string> expandedCollections = new HashSet<string>(StringComparer.Ordinal);
         private readonly Dictionary<string, DictionaryEntryDraft> dictionaryDrafts = new Dictionary<string, DictionaryEntryDraft>();
-        private GUIStyle referenceButton;
+        private GUIStyle collectionCount;
 
         private sealed class DictionaryEntryDraft
         {
@@ -97,26 +97,6 @@ namespace Codetective.CaseEditor
             }
         }
 
-        private void DrawObjectPicker(string id, string emptyLabel, Parameter type, Action<Datum> assign,
-            bool allowEmpty = true, string fieldLabel = "")
-        {
-            Datum item = BranchPlan.Object(id);
-            referenceButton ??= new GUIStyle(EditorStyles.miniButton) { clipping = TextClipping.Clip };
-            using (new EditorGUILayout.HorizontalScope())
-            {
-                if (!string.IsNullOrEmpty(fieldLabel)) EditorGUILayout.PrefixLabel(fieldLabel);
-                string label = item != null ? ObjectLabel(item) : string.IsNullOrEmpty(id) ? emptyLabel : "연결할 자료 없음";
-                if (GUILayout.Button(new GUIContent(label, item == null && !string.IsNullOrEmpty(id) ? id : label),
-                    referenceButton, GUILayout.MinWidth(0)))
-                    ShowReferenceMenu(type, id, assign);
-                if (allowEmpty && !string.IsNullOrEmpty(id) && GUILayout.Button(new GUIContent("×", "자료 연결 해제"), GUILayout.Width(25)))
-                    assign(null);
-            }
-        }
-
-        private void ShowReferenceMenu(Parameter type, string id, Action<Datum> assign) =>
-            ShowObjectMenu(BranchPlan.Objects.Where(value => AcceptsValue(type, value)), id, assign, type);
-
         private void DrawTypedCollection(string path, Parameter type, DataKind kind, Datum value, Action<Datum> assign, string label)
         {
             Datum[] items = Array.Empty<Datum>();
@@ -129,8 +109,51 @@ namespace Codetective.CaseEditor
 
             bool isDictionary = kind == DataKind.Dictionary;
             int stride = isDictionary ? 2 : 1;
-            bool expanded = EditorGUILayout.Foldout(expandedCollections.Contains(path),
-                label + " (" + (string.IsNullOrEmpty(problem) ? items.Length / stride + "개" : "확인 필요") + ")", true);
+            string[] pair = DataTypes.DictionaryTypes(type.SchemaId);
+            Parameter entryType = DataTypes.IsArray(type.SchemaId) ? DataTypes.Parameter("", type.SchemaId.Substring(0, type.SchemaId.Length - 2)) :
+                pair != null ? DataTypes.Parameter("", pair[1]) : new Parameter("", DataKind.Any);
+            Parameter keyType = pair != null ? DataTypes.Parameter("", pair[0]) : new Parameter("", DataKind.Any);
+
+            Rect header = EditorGUILayout.GetControlRect(false, GUILayout.MinWidth(0), GUILayout.ExpandWidth(true));
+            const float buttonWidth = 24, countWidth = 36, gap = 4;
+            Rect plus = new Rect(header.xMax - buttonWidth, header.y, buttonWidth, header.height);
+            Rect count = new Rect(plus.x - gap - countWidth, header.y, countWidth, header.height);
+            Rect foldout = new Rect(header.x, header.y, Mathf.Max(0, count.x - gap - header.x), header.height);
+            int dropControl = GUIUtility.GetControlID(FocusType.Passive, header);
+
+            if (!isDictionary && string.IsNullOrEmpty(problem) && HandleReferenceDrop(header, dropControl, entryType, item =>
+                {
+                    Save(items.Append(item));
+                    expandedCollections.Add(path);
+                })) return;
+
+            bool expanded = EditorGUI.Foldout(foldout, expandedCollections.Contains(path), new GUIContent(label), true);
+            collectionCount ??= new GUIStyle(EditorStyles.miniLabel) { alignment = TextAnchor.MiddleRight, clipping = TextClipping.Clip };
+            GUI.Label(count, new GUIContent(string.IsNullOrEmpty(problem) ? (items.Length / stride).ToString() : "!", problem), collectionCount);
+            using (new EditorGUI.DisabledScope(!string.IsNullOrEmpty(problem)))
+            {
+                if (GUI.Button(plus, new GUIContent("+", "항목 추가"), EditorStyles.miniButton))
+                {
+                    expandedCollections.Add(path);
+                    if (isDictionary)
+                    {
+                        if (!dictionaryDrafts.ContainsKey(path))
+                            dictionaryDrafts[path] = new DictionaryEntryDraft { Key = NewValue(ValueKind(keyType)), Value = NewValue(ValueKind(entryType)) };
+                    }
+                    else
+                    {
+                        DataKind elementKind = ValueKind(entryType);
+                        Datum initial = NewValue(elementKind);
+                        if (initial.kind == DataKind.Empty && elementKind != DataKind.Empty)
+                            ShowReferenceMenu(entryType, null, next => Save(items.Append(next)), anchor: plus);
+                        else Save(items.Append(initial));
+                    }
+                    Repaint();
+                    return;
+                }
+            }
+            DrawReferenceDropBorder(header, dropControl);
+
             if (!expanded)
             {
                 expandedCollections.Remove(path);
@@ -143,11 +166,6 @@ namespace Codetective.CaseEditor
                 if (GUILayout.Button("비우기", EditorStyles.miniButton)) assign(NewValue(kind));
                 return;
             }
-            string[] pair = DataTypes.DictionaryTypes(type.SchemaId);
-            Parameter entryType = DataTypes.IsArray(type.SchemaId) ? DataTypes.Parameter("", type.SchemaId.Substring(0, type.SchemaId.Length - 2)) :
-                pair != null ? DataTypes.Parameter("", pair[1]) : new Parameter("", DataKind.Any);
-            Parameter keyType = pair != null ? DataTypes.Parameter("", pair[0]) : new Parameter("", DataKind.Any);
-
             for (int i = 0; i < items.Length; i += stride)
             {
                 int index = i;
@@ -174,17 +192,8 @@ namespace Codetective.CaseEditor
             }
 
             if (isDictionary)
-            {
                 DrawNewDictionaryEntry(path, keyType, entryType, (key, entry) =>
                     assign(CollectionValue.Create(kind, items.Append(key).Append(entry))));
-                return;
-            }
-            if (!GUILayout.Button("항목 추가", EditorStyles.miniButton)) return;
-            DataKind elementKind = ValueKind(entryType);
-            Datum initial = NewValue(elementKind);
-            if (initial.kind == DataKind.Empty && elementKind != DataKind.Empty)
-                ShowReferenceMenu(entryType, null, next => Save(items.Append(next)));
-            else Save(items.Append(initial));
 
             void Save(IEnumerable<Datum> next) => Guard(() => assign(CollectionValue.Create(kind, next)));
             void Replace(int index, Datum next)
@@ -197,12 +206,7 @@ namespace Codetective.CaseEditor
 
         private void DrawNewDictionaryEntry(string path, Parameter keyType, Parameter valueType, Action<Datum, Datum> add)
         {
-            if (!dictionaryDrafts.TryGetValue(path, out DictionaryEntryDraft draft))
-            {
-                if (GUILayout.Button("항목 추가", EditorStyles.miniButton))
-                    dictionaryDrafts[path] = new DictionaryEntryDraft { Key = NewValue(ValueKind(keyType)), Value = NewValue(ValueKind(valueType)) };
-                return;
-            }
+            if (!dictionaryDrafts.TryGetValue(path, out DictionaryEntryDraft draft)) return;
             using (new GUILayout.VerticalScope(GUI.skin.box))
             {
                 DrawTypedValue(path + "/new-key", keyType, draft.Key, next => draft.Key = next, allowEmpty: false, fieldLabel: "키");

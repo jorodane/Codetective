@@ -94,6 +94,7 @@ namespace Codetective.CaseEditor
 
         private void OnGUI()
         {
+            ResetReferenceDragTarget(Event.current);
             DrawToolbar();
             if (document == null)
             {
@@ -122,8 +123,8 @@ namespace Codetective.CaseEditor
             DrawDivider(browserDivider, MouseCursor.ResizeVertical,
                 point => browserHeight = Mathf.Clamp(position.height - footer - point.y - dividerWidth * 0.5f, minBrowserHeight, maxBrowserHeight));
             DrawCanvas(canvas);
-            DrawBrowser(new Rect(0, browserDivider.yMax, workspaceWidth, assetsHeight));
             DrawInspector(new Rect(sidebarDivider.xMax, top, inspectorWidth, contentHeight));
+            DrawBrowser(new Rect(0, browserDivider.yMax, workspaceWidth, assetsHeight));
             HandleDelete(Event.current);
 
             Rect bottom = new Rect(0, position.height - footer, position.width, footer);
