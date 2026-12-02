@@ -212,7 +212,7 @@ namespace Codetective.CaseEditor
             using (new EditorGUILayout.HorizontalScope())
             {
                 if (GUILayout.Button("실행안 추가"))
-                    AddNode(CaseNodeKind.Response, new Vector2(node.x + NodeSize.x + 80, node.y + NodeSize.y + 30));
+                    AddNode(CaseNodeKind.Response, new Vector2(node.x + GraphNodeSize(node).x + 80, node.y + GraphNodeSize(node).y + 30));
                 if (GUILayout.Button("테스트 입력에 넣기"))
                     OpenTestWindow(node.command.targetId + "." + node.command.code + "()");
             }
@@ -240,10 +240,10 @@ namespace Codetective.CaseEditor
             Property(response, "onExecute", "수행 시 조건·증거·치환문 변경");
             Property(response, "onReport", "보고 수신 시 조건·증거·치환문 변경");
             if (!UsesMailGraph && GUILayout.Button("이 보고로 열리는 명령 추가"))
-                AddNode(CaseNodeKind.Command, new Vector2(node.x + NodeSize.x + 80, node.y), node);
+                AddNode(CaseNodeKind.Command, new Vector2(node.x + GraphNodeSize(node).x + 80, node.y), node);
             if (grant == null) return;
             if (GUILayout.Button(UsesActionFlow ? "조건부 응답 추가" : "이 명령의 조건부 실행안 추가"))
-                CreateCall(grant, arguments, new Vector2(node.x, node.y + NodeSize.y + 24), node.priority + 1);
+                CreateCall(grant, arguments, new Vector2(node.x, node.y + GraphNodeSize(node).y + 24), node.priority + 1);
             DrawTestCommand(grant, arguments);
         }
 

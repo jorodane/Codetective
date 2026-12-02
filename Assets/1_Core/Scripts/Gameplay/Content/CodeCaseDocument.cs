@@ -16,6 +16,7 @@ namespace Codetective.Gameplay
         public string id = "";
         public string title = "";
         public string previewWorldGuid = "";
+        public int graphLayoutVersion;
         public List<CaseObject> objects = new List<CaseObject>();
         public List<CaseNode> nodes = new List<CaseNode>();
         public List<CaseLink> links = new List<CaseLink>();
@@ -61,6 +62,7 @@ namespace Codetective.Gameplay
         public string id = "", title = "", titleKey = "";
         public CaseNodeKind kind;
         public float x, y;
+        public float editorWidth, editorHeight;
         public int priority;
         public CaseCommand command = new CaseCommand();
         public CaseResponse response = new CaseResponse();

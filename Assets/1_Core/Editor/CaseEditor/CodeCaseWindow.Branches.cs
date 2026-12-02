@@ -36,7 +36,7 @@ namespace Codetective.CaseEditor
             foreach (CaseNode child in children)
                 if (GUILayout.Button("→ " + NodeCaption(child), WrappedButton)) SelectNode(child);
             if ((multiple || children.Length == 0) && GUILayout.Button(addLabel))
-                AddNode(kind, FreePosition(NextColumn(parent)), parent);
+                AddNode(kind, NextColumn(parent), parent);
         }
 
         private void DrawConversation(CaseNode node)
@@ -50,6 +50,7 @@ namespace Codetective.CaseEditor
         {
             SerializedProperty line = field.FindPropertyRelative("dialogue");
             Property(line, "speaker", "별도 화자 표시");
+            Property(line, "speakerKey", "화자 번역 키");
             EditorGUILayout.LabelField("대사");
             DrawLinkedText(line.FindPropertyRelative("text"), 64);
             Property(line, "textKey", "번역 키");
@@ -99,7 +100,7 @@ namespace Codetective.CaseEditor
             {
                 if (info == null)
                 {
-                    Vector2 at = FreePosition(location ?? (source == null ? GraphPoint(canvasSize * 0.5f) : NextColumn(source)));
+                    Vector2 at = FreePosition(location ?? (source == null ? GraphPoint(canvasSize * 0.5f) : NextColumn(source)), CaseNodeKind.Information);
                     info = new CaseNode { id = NewId("info"), kind = CaseNodeKind.Information, title = item.label,
                         informationId = item.id, x = at.x, y = at.y };
                     document.nodes.Add(info);
@@ -138,7 +139,7 @@ namespace Codetective.CaseEditor
 
         private void CreateGrant(CaseNode source, Datum target, Operation template, Vector2 at)
         {
-            at = FreePosition(at);
+            at = FreePosition(at, CaseNodeKind.Command);
             var grant = new CaseNode
             {
                 id = NewId("grant"), kind = CaseNodeKind.Command,
@@ -166,19 +167,25 @@ namespace Codetective.CaseEditor
                 string.Join(", ", (arguments ?? Array.Empty<string>()).Select(BranchPlan.Label)) + ")";
         }
 
-        private Vector2 NextColumn(CaseNode source) => new Vector2(source.x + NodeSize.x + 76, source.y);
+        private Vector2 NextColumn(CaseNode source) => new Vector2(source.x + GraphNodeSize(source).x + 76, source.y);
 
-        private Vector2 FreePosition(Vector2 at)
+        private Vector2 FreePosition(Vector2 at, CaseNodeKind kind = CaseNodeKind.Command)
         {
-            while (document.nodes.Any(node => node != null && new Rect(new Vector2(node.x, node.y), NodeSize + new Vector2(12, 14))
-                .Overlaps(new Rect(at, NodeSize))))
-                at.y += NodeSize.y + 24;
-            return at;
+            var dimensions = CodeCaseGraphLayout.DefaultSize(kind);
+            Vector2 size = new Vector2(dimensions.Width, dimensions.Height);
+            while (true)
+            {
+                Rect candidate = new Rect(at, size);
+                CaseNode[] collisions = document.nodes.Where(node => node != null &&
+                    new Rect(new Vector2(node.x, node.y), GraphNodeSize(node) + new Vector2(12, 14)).Overlaps(candidate)).ToArray();
+                if (collisions.Length == 0) return at;
+                at.y = Mathf.Max(at.y + 24f, collisions.Max(node => node.y + GraphNodeSize(node).y + 24f));
+            }
         }
 
         private void CreateCall(CaseNode grant, string[] arguments, Vector2 at, int priority = 0)
         {
-            at = FreePosition(at);
+            at = FreePosition(at, CaseNodeKind.Response);
             var node = new CaseNode
             {
                 id = NewId("response"), kind = CaseNodeKind.Response, x = at.x, y = at.y, priority = priority,
@@ -205,7 +212,7 @@ namespace Codetective.CaseEditor
             at = FreePosition(at);
             var trigger = new CaseNode { id = NewId("command"), kind = CaseNodeKind.Command, command = command,
                 title = CallCaption(command, command.argumentIds), x = at.x, y = at.y };
-            Vector2 next = FreePosition(NextColumn(trigger));
+            Vector2 next = FreePosition(NextColumn(trigger), CaseNodeKind.Response);
             var response = new CaseNode { id = NewId("response"), kind = CaseNodeKind.Response, title = "명령 응답", x = next.x, y = next.y };
             Change("Connect command response", () =>
             {

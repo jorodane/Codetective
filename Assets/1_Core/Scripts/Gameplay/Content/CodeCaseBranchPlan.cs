@@ -83,6 +83,21 @@ namespace Codetective.Gameplay
         public IEnumerable<CaseNode> Responses(CaseNode grant) => outputs[grant.id].Where(node => node.kind == CaseNodeKind.Response);
         public CaseNode Grant(CaseNode response) => inputs[response.id].FirstOrDefault(node => node.kind == CaseNodeKind.Command);
 
+        public CaseNode ConversationFor(CaseNode dialogue)
+        {
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            CaseNode current = dialogue;
+            while (current?.kind == CaseNodeKind.Dialogue && seen.Add(current.id))
+                current = inputs[current.id].FirstOrDefault(parent => parent.kind == CaseNodeKind.Dialogue || parent.kind == CaseNodeKind.Conversation);
+            return current?.kind == CaseNodeKind.Conversation ? current : null;
+        }
+
+        public string MailDateLabel(int day)
+        {
+            try { return day > 0 ? catalog.DateAt(day, 0).Value.ToString("yy.MM.dd (ddd)", System.Globalization.CultureInfo.GetCultureInfo("ko-KR")) : ""; }
+            catch (ArgumentOutOfRangeException) { return ""; }
+        }
+
         public IEnumerable<Datum> KnownAt(CaseNode source)
         {
             var result = new HashSet<string>(initial, StringComparer.Ordinal);

@@ -52,6 +52,12 @@ namespace Codetective.CaseEditor
                 if (!string.IsNullOrEmpty(document.previewWorldGuid)) Edited();
             }
             sharedWorld = null;
+            if (document != null && CodeCaseGraphLayout.Upgrade(document))
+            {
+                hasUnsavedChanges = true;
+                branchPlan = null;
+                SetStatus("새 카드 크기에 맞춰 그래프 간격을 조정했습니다. 저장하면 반영됩니다.");
+            }
         }
 
         private void OnDisable()
@@ -118,6 +124,8 @@ namespace Codetective.CaseEditor
             Rect canvas = new Rect(0, top, workspaceWidth, workspaceHeight - assetsHeight);
             Rect sidebarDivider = new Rect(workspaceWidth, top, dividerWidth, contentHeight);
             Rect browserDivider = new Rect(0, canvas.yMax, workspaceWidth, dividerWidth);
+            if (Event.current.type == EventType.MouseDown && !canvas.Contains(Event.current.mousePosition))
+                EndInlineEdit();
             DrawDivider(sidebarDivider, MouseCursor.ResizeHorizontal,
                 point => sidebarWidth = Mathf.Clamp(position.width - point.x - dividerWidth * 0.5f, minSidebarWidth, maxSidebarWidth));
             DrawDivider(browserDivider, MouseCursor.ResizeVertical,
@@ -130,7 +138,7 @@ namespace Codetective.CaseEditor
             Rect bottom = new Rect(0, position.height - footer, position.width, footer);
             EditorGUI.DrawRect(bottom, new Color(0.15f, 0.17f, 0.19f));
             GUI.Label(new Rect(10, bottom.y + 4, bottom.width - 20, 20),
-                string.IsNullOrEmpty(status) ? "포트 드래그 연결 / 노드 만들기 · Alt+클릭 연결 끊기 · Delete 선택 삭제 · 휠 확대 · 가운데 버튼 이동" : status,
+                string.IsNullOrEmpty(status) ? "카드 문구 클릭 편집 · 헤더 드래그 이동 · 포트 드래그 연결 · Alt+클릭 선 삭제 · 휠 확대 · 가운데 버튼 이동" : status,
                 statusType == MessageType.Error ? EditorStyles.wordWrappedLabel : EditorStyles.miniLabel);
         }
 
@@ -199,7 +207,8 @@ namespace Codetective.CaseEditor
             Guard(() =>
             {
                 if (File.Exists(path)) throw new CommandException("새 케이스에는 사용 중이지 않은 파일 이름을 지정하세요.");
-                var draft = new CodeCaseDocument { id = NewId("case"), title = Path.GetFileNameWithoutExtension(path) };
+                var draft = new CodeCaseDocument { id = NewId("case"), title = Path.GetFileNameWithoutExtension(path),
+                    graphLayoutVersion = CodeCaseGraphLayout.CurrentVersion };
                 draft.nodes.Add(new CaseNode { id = "mail", title = "메일 수신", kind = CaseNodeKind.Mail, mail = new CaseMail { subject = draft.title } });
                 CodeCaseImporter.WriteCaseFile(path, draft);
                 LoadAsset(AssetDatabase.LoadAssetAtPath<CodeCaseAsset>(path));
@@ -219,6 +228,7 @@ namespace Codetective.CaseEditor
             CodeCaseDocument next = asset.Read();
             Undo.ClearUndo(this);
             document = next;
+            bool upgraded = CodeCaseGraphLayout.Upgrade(next);
             assetGuid = AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(asset));
             savedSource = asset.Source;
             ClearSelection();
@@ -229,17 +239,18 @@ namespace Codetective.CaseEditor
             dictionaryDrafts.Clear();
             activeText = null;
             if (UsesMailGraph) SelectNode(next.EntryMail);
-            hasUnsavedChanges = false;
+            hasUnsavedChanges = upgraded;
             focusEntry = UsesActionFlow;
             frameGraph = !focusEntry;
             branchPlan = null;
-            status = "";
+            status = upgraded ? "새 카드 크기에 맞춰 그래프 간격을 조정했습니다. 저장하면 반영됩니다." : "";
+            statusType = MessageType.Info;
             Repaint();
         }
 
         private void HandleDelete(Event input)
         {
-            if (input.type != EventType.KeyDown || input.keyCode != KeyCode.Delete || EditorGUIUtility.editingTextField) return;
+            if (input.type != EventType.KeyDown || input.keyCode != KeyCode.Delete || EditorGUIUtility.editingTextField || InlineFieldFocused) return;
             if (selectedNodes.Count > 0) DeleteSelection();
             else
             {
@@ -283,11 +294,11 @@ namespace Codetective.CaseEditor
 
         private static string NewId(string prefix) => prefix + "_" + Guid.NewGuid().ToString("N");
         private CaseNode Node(string id) => document.nodes.FirstOrDefault(node => node != null && node.id == id);
-        private void Change(string undo, Action change)
+        private void Change(string undo, Action change, bool affectsRules = true)
         {
             Undo.RecordObject(this, undo);
             change();
-            Edited();
+            Edited(affectsRules);
         }
 
         private void Edited(bool affectsRules = true)
@@ -302,6 +313,7 @@ namespace Codetective.CaseEditor
         {
             if (document == null) return;
             activeText = null;
+            EndInlineEdit();
             dictionaryDrafts.Clear();
             selectedNodes.RemoveAll(id => Node(id) == null);
             if (!selectedNodes.Contains(selectedNode)) selectedNode = selectedNodes.LastOrDefault() ?? "";
