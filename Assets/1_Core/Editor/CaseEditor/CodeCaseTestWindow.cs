@@ -186,9 +186,51 @@ namespace Codetective.CaseEditor
                     if (GUILayout.Button("기억한 상태로")) PreviewChange(() => preview.Restore(checkpoint));
                 if (GUILayout.Button("초기화")) StartPreview();
             }
+            DrawReportTest();
             DrawNodeChecks();
             EditorGUILayout.Space(6);
             foreach (string line in testLog) EditorGUILayout.LabelField(line, EditorStyles.wordWrappedLabel);
+        }
+
+        private void DrawReportTest()
+        {
+            if (document.report?.Enabled != true) return;
+            EditorGUILayout.Space(8);
+            EditorGUILayout.LabelField("조사 보고서", EditorStyles.boldLabel);
+            CaseReportView report = preview.GetCaseReport(document.id);
+            if (report == null)
+            {
+                EditorGUILayout.LabelField("조사 착수 대기");
+                return;
+            }
+            if (report.completed)
+            {
+                EditorGUILayout.HelpBox("모든 보고서 페이지 승인 · 조사 완료", MessageType.Info);
+                return;
+            }
+            EditorGUILayout.LabelField(report.pageNumber + " / " + report.pageCount + " · " + report.pageTitle, EditorStyles.boldLabel);
+            CaseReportData[] data = preview.CaseReportDataOptions(document.id);
+            string[] ids = new[] { "" }.Concat(data.Select(item => item.id)).ToArray();
+            string[] labels = new[] { "미제출" }.Concat(data.Select(item => item.name + " · " + item.type)).ToArray();
+            foreach (CaseReportQuestionView question in report.questions)
+            {
+                EditorGUILayout.LabelField(question.prompt, EditorStyles.wordWrappedLabel);
+                for (int i = 0; i < question.slots.Length; i++)
+                {
+                    CaseReportSlotView slot = question.slots[i];
+                    int current = Mathf.Max(0, Array.IndexOf(ids, slot.selectedEntityId ?? ""));
+                    int selected = EditorGUILayout.Popup(string.IsNullOrEmpty(slot.label) ? "자료 " + (i + 1) : slot.label, current, labels);
+                    if (selected != current)
+                        PreviewChange(() => preview.SetCaseReportAnswer(document.id, report.pageId, slot.id, ids[selected]));
+                }
+            }
+            if (GUILayout.Button(report.pageNumber == report.pageCount ? "보고서 최종 제출" : "이 페이지 제출"))
+                PreviewChange(() =>
+                {
+                    CaseReportSubmission result = preview.SubmitCaseReportPage(document.id, report.pageId);
+                    LogPreview(result.completed ? "보고서 최종 승인 · 조사 완료" :
+                        result.accepted ? "보고서 페이지 승인" : "보고서 제출 실패 · 미충족 제출칸 " + result.rejectedSlots.Length);
+                });
         }
 
         private void PreviewChange(Action action)

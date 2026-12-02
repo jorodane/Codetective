@@ -98,16 +98,25 @@ namespace Codetective.Operations
 
         public void CheckCaseOutcomes()
         {
+            RefreshCaseReportAvailability();
             foreach (var entry in caseOutcomes)
             {
-                string flag = "case." + entry.Key + ".resolved";
-                if (GetTrigger(flag)) continue;
-                CaseOutcome outcome = entry.Value.FirstOrDefault(option => option.condition.Matches(this));
-                if (outcome == null) continue;
-                ApplyStoryEffects(outcome.effects);
-                SetTrigger(flag, true);
-                SetTrigger("case." + entry.Key + ".outcome." + outcome.id, true);
+                if (caseReports.ContainsKey(entry.Key) || GetTrigger("case." + entry.Key + ".resolved")) continue;
+                ResolveCaseOutcome(entry.Key);
             }
+        }
+
+        // Legacy outcome effects may accompany an accepted final report, but
+        // cannot complete a report-driven case before submission.
+        private bool ResolveCaseOutcome(string caseId)
+        {
+            if (!caseOutcomes.TryGetValue(caseId, out List<CaseOutcome> outcomes)) return false;
+            CaseOutcome outcome = outcomes.FirstOrDefault(option => option.condition.Matches(this));
+            if (outcome == null) return false;
+            ApplyStoryEffects(outcome.effects);
+            SetTrigger("case." + caseId + ".resolved", true);
+            SetTrigger("case." + caseId + ".outcome." + outcome.id, true);
+            return true;
         }
 
         private sealed class CaseOutcome

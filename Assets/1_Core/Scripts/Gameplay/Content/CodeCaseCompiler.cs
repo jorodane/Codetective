@@ -314,6 +314,39 @@ namespace Codetective.Gameplay
                     choices = outputs[entryMail.id].Where(node => node.kind == CaseNodeKind.MailChoice).Select(BuildMailChoice).ToArray()
                 });
             }
+            if (document.report?.Enabled == true)
+            {
+                if (entryMail == null) throw new CommandException("조사 보고서는 시작 메일이 필요합니다.");
+                runtime.RegisterCaseReport(new CaseReportDefinition
+                {
+                    caseId = document.id, mailId = MailId(document.id), title = document.title,
+                    start = ReportStart(), pages = document.report.pages, onComplete = document.report.onComplete ?? new StoryEffects()
+                });
+            }
+        }
+
+        public static bool CanStartReport(CaseNode node) => node != null &&
+            (node.kind == CaseNodeKind.Mail || node.kind == CaseNodeKind.MailChoice || node.kind == CaseNodeKind.Conversation ||
+                node.kind == CaseNodeKind.Dialogue || node.kind == CaseNodeKind.Information || node.kind == CaseNodeKind.Response);
+
+        private StoryCondition ReportStart()
+        {
+            string id = document.report.startNodeId;
+            if (!string.IsNullOrEmpty(id))
+            {
+                if (!nodes.TryGetValue(id, out CaseNode node) || !CanStartReport(node))
+                    throw new CommandException("보고서가 열리는 조사 착수 지점을 확인하세요.");
+                if (node.kind == CaseNodeKind.Response)
+                    return new StoryCondition { triggersOn = new[] { ReportFlag(document.id, node.id) } };
+                return Conditions(node);
+            }
+
+            CaseNode[] choices = outputs[entryMail.id].Where(node => node.kind == CaseNodeKind.MailChoice).ToArray();
+            if (choices.Length == 0) return Conditions(entryMail);
+            var checks = choices.Select(choice => new CaseCheck
+            { kind = CaseCheckKind.MailChoice, subject = MailId(document.id), field = choice.id }).ToList();
+            if (checks.Count > 1) checks.Add(new CaseCheck { kind = CaseCheckKind.Any, inputs = Enumerable.Range(0, checks.Count).ToArray() });
+            return new StoryCondition { checks = checks.ToArray() };
         }
 
         private MailChoice BuildMailChoice(CaseNode node)

@@ -21,7 +21,8 @@ namespace Codetective.Terminal
         private Text detail, sender, recipient, title, date, feedback;
         private ObjectReferenceTextView bodyLinks;
         private ScrollRect bodyScroll;
-        private Button clinicTab, kernelTab, accept;
+        private Button clinicTab, kernelTab, accept, reportButton;
+        private CaseReportMonitorView reportView;
         private string listSignature;
         private RectTransform choiceList;
         private readonly List<Button> choiceButtons = new List<Button>();
@@ -33,6 +34,7 @@ namespace Codetective.Terminal
         private bool Interactive => gameObject.activeInHierarchy && (GetComponentInParent<TerminalController>()?.InteractionEnabled ?? true);
         public void Initialize(KernelRuntime value, Font font)
         {
+            if (runtime != value) reportView?.Close(false);
             runtime = value; this.font = font;
             if (detail == null) { mailbox = initialMailbox; Build(); }
             Refresh(gameObject.activeInHierarchy);
@@ -69,6 +71,8 @@ namespace Codetective.Terminal
             accept = MonitorWidgets.Button(transform, font, new Vector2(DetailLeft, -578), new Vector2(DetailWidth, 46), "확인", Accept);
             choiceList = MonitorWidgets.ScrollList("MailChoices", "Responses", transform, new Vector2(DetailLeft, -480), new Vector2(DetailWidth, 144));
             feedback = MonitorWidgets.Label(transform, font, new Vector2(28, -648), new Vector2(1064, 36), "", 22);
+            reportButton = MonitorWidgets.Button(transform, font, new Vector2(DetailLeft, -578), new Vector2(DetailWidth, 46), "결과물 제출", OpenReport);
+            reportView = new CaseReportMonitorView(transform, font, () => Interactive, () => Refresh(false));
         }
         private Text ListField(Transform row, float left, float width, float height, string value, int fontSize)
         {
@@ -90,18 +94,24 @@ namespace Codetective.Terminal
             value.resizeTextForBestFit = true; value.resizeTextMinSize = 16; value.resizeTextMaxSize = fontSize;
             return value;
         }
-        private void ChangeMailbox(Mailbox value) { mailbox = value; selectedId = null; listSignature = null; feedback.text = ""; Refresh(true); }
+        private void ChangeMailbox(Mailbox value) { reportView?.Close(false); mailbox = value; selectedId = null; listSignature = null; feedback.text = ""; Refresh(true); }
         public void ShowMailbox(Mailbox value) => ChangeMailbox(value);
         public bool ShowMessage(string id)
         {
             if (runtime == null || string.IsNullOrEmpty(id)) return false;
             StoryMail message = runtime.Inbox(Mailbox.Clinic).Concat(runtime.Inbox(Mailbox.Kernel)).FirstOrDefault(m => m.id == id);
             if (message == null) return false;
+            reportView?.Close(false);
             mailbox = message.mailbox; selectedId = id; listSignature = null; feedback.text = ""; Refresh(Interactive);
             return true;
         }
         private void Refresh(bool openFirst)
         {
+            if (reportView?.IsOpen == true)
+            {
+                reportView.Refresh();
+                if (reportView.IsOpen) return;
+            }
             StoryMail[] messages = runtime.Inbox(mailbox).ToArray();
             if (selectedId != null && !messages.Any(m => m.id == selectedId)) selectedId = null;
             if (selectedId == null && messages.Length > 0) selectedId = messages[0].id;
@@ -130,7 +140,17 @@ namespace Codetective.Terminal
                     " ~ " + KernelRuntime.TimeOfDay(request.appointment.BookingEndMinute) + "\n" + request.appointment.patientName;
             }
             if (selected != null && !string.IsNullOrEmpty(runtime.SelectedMailChoice(selected.id))) body += "\n\n답변: " + runtime.SelectedMailChoiceLabel(selected.id);
-            bodyLinks.Show(ObjectReferenceText.Parse(RefreshChoices(selected, body)), runtime.CanLinkObject);
+            CaseReportView report = selected == null ? null : runtime.ReportForMail(selected.id);
+            bool hasReport = report != null;
+            bool english = runtime.DisplayLanguage == "en";
+            reportButton.gameObject.SetActive(hasReport);
+            if (hasReport)
+            {
+                reportButton.interactable = Interactive;
+                reportButton.GetComponentInChildren<Text>(true).text = report.completed ?
+                    (english ? "Investigation complete" : "조사 완료 · 제출 결과") : (english ? "Submit investigation report" : "결과물 제출");
+            }
+            bodyLinks.Show(ObjectReferenceText.Parse(RefreshChoices(selected, body, hasReport)), runtime.CanLinkObject);
             if (displayedId != selectedId)
             {
                 displayedId = selectedId;
@@ -138,6 +158,7 @@ namespace Codetective.Terminal
                 detail.rectTransform.anchoredPosition = Vector2.zero;
             }
             accept.gameObject.SetActive(selected != null && selected.requiresAcceptance);
+            ((RectTransform)accept.transform).anchoredPosition = new Vector2(DetailLeft, hasReport ? -524 : -578);
             if (selected != null)
             {
                 accept.interactable = !runtime.IsMailAccepted(selected.id);
@@ -194,11 +215,20 @@ namespace Codetective.Terminal
             }
             catch (CommandException error) { feedback.text = error.Message; }
         }
-        private string RefreshChoices(StoryMail selected, string body)
+        private void OpenReport()
+        {
+            if (!Interactive) return;
+            CaseReportView report = runtime.ReportForMail(selectedId);
+            if (report != null) reportView.Open(runtime, report.caseId);
+        }
+
+        private string RefreshChoices(StoryMail selected, string body, bool hasReport)
         {
             MailChoice[] choices = selected?.choices ?? Array.Empty<MailChoice>();
             choiceList.parent.gameObject.SetActive(choices.Length > 0);
-            float bottom = choices.Length > 0 ? 466 : selected?.requiresAcceptance == true ? 564 : 624;
+            float reportOffset = hasReport ? 54 : 0;
+            ((RectTransform)choiceList.parent).anchoredPosition = new Vector2(DetailLeft, -480 + reportOffset);
+            float bottom = choices.Length > 0 ? 466 - reportOffset : selected?.requiresAcceptance == true ? 564 - reportOffset : hasReport ? 564 : 624;
             bodyScroll.viewport.sizeDelta = new Vector2(DetailWidth, bottom - BodyTop);
             string signature = selected?.id + "|" + string.Join("|", choices.Select(c => c.id));
             if (choiceSignature != signature)

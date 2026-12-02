@@ -21,9 +21,20 @@ namespace Codetective.Gameplay
         public List<CaseLink> links = new List<CaseLink>();
         public StoryEffects initialState = new StoryEffects();
         public ObservationDefinition[] initialObservations = Array.Empty<ObservationDefinition>();
+        public CaseReportForm report = new CaseReportForm();
         public TextTranslation[] translations = Array.Empty<TextTranslation>();
         public CaseNode EntryMail => nodes.FirstOrDefault(node => node?.kind == CaseNodeKind.Mail);
         public bool UsesActionFlow => version >= 2;
+    }
+
+    [Serializable]
+    public sealed class CaseReportForm
+    {
+        // Empty uses the entry mail (and its acceptance choices, if any).
+        public string startNodeId = "";
+        public CaseReportPage[] pages = Array.Empty<CaseReportPage>();
+        public StoryEffects onComplete = new StoryEffects();
+        public bool Enabled => pages != null && pages.Length > 0;
     }
 
     [Serializable]

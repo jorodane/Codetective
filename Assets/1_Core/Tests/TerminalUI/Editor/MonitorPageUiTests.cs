@@ -929,6 +929,78 @@ namespace Codetective.Terminal.Tests.UI
             host.ShowPage("mail"); Invoke(mail, "Choose", "answer"); Assert.That(runtime.SelectedMailChoice("choice"), Is.EqualTo("answer"));
         }
         [Test]
+        public void ReportSubmissionAppearsAfterAnInvestigationStartsAndOnlyShowsTheCurrentPage()
+        {
+            const string messageId = "ui-report-mail";
+            const string caseId = "uiReport";
+            Entity evidence = runtime.CreateInstance("Document", "reportWitnessRecord", "Report witness record", false);
+            evidence.SetValue("description", Datum.Text("Confirmed"));
+            runtime.RegisterMail(new StoryMail
+            {
+                id = messageId, mailbox = Mailbox.Kernel, subject = "Report test", body = "An investigation request",
+                readDiscoveries = new[] { evidence.Id }, choices = new[] { new MailChoice { id = "begin", label = "착수" } }
+            });
+            runtime.RegisterCaseReport(new CaseReportDefinition
+            {
+                caseId = caseId, mailId = messageId, title = "Case report",
+                start = new StoryCondition { checks = new[] { new CaseCheck { kind = CaseCheckKind.MailChoice, subject = messageId, field = "begin" } } },
+                pages = new[]
+                {
+                    Page("first", "First public question", "firstSlot"),
+                    Page("second", "Hidden follow-up question", "secondSlot")
+                }
+            });
+            terminal.SetInteractionEnabled(true);
+            host.ShowPage("mail");
+            MailMonitorPage mail = host.CurrentPage.GetComponent<MailMonitorPage>();
+            mail.ShowMessage(messageId);
+            Button report = Field<Button>(mail, "reportButton");
+            Assert.That(report.gameObject.activeSelf, Is.False);
+            Invoke(mail, "Choose", "begin");
+            Assert.That(report.gameObject.activeSelf, Is.True);
+            report.onClick.Invoke();
+            Transform overlay = mail.transform.Find("InvestigationReport");
+            Assert.That(overlay.gameObject.activeSelf, Is.True);
+            Assert.That(overlay.GetComponentsInChildren<Text>().Any(text => text.text.Contains("First public question")), Is.True);
+            Assert.That(overlay.GetComponentsInChildren<Text>().Any(text => text.text.Contains("Hidden follow-up question")), Is.False);
+            MaterialButton().onClick.Invoke();
+            SubmitButton("이 페이지 제출").onClick.Invoke();
+            Assert.That(runtime.GetCaseReport(caseId).pageNumber, Is.EqualTo(1));
+
+            runtime.Observe(new ObservationDefinition { subjectId = evidence.Id, field = "description", useCurrentField = true });
+            SubmitButton("이 페이지 제출").onClick.Invoke();
+            Assert.That(runtime.GetCaseReport(caseId).pageNumber, Is.EqualTo(2));
+            Assert.That(overlay.GetComponentsInChildren<Text>().Any(text => text.text.Contains("Hidden follow-up question")), Is.True);
+            Assert.That(overlay.GetComponentsInChildren<Text>().Any(text => text.text.Contains("First public question")), Is.False);
+            MaterialButton().onClick.Invoke();
+            SubmitButton("최종 제출").onClick.Invoke();
+            Assert.That(runtime.GetCaseReport(caseId).completed, Is.True);
+            Assert.That(runtime.GetTrigger("case." + caseId + ".resolved"), Is.True);
+            Canvas.ForceUpdateCanvases();
+            SubmitButton("닫기").onClick.Invoke();
+            Assert.That(overlay.gameObject.activeSelf, Is.False);
+            Assert.That(report.GetComponentInChildren<Text>().text, Does.Contain("조사 완료"));
+
+            Button SubmitButton(string caption) => overlay.GetComponentsInChildren<Button>()
+                .Single(button => button.GetComponentInChildren<Text>().text == caption);
+            Button MaterialButton() => overlay.Find("ReportMaterials").GetComponentsInChildren<Button>()
+                .Single(button => button.GetComponentInChildren<Text>().text.StartsWith("Report witness record", StringComparison.Ordinal));
+            CaseReportPage Page(string id, string prompt, string slot) => new CaseReportPage
+            {
+                id = id, questions = new[] { new CaseReportQuestion
+                {
+                    id = id + "Question", prompt = prompt, slots = new[] { new CaseReportSlot
+                    {
+                        id = slot, alternatives = new[] { new CaseReportAnswer
+                        {
+                            entityId = evidence.Id, fields = new[] { new CaseReportField { code = "description" } }
+                        } }
+                    } }
+                } }
+            };
+        }
+
+        [Test]
         public void ApprovingADispatchNavigatesToKernelAndStartsTheTitleBeforeTheBriefingLine()
         {
             runtime.RegisterMail(new StoryMail { id = "dispatch", mailbox = Mailbox.Kernel, requiresAcceptance = true,

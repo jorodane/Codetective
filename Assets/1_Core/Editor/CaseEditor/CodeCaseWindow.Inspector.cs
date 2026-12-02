@@ -36,7 +36,8 @@ namespace Codetective.CaseEditor
                         if (!string.IsNullOrEmpty(status) && statusType != MessageType.Info)
                             EditorGUILayout.HelpBox(status, statusType);
                         CaseObject item = document.objects.Find(candidate => candidate?.id == selectedObject);
-                        if (item != null && selectedNodes.Count == 0) DrawObjectInspector(item);
+                        if (editingReport) DrawCaseReport();
+                        else if (item != null && selectedNodes.Count == 0) DrawObjectInspector(item);
                         else
                         {
                             using var serialized = new SerializedObject(this);

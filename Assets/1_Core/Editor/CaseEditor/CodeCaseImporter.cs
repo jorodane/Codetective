@@ -99,6 +99,7 @@ namespace Codetective.CaseEditor
             catch (CommandException problem) { EditorGUILayout.HelpBox(problem.Message, MessageType.Error); }
             if (!string.IsNullOrEmpty(error)) EditorGUILayout.HelpBox(error, MessageType.Error);
             if (GUILayout.Button("케이스 편집기에서 열기")) CodeCaseWindow.Open(asset);
+            if (GUILayout.Button("조사 보고서 편집")) CodeCaseWindow.OpenReport(asset);
         }
 
         private void DrawLocalSettings(CodeCaseAsset asset, CodeCaseWindow editor)

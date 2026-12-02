@@ -578,6 +578,7 @@ namespace Codetective.CaseEditor
 
         private void FocusNode(CaseNode node)
         {
+            editingReport = false;
             if (!selectedNodes.Contains(node.id)) selectedNodes.Add(node.id);
             selectedNode = node.id;
             selectedObject = "";
@@ -587,6 +588,7 @@ namespace Codetective.CaseEditor
 
         private void ClearSelection()
         {
+            editingReport = false;
             selectedNode = "";
             selectedObject = "";
             selectedNodes.Clear();

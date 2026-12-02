@@ -237,6 +237,7 @@ namespace Codetective.Operations
         public ConsultationNote[] consultationNotes;
         public int nextConsultationNoteId;
         public MailProgress[] mailProgress;
+        public CaseReportProgress[] caseReports;
         public DrawerState[] drawers;
         public StoredItemState[] storedItems;
         public TriggerValue[] triggers;

@@ -234,7 +234,11 @@ namespace Codetective.Gameplay
 
         public bool IsReachable(CaseNode node) => reached.Contains(node.id);
 
-        private void ProjectDiscoveries()
+        private void ProjectDiscoveries() => ProjectDiscoveries(reached, known, null);
+
+        // Use the same discovery projection for the full editor graph and for
+        // each mutually exclusive starting-mail choice in the report verifier.
+        private void ProjectDiscoveries(HashSet<string> reachable, HashSet<string> discovered, string mailChoice)
         {
             bool changed;
             do
@@ -242,41 +246,42 @@ namespace Codetective.Gameplay
                 changed = false;
                 foreach (CaseNode node in nodes.Values)
                 {
-                    if (reached.Contains(node.id) || !CanReach(node)) continue;
-                    reached.Add(node.id);
+                    if (mailChoice != null && node.kind == CaseNodeKind.MailChoice && node.id != mailChoice) continue;
+                    if (reachable.Contains(node.id) || !CanReach(node, reachable, discovered)) continue;
+                    reachable.Add(node.id);
                     changed = true;
-                    known.UnionWith(DiscoveriesFrom(node).Where(id => id != null && objects.ContainsKey(id)));
+                    discovered.UnionWith(DiscoveriesFrom(node).Where(id => id != null && objects.ContainsKey(id)));
                 }
             } while (changed);
         }
 
-        private bool CanReach(CaseNode node)
+        private bool CanReach(CaseNode node, HashSet<string> reachable, HashSet<string> discovered)
         {
             IEnumerable<CaseNode> parents = inputs[node.id];
-            bool all = parents.Any() && parents.All(parent => reached.Contains(parent.id));
+            bool all = parents.Any() && parents.All(parent => reachable.Contains(parent.id));
             switch (node.kind)
             {
                 case CaseNodeKind.Mail: return node == document.EntryMail;
                 case CaseNodeKind.Information:
-                    return known.Contains(node.informationId) && (!document.UsesActionFlow || parents.Any(parent => reached.Contains(parent.id)));
+                    return discovered.Contains(node.informationId) && (!document.UsesActionFlow || parents.Any(parent => reachable.Contains(parent.id)));
                 case CaseNodeKind.Condition:
                     return node.condition != null && (node.condition.negate || node.condition.kind != CaseCheckKind.Discovered ||
-                        known.Contains(node.condition.subject));
-                case CaseNodeKind.Any: return parents.Any(parent => reached.Contains(parent.id));
+                        discovered.Contains(node.condition.subject));
+                case CaseNodeKind.Any: return parents.Any(parent => reachable.Contains(parent.id));
                 case CaseNodeKind.Command:
-                    return all && node.command != null && known.Contains(node.command.targetId) && Template(node) is Operation template &&
-                        (!document.UsesActionFlow || BindingKnown(template, node.command.argumentIds));
+                    return all && node.command != null && discovered.Contains(node.command.targetId) && Template(node) is Operation template &&
+                        (!document.UsesActionFlow || BindingKnown(template, node.command.argumentIds, discovered));
                 case CaseNodeKind.Response:
                     CaseNode grant = Grant(node);
                     return all && grant != null && node.response != null &&
-                        (document.UsesActionFlow || BindingKnown(Template(grant), node.response.argumentIds));
+                        (document.UsesActionFlow || BindingKnown(Template(grant), node.response.argumentIds, discovered));
                 default: return all;
             }
         }
 
-        private bool BindingKnown(Operation template, string[] ids) =>
+        private bool BindingKnown(Operation template, string[] ids, HashSet<string> discovered) =>
             template != null && ids != null && template.Parameters.Length == ids.Length &&
-            template.Parameters.Select((parameter, i) => known.Contains(ids[i]) && objects.TryGetValue(ids[i], out Datum value) &&
+            template.Parameters.Select((parameter, i) => discovered.Contains(ids[i]) && objects.TryGetValue(ids[i], out Datum value) &&
                 catalog.Schemas.Accepts(parameter.Kind, parameter.SchemaId, value, catalog.Entity)).All(match => match);
 
         private IEnumerable<string> DiscoveriesFrom(CaseNode node)

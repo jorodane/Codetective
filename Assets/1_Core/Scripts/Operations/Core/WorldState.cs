@@ -160,6 +160,7 @@ namespace Codetective.Operations
                 consultationNotes = notes.Select(n => n.Copy()).ToArray(),
                 nextConsultationNoteId = nextNoteId,
                 mailProgress = mailProgress.Values.Select(m => m.Copy()).ToArray(),
+                caseReports = caseReportProgress.Values.Select(report => report.Copy()).ToArray(),
                 confirmedReservations = confirmedReservations.Values.Select(r => r.Copy()).ToArray(),
                 drawers = drawers.Select(d => new DrawerState { id = d.Key, open = d.Value }).ToArray(),
                 storedItems = StoredItems.ToArray(),
@@ -255,6 +256,7 @@ namespace Codetective.Operations
             RestoreReservations(snapshot.confirmedReservations); RestoreClinic(snapshot); RestoreDailyRecord(snapshot);
             RestoreEvidence(snapshot);
             RestoreKnowledge(snapshot);
+            RestoreCaseReports(snapshot);
             RestoreTerminalConversations(snapshot);
             commandExecutions.Restore(snapshot.commandExecutions);
             completedWorldEvents.Clear(); completedWorldEvents.UnionWith(snapshot.completedWorldEvents ?? Array.Empty<string>());

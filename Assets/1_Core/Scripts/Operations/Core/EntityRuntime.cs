@@ -207,6 +207,7 @@ namespace Codetective.Operations
             foreach (var caseEntry in caseOutcomes)
                 foreach (CaseOutcome outcome in caseEntry.Value)
                     copy.RegisterCaseOutcome(caseEntry.Key, outcome.id, outcome.priority, outcome.condition, outcome.effects);
+            foreach (CaseReportDefinition definition in caseReports.Values) copy.caseReports.Add(definition.caseId, definition.Copy());
             Texts.CopyTo(copy.Texts); copy.DisplayLanguage = DisplayLanguage;
             foreach (TerminalConversationDefinition definition in terminalConversations.Values) copy.RegisterTerminalConversation(definition);
             foreach (StoryMail message in mail.Values) copy.mail.Add(message.id, message.Copy());

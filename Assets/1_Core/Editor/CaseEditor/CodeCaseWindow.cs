@@ -182,6 +182,7 @@ namespace Codetective.CaseEditor
                 {
                     if (GUILayout.Button("저장", EditorStyles.toolbarButton)) SaveChanges();
                     if (GUILayout.Button("화면 맞추기", EditorStyles.toolbarButton)) frameGraph = true;
+                    if (GUILayout.Button("보고서", EditorStyles.toolbarButton)) ShowReport();
                     if (GUILayout.Button("검증", EditorStyles.toolbarButton)) ValidateDocument();
                     if (GUILayout.Button("테스트 시작", EditorStyles.toolbarButton)) OpenTestWindow();
                 }
@@ -318,7 +319,8 @@ namespace Codetective.CaseEditor
                 if (UsesMailGraph)
                     warnings = warnings.Concat(document.nodes.Where(node => !BranchPlan.IsReachable(node))
                         .Select(node => node.DisplayName + " · 배열한 자료와 권한에서 이 노드에 도달할 수 없습니다.")).Distinct().ToArray();
-                SetStatus(warnings.Count == 0 ? "자료와 연결 검증 완료" : string.Join(" · ", warnings), warnings.Count == 0 ? MessageType.Info : MessageType.Warning);
+                warnings = warnings.Concat(BranchPlan.ReportWarnings()).Distinct().ToArray();
+                SetStatus(warnings.Count == 0 ? "자료와 연결 및 보고서 검증 완료" : string.Join(" · ", warnings), warnings.Count == 0 ? MessageType.Info : MessageType.Warning);
             });
         }
 
