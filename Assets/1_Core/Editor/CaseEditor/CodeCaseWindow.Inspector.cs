@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Codetective.Gameplay;
 using Codetective.Operations;
@@ -11,7 +12,7 @@ namespace Codetective.CaseEditor
     {
         private static readonly string[] CheckKinds = { "조건 기록", "발견한 자료", "확보한 증거", "관측 정보", "치환 참조", "세계 속성" };
         private float inspectorContentWidth;
-        private GUIStyle inspectorColumn, wrappedButton, wrappedTextArea;
+        private GUIStyle inspectorColumn, wrappedButton, wrappedTextArea, informationPreview;
 
         private void DrawInspector(Rect area)
         {
@@ -94,9 +95,7 @@ namespace Codetective.CaseEditor
                 case CaseNodeKind.Conversation: DrawConversation(node); break;
                 case CaseNodeKind.Dialogue: DrawDialogue(field, node); break;
                 case CaseNodeKind.Information:
-                    DrawObjectPicker(node.informationId, "자료 선택", new Parameter("", DataKind.Any),
-                        value => Change("Set case discovery", () => node.informationId = value.id),
-                        allowEmpty: false, fieldLabel: "획득 자료");
+                    DrawInformationInspector(node);
                     break;
                 case CaseNodeKind.Command: DrawCommand(field, node); break;
                 case CaseNodeKind.Response: DrawResponse(field, node); break;
@@ -110,6 +109,78 @@ namespace Codetective.CaseEditor
             if (UsesActionFlow && (node.kind == CaseNodeKind.Information || node.kind == CaseNodeKind.All))
                 DrawUnlockedCommands(node);
             else if (UsesMailGraph && !UsesActionFlow && CanGrantAt(node)) DrawGrantButton(node);
+        }
+
+        private void DrawInformationInspector(CaseNode node)
+        {
+            DrawObjectPicker(node.informationId, "자료 선택", new Parameter("", DataKind.Any),
+                value =>
+                {
+                    if (value.id == node.informationId) return;
+                    Change("Set case discovery", () =>
+                    {
+                        node.informationId = value.id;
+                        node.informationFields = Array.Empty<string>();
+                    });
+                }, allowEmpty: false, fieldLabel: "획득 자료");
+
+            VariableDefinition[] fields = BranchPlan.InformationFields(node.informationId).ToArray();
+            if (fields.Length == 0) return;
+            var prior = new HashSet<string>(BranchPlan.RevealedBefore(node, node.informationId), StringComparer.Ordinal);
+            string[] configured = node.informationFields ?? Array.Empty<string>();
+            informationPreview ??= new GUIStyle(EditorStyles.miniLabel) { alignment = TextAnchor.MiddleRight, clipping = TextClipping.Clip };
+            EditorGUILayout.Space(6);
+            EditorGUILayout.LabelField("공개할 속성", EditorStyles.boldLabel);
+            foreach (VariableDefinition field in fields)
+            {
+                bool known = prior.Contains(field.Code);
+                bool identity = field.Code == "name";
+                bool authored = configured.Any(field.Matches);
+                string label = field.LabelFor(CommandLocale.Korean);
+                if (string.IsNullOrWhiteSpace(label)) label = field.NameFor(CommandLocale.Korean);
+                string preview = InformationValuePreview(node.informationId, field.Code);
+                Rect row = EditorGUILayout.GetControlRect(false, GUILayout.MinWidth(0), GUILayout.ExpandWidth(true));
+                float labelWidth = Mathf.Min(EditorGUIUtility.labelWidth + 14, row.width * 0.58f);
+                Rect check = new Rect(row.x, row.y, labelWidth, row.height);
+                Rect detail = new Rect(check.xMax + 4, row.y, Mathf.Max(0, row.width - labelWidth - 4), row.height);
+                bool next;
+                using (new EditorGUI.DisabledScope(known || identity))
+                    next = EditorGUI.ToggleLeft(check, new GUIContent(label, preview), known || identity || authored);
+                GUI.Label(detail, new GUIContent(known ? "이미 공개" : identity ? "기본 인식" : preview, preview), informationPreview);
+                if (!known && !identity && next != authored)
+                {
+                    Change("Choose revealed field", () =>
+                    {
+                        IEnumerable<string> remaining = (node.informationFields ?? Array.Empty<string>()).Where(code => !field.Matches(code));
+                        node.informationFields = (next ? remaining.Append(field.Code) : remaining).ToArray();
+                    });
+                }
+            }
+
+            foreach (string code in configured.Where(code => !fields.Any(field => field.Matches(code))))
+                if (!EditorGUILayout.ToggleLeft((code ?? "") + " (속성 없음)", true))
+                    Change("Remove missing revealed field", () => node.informationFields = configured.Where(value => value != code).ToArray());
+        }
+
+        private string InformationValuePreview(string id, string field)
+        {
+            try
+            {
+                Datum value = BranchPlan.InformationValue(id, field);
+                switch (value.kind)
+                {
+                    case DataKind.Empty: return "미설정";
+                    case DataKind.Array: return value.Elements.Length + "개";
+                    case DataKind.Dictionary: return value.Elements.Length / 2 + "개";
+                    case DataKind.Boolean: return value.number != 0 ? "참" : "거짓";
+                    case DataKind.Text:
+                        string text = BranchPlan.Text(value.textKey, string.IsNullOrEmpty(value.text) ? value.label : value.text);
+                        return string.IsNullOrWhiteSpace(text) ? "빈 값" : text;
+                    default: return value.CanReferenceEntity && string.IsNullOrEmpty(value.id) ? "미설정" :
+                        value.CanReferenceEntity ? BranchPlan.Label(value.id) : value.ToString();
+                }
+            }
+            catch (CommandException) { return "확인 필요"; }
         }
 
         private void DrawCommand(SerializedProperty field, CaseNode node)

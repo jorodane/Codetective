@@ -10,6 +10,7 @@ namespace Codetective.Operations
         public string label, labelKey = "";
         public string conversationId = "";
         public string[] discoveries = Array.Empty<string>();
+        public ObservationDefinition[] reports = Array.Empty<ObservationDefinition>();
         public MailChoiceResult result;
         public bool approvesReservation;
         public StoryCondition condition = new StoryCondition();
@@ -18,6 +19,7 @@ namespace Codetective.Operations
         public StoryEffects effects = new StoryEffects();
         public MailChoice Copy() => new MailChoice { id = id, label = label, labelKey = labelKey, result = result, approvesReservation = approvesReservation,
             conversationId = conversationId, discoveries = (discoveries ?? Array.Empty<string>()).ToArray(),
+            reports = (reports ?? Array.Empty<ObservationDefinition>()).Select(report => report.Copy()).ToArray(),
             condition = condition?.Copy() ?? new StoryCondition(), facts = facts.ToArray(), authorities = authorities.ToArray(), effects = effects?.Copy() ?? new StoryEffects() };
     }
 
@@ -71,6 +73,7 @@ namespace Codetective.Operations
             state.choiceId = choice.id; state.choiceLabel = MailChoiceLabel(choice); state.choiceResult = choice.result; state.accepted = choice.result == MailChoiceResult.Approved;
             Facts.UnionWith(choice.facts); Authorities.UnionWith(choice.authorities); ApplyStoryEffects(choice.effects);
             foreach (string id in choice.discoveries) Discover(id, "메일 / " + message.subject);
+            foreach (ObservationDefinition report in choice.reports) Observe(report);
             if (!string.IsNullOrEmpty(choice.conversationId)) StartTerminalConversation(choice.conversationId);
             CheckCaseOutcomes();
             Report("메일 답변: " + message.subject + " / " + state.choiceLabel); NarrativeUpdated();
@@ -86,6 +89,7 @@ namespace Codetective.Operations
             foreach (MailChoice choice in choices)
             {
                 choice.effects?.Validate();
+                ValidateMailReports(choice.reports);
                 if ((!string.IsNullOrEmpty(choice.conversationId) &&
                     (!terminalConversations.TryGetValue(choice.conversationId, out var conversation) || conversation.connectionMode != TerminalConnectionMode.Outgoing)) ||
                     (choice.discoveries ?? Array.Empty<string>()).Any(id => Entity(id) == null))

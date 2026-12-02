@@ -21,6 +21,7 @@ namespace Codetective.Operations
         public string[] requiredFacts = Array.Empty<string>();
         public string[] readFacts = Array.Empty<string>();
         public string[] readDiscoveries = Array.Empty<string>();
+        public ObservationDefinition[] readReports = Array.Empty<ObservationDefinition>();
         public bool requiresAcceptance;
         public string acceptLabel = "확인";
         public string pageOnAccept = "";
@@ -38,6 +39,7 @@ namespace Codetective.Operations
         public StoryMail Copy() => new StoryMail { id = id, mailbox = mailbox, sender = sender, recipient = recipient, subject = subject, body = body, day = day,
             afterConversation = afterConversation, afterAppointmentId = afterAppointmentId, minutesAfterAppointment = minutesAfterAppointment,
             requiredFacts = requiredFacts.ToArray(), readFacts = readFacts.ToArray(), readDiscoveries = (readDiscoveries ?? Array.Empty<string>()).ToArray(),
+            readReports = (readReports ?? Array.Empty<ObservationDefinition>()).Select(report => report.Copy()).ToArray(),
             requiresAcceptance = requiresAcceptance, acceptLabel = acceptLabel, pageOnAccept = pageOnAccept,
             acceptFacts = acceptFacts.ToArray(), grantAuthorities = grantAuthorities.ToArray(), condition = condition?.Copy() ?? new StoryCondition(),
             onRead = onRead?.Copy() ?? new StoryEffects(), onAccept = onAccept?.Copy() ?? new StoryEffects(),
@@ -115,6 +117,7 @@ namespace Codetective.Operations
             message.onRead?.Validate(); message.onAccept?.Validate();
             foreach (string id in message.readDiscoveries ?? Array.Empty<string>())
                 if (Entity(id) == null) throw new CommandException("메일로 발견할 자료가 없습니다. " + id);
+            ValidateMailReports(message.readReports);
             ValidateMailChoices(message);
             if (message.HasReservation) RegisterReservation(message.id, message.reservation);
             mail.Add(message.id, message.Copy()); Revision++;
@@ -129,12 +132,22 @@ namespace Codetective.Operations
                 Facts.UnionWith(message.readFacts);
                 foreach (string targetId in message.readDiscoveries)
                     Discover(targetId, "메일 / " + message.subject);
+                foreach (ObservationDefinition report in message.readReports) Observe(report);
                 ApplyStoryEffects(message.onRead);
                 CheckCaseOutcomes();
                 Report("메일 확인: " + message.subject);
                 NarrativeUpdated();
             }
             return message.Copy();
+        }
+
+        private void ValidateMailReports(ObservationDefinition[] reports)
+        {
+            foreach (ObservationDefinition report in reports ?? Array.Empty<ObservationDefinition>())
+                if (report == null || report.value == null || !Enum.IsDefined(typeof(InformationKind), report.kind) ||
+                    !string.IsNullOrEmpty(report.subjectId) && Entity(report.subjectId) == null ||
+                    report.useCurrentField && Entity(report.subjectId)?.GetVariableDefinition(report.field) == null)
+                    throw new CommandException("메일에서 관측할 자료나 속성이 유효하지 않습니다.");
         }
         public void AcceptMail(string id)
         {

@@ -26,6 +26,9 @@ namespace Codetective.CaseEditor
             DragAndDrop.StartDrag(item.label);
         }
 
+        private Datum DraggedReference() => DragAndDrop.GetGenericData(ReferenceDragKey) is ReferenceDrag drag &&
+            drag.Document == document ? BranchPlan.Object(drag.Id) : null;
+
         private void ResetReferenceDragTarget(Event input)
         {
             if (input.type != EventType.DragUpdated && input.type != EventType.DragPerform && input.type != EventType.DragExited) return;
@@ -115,19 +118,18 @@ namespace Codetective.CaseEditor
             Event input = Event.current;
             if (!GUI.enabled || !inspectorPointerVisible || !field.Contains(input.mousePosition) ||
                 input.type != EventType.DragUpdated && input.type != EventType.DragPerform) return false;
-            if (!(DragAndDrop.GetGenericData(ReferenceDragKey) is ReferenceDrag drag) || drag.Document != document) return false;
-
-            Datum item = BranchPlan.Object(drag.Id);
-            bool accepted = item != null && AcceptsValue(type, item);
+            Datum item = DraggedReference();
+            if (item == null) return false;
+            bool accepted = AcceptsValue(type, item);
             bool perform = input.type == EventType.DragPerform;
             DragAndDrop.visualMode = accepted ? DragAndDropVisualMode.Link : DragAndDropVisualMode.Rejected;
             DragAndDrop.activeControlID = accepted && !perform ? control : 0;
-            input.Use();
             if (accepted && perform)
             {
                 DragAndDrop.AcceptDrag();
                 AssignReference(assign, item);
             }
+            input.Use();
             Repaint();
             return accepted && perform;
         }

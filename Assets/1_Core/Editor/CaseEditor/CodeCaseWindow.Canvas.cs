@@ -49,6 +49,9 @@ namespace Codetective.CaseEditor
                 DrawWires(input.mousePosition);
                 foreach (var suggestion in suggestions) DrawSuggestion(suggestion.source, suggestion.command, suggestion.arguments, suggestion.rect);
                 foreach (CaseNode node in document.nodes.Where(node => node != null)) DrawNode(node);
+                if (DragAndDrop.activeControlID == control && local.Contains(input.mousePosition) &&
+                    Hit(input.mousePosition, rect => rect, CanOutputInformation) is CaseNode producer)
+                    DrawBorder(NodeRect(producer), new Color(0.58f, 0.84f, 0.65f));
                 if (selecting)
                 {
                     EditorGUI.DrawRect(selectionBox, new Color(0.29f, 0.63f, 0.79f, 0.16f));
@@ -57,8 +60,35 @@ namespace Codetective.CaseEditor
                 if (document.nodes.Count == 0)
                     GUI.Label(new Rect(24, 25, local.width - 48, 24), "우클릭으로 시작 노드를 추가하세요.", EditorStyles.label);
             }
-            HandleCanvas(input, local, control);
+            if (!HandleGraphReferenceDrop(input, local, control)) HandleCanvas(input, local, control);
             GUI.EndGroup();
+        }
+
+        private bool HandleGraphReferenceDrop(Event input, Rect bounds, int control)
+        {
+            if (!bounds.Contains(input.mousePosition) || input.type != EventType.DragUpdated && input.type != EventType.DragPerform) return false;
+            Datum item = DraggedReference();
+            if (item == null) return false;
+            CaseNode hit = Hit(input.mousePosition, rect => rect, _ => true);
+            bool existing = hit?.kind == CaseNodeKind.Information && hit.informationId == item.id;
+            bool accepted = hit == null || existing || CanOutputInformation(hit);
+            bool perform = input.type == EventType.DragPerform;
+            DragAndDrop.visualMode = accepted ? DragAndDropVisualMode.Link : DragAndDropVisualMode.Rejected;
+            DragAndDrop.activeControlID = accepted && !perform ? control : 0;
+            Vector2 at = GraphPoint(input.mousePosition);
+            if (accepted && perform)
+            {
+                DragAndDrop.AcceptDrag();
+                AssignReference(value =>
+                {
+                    connecting = "";
+                    if (existing) SelectNode(hit);
+                    else LinkInformation(hit, value, hit == null ? at : NextColumn(hit));
+                }, item);
+            }
+            input.Use();
+            Repaint();
+            return true;
         }
 
         private void PrepareNodeStyles()
@@ -217,7 +247,12 @@ namespace Codetective.CaseEditor
                 (string.IsNullOrEmpty(node.contactId) ? "인물 선택" : BranchPlan.Label(node.contactId));
             if (node.kind == CaseNodeKind.Dialogue) return ObjectReferenceText.PlainText(node.dialogue?.text).Split('\n')[0];
             if (node.kind == CaseNodeKind.Information)
-                return "획득 자료 · " + (BranchPlan.Schema(node.informationId)?.NameFor(CommandLocale.Korean) ?? node.informationId);
+            {
+                var known = new HashSet<string>(BranchPlan.RevealedBefore(node, node.informationId), StringComparer.Ordinal);
+                int count = BranchPlan.SelectedInformationFields(node).Count(field => !known.Contains(field.Code)) + (known.Contains("name") ? 0 : 1);
+                return (BranchPlan.Schema(node.informationId)?.NameFor(CommandLocale.Korean) ?? node.informationId) +
+                    " · 공개 " + count + " · 기확인 " + BranchPlan.InformationFields(node.informationId).Count(field => known.Contains(field.Code));
+            }
             if (node.kind == CaseNodeKind.Response && UsesMailGraph && BranchPlan.Grant(node) is CaseNode grant)
                 return CallCaption(grant, UsesActionFlow ? grant.command.argumentIds : node.response.argumentIds);
             return node.kind == CaseNodeKind.Response ? "실행안 · 우선순위 " + node.priority : KindName(node.kind);

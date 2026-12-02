@@ -88,16 +88,23 @@ namespace Codetective.CaseEditor
         private void LinkInformation(CaseNode source, Datum item, Vector2? location)
         {
             CaseNode info = UsesActionFlow ? null : InformationNode(item.id);
+            if (UsesActionFlow && source != null)
+                info = BranchPlan.Children(source).FirstOrDefault(child => child.kind == CaseNodeKind.Information && child.informationId == item.id);
+            if (info != null && (source == null || document.links.Any(link => link?.from == source.id && link.to == info.id)))
+            {
+                SelectNode(info);
+                return;
+            }
             Change("Link case discovery", () =>
             {
                 if (info == null)
                 {
-                    Vector2 at = FreePosition(location ?? NextColumn(source));
+                    Vector2 at = FreePosition(location ?? (source == null ? GraphPoint(canvasSize * 0.5f) : NextColumn(source)));
                     info = new CaseNode { id = NewId("info"), kind = CaseNodeKind.Information, title = item.label,
                         informationId = item.id, x = at.x, y = at.y };
                     document.nodes.Add(info);
                 }
-                document.links.Add(new CaseLink { from = source.id, to = info.id });
+                if (source != null) document.links.Add(new CaseLink { from = source.id, to = info.id });
             });
             SelectNode(info);
         }

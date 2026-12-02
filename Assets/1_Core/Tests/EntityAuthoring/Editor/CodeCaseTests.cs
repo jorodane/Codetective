@@ -17,6 +17,15 @@ namespace Codetective.Tests.Authoring
         private static void Wire(CodeCaseDocument document, string from, string to) =>
             document.links.Add(new CaseLink { from = from, to = to });
 
+        private static CaseNode Reveal(CodeCaseDocument document, string nodeId, string source, string subject, params string[] fields)
+        {
+            CaseNode node = Add(document, CaseNodeKind.Information, nodeId);
+            node.informationId = subject;
+            node.informationFields = fields;
+            Wire(document, source, nodeId);
+            return node;
+        }
+
         private static CaseNode Command(CodeCaseDocument document, string id, bool dispatch = false)
         {
             CaseNode node = Add(document, CaseNodeKind.Command, id);
@@ -385,6 +394,134 @@ namespace Codetective.Tests.Authoring
             declined.ChooseMail(mail, "decline");
             Assert.That(declined.TryPlaceTerminalCall(conversation), Is.False);
             Assert.That(declined.IsDiscovered("sourceWitness"), Is.False);
+        }
+
+        [Test]
+        public void InformationFieldSelectionsArePartOfTheCaseFile()
+        {
+            const string json = "{\"version\":2,\"id\":\"fields\",\"nodes\":[{\"id\":\"reveal\",\"kind\":7," +
+                "\"informationId\":\"witness\",\"informationFields\":[\"age\",\"gender\"]}]}";
+            CodeCaseDocument document = CodeCaseAsset.Read(json);
+            Assert.That(document.nodes.Single().informationFields, Is.EqualTo(new[] { "age", "gender" }));
+        }
+
+        [Test]
+        public void SelectedFieldsBecomeObservationsAtTheMailChoiceDialogueAndThreadReport()
+        {
+            CodeCaseDocument document = CaseWithConversation();
+            CaseObject witness = document.objects.Single(item => item.id == "sourceWitness");
+            document.objects.Add(new CaseObject { id = "otherTopic", schema = "Keyword" });
+            witness.fields = new[]
+            {
+                new CaseField { code = "age", value = Datum.Number(48) },
+                new CaseField { code = "gender", value = Datum.Text("여") },
+                new CaseField { code = "occupation", value = Datum.Text("대표") },
+                new CaseField { code = "description", value = Datum.Text("추가 진술") },
+                new CaseField { code = "topics", value = Datum.List(Datum.Ref(DataKind.Keyword, "otherTopic", "새 소재")) }
+            };
+            Reveal(document, "mailAge", "mail", witness.id, "age");
+            Reveal(document, "choiceJob", "connect", witness.id, "occupation");
+            document.nodes.Single(node => node.id == "sourceWitness").informationFields = new[] { "age", "gender" };
+            CaseNode account = Reveal(document, "accountInfo", "account", witness.id, "gender", "topics");
+            CaseNode ask = Grant(document, "askDetails", "initialTopic", witness.id, "ask(Keyword:)");
+            ask.command.argumentIds = new[] { "initialTopic" };
+            Bind(document, ask.id, "details");
+            CaseNode report = Reveal(document, "reportInfo", "details", witness.id, "age", "description");
+
+            var plan = new CodeCaseBranchPlan(document, new KernelRuntime());
+            Assert.That(plan.RevealedBefore(report, witness.id), Does.Contain("age").And.Contain("occupation").And.Contain("gender"));
+            Assert.That(plan.RevealedBefore(report, witness.id), Does.Not.Contain("description"));
+            Assert.That(plan.UnlockedCommands(account).Any(command => command.code == "ask" &&
+                command.argumentIds.SequenceEqual(new[] { "otherTopic" })), Is.True);
+
+            KernelRuntime runtime = Play(document);
+            string mail = CodeCaseCompiler.MailId(document.id);
+            runtime.ReadMail(mail);
+            runtime.ReadMail(mail);
+            Assert.That(runtime.LastKnownValue(witness.id, "age").number, Is.EqualTo(48));
+            Assert.That(runtime.LastKnownValue(witness.id, "occupation").kind, Is.EqualTo(DataKind.Empty));
+            Assert.That(runtime.LastKnownValue(witness.id, "gender").kind, Is.EqualTo(DataKind.Empty));
+            runtime.Entity(witness.id).SetValue("age", Datum.Number(49));
+            runtime.Entity(witness.id).SetValue("occupation", Datum.Text("편집자"));
+            runtime.ChooseMail(mail, "connect");
+            Assert.That(runtime.LastKnownValue(witness.id, "occupation").text, Is.EqualTo("편집자"));
+            Assert.That(runtime.LastKnownValue(witness.id, "gender").kind, Is.EqualTo(DataKind.Empty));
+            runtime.AdvanceTerminalConversation(30);
+            runtime.ContinueTerminalLine();
+            Assert.That(runtime.LastKnownValue(witness.id, "gender").text, Is.EqualTo("여"));
+            Assert.That(runtime.IsDiscovered("otherTopic"), Is.False);
+            runtime.AdvanceTerminalConversation(30);
+            Assert.That(runtime.IsDiscovered("otherTopic"), Is.True);
+            Assert.That(runtime.LastKnownValue(witness.id, "description").kind, Is.EqualTo(DataKind.Empty));
+            Assert.That(runtime.Execute("sourceWitness.ask(initialTopic)").Value.kind, Is.EqualTo(DataKind.Task));
+            Assert.That(runtime.LastKnownValue(witness.id, "description").kind, Is.EqualTo(DataKind.Empty));
+            runtime.Tick(1);
+            Assert.That(runtime.LastKnownValue(witness.id, "description").text, Is.EqualTo("추가 진술"));
+            Assert.That(runtime.LastKnownValue(witness.id, "age").number, Is.EqualTo(48));
+            Assert.That(runtime.Observations.Count(item => item.subjectId == witness.id && item.field == "age"), Is.EqualTo(1));
+            Assert.That(runtime.Observations.Count(item => item.subjectId == witness.id && item.field == "gender"), Is.EqualTo(1));
+
+            KernelRuntime restored = Play(document);
+            restored.Restore(runtime.Capture());
+            Assert.That(restored.LastKnownValue(witness.id, "description").text, Is.EqualTo("추가 진술"));
+        }
+
+        [Test]
+        public void ASharedInformationNodeLocksOnlyFieldsKnownBeforeEveryIncomingDelivery()
+        {
+            CodeCaseDocument document = CaseWithConversation();
+            CaseObject witness = document.objects.Single(item => item.id == "sourceWitness");
+            witness.fields = new[] { new CaseField { code = "age", value = Datum.Number(48) } };
+            Reveal(document, "earlier", "connect", witness.id, "age");
+            CaseNode shared = Reveal(document, "shared", "intro", witness.id, "age");
+            Wire(document, "decline", shared.id);
+            var plan = new CodeCaseBranchPlan(document, new KernelRuntime());
+            Assert.That(plan.RevealedBefore(shared, witness.id), Does.Not.Contain("age"));
+            Assert.That(plan.RevealedBefore(document.nodes.Single(node => node.id == "intro"), witness.id), Does.Contain("age"));
+
+            KernelRuntime connected = Play(document);
+            string mail = CodeCaseCompiler.MailId(document.id);
+            connected.ReadMail(mail);
+            connected.ChooseMail(mail, "connect");
+            connected.AdvanceTerminalConversation(30);
+            connected.ContinueTerminalLine();
+            Assert.That(connected.Observations.Count(item => item.subjectId == witness.id && item.field == "age"), Is.EqualTo(1));
+
+            KernelRuntime declined = Play(document);
+            declined.ReadMail(mail);
+            declined.ChooseMail(mail, "decline");
+            Assert.That(declined.LastKnownValue(witness.id, "age").number, Is.EqualTo(48));
+            document.links.RemoveAll(link => link.from == "decline" && link.to == shared.id);
+            plan = new CodeCaseBranchPlan(document, new KernelRuntime());
+            Assert.That(plan.RevealedBefore(shared, witness.id), Does.Contain("age"));
+            Assert.That(shared.informationFields, Is.EqualTo(new[] { "age" }));
+        }
+
+        [Test]
+        public void FieldKnowledgeConvergesWithRequiredInputsAndUpdatesWhenWiresChange()
+        {
+            CodeCaseDocument document = CaseWithConversation();
+            document.objects.Add(new CaseObject { id = "searchRoom", schema = "Place", knownAtStart = true });
+            Grant(document, "search", "mail", "searchRoom", "look()");
+            Bind(document, "search", "searchReport");
+            Reveal(document, "ageInfo", "searchReport", "sourceWitness", "age");
+            document.nodes.Single(node => node.id == "sourceWitness").informationFields = new[] { "occupation" };
+            CaseNode ask = Grant(document, "askBoth", "initialTopic", "sourceWitness", "ask(Keyword:)");
+            ask.command.argumentIds = new[] { "initialTopic" };
+            Wire(document, "ageInfo", ask.id);
+            Bind(document, ask.id, "answered");
+            CaseNode later = Reveal(document, "later", "answered", "sourceWitness", "age");
+            document.initialObservations = new[] { new ObservationDefinition { subjectId = "sourceWitness", field = "gender", value = Datum.Text("여") } };
+
+            var plan = new CodeCaseBranchPlan(document, new KernelRuntime());
+            Assert.That(plan.RevealedBefore(later, "sourceWitness"), Does.Contain("age").And.Contain("occupation").And.Contain("gender"));
+            Assert.That(plan.RevealedBefore(later, "sourceWitness"), Does.Not.Contain("description"));
+            document.links.RemoveAll(link => link.from == "ageInfo" && link.to == ask.id);
+            plan = new CodeCaseBranchPlan(document, new KernelRuntime());
+            Assert.That(plan.RevealedBefore(later, "sourceWitness"), Does.Not.Contain("age"));
+            Assert.That(plan.RevealedBefore(later, "sourceWitness"), Does.Contain("occupation").And.Contain("gender"));
+            Assert.That(plan.RevealedBefore(document.nodes.Single(node => node.id == "sourceWitness"), "sourceWitness"), Does.Not.Contain("occupation"));
+            Assert.That(later.informationFields, Is.EqualTo(new[] { "age" }));
         }
 
         [Test]

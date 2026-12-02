@@ -6,7 +6,7 @@ using Codetective.Operations;
 namespace Codetective.Gameplay
 {
     /// <summary>Projects possible discoveries and typed calls while a case is being authored.</summary>
-    public sealed class CodeCaseBranchPlan
+    public sealed partial class CodeCaseBranchPlan
     {
         private readonly CodeCaseDocument document;
         private readonly KernelRuntime catalog;
@@ -45,6 +45,8 @@ namespace Codetective.Gameplay
                 nodes.ContainsKey(link.from) && nodes.ContainsKey(link.to)).ToArray();
             inputs = links.ToLookup(link => link.to, link => nodes[link.from], StringComparer.Ordinal);
             outputs = links.ToLookup(link => link.from, link => nodes[link.to], StringComparer.Ordinal);
+            initialFields = InitialFieldKnowledge();
+            initial.UnionWith(initialFields.Select(field => field.Id));
             known.UnionWith(initial);
             ProjectDiscoveries();
         }
@@ -124,8 +126,8 @@ namespace Codetective.Gameplay
         {
             if (!document.UsesActionFlow || sources.Count == 0 || sources.Any(source => source == null ||
                 !IsReachable(source) || (source.kind != CaseNodeKind.Information && source.kind != CaseNodeKind.All))) yield break;
-            string[] discoveries = sources.Where(source => source.kind == CaseNodeKind.Information)
-                .Select(source => source.informationId).Distinct(StringComparer.Ordinal).ToArray();
+            string[][] discoveries = sources.Where(source => source.kind == CaseNodeKind.Information)
+                .Select(source => InformationObjects(source).Distinct(StringComparer.Ordinal).ToArray()).ToArray();
             Datum[] available = sources.SelectMany(KnownAt).GroupBy(value => value.id, StringComparer.Ordinal).Select(group => group.First())
                 .Where(value => state == null || state.IsPlayerVisible(state.Entity(value.id))).ToArray();
             foreach (Datum target in available)
@@ -136,7 +138,7 @@ namespace Codetective.Gameplay
                         node.command?.targetId == target.id && node.command.templateKey == template.Key).Select(node => node.command).ToArray();
                     foreach (string[] arguments in Bindings(template, available))
                     {
-                        if (discoveries.Any(id => id != target.id && !arguments.Contains(id))) continue;
+                        if (discoveries.Any(group => !group.Contains(target.id) && !group.Intersect(arguments).Any())) continue;
                         if (existing.Any(command => (command.argumentIds ?? Array.Empty<string>()).SequenceEqual(arguments))) continue;
                         yield return new CaseCommand { targetId = target.id, code = template.Code, templateKey = template.Key,
                             argumentIds = arguments, dispatchToThread = template.DispatchToThread, minutes = (float)template.Minutes };
@@ -214,14 +216,17 @@ namespace Codetective.Gameplay
             if (node.kind != CaseNodeKind.Mail && node.kind != CaseNodeKind.Response &&
                 node.kind != CaseNodeKind.MailChoice && node.kind != CaseNodeKind.Dialogue) yield break;
             foreach (CaseNode output in outputs[node.id].Where(output => output.kind == CaseNodeKind.Information))
-                yield return output.informationId;
+                foreach (string id in InformationObjects(output))
+                    yield return id;
             if (node.kind != CaseNodeKind.Response || node.response == null) yield break;
             foreach (string id in node.response.discoveries ?? Array.Empty<string>()) yield return id;
             foreach (ObservationDefinition report in node.response.reports ?? Array.Empty<ObservationDefinition>())
             {
                 if (report == null) continue;
-                yield return report.subjectId;
-                if (!report.useCurrentField && report.value?.CanReferenceEntity == true) yield return report.value.id;
+                string subject = string.IsNullOrEmpty(report.subjectId) ? Grant(node)?.command.targetId : report.subjectId;
+                yield return subject;
+                foreach (string id in ReferenceIds(report.useCurrentField ? InformationValue(subject, report.field) : report.value))
+                    yield return id;
             }
         }
     }

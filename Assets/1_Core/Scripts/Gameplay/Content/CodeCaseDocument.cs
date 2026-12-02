@@ -57,6 +57,7 @@ namespace Codetective.Gameplay
         public StoryEffects outcome = new StoryEffects();
         public CaseMail mail = new CaseMail();
         public string informationId = "";
+        public string[] informationFields = Array.Empty<string>();
         public string contactId = "";
         public TerminalDialogueLine dialogue = new TerminalDialogueLine();
 

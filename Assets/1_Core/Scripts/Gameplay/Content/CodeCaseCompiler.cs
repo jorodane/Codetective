@@ -12,6 +12,7 @@ namespace Codetective.Gameplay
         private readonly Dictionary<string, CaseNode> nodes;
         private readonly ILookup<string, CaseNode> inputs, outputs;
         private readonly CaseNode entryMail;
+        private CodeCaseBranchPlan fieldPlan;
         private bool Flow => document.UsesActionFlow;
 
         public CodeCaseCompiler(CodeCaseDocument document)
@@ -129,6 +130,23 @@ namespace Codetective.Gameplay
         private string[] InformationOutputs(CaseNode node) => outputs[node.id].Where(target => target.kind == CaseNodeKind.Information)
             .Select(target => target.informationId).Distinct(StringComparer.Ordinal).ToArray();
 
+        private ObservationDefinition[] InformationReports(CaseNode producer, string source, string sourceId = "", string sourceKey = "")
+        {
+            if (fieldPlan == null) return Array.Empty<ObservationDefinition>();
+            return outputs[producer.id].Where(node => node.kind == CaseNodeKind.Information)
+                .SelectMany(info =>
+                {
+                    var alreadyKnown = new HashSet<string>(fieldPlan.RevealedBefore(producer, info.informationId), StringComparer.Ordinal);
+                    return fieldPlan.SelectedInformationFields(info).Where(field => !alreadyKnown.Contains(field.Code))
+                        .Select(field => new ObservationDefinition
+                        {
+                            subjectId = info.informationId, field = field.Code, useCurrentField = true,
+                            source = source, sourceId = sourceId, sourceKey = sourceKey
+                        });
+                })
+                .GroupBy(report => (report.subjectId, report.field)).Select(group => group.First()).ToArray();
+        }
+
         private void ValidateNode(CaseNode node)
         {
             if (!Enum.IsDefined(typeof(CaseNodeKind), node.kind) || float.IsNaN(node.x) || float.IsNaN(node.y) ||
@@ -216,6 +234,7 @@ namespace Codetective.Gameplay
             UniqueIds(cases.SelectMany(plan => plan.document.objects).Select(item => item.id), "케이스 자료");
             runtime.Texts.Install(cases.SelectMany(plan => plan.document.translations ?? Array.Empty<TextTranslation>()));
             foreach (CodeCaseCompiler plan in cases) plan.DeclareObjects(runtime);
+            foreach (CodeCaseCompiler plan in cases) plan.InstallFields(runtime);
             foreach (CodeCaseCompiler plan in cases) plan.InstallRules(runtime);
             runtime.NotifySchemaChanged();
             foreach (CodeCaseCompiler plan in cases) plan.Seed(runtime);
@@ -235,7 +254,7 @@ namespace Codetective.Gameplay
             }
         }
 
-        private void InstallRules(KernelRuntime runtime)
+        private void InstallFields(KernelRuntime runtime)
         {
             foreach (CaseObject item in document.objects)
             {
@@ -244,6 +263,21 @@ namespace Codetective.Gameplay
                 {
                     ValidateValue(runtime, field.value);
                     target.SetValue(field.code, field.value);
+                }
+            }
+        }
+
+        private void InstallRules(KernelRuntime runtime)
+        {
+            if (document.nodes.Any(node => node.kind == CaseNodeKind.Information && (node.informationFields?.Length ?? 0) > 0))
+            {
+                fieldPlan = new CodeCaseBranchPlan(document, runtime);
+                foreach (CaseNode info in document.nodes.Where(node => node.kind == CaseNodeKind.Information))
+                {
+                    VariableDefinition[] fields = fieldPlan.InformationFields(info.informationId).ToArray();
+                    foreach (string code in info.informationFields ?? Array.Empty<string>())
+                        if (string.IsNullOrWhiteSpace(code) || !fields.Any(field => field.Matches(code)))
+                            throw new CommandException("획득할 자료 속성이 없습니다. " + info.informationId + "." + code);
                 }
             }
             foreach (CaseNode node in document.nodes)
@@ -276,6 +310,7 @@ namespace Codetective.Gameplay
                     id = MailId(document.id), mailbox = Mailbox.Kernel, sender = mail.sender, recipient = "Kernel",
                     subject = mail.subject, body = mail.body, day = mail.day,
                     readDiscoveries = InformationOutputs(entryMail),
+                    readReports = InformationReports(entryMail, "메일 / " + mail.subject),
                     choices = outputs[entryMail.id].Where(node => node.kind == CaseNodeKind.MailChoice).Select(BuildMailChoice).ToArray()
                 });
             }
@@ -287,6 +322,7 @@ namespace Codetective.Gameplay
             return new MailChoice
             {
                 id = node.id, label = node.title, labelKey = node.titleKey, discoveries = InformationOutputs(node),
+                reports = InformationReports(node, "메일 / " + entryMail.mail.subject),
                 conversationId = start == null ? "" : ConversationId(document.id, start.id)
             };
         }
@@ -295,13 +331,14 @@ namespace Codetective.Gameplay
         {
             var steps = new List<TerminalConversationStep>();
             CaseNode choice = inputs[start.id].Single();
+            Entity contact = string.IsNullOrEmpty(start.contactId) ? null : RequireObject(runtime, start.contactId);
             for (CaseNode line = DialogueChildren(start).Single(); line != null; line = DialogueChildren(line).SingleOrDefault())
                 steps.Add(new TerminalConversationStep
                 {
                     id = line.id, lines = new[] { line.dialogue }, discoveries = InformationOutputs(line),
+                    reports = InformationReports(line, contact?.Label ?? start.DisplayName, contact?.Id ?? "", contact?.LabelKey ?? ""),
                     onComplete = new StoryEffects { triggers = new[] { new TriggerValue { id = DialogueFlag(line), value = true } } }
                 });
-            Entity contact = string.IsNullOrEmpty(start.contactId) ? null : RequireObject(runtime, start.contactId);
             return new TerminalConversationDefinition
             {
                 id = ConversationId(document.id, start.id), contactId = contact?.Id ?? "",
@@ -352,7 +389,8 @@ namespace Codetective.Gameplay
                 caseCommandNodeId = Flow ? document.id + "." + trigger.id : "",
                 argumentIds = (Flow ? trigger.command.argumentIds : authored.argumentIds) ?? Array.Empty<string>(),
                 discoveries = (authored.discoveries ?? Array.Empty<string>()).Concat(InformationOutputs(node)).Distinct(StringComparer.Ordinal).ToArray(),
-                reports = authored.reports ?? Array.Empty<ObservationDefinition>(),
+                reports = (authored.reports ?? Array.Empty<ObservationDefinition>())
+                    .Concat(InformationReports(node, owner.Label, owner.Id, owner.LabelKey)).ToArray(),
                 writes = authored.writes ?? Array.Empty<OperationFieldWrite>(),
                 memberChanges = authored.memberChanges ?? Array.Empty<MemberToggle>(),
                 result = authored.result ?? Datum.Empty, effects = authored.onExecute ?? new StoryEffects(), onReport = onReport
