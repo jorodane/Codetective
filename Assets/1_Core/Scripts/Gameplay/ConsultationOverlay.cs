@@ -37,7 +37,7 @@ namespace Codetective.Gameplay
             Image image = bubble.gameObject.AddComponent<Image>(); image.color = new Color(0.08f, 0.1f, 0.085f);
             main = bubble.gameObject.AddComponent<Button>(); main.targetGraphic = image;
             main.transition = Selectable.Transition.None;
-            main.onClick.AddListener(() => Acknowledge(nextAcknowledgement++ % 2));
+            main.onClick.AddListener(ClickSpeech);
             BuildTimeGauge();
             speaker = OverlayWidgets.Label(bubble, font, new Vector2(16, -8), new Vector2(640, 26), "", 20);
             sentence = OverlayWidgets.Label(bubble, font, new Vector2(16, -39), new Vector2(640, 96), "", 22);
@@ -99,7 +99,7 @@ namespace Codetective.Gameplay
             if (game == null || bubble == null) return;
             Refresh();
         }
-        private void Position()
+        private void Position(bool showChoices, bool focusPrompt)
         {
             DialoguePlacement placement = presentation != null ? presentation.placements.FirstOrDefault(p => p.angleId == game.CurrentView) : null;
             Vector2 preferred = placement != null ? placement.size : new Vector2(560, 216);
@@ -110,13 +110,32 @@ namespace Codetective.Gameplay
             float terminalTop = TerminalTop(1f - (width + Margin) / screen.width);
             float available = (1f - terminalTop) * screen.height - Margin * 2f;
             viewport.sizeDelta = new Vector2(width, Mathf.Clamp(available, 0f, height));
+            // Passive speech stays cropped above the terminal. Once a player
+            // deliberately enters counsel, keep the choice controls in that area.
+            if (showChoices) height = viewport.sizeDelta.y;
             bubble.sizeDelta = new Vector2(width, height);
             width -= 32f;
             speaker.rectTransform.sizeDelta = new Vector2(width, 26);
             Place(clue, new Vector2(16, -height + 83), new Vector2(width, 28));
-            Place(firstResponse, new Vector2(16, -height + 52), new Vector2((width - 10) / 2, 29));
-            Place(secondResponse, new Vector2(26 + (width - 10) / 2, -height + 52), new Vector2((width - 10) / 2, 29));
-            feedback.rectTransform.anchoredPosition = new Vector2(16, -height + 21); feedback.rectTransform.sizeDelta = new Vector2(width, 20);
+            float choiceInset = showChoices && height < 98f ? 32f : 52f;
+            Place(firstResponse, new Vector2(16, Mathf.Min(0f, -height + choiceInset)), new Vector2((width - 10) / 2, 29));
+            Place(secondResponse, new Vector2(26 + (width - 10) / 2, Mathf.Min(0f, -height + choiceInset)), new Vector2((width - 10) / 2, 29));
+            feedback.gameObject.SetActive(!showChoices || height >= 98f);
+            feedback.alignment = focusPrompt ? TextAnchor.MiddleRight : TextAnchor.UpperLeft;
+            if (focusPrompt)
+            {
+                // The lower part of the bubble may be intentionally clipped in
+                // other views. Advertise the pending decision on the speaker row.
+                float hintWidth = Mathf.Min(188f, width * 0.55f);
+                speaker.rectTransform.sizeDelta = new Vector2(width - hintWidth - 8f, 26);
+                feedback.rectTransform.anchoredPosition = new Vector2(16 + width - hintWidth, -8);
+                feedback.rectTransform.sizeDelta = new Vector2(hintWidth, 26);
+            }
+            else
+            {
+                feedback.rectTransform.anchoredPosition = new Vector2(16, -height + 21);
+                feedback.rectTransform.sizeDelta = new Vector2(width, 20);
+            }
         }
 
         private float TerminalTop(float bubbleLeft)
@@ -155,17 +174,19 @@ namespace Codetective.Gameplay
             bool visible = (line != null || sequence) && !game.IsDateTransitioning && !inspection.PresentingOnTerminal && inspection.Mode != InspectionMode.Menu &&
                 !inspection.ModalInputBlocked && (game.Carry == null || game.Carry.HeldItem == null);
             bubble.gameObject.SetActive(visible); if (!visible) return;
-            Position();
-            RefreshTimeGauge(visit, game.Runtime.Minute);
             bool hasClue = !sequence && !string.IsNullOrWhiteSpace(line.keyword);
             int choices = sequence ? 0 : line.ResponseCount;
+            bool showChoices = choices > 0 && game.CurrentView == "counsel";
+            bool focusPrompt = choices > 0 && !showChoices;
             bool routine = !string.IsNullOrEmpty(visit?.episodeId);
             bool acknowledgements = !sequence && !routine && choices == 0;
+            Position(showChoices, focusPrompt);
+            RefreshTimeGauge(visit, game.Runtime.Minute);
             clue.gameObject.SetActive(hasClue);
-            firstResponse.gameObject.SetActive(acknowledgements || choices >= 1);
-            secondResponse.gameObject.SetActive(acknowledgements || choices >= 2);
-            sentence.rectTransform.sizeDelta = new Vector2(bubble.sizeDelta.x - 32f,
-                bubble.sizeDelta.y - (hasClue ? 130f : acknowledgements || choices > 0 ? 98f : 66f));
+            firstResponse.gameObject.SetActive(acknowledgements || (showChoices && choices >= 1));
+            secondResponse.gameObject.SetActive(acknowledgements || (showChoices && choices >= 2));
+            float reserved = hasClue ? 130f : acknowledgements || showChoices ? 98f : 66f;
+            sentence.rectTransform.sizeDelta = new Vector2(bubble.sizeDelta.x - 32f, Mathf.Max(0f, bubble.sizeDelta.y - reserved));
             if (sequence)
             {
                 showingSequence = true;
@@ -182,19 +203,35 @@ namespace Codetective.Gameplay
             if (firstResponse.gameObject.activeSelf) firstResponse.GetComponentInChildren<Text>().text = choices >= 1 ? line.responses[0] : "음.";
             if (secondResponse.gameObject.activeSelf) secondResponse.GetComponentInChildren<Text>().text = choices >= 2 ? line.responses[1] : "아아.";
             bool ready = CanReply;
-            main.interactable = ready && choices == 0;
+            main.interactable = ready && !showChoices;
             firstResponse.interactable = secondResponse.interactable = clue.interactable = ready;
-            if (choices > 0) feedback.text = "응답을 고르세요.";
+            if (showChoices) feedback.text = "응답을 고르세요.";
+            else if (focusPrompt) feedback.text = "선택지 보기 >";
             else if (routine && ready) feedback.text = "말풍선을 눌러 응답";
         }
         private bool CanReply => Time.unscaledTime >= readyAt && !game.IsViewTransitioning && !inspection.ModalInputBlocked &&
-            inspection.Mode != InspectionMode.Menu && !game.Runtime.IsDayEnded;
+            !inspection.NavigationBlocked && !inspection.PresentingOnTerminal && !game.IsDateTransitioning &&
+            !game.Runtime.IsClinicTransitioning && inspection.Mode != InspectionMode.Menu && !game.Runtime.IsDayEnded;
+
+        private void ClickSpeech()
+        {
+            ConsultationLine line = game.Runtime.CurrentConsultation;
+            if (!CanReply || line == null) return;
+            if (line.ResponseCount > 0)
+            {
+                if (game.CurrentView != "counsel") inspection.TryInspectView("counsel");
+                return; // The click changes the view, never answers the question.
+            }
+            Acknowledge(nextAcknowledgement++ % 2);
+        }
+
         private void Respond(int index)
         {
             ConsultationLine line = game.Runtime.CurrentConsultation;
             if (!CanReply || line == null) return;
             if (line.ResponseCount == 0) { Acknowledge(index); return; }
-            if (index >= line.ResponseCount) return;
+            if (game.CurrentView != "counsel") { ClickSpeech(); return; }
+            if (index < 0 || index >= line.ResponseCount) return;
             readyAt = Time.unscaledTime + 0.25f;
             feedback.text = line.responses[index];
             game.Runtime.ReplyToConsultationChoice(index); Refresh();

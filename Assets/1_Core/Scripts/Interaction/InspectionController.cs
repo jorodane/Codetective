@@ -447,6 +447,18 @@ namespace Codetective.Interaction
                 TryInspectAngle(angle, FindTerminalFor(angle));
         }
 
+        // Explicit UI requests use the same transition and focus rules as
+        // world targets, without depending on the ordering of keyboard shortcuts.
+        public bool TryInspectView(string angleId)
+        {
+            if (views == null || !CanInteractWithWorld || views.AngleSet == null ||
+                (Carry != null && Carry.HeldItem != null)) return false;
+            int index = views.AngleSet.FindId(angleId);
+            if (index < 0) return false;
+            CameraAnglePreset angle = views.AngleSet.Get(index);
+            return TryInspectAngle(angle, FindTerminalFor(angle));
+        }
+
         public bool TryInspectNumber(int number)
         {
             if (TextInputFocused || ModalInputBlocked || NavigationBlocked || flow.Mode == InspectionMode.Menu ||

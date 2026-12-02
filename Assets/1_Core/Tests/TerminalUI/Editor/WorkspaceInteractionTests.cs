@@ -768,6 +768,83 @@ namespace Codetective.Terminal.Tests.UI
         }
 
         [Test]
+        public void AChoiceLineOnlyEntersCounselWhenClickedAndKeepsTheChoiceUnansweredUntilPicked()
+        {
+            var system = new GameObject("Consultation choices"); system.SetActive(false);
+            var navigation = new GameObject("Navigation", typeof(Camera), typeof(CameraAngleController), FindType("Codetective.Interaction.PauseMenuView"));
+            navigation.SetActive(false);
+            var canvas = new GameObject("Overlay", typeof(RectTransform));
+            var set = ScriptableObject.CreateInstance<CameraAngleSet>();
+            var presets = new List<CameraAnglePreset>();
+            try
+            {
+                foreach (string id in new[] { "overview", "monitor", "counsel" })
+                { var angle = ScriptableObject.CreateInstance<CameraAnglePreset>(); Set(angle, "angleId", id); presets.Add(angle); }
+                Set(set, "angles", presets);
+                CameraAngleController views = navigation.GetComponent<CameraAngleController>();
+                Set(views, "angleSet", set);
+                Component inspection = navigation.AddComponent(FindType("Codetective.Interaction.InspectionController"));
+                Set(inspection, "overviewAngle", presets[0]); Call(inspection, "Awake");
+                Component game = system.AddComponent(FindType("Codetective.Gameplay.KernelGameController"));
+                Set(game, "views", views);
+                inspection.GetType().GetEvent("AngleEntered").AddEventHandler(inspection, Delegate.CreateDelegate(typeof(Action<CameraAnglePreset>),
+                    game, game.GetType().GetMethod("EnterView", BindingFlags.Instance | BindingFlags.NonPublic)));
+                Call(inspection, "InspectAngle", presets[1]);
+                KernelRuntime runtime = ClinicScenario.Create();
+                runtime.RegisterClinicDay(new ClinicDayPlan { appointments = new[] { new PatientAppointment
+                {
+                    id = "choiceVisit", endMinute = 660, dialogue = new[] {
+                        new ConsultationLine { sentence = "일반 대사" },
+                        new ConsultationLine { sentence = "선택이 필요한 대사", responses = new[] { "첫 번째", "두 번째" } },
+                        new ConsultationLine { sentence = "응답 이후" }
+                    }
+                } } });
+                runtime.Tick(1);
+                runtime.AdvanceVisitPresentation(runtime.CurrentAppointment.id, VisitPhase.Arriving);
+                Set(game, "<Runtime>k__BackingField", runtime);
+                ((RectTransform)canvas.transform).sizeDelta = new Vector2(1280, 720);
+                Component overlay = system.AddComponent(FindType("Codetective.Gameplay.ConsultationOverlay"));
+                Call(overlay, "Initialize", game, inspection, canvas.transform, Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"),
+                    null, navigation.GetComponent<Camera>(), null);
+                Button speech = (Button)overlay.GetType().GetField("main", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(overlay);
+                Button first = (Button)overlay.GetType().GetField("firstResponse", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(overlay);
+                Button second = (Button)overlay.GetType().GetField("secondResponse", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(overlay);
+
+                speech.onClick.Invoke();
+                Assert.That(views.ActiveAngle.Id, Is.EqualTo("monitor"));
+                Assert.That(runtime.CurrentConsultation.sentence, Is.EqualTo("선택이 필요한 대사"));
+                Set(overlay, "readyAt", 0f);
+                Call(overlay, "Refresh");
+                Assert.That(views.ActiveAngle.Id, Is.EqualTo("monitor"));
+                Assert.That(speech.interactable, Is.True);
+                Assert.That(first.gameObject.activeSelf || second.gameObject.activeSelf, Is.False);
+                Assert.That(((Text)overlay.GetType().GetField("feedback", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(overlay)).text,
+                    Is.EqualTo("선택지 보기 >"));
+
+                inspection.GetType().GetProperty("NavigationBlocked").SetValue(inspection, true);
+                speech.onClick.Invoke();
+                Assert.That(views.ActiveAngle.Id, Is.EqualTo("monitor"));
+                inspection.GetType().GetProperty("NavigationBlocked").SetValue(inspection, false);
+                speech.onClick.Invoke();
+                Assert.That(views.ActiveAngle.Id, Is.EqualTo("counsel"));
+                Assert.That(runtime.CurrentConsultation.sentence, Is.EqualTo("선택이 필요한 대사"));
+                Call(overlay, "Refresh");
+                Assert.That(speech.interactable, Is.False);
+                Assert.That(first.gameObject.activeSelf && second.gameObject.activeSelf, Is.True);
+                Assert.That(first.GetComponentInChildren<Text>().text, Is.EqualTo("첫 번째"));
+                Assert.That(second.GetComponentInChildren<Text>().text, Is.EqualTo("두 번째"));
+                first.onClick.Invoke();
+                Assert.That(runtime.CurrentConsultation.sentence, Is.EqualTo("응답 이후"));
+                Assert.That(views.ActiveAngle.Id, Is.EqualTo("counsel"));
+            }
+            finally
+            {
+                Object.DestroyImmediate(system); Object.DestroyImmediate(navigation); Object.DestroyImmediate(canvas);
+                Object.DestroyImmediate(set); foreach (CameraAnglePreset preset in presets) Object.DestroyImmediate(preset);
+            }
+        }
+
+        [Test]
         public void TheShippedNewspaperHasFourArticleAreasAndClickingTheRightPageOpensItsOwnStory()
         {
             var system = new GameObject("Game"); system.SetActive(false);

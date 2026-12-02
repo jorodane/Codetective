@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using Codetective.Operations;
 using NUnit.Framework;
@@ -314,6 +316,9 @@ namespace Codetective.Terminal.Tests.UI
             ScrollRect scroll = controller.GetComponentInChildren<ScrollRect>();
             var mask = scroll.gameObject.AddComponent<RectMask2D>();
             Text log = scroll.content.GetComponent<Text>();
+            ((RectTransform)scroll.transform).sizeDelta = new Vector2(600, 120);
+            log.rectTransform.anchorMin = log.rectTransform.anchorMax = log.rectTransform.pivot = new Vector2(0, 1);
+            log.rectTransform.anchoredPosition = Vector2.zero;
             log.verticalOverflow = VerticalWrapMode.Overflow;
             var speech = TerminalTranscript.Spoken(new ObjectReferenceText("Enter help."), new[] { (6, 4) });
 
@@ -350,6 +355,134 @@ namespace Codetective.Terminal.Tests.UI
             }
             Invoke(typeof(TerminalController), controller, "DrawTranscript", new TerminalTranscript("> help"));
             Assert.That(blocks.gameObject.activeSelf, Is.False);
+        }
+
+        [Test]
+        public void SparseGlyphQuadsCannotMoveARangeIntoTheNextLine()
+        {
+            // TextGenerator may omit whitespace and control-character quads.
+            // Simulate this independently of the editor's native font renderer.
+            string[] rows = { "A A", "", "가나다 지휘소", "COMMAND", "마지막" };
+            string text = string.Join("\n", rows);
+            var characters = new List<UICharInfo>();
+            var lines = new List<UILineInfo>();
+            var vertices = new List<UIVertex>();
+            for (int row = 0; row < rows.Length; row++)
+            {
+                float top = -row * 22f; int start = characters.Count;
+                lines.Add(new UILineInfo { startCharIdx = start, topY = top, height = 20 });
+                for (int column = 0; column < rows[row].Length; column++)
+                {
+                    characters.Add(new UICharInfo { cursorPos = new Vector2(column * 10, top), charWidth = 10 });
+                    if (char.IsWhiteSpace(rows[row][column])) continue;
+                    float x = column * 10 + 1;
+                    foreach (Vector3 point in new[] { new Vector3(x, top - 16), new Vector3(x, top - 2),
+                        new Vector3(x + 8, top - 2), new Vector3(x + 8, top - 16) })
+                        vertices.Add(new UIVertex { position = point });
+                }
+                if (row < rows.Length - 1)
+                    characters.Add(new UICharInfo { cursorPos = new Vector2(rows[row].Length * 10, top) });
+            }
+
+            Type layoutType = typeof(ObjectReferenceTextView).Assembly.GetType("Codetective.Terminal.TextRangeLayout");
+            object layout = Activator.CreateInstance(layoutType, BindingFlags.Instance | BindingFlags.NonPublic, null,
+                new object[] { text, characters, lines, vertices, text.Length, 1f, Vector2.zero }, null);
+            int reference = text.IndexOf("지휘소", StringComparison.Ordinal);
+            object[] blocks = Ranges(reference, reference + 3);
+            Assert.That(blocks.Length, Is.EqualTo(1));
+            Rect glyphs = Glyphs(blocks[0]);
+            Assert.That(glyphs.xMin, Is.EqualTo(40f));
+            Assert.That(glyphs.xMax, Is.EqualTo(70f));
+            Assert.That(glyphs.yMin, Is.EqualTo(-60f));
+            Assert.That(glyphs.yMax, Is.EqualTo(-46f));
+
+            object[] acrossLines = Ranges(reference, text.IndexOf("마지막", StringComparison.Ordinal) + 3);
+            Assert.That(acrossLines.Length, Is.EqualTo(3));
+            for (int i = 0; i < acrossLines.Length - 1; i++)
+                Assert.That(Padded(acrossLines[i]).yMin, Is.GreaterThan(Padded(acrossLines[i + 1]).yMax));
+            Assert.That(Glyphs(acrossLines[1]).width, Is.EqualTo(70f));
+            Assert.That(Glyphs(acrossLines[2]).width, Is.EqualTo(30f));
+
+            object[] Ranges(int first, int last) => ((System.Collections.IEnumerable)layoutType.GetMethod("Rects")
+                .Invoke(layout, new object[] { first, last })).Cast<object>().ToArray();
+            Rect Glyphs(object bounds) => (Rect)bounds.GetType().GetProperty("Glyphs").GetValue(bounds);
+            Rect Padded(object bounds) => (Rect)bounds.GetType().GetMethod("Padded").Invoke(bounds, new object[] { 5f });
+        }
+
+        [Test]
+        public void ScrollingAndAppendingKoreanTextKeepTheVisibleBlocksAndLinksOnTheirOwnWords()
+        {
+            var viewportObject = new GameObject("Reference scroll", typeof(RectTransform), typeof(RectMask2D), typeof(ScrollRect));
+            viewportObject.transform.SetParent(root.transform, false);
+            RectTransform viewport = (RectTransform)viewportObject.transform;
+            viewport.anchorMin = viewport.anchorMax = viewport.pivot = new Vector2(0, 1);
+            viewport.sizeDelta = new Vector2(320, 100);
+            ScrollRect scroll = viewportObject.GetComponent<ScrollRect>();
+            scroll.viewport = viewport; scroll.horizontal = false; scroll.movementType = ScrollRect.MovementType.Clamped;
+            Text label = Label(viewport, "Mail");
+            label.font = UnityEditor.AssetDatabase.LoadAssetAtPath<Font>("Assets/1_Core/Fonts/NanumGothicCoding-Regular.ttf");
+            Assert.That(label.font, Is.Not.Null);
+            label.alignment = TextAnchor.UpperLeft;
+            label.horizontalOverflow = HorizontalWrapMode.Wrap; label.verticalOverflow = VerticalWrapMode.Overflow;
+            RectTransform content = label.rectTransform;
+            content.anchorMin = content.anchorMax = content.pivot = new Vector2(0, 1);
+            content.sizeDelta = new Vector2(310, 100);
+            scroll.content = content;
+            string clicked = null;
+            ObjectReferenceTextView view = ObjectReferenceTextView.Attach(label, (id, _) => clicked = id);
+            string filler = string.Concat(Enumerable.Repeat("\n\n중간 줄은 길게 써서 자동 줄바꿈이 여러 번 일어나야 합니다.", 8));
+            string source = "확인 [[hq|지휘소]]" + filler + "\n\n확보 자료 [[record|증거]]";
+            SetMessage(source);
+            AssertBlock(1f, "지휘소", "hq");
+            AssertBlock(0f, "증거", "record");
+            AssertBlock(1f, "지휘소", "hq");
+            SetMessage(source + filler + "\n\n새 보고 [[next|후속자료]]");
+            AssertBlock(0f, "후속자료", "next");
+            AssertBlock(1f, "지휘소", "hq");
+
+            void SetMessage(string message)
+            {
+                view.Show(ObjectReferenceText.Parse(message), _ => true);
+                content.sizeDelta = new Vector2(310, Mathf.Ceil(label.preferredHeight) + 2f);
+                Canvas.ForceUpdateCanvases();
+            }
+
+            void AssertBlock(float position, string word, string id)
+            {
+                scroll.verticalNormalizedPosition = position;
+                Canvas.ForceUpdateCanvases();
+                Graphic background = viewport.Find("TextBlockBackground").GetComponent<Graphic>();
+                Assert.That(background.rectTransform.anchoredPosition, Is.EqualTo(content.anchoredPosition));
+                using var mesh = new VertexHelper();
+                Invoke(background.GetType(), background, "OnPopulateMesh", mesh);
+                // The other highlighted words are many lines outside the viewport.
+                Assert.That(mesh.currentVertCount, Is.EqualTo(4));
+                UIVertex vertex = default;
+                mesh.PopulateUIVertex(ref vertex, 0);
+                Vector2 min = content.InverseTransformPoint(background.transform.TransformPoint(vertex.position));
+                mesh.PopulateUIVertex(ref vertex, 2);
+                Vector2 max = content.InverseTransformPoint(background.transform.TransformPoint(vertex.position));
+                Rect block = Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+                TextGenerator generator = label.cachedTextGenerator;
+                generator.Populate(label.text, label.GetGenerationSettings(content.rect.size));
+                int index = label.text.IndexOf(word, StringComparison.Ordinal);
+                UILineInfo line = generator.lines.Last(info => info.startCharIdx <= index);
+                Vector2 first = (Vector2)generator.verts[0].position / label.pixelsPerUnit;
+                Vector2 rounding = label.PixelAdjustPoint(first) - first;
+                float left = generator.characters[index].cursorPos.x / label.pixelsPerUnit + rounding.x;
+                UICharInfo end = generator.characters[index + word.Length - 1];
+                float right = (end.cursorPos.x + end.charWidth) / label.pixelsPerUnit + rounding.x;
+                Assert.That(block.center.y, Is.InRange((line.topY - line.height) / label.pixelsPerUnit + rounding.y,
+                    line.topY / label.pixelsPerUnit + rounding.y));
+                Assert.That(block.xMin, Is.GreaterThanOrEqualTo(left - 12f));
+                Assert.That(block.xMax, Is.LessThanOrEqualTo(right + 12f));
+                Assert.That(block.center.x, Is.InRange(left, right));
+                Vector2 point = RectTransformUtility.WorldToScreenPoint(null, content.TransformPoint(block.center));
+                Assert.That(view.IsRaycastLocationValid(point, null), Is.True);
+                clicked = null;
+                view.OnPointerClick(new PointerEventData(events) { position = point, button = PointerEventData.InputButton.Left });
+                Assert.That(clicked, Is.EqualTo(id));
+            }
         }
 
         [Test]

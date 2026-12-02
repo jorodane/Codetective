@@ -20,7 +20,7 @@ namespace Codetective.Terminal
         private static readonly Color ExampleBackground = new Color(0.13f, 0.28f, 0.20f, 0.92f);
         private readonly List<(Rect glyphs, Rect block, int link)> links = new List<(Rect, Rect, int)>();
         private readonly List<Rect> dialogue = new List<Rect>();
-        private readonly List<Rect> examples = new List<Rect>();
+        private readonly List<TextRangeBounds> examples = new List<TextRangeBounds>();
         private ObjectReferenceSpan[] spans = Array.Empty<ObjectReferenceSpan>();
         private IReadOnlyList<(int Start, int Length)> dialogueRanges = Array.Empty<(int, int)>();
         private IReadOnlyList<(int Start, int Length)> exampleRanges = Array.Empty<(int, int)>();
@@ -32,6 +32,8 @@ namespace Codetective.Terminal
         private int hoveredLink = -1;
         private bool layoutValid;
         private Vector2 measuredSize;
+        private string measuredText;
+        private TextGenerator layoutGenerator;
 
         public static ObjectReferenceTextView Attach(Text label, Action<string, string> onClick = null)
         {
@@ -131,6 +133,8 @@ namespace Codetective.Terminal
 
         private void OnDestroy()
         {
+            (layoutGenerator as IDisposable)?.Dispose();
+            layoutGenerator = null;
             if (label != null)
             {
                 label.UnregisterDirtyVerticesCallback(InvalidateLayout);
@@ -200,37 +204,40 @@ namespace Codetective.Terminal
         internal void RefreshLayout()
         {
             Vector2 size = label.rectTransform.rect.size;
-            if (layoutValid && measuredSize == size) return;
+            if (layoutValid && measuredSize == size && measuredText == label.text) return;
 
-            label.cachedTextGenerator.Populate(label.text, label.GetGenerationSettings(size));
-            var layout = new TextRangeLayout(label);
             links.Clear();
             dialogue.Clear();
             examples.Clear();
-            for (int i = 0; i < spans.Length; i++)
-                foreach (Rect bounds in layout.Rects(spans[i].Start, spans[i].End))
-                    links.Add((bounds, Padded(bounds, clicked == null ? 3f : 5f), i));
-            foreach ((int start, int length) in dialogueRanges)
-                dialogue.AddRange(layout.Rects(start, start + length));
-            foreach ((int start, int length) in exampleRanges)
-                examples.AddRange(layout.Rects(start, start + length));
+            // Do not repopulate the Text's render/IME generator while another Graphic
+            // is rebuilding or scrolling. The measurement has the very same settings.
+            layoutGenerator ??= new TextGenerator();
+            if (label.font != null && layoutGenerator.Populate(label.text, label.GetGenerationSettings(size)))
+            {
+                var layout = new TextRangeLayout(label, layoutGenerator);
+                for (int i = 0; i < spans.Length; i++)
+                    foreach (TextRangeBounds bounds in layout.Rects(spans[i].Start, spans[i].End))
+                        links.Add((bounds.Glyphs, bounds.Padded(clicked == null ? 3f : 5f), i));
+                foreach ((int start, int length) in dialogueRanges)
+                    dialogue.AddRange(layout.Rects(start, start + length).Select(bounds => bounds.Glyphs));
+                foreach ((int start, int length) in exampleRanges)
+                    examples.AddRange(layout.Rects(start, start + length));
+            }
             links.Sort((a, b) => b.glyphs.yMax.CompareTo(a.glyphs.yMax));
             dialogue.Sort((a, b) => b.yMax.CompareTo(a.yMax));
-            examples.Sort((a, b) => b.yMax.CompareTo(a.yMax));
+            examples.Sort((a, b) => b.Glyphs.yMax.CompareTo(a.Glyphs.yMax));
             measuredSize = size;
+            measuredText = label.text;
             layoutValid = true;
         }
 
-        private static Rect Padded(Rect bounds, float horizontal) =>
-            Rect.MinMaxRect(bounds.xMin - horizontal, bounds.yMin - 3f, bounds.xMax + horizontal, bounds.yMax + 3f);
-
-        internal void DrawBlocks(VertexHelper mesh, Matrix4x4 placement)
+        internal void DrawBlocks(VertexHelper mesh, Matrix4x4 placement, Rect? visibleArea)
         {
             RefreshLayout();
-            foreach (Rect bounds in examples)
-                TextBlockBackground.AddBlock(mesh, placement, Padded(bounds, 6f), ExampleBackground);
+            foreach (TextRangeBounds bounds in examples)
+                TextBlockBackground.AddBlock(mesh, placement, bounds.Padded(6f), ExampleBackground, visibleArea);
             foreach (var link in links)
-                TextBlockBackground.AddBlock(mesh, placement, link.block, hoveredLink == link.link ? HoverBackground : LinkBackground);
+                TextBlockBackground.AddBlock(mesh, placement, link.block, hoveredLink == link.link ? HoverBackground : LinkBackground, visibleArea);
         }
 
         private void Decorate(VertexHelper mesh)
@@ -246,7 +253,7 @@ namespace Codetective.Terminal
                 Vector2 center = (corner + (Vector2)vertex.position) * 0.5f;
                 Color32 tint;
                 if (IsLinkGlyph(center)) tint = LinkColor;
-                else if (Contains(examples, center)) tint = ExampleColor;
+                else if (IsExampleGlyph(center)) tint = ExampleColor;
                 else if (Contains(dialogue, center)) tint = DialogueColor;
                 else continue;
 
@@ -270,6 +277,16 @@ namespace Codetective.Terminal
             return false;
         }
 
+        private bool IsExampleGlyph(Vector2 point)
+        {
+            foreach (TextRangeBounds range in examples)
+            {
+                if (point.y >= range.Glyphs.yMax) break;
+                if (range.Glyphs.Contains(point)) return true;
+            }
+            return false;
+        }
+
         private static bool Contains(List<Rect> ranges, Vector2 point)
         {
             foreach (Rect range in ranges)
@@ -281,62 +298,143 @@ namespace Codetective.Terminal
         }
     }
 
-    /// <summary>Maps plain-text ranges to same-line bounds in the generated text mesh.</summary>
-    internal readonly struct TextRangeLayout
+    internal readonly struct TextRangeBounds
+    {
+        public Rect Glyphs { get; }
+        private readonly float bottomLimit, topLimit;
+
+        internal TextRangeBounds(Rect glyphs, float bottomLimit, float topLimit)
+        { Glyphs = glyphs; this.bottomLimit = bottomLimit; this.topLimit = topLimit; }
+
+        // Preserve the padding without letting adjacent lines' blocks join.
+        public Rect Padded(float horizontal) => Rect.MinMaxRect(Glyphs.xMin - horizontal,
+            Mathf.Min(Glyphs.yMin, Mathf.Max(Glyphs.yMin - 3f, bottomLimit + 0.5f)),
+            Glyphs.xMax + horizontal,
+            Mathf.Max(Glyphs.yMax, Mathf.Min(Glyphs.yMax + 3f, topLimit - 0.5f)));
+    }
+
+    /// <summary>Character ranges use the generator's caret positions and line indices.
+    /// Generated quads are matched spatially within that line: whitespace, line breaks
+    /// and missing glyphs need not emit a quad for each UTF-16 character.</summary>
+    internal sealed class TextRangeLayout
     {
         private readonly string text;
         private readonly IList<UICharInfo> characters;
         private readonly IList<UILineInfo> lines;
-        private readonly IList<UIVertex> vertices;
+        private readonly List<Rect>[] glyphsByLine;
+        private readonly int visibleCharacters;
         private readonly float scale;
         private readonly Vector2 offset;
 
-        public TextRangeLayout(Text label)
+        public TextRangeLayout(Text label, TextGenerator generator) : this(label.text, generator.characters,
+            generator.lines, generator.verts, generator.characterCountVisible, 1f / label.pixelsPerUnit,
+            PixelOffset(label, generator)) { }
+
+        internal TextRangeLayout(string text, IList<UICharInfo> characters, IList<UILineInfo> lines,
+            IList<UIVertex> vertices, int visibleCharacters, float scale, Vector2 offset)
         {
-            text = label.text;
-            TextGenerator generator = label.cachedTextGenerator;
-            characters = generator.characters;
-            lines = generator.lines;
-            vertices = generator.verts;
-            scale = 1f / label.pixelsPerUnit;
-            Vector2 first = vertices.Count == 0 ? Vector2.zero : (Vector2)vertices[0].position * scale;
-            offset = label.PixelAdjustPoint(first) - first;
+            this.text = text;
+            this.characters = characters;
+            this.lines = lines;
+            this.visibleCharacters = Mathf.Min(visibleCharacters, text.Length, characters.Count);
+            this.scale = scale;
+            this.offset = offset;
+            glyphsByLine = new List<Rect>[lines.Count];
+            for (int i = 0; i < vertices.Count - 3; i += 4)
+            {
+                Vector3 first = vertices[i].position;
+                float left = first.x, right = first.x, bottom = first.y, top = first.y;
+                for (int j = 1; j < 4; j++)
+                {
+                    Vector3 point = vertices[i + j].position;
+                    left = Mathf.Min(left, point.x); right = Mathf.Max(right, point.x);
+                    bottom = Mathf.Min(bottom, point.y); top = Mathf.Max(top, point.y);
+                }
+                if (left >= right || bottom >= top) continue;
+                int line = LineAt((bottom + top) * 0.5f);
+                if (line >= 0)
+                    (glyphsByLine[line] ??= new List<Rect>()).Add(Rect.MinMaxRect(left, bottom, right, top));
+            }
         }
 
-        public IEnumerable<Rect> Rects(int start, int end)
+        private static Vector2 PixelOffset(Text label, TextGenerator generator)
+        {
+            Vector2 first = generator.verts.Count == 0 ? Vector2.zero : (Vector2)generator.verts[0].position / label.pixelsPerUnit;
+            return label.PixelAdjustPoint(first) - first;
+        }
+
+        private int LineAt(float y)
+        {
+            int low = 0, high = lines.Count - 1, found = -1;
+            while (low <= high)
+            {
+                int middle = low + (high - low) / 2;
+                if (y <= lines[middle].topY) { found = middle; low = middle + 1; }
+                else high = middle - 1;
+            }
+            return found >= 0 && y >= lines[found].topY - lines[found].height ? found : -1;
+        }
+
+        public IEnumerable<TextRangeBounds> Rects(int start, int end)
         {
             if (lines.Count == 0) yield break;
-            end = Mathf.Min(end, text.Length, characters.Count);
+            start = Mathf.Max(0, start);
+            end = Mathf.Min(end, visibleCharacters);
             int line = 0;
             while (start < end)
             {
                 while (line + 1 < lines.Count && lines[line + 1].startCharIdx <= start) line++;
                 int stop = line + 1 < lines.Count ? Mathf.Min(end, lines[line + 1].startCharIdx) : end;
-                int last = stop - 1;
-                while (last >= start && (text[last] == '\r' || text[last] == '\n')) last--;
-                if (last >= start) yield return Bounds(start, last, lines[line]);
+                // A wrapped line may end in a non-rendering space or newline. It
+                // must not contribute a cursor from the next line to this block.
+                int first = start, last = stop - 1;
+                while (first <= last && char.IsWhiteSpace(text[first])) first++;
+                while (last >= first && char.IsWhiteSpace(text[last])) last--;
+                if (first <= last && TryBounds(first, last, line, out TextRangeBounds bounds)) yield return bounds;
                 start = stop;
             }
         }
 
-        private Rect Bounds(int start, int last, UILineInfo line)
+        private bool TryBounds(int start, int last, int lineIndex, out TextRangeBounds result)
         {
-            float left = characters[start].cursorPos.x;
-            float right = characters[last].cursorPos.x + characters[last].charWidth;
-            float bottom = float.PositiveInfinity, top = float.NegativeInfinity;
-            for (int i = start; i <= last && i * 4 + 3 < vertices.Count; i++)
+            float left = float.PositiveInfinity, right = float.NegativeInfinity;
+            for (int i = start; i <= last; i++)
             {
-                if (char.IsWhiteSpace(text[i])) continue;
-                for (int j = i * 4; j < i * 4 + 4; j++)
-                {
-                    Vector3 position = vertices[j].position;
-                    left = Mathf.Min(left, position.x); right = Mathf.Max(right, position.x);
-                    bottom = Mathf.Min(bottom, position.y); top = Mathf.Max(top, position.y);
-                }
+                if (text[i] == '\r' || text[i] == '\n') continue;
+                UICharInfo position = characters[i];
+                left = Mathf.Min(left, Mathf.Min(position.cursorPos.x, position.cursorPos.x + position.charWidth));
+                right = Mathf.Max(right, Mathf.Max(position.cursorPos.x, position.cursorPos.x + position.charWidth));
             }
-            if (bottom >= top) { bottom = line.topY - line.height; top = line.topY; }
-            return Rect.MinMaxRect(left * scale + offset.x, bottom * scale + offset.y,
-                Mathf.Max(left + 1f, right) * scale + offset.x, top * scale + offset.y);
+
+            result = default;
+            if (left >= right || float.IsNaN(left) || float.IsNaN(right)) return false;
+            UILineInfo line = lines[lineIndex];
+            float bottom = float.PositiveInfinity, top = float.NegativeInfinity;
+            // Match against the unexpanded caret interval, never against a growing
+            // rectangle. Otherwise an overhanging glyph could pull in its neighbours.
+            float cursorLeft = left, cursorRight = right;
+            if (glyphsByLine[lineIndex] is List<Rect> glyphs)
+                foreach (Rect glyph in glyphs)
+                {
+                    if (glyph.center.x < cursorLeft || glyph.center.x >= cursorRight) continue;
+                    left = Mathf.Min(left, glyph.xMin); right = Mathf.Max(right, glyph.xMax);
+                    bottom = Mathf.Min(bottom, glyph.yMin); top = Mathf.Max(top, glyph.yMax);
+                }
+
+            if (bottom >= top)
+            {
+                bottom = line.topY - line.height;
+                top = line.topY;
+            }
+            if (bottom >= top) return false;
+
+            float bottomLimit = lineIndex + 1 < lines.Count ?
+                (line.topY - line.height + lines[lineIndex + 1].topY) * 0.5f : float.NegativeInfinity;
+            float topLimit = lineIndex > 0 ?
+                (lines[lineIndex - 1].topY - lines[lineIndex - 1].height + line.topY) * 0.5f : float.PositiveInfinity;
+            result = new TextRangeBounds(Rect.MinMaxRect(left * scale + offset.x, bottom * scale + offset.y,
+                right * scale + offset.x, top * scale + offset.y), bottomLimit * scale + offset.y, topLimit * scale + offset.y);
+            return true;
         }
     }
 }
