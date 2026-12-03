@@ -112,6 +112,11 @@ namespace Codetective.CaseEditor
             }
 
             Event input = Event.current;
+            // Unity 6.3 keeps GUIUtility's composition accessor internal.
+            // Use the public engine IME buffer (not legacy key polling), and
+            // only consult it for the field that owns the native text editor.
+            string composition = editor != null ? UnityEngine.Input.compositionString ?? "" : "";
+            bool composing = composition.Length > 0;
             int direction = input.type == EventType.KeyDown ?
                 input.keyCode == KeyCode.LeftArrow ? -1 : input.keyCode == KeyCode.RightArrow ? 1 : 0 : 0;
             Vector2 scroll = editor != null ? editor.scrollOffset : Vector2.zero;
@@ -142,7 +147,7 @@ namespace Codetective.CaseEditor
                     pointerSelection = (at, at);
                 }
             }
-            if (GUI.enabled && editor != null && !state.PendingSelection && string.IsNullOrEmpty(GUIUtility.compositionString))
+            if (GUI.enabled && editor != null && !state.PendingSelection && !composing)
             {
                 string originalSource = state.Source;
                 HandleInlineObjectKeys(state, input);
@@ -161,8 +166,8 @@ namespace Codetective.CaseEditor
                 // The IME's pending composition shifts subsequent glyphs but is
                 // not saved into the case until the native editor commits it.
                 CodeCaseInlineText painting = state.Text;
-                if (editor != null && !string.IsNullOrEmpty(GUIUtility.compositionString))
-                    painting = painting.Replace(state.Anchor, state.Caret, new ObjectReferenceText(GUIUtility.compositionString)).Text;
+                if (composing)
+                    painting = painting.Replace(state.Anchor, state.Caret, new ObjectReferenceText(composition)).Text;
                 DrawInlineObjectBlocks(painting, area, style, scroll, dark);
             }
 
@@ -188,7 +193,7 @@ namespace Codetective.CaseEditor
             }
             else if (pointerSelection.HasValue)
                 state.Select(pointerSelection.Value.Anchor, pointerSelection.Value.Caret);
-            if (input.type == EventType.Repaint && string.IsNullOrEmpty(GUIUtility.compositionString))
+            if (input.type == EventType.Repaint && !composing)
                 DrawInlineObjectTooltip(state.Text, area, style, editor != null ? scroll : Vector2.zero);
             return state.Source;
         }
