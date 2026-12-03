@@ -138,5 +138,32 @@ namespace Codetective.Tests
             Assert.That(renamed.Text.Source, Is.EqualTo("[[a|신고자]], [[c|같은 이름]]"));
             Assert.That(renamed.Text.Unlink(renamed.Text.Objects[0]).Text.Source, Is.EqualTo("신고자, [[c|같은 이름]]"));
         }
+        [Test]
+        public void InlineReferenceClipboardIsPortableJsonAndPlainTextStillCopiesNormally()
+        {
+            CodeCaseInlineText original = CodeCaseInlineText.Parse("앞 [[person|Maggie Sloan]]과 [[place|현장]] 뒤");
+            ObjectReferenceText selection = original.Copy(original.Objects[0].Start, original.Objects[1].End);
+            string clipboard = CodeCaseInlineClipboard.Copy(selection);
+            Assert.That(clipboard, Does.Contain(CodeCaseInlineClipboard.Format));
+            ObjectReferenceText restored = CodeCaseInlineClipboard.Read(clipboard);
+            Assert.That(restored.ToSource(), Is.EqualTo(selection.ToSource()));
+            Assert.That(restored.Spans.Select(span => span.Id), Is.EqualTo(new[] { "person", "place" }));
+            CaseInlineEdit inserted = CodeCaseInlineText.Parse("새 본문: ").Replace(6, 6, restored);
+            Assert.That(inserted.Text.Source, Is.EqualTo("새 본문: [[person|Maggie Sloan]]과 [[place|현장]]"));
+            Assert.That(CodeCaseInlineClipboard.Copy(new ObjectReferenceText("일반 글자")), Is.EqualTo("일반 글자"));
+            Assert.That(CodeCaseInlineClipboard.Read("일반 글자").Spans, Is.Empty);
+        }
+
+        [Test]
+        public void GraphJsonCannotAccidentallyBeInsertedAsANarrativeTextClipboard()
+        {
+            var document = new CodeCaseDocument { id = "clipboard" };
+            document.nodes.Add(new CaseNode { id = "mail", kind = CaseNodeKind.Mail });
+            string graph = CodeCaseGraphClipboard.Copy(document, new[] { "mail" });
+            Assert.That(() => CodeCaseInlineClipboard.Read(graph), Throws.TypeOf<CommandException>());
+            Assert.That(() => CodeCaseInlineClipboard.Read("{\"format\":\"codetective.case-inline\",\"version\":99}"),
+                Throws.TypeOf<CommandException>());
+            Assert.That(CodeCaseInlineClipboard.Read("[[person|증인]]").Spans.Single().Id, Is.EqualTo("person"));
+        }
     }
 }

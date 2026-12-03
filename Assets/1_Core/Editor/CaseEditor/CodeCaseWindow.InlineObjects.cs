@@ -49,7 +49,6 @@ namespace Codetective.CaseEditor
         }
 
         private readonly Dictionary<string, InlineObjectState> inlineObjectEditors = new Dictionary<string, InlineObjectState>(StringComparer.Ordinal);
-        private ObjectReferenceText inlineClipboard;
         private GUIStyle inspectorInlineStyle;
         private InlineCaptionPopup pendingCaptionPopup;
         private Rect captionPopupAnchor;
@@ -216,15 +215,18 @@ namespace Codetective.CaseEditor
                     if (command == "SelectAll") state.Select(0, state.Text.Display.Length);
                     else if (command == "Paste")
                     {
-                        string clipboard = GUIUtility.systemCopyBuffer ?? "";
-                        ObjectReferenceText value = inlineClipboard != null && clipboard == inlineClipboard.Text ? inlineClipboard : ObjectReferenceText.Parse(clipboard);
-                        if (value.Text.Length > 0)
-                            state.Apply(state.Text.Replace(state.Anchor, state.Caret, value));
+                        try
+                        {
+                            ObjectReferenceText value = CodeCaseInlineClipboard.Read(GUIUtility.systemCopyBuffer ?? "");
+                            if (value.Text.Length > 0)
+                                state.Apply(state.Text.Replace(state.Anchor, state.Caret, value));
+                        }
+                        catch (CommandException error) { SetStatus(error.Message, MessageType.Warning); }
                     }
                     else if (state.Anchor != state.Caret)
                     {
-                        inlineClipboard = state.Text.Copy(state.Anchor, state.Caret);
-                        GUIUtility.systemCopyBuffer = inlineClipboard.Text;
+                        ObjectReferenceText selection = state.Text.Copy(state.Anchor, state.Caret);
+                        GUIUtility.systemCopyBuffer = CodeCaseInlineClipboard.Copy(selection);
                         if (command == "Cut")
                             state.Apply(state.Text.Replace(state.Anchor, state.Caret, new ObjectReferenceText("")));
                     }

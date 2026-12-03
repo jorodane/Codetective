@@ -392,6 +392,7 @@ namespace Codetective.CaseEditor
                 collapseOnClick = false;
                 GUI.FocusControl(null);
                 GUIUtility.keyboardControl = 0;
+                EditorGUIUtility.editingTextField = false;
                 CaseNode destination = Hit(input.mousePosition, Input, HasInput);
                 if (destination != null && !string.IsNullOrEmpty(connecting)) Connect(destination);
                 else if (Hit(input.mousePosition, Output, HasOutput) is CaseNode source)
@@ -520,6 +521,7 @@ namespace Codetective.CaseEditor
                 CaseNodeKind kind = UsesActionFlow ? CaseNodeKind.Mail : CaseNodeKind.Command;
                 menu.AddItem(new GUIContent(KindName(kind) + " 추가"), false, () => AddNode(kind, at));
             }
+            if (!fromPort) AddGraphClipboardItems(menu, at);
             if (menu.GetItemCount() > 0) menu.ShowAsContext();
             else if (fromPort) SetStatus("이 포트에서 만들 수 있는 노드가 없습니다.");
         }

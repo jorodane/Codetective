@@ -125,8 +125,11 @@ namespace Codetective.CaseEditor
             Rect canvas = new Rect(0, top, workspaceWidth, workspaceHeight - assetsHeight);
             Rect sidebarDivider = new Rect(workspaceWidth, top, dividerWidth, contentHeight);
             Rect browserDivider = new Rect(0, canvas.yMax, workspaceWidth, dividerWidth);
-            if (Event.current.type == EventType.MouseDown && !canvas.Contains(Event.current.mousePosition))
-                EndInlineEdit();
+            if (Event.current.type == EventType.MouseDown || Event.current.type == EventType.ContextClick)
+            {
+                graphClipboardFocus = canvas.Contains(Event.current.mousePosition);
+                if (Event.current.type == EventType.MouseDown && !graphClipboardFocus) EndInlineEdit();
+            }
             DrawDivider(sidebarDivider, MouseCursor.ResizeHorizontal,
                 point => sidebarWidth = Mathf.Clamp(position.width - point.x - dividerWidth * 0.5f, minSidebarWidth, maxSidebarWidth));
             DrawDivider(browserDivider, MouseCursor.ResizeVertical,
@@ -134,12 +137,13 @@ namespace Codetective.CaseEditor
             DrawCanvas(canvas);
             DrawInspector(new Rect(sidebarDivider.xMax, top, inspectorWidth, contentHeight));
             DrawBrowser(new Rect(0, browserDivider.yMax, workspaceWidth, assetsHeight));
+            HandleGraphClipboard(Event.current, canvas);
             HandleDelete(Event.current);
 
             Rect bottom = new Rect(0, position.height - footer, position.width, footer);
             EditorGUI.DrawRect(bottom, new Color(0.15f, 0.17f, 0.19f));
             GUI.Label(new Rect(10, bottom.y + 4, bottom.width - 20, 20),
-                string.IsNullOrEmpty(status) ? "카드 문구 클릭 편집 · 헤더 드래그 이동 · 포트 드래그 연결 · Alt+클릭 선 삭제 · 휠 확대 · 가운데 버튼 이동" : status,
+                string.IsNullOrEmpty(status) ? "카드 편집 · 헤더 이동 · 포트 연결 · Ctrl+C/V JSON · Alt+클릭 선 삭제 · 휠 확대" : status,
                 statusType == MessageType.Error ? EditorStyles.wordWrappedLabel : EditorStyles.miniLabel);
         }
 
@@ -229,6 +233,7 @@ namespace Codetective.CaseEditor
             CodeCaseDocument next = asset.Read();
             Undo.ClearUndo(this);
             document = next;
+            graphClipboardFocus = true;
             bool upgraded = CodeCaseGraphLayout.Upgrade(next);
             assetGuid = AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(asset));
             savedSource = asset.Source;
