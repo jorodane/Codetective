@@ -40,7 +40,7 @@ namespace Codetective.Terminal
         private void MergeCompletedConversation()
         {
             KernelRuntime runtime = session.Runtime;
-            if (!runtime.TerminalConversationCompleted || !mergedConversations.Add(runtime.TerminalConversationId)) return;
+            if (!runtime.TerminalConversationEnded || !mergedConversations.Add(runtime.TerminalConversationId)) return;
             TerminalTranscript log = runtime.TerminalConversationForConsole();
             if (!string.IsNullOrWhiteSpace(log.Text)) AppendHistoryTranscript(log);
         }

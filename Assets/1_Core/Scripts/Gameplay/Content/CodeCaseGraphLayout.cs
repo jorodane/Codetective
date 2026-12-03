@@ -21,7 +21,7 @@ namespace Codetective.Gameplay
                 case CaseNodeKind.Mail: return (360, 330);
                 case CaseNodeKind.Dialogue: return (340, 190);
                 case CaseNodeKind.MailChoice: return (248, 88);
-                case CaseNodeKind.Conversation: return (280, 100);
+                case CaseNodeKind.Conversation: return (310, 132);
                 case CaseNodeKind.Response: return (320, 164);
                 default: return (CompactWidth, CompactHeight);
             }
@@ -34,7 +34,7 @@ namespace Codetective.Gameplay
                 case CaseNodeKind.Mail: return (300, 248);
                 case CaseNodeKind.Dialogue: return (260, 132);
                 case CaseNodeKind.MailChoice: return (190, 80);
-                case CaseNodeKind.Conversation: return (220, 88);
+                case CaseNodeKind.Conversation: return (240, 124);
                 case CaseNodeKind.Response: return (260, 125);
                 default: return (CompactWidth, CompactHeight);
             }

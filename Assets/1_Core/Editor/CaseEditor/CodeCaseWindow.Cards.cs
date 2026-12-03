@@ -82,7 +82,6 @@ namespace Codetective.CaseEditor
             {
                 case CaseNodeKind.Mail:
                     Row(CardField.Sender, "보낸 사람");
-                    Row(CardField.Recipient, "받는 사람");
                     Row(CardField.Subject, "제목");
                     Row(CardField.Day, "수신일");
                     Body(CardField.MailBody, 5);
@@ -124,8 +123,20 @@ namespace Codetective.CaseEditor
             string kind = KindName(node.kind);
             string title = node.kind != CaseNodeKind.MailChoice && !string.IsNullOrWhiteSpace(node.title) && node.title != kind ?
                 kind + " · " + node.title : kind;
-            GUI.Label(new Rect(rect.x + 12 * zoom, rect.y + 6 * zoom, rect.width - 24 * zoom, 23 * zoom),
-                new GUIContent(title, CanOutputInformation(node) ? "헤더를 드래그하여 이동 / 자료를 놓아 획득 노드 연결" : "헤더를 드래그하여 이동"), nodeHeading);
+            Rect header = new Rect(rect.x + 12 * zoom, rect.y + 6 * zoom, rect.width - 24 * zoom, 23 * zoom);
+            var remaining = IsConversationAsset ? null : BranchPlan.UncreatedBranchCount(node);
+            if (remaining.HasValue)
+            {
+                string count = remaining.Value.IsZero ? "0" : "+" + remaining.Value;
+                var badge = new GUIContent(count, "미생성 명령 경로");
+                float width = Mathf.Min(header.width * 0.42f, Mathf.Max(26 * zoom, nodeBranchCount.CalcSize(badge).x + 10 * zoom));
+                Rect badgeRect = new Rect(header.xMax - width, header.y, width, header.height);
+                EditorGUI.DrawRect(badgeRect, new Color(0.24f, 0.32f, 0.29f));
+                nodeBranchCount.normal.textColor = accent;
+                GUI.Label(badgeRect, badge, nodeBranchCount);
+                header.width = Mathf.Max(0, header.width - width - 4 * zoom);
+            }
+            GUI.Label(header, new GUIContent(title, CanOutputInformation(node) ? "헤더를 드래그하여 이동 / 자료를 놓아 획득 노드 연결" : "헤더를 드래그하여 이동"), nodeHeading);
             EditorGUI.DrawRect(new Rect(rect.x + 12 * zoom, rect.y + 31 * zoom, rect.width - 24 * zoom, 1f), new Color(0.28f, 0.36f, 0.39f));
             if (node.kind == CaseNodeKind.Response)
                 GUI.Label(new Rect(rect.x + 12 * zoom, rect.y + 34 * zoom, rect.width - 24 * zoom, 18 * zoom), NodeSubtitle(node), cardCaption);
@@ -171,12 +182,16 @@ namespace Codetective.CaseEditor
                 CodeCaseInlineText text = CodeCaseInlineText.Parse(ReadCardSource(node, body));
                 Rect caption = new Rect(insert.xMax + 8 * zoom, insert.y, rect.xMax - insert.xMax - 32 * zoom, insert.height);
                 string key = CardTranslationKey(node, body);
-                string count = text.Objects.Count + "개 참조" + (string.IsNullOrEmpty(key) ? "" : " · 번역 키 연결");
+                string count = node.kind == CaseNodeKind.Dialogue ?
+                    CodeCaseConversationGraph.Step(node).lines.Length + "개 대사 · " + CodeCaseConversationGraph.Step(node).answers.Length + "개 분기" :
+                    text.Objects.Count + "개 참조";
+                count += (string.IsNullOrEmpty(key) ? "" : " · 번역 키 연결");
                 CardFieldRect bodyLayout = fields.First(field => field.Field == body);
                 bool overflow = cardInlineStyle.CalcHeight(new GUIContent(text.Display), bodyLayout.Value.width) > bodyLayout.Value.height;
                 GUI.Label(caption, new GUIContent(count + (overflow ? " · 더 있음" : ""), "본문에 자료를 드롭하거나 참조를 삽입하세요." +
                     (overflow ? "\n노드 모서리를 당겨 본문을 더 크게 볼 수 있습니다." : "")), cardCaption);
             }
+            if (node.kind == CaseNodeKind.Conversation) DrawConversationCardFooter(node, rect);
             Rect grip = CardResizeRect(rect);
             EditorGUI.DrawRect(new Rect(grip.xMax - 4, grip.y + 2, 2, grip.height - 4), accent);
             EditorGUI.DrawRect(new Rect(grip.x + 2, grip.yMax - 4, grip.width - 4, 2), accent);
@@ -194,7 +209,7 @@ namespace Codetective.CaseEditor
                 case CardField.Contact:
                     return string.IsNullOrEmpty(node.contactId) ? "인물 선택" : BranchPlan.Object(node.contactId)?.label ?? "연결할 인물 없음";
                 case CardField.Speaker:
-                    if (string.IsNullOrEmpty(node.dialogue?.speaker) && string.IsNullOrEmpty(node.dialogue?.speakerKey))
+                    if (string.IsNullOrEmpty(CodeCaseConversationGraph.PrimaryLine(node)?.speaker) && string.IsNullOrEmpty(CodeCaseConversationGraph.PrimaryLine(node)?.speakerKey))
                     {
                         CaseNode start = BranchPlan.ConversationFor(node);
                         return start == null ? "연결 인물 (미지정)" :
@@ -228,21 +243,29 @@ namespace Codetective.CaseEditor
         {
             switch (field)
             {
-                case CardField.Speaker: return node.dialogue?.speakerKey;
-                case CardField.Dialogue: return node.dialogue?.textKey;
+                case CardField.Speaker: return CodeCaseConversationGraph.PrimaryLine(node)?.speakerKey;
+                case CardField.Dialogue: return CodeCaseConversationGraph.PrimaryLine(node)?.textKey;
                 case CardField.Choice: return node.titleKey;
                 case CardField.ResponseText: return node.response?.result?.textKey;
                 default: return "";
             }
         }
 
-        private static string ReadCardSource(CaseNode node, CardField field) => CodeCaseCardContent.Read(node, field);
+        private string ReadCardSource(CaseNode node, CardField field) =>
+            TutorialTranslation(CardTranslationKey(node, field))?.text ?? CodeCaseCardContent.Read(node, field);
 
         private void WriteCardSource(string nodeId, CardField field, string source)
         {
             CaseNode node = Node(nodeId);
             if (!CodeCaseCardContent.CanWrite(node, field, source) || ReadCardSource(node, field) == source) return;
-            Change("Edit case card", () => CodeCaseCardContent.Write(node, field, source), affectsRules: field == CardField.Choice);
+            bool referencesChanged = IsBody(field) && !ObjectReferenceText.Parse(ReadCardSource(node, field)).Spans.Select(span => span.Id)
+                .SequenceEqual(ObjectReferenceText.Parse(source).Spans.Select(span => span.Id));
+            TextTranslation translated = TutorialTranslation(CardTranslationKey(node, field));
+            Change("Edit case card", () =>
+            {
+                CodeCaseCardContent.Write(node, field, source);
+                if (translated != null) translated.text = source;
+            }, affectsRules: field == CardField.Choice || referencesChanged);
         }
 
         private void BeginInlineEdit(CaseNode node, CardField field)
@@ -368,6 +391,13 @@ namespace Codetective.CaseEditor
             CaseNode hit = Hit(input.mousePosition, rect => rect, _ => true);
             if (hit == null || !CodeCaseGraphLayout.HasCard(hit.kind)) { EndInlineEdit(); return false; }
             Rect area = NodeRect(hit);
+            if (hit.kind == CaseNodeKind.Conversation &&
+                (input.clickCount >= 2 && input.mousePosition.y < area.y + 32 * zoom ||
+                    zoom >= CardDetailZoom && ConversationEditButton(area).Contains(input.mousePosition)))
+            {
+                if (InsideConversation) LeaveConversation(); else OpenConversation(hit);
+                input.Use(); return true;
+            }
             if (zoom < CardDetailZoom)
             {
                 if (input.clickCount < 2) { EndInlineEdit(); return false; }

@@ -30,7 +30,12 @@ namespace Codetective.CaseEditor
             Guard(() =>
             {
                 CaseGraphPaste paste = CodeCaseGraphClipboard.PreparePaste(document, GUIUtility.systemCopyBuffer, at.x, at.y,
-                    BranchPlan.Objects.Select(item => item.id));
+                    BranchPlan.Objects.Select(item => item.id), InsideConversation ? openConversationId : null);
+                if (IsConversationAsset && (!InsideConversation || paste.Objects.Length > 0 || paste.Nodes.Any(node => node.kind != CaseNodeKind.Dialogue)))
+                {
+                    SetStatus("대화 에셋에는 공용 자료를 참조하는 대화 단계만 붙여넣을 수 있습니다.", MessageType.Warning);
+                    return;
+                }
                 if (paste.Nodes.Length == 0)
                 {
                     SetStatus("붙여넣을 새 노드가 없습니다. 시작 메일과 동일한 명령은 케이스에 하나만 둘 수 있습니다.", MessageType.Warning);
@@ -42,8 +47,10 @@ namespace Codetective.CaseEditor
                     ClearSelection();
                     connecting = dragging = "";
                     selecting = collapseOnClick = draggedWire = false;
-                    selectedNodes.AddRange(paste.Nodes.Select(node => node.id));
-                    FocusNode(paste.Nodes.Last());
+                    graphOwners = null;
+                    CaseNode[] visible = paste.Nodes.Where(node => VisibleEndpoint(node) == node).ToArray();
+                    selectedNodes.AddRange(visible.Select(node => node.id));
+                    if (visible.Length > 0) FocusNode(visible.Last());
                 });
                 graphClipboardFocus = true;
                 if (Event.current != null)
@@ -54,8 +61,9 @@ namespace Codetective.CaseEditor
                 }
 
                 var viewport = new Rect(Vector2.zero, canvasSize);
-                if (canvasSize.x > 0 && canvasSize.y > 0 && !paste.Nodes.Any(node => viewport.Overlaps(NodeRect(node))))
-                    pan += canvasSize * 0.5f - NodeRect(paste.Nodes[0]).center;
+                CaseNode[] visiblePasted = paste.Nodes.Where(node => VisibleEndpoint(node) == node).ToArray();
+                if (canvasSize.x > 0 && canvasSize.y > 0 && visiblePasted.Length > 0 && !visiblePasted.Any(node => viewport.Overlaps(NodeRect(node))))
+                    pan += canvasSize * 0.5f - NodeRect(visiblePasted[0]).center;
 
                 var details = new List<string>
                 {
@@ -107,7 +115,7 @@ namespace Codetective.CaseEditor
             else
             {
                 ClearSelection();
-                selectedNodes.AddRange(document.nodes.Where(node => node != null).Select(node => node.id));
+                selectedNodes.AddRange(GraphNodes().Where(node => !InsideConversation || node.kind == CaseNodeKind.Dialogue).Select(node => node.id));
                 selectedNode = selectedNodes.LastOrDefault() ?? "";
                 Repaint();
             }

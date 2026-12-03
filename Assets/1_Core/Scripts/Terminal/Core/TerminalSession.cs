@@ -25,11 +25,13 @@ namespace Codetective.Terminal
     {
         public bool Success { get; }
         public string Message { get; }
+        public ObjectReferenceText LinkedContent { get; }
 
-        public CommandResult(bool success, string message)
+        public CommandResult(bool success, string message, ObjectReferenceText linkedContent = null)
         {
             Success = success;
             Message = message;
+            LinkedContent = linkedContent;
         }
     }
 
@@ -68,13 +70,13 @@ namespace Codetective.Terminal
         public CommandResult Execute(string line)
         {
             ExecutionResult result = Runtime.Execute(line);
-            return new CommandResult(result.Success, result.Message);
+            return new CommandResult(result.Success, result.Message, result.LinkedContent);
         }
 
         public CommandResult ExecuteLinkedInput(string source, string displayedSource)
         {
             ExecutionResult result = Runtime.ExecuteLinkedInput(source, displayedSource);
-            return new CommandResult(result.Success, result.Message);
+            return new CommandResult(result.Success, result.Message, result.LinkedContent);
         }
 
         public IReadOnlyList<TerminalCompletion> Complete(string line, bool isComposing = false, bool linkObjects = false)

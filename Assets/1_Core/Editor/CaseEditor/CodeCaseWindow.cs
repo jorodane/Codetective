@@ -52,7 +52,7 @@ namespace Codetective.CaseEditor
                 if (!string.IsNullOrEmpty(document.previewWorldGuid)) Edited();
             }
             sharedWorld = null;
-            if (document != null && CodeCaseGraphLayout.Upgrade(document))
+            if (document != null && (CodeCaseGraphLayout.Upgrade(document) | CodeCaseConversationGraph.Upgrade(document)))
             {
                 hasUnsavedChanges = true;
                 branchPlan = null;
@@ -143,7 +143,7 @@ namespace Codetective.CaseEditor
             Rect bottom = new Rect(0, position.height - footer, position.width, footer);
             EditorGUI.DrawRect(bottom, new Color(0.15f, 0.17f, 0.19f));
             GUI.Label(new Rect(10, bottom.y + 4, bottom.width - 20, 20),
-                string.IsNullOrEmpty(status) ? "카드 편집 · 헤더 이동 · 포트 연결 · Ctrl+C/V JSON · Alt+클릭 선 삭제 · 휠 확대" : status,
+                string.IsNullOrEmpty(status) ? "카드 편집 · 포트 연결 · 우클릭 드래그 이동 · Ctrl+C/V JSON · Alt+클릭 선 삭제" : status,
                 statusType == MessageType.Error ? EditorStyles.wordWrappedLabel : EditorStyles.miniLabel);
         }
 
@@ -188,19 +188,29 @@ namespace Codetective.CaseEditor
             using (new EditorGUILayout.HorizontalScope(EditorStyles.toolbar))
             {
                 if (GUILayout.Button("새 케이스", EditorStyles.toolbarButton)) NewDocument();
-                CodeCaseAsset active = string.IsNullOrEmpty(assetGuid) ? null : AssetDatabase.LoadAssetAtPath<CodeCaseAsset>(AssetDatabase.GUIDToAssetPath(assetGuid));
-                CodeCaseAsset opened = (CodeCaseAsset)EditorGUILayout.ObjectField(active, typeof(CodeCaseAsset), false, GUILayout.Width(180));
-                if (opened != null && opened != active) OpenAsset(opened);
+                UnityEngine.Object active = IsConversationAsset ? conversationAsset : string.IsNullOrEmpty(assetGuid) ? null :
+                    AssetDatabase.LoadAssetAtPath<CodeCaseAsset>(AssetDatabase.GUIDToAssetPath(assetGuid));
+                UnityEngine.Object opened = EditorGUILayout.ObjectField(active, typeof(ScriptableObject), false, GUILayout.Width(180));
+                if (opened != null && opened != active)
+                {
+                    if (opened is CodeCaseAsset caseAsset) OpenAsset(caseAsset);
+                    else if (opened is TerminalConversationAsset dialogueAsset && CanSwitchDocument()) Guard(() => LoadConversationAsset(dialogueAsset));
+                }
                 using (new EditorGUI.DisabledScope(document == null))
                 {
                     if (GUILayout.Button("저장", EditorStyles.toolbarButton)) SaveChanges();
+                    if (InsideConversation && GUILayout.Button("← 상위 그래프", EditorStyles.toolbarButton)) LeaveConversation();
                     if (GUILayout.Button("화면 맞추기", EditorStyles.toolbarButton)) frameGraph = true;
-                    if (GUILayout.Button("보고서", EditorStyles.toolbarButton)) ShowReport();
+                    using (new EditorGUI.DisabledScope(IsConversationAsset))
+                    {
+                        if (GUILayout.Button("보고서", EditorStyles.toolbarButton)) ShowReport();
+                        if (GUILayout.Button("테스트 시작", EditorStyles.toolbarButton)) OpenTestWindow();
+                    }
                     if (GUILayout.Button("검증", EditorStyles.toolbarButton)) ValidateDocument();
-                    if (GUILayout.Button("테스트 시작", EditorStyles.toolbarButton)) OpenTestWindow();
                 }
                 GUILayout.FlexibleSpace();
-                if (document != null) GUILayout.Label(document.title + (hasUnsavedChanges ? " *" : ""), EditorStyles.miniBoldLabel);
+                if (document != null) GUILayout.Label(document.title + (InsideConversation ? " / " + Node(openConversationId).DisplayName : "") +
+                    (hasUnsavedChanges ? " *" : ""), EditorStyles.miniBoldLabel);
             }
         }
 
@@ -232,9 +242,11 @@ namespace Codetective.CaseEditor
             if (asset == null) throw new CommandException("프로젝트에서 .codecase 파일을 가져올 수 없습니다.");
             CodeCaseDocument next = asset.Read();
             Undo.ClearUndo(this);
+            conversationAsset = null; conversationAssetBasis = null;
+            openConversationId = ""; graphOwners = null;
             document = next;
             graphClipboardFocus = true;
-            bool upgraded = CodeCaseGraphLayout.Upgrade(next);
+            bool upgraded = CodeCaseGraphLayout.Upgrade(next) | CodeCaseConversationGraph.Upgrade(next);
             assetGuid = AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(asset));
             savedSource = asset.Source;
             ClearSelection();
@@ -250,7 +262,7 @@ namespace Codetective.CaseEditor
             focusEntry = UsesActionFlow;
             frameGraph = !focusEntry;
             branchPlan = null;
-            status = upgraded ? "새 카드 크기에 맞춰 그래프 간격을 조정했습니다. 저장하면 반영됩니다." : "";
+            status = upgraded ? "대화 블럭/카드 구조를 새 형식으로 정리했습니다. 저장하면 반영됩니다." : "";
             statusType = MessageType.Info;
             Repaint();
         }
@@ -285,17 +297,22 @@ namespace Codetective.CaseEditor
             if (document == null) return;
             Guard(() =>
             {
-                string path = AssetDatabase.GUIDToAssetPath(assetGuid);
-                savedSource = CodeCaseImporter.WriteCaseFile(path, document, savedSource);
+                if (IsConversationAsset) SaveConversationAsset();
+                else
+                {
+                    string path = AssetDatabase.GUIDToAssetPath(assetGuid);
+                    savedSource = CodeCaseImporter.WriteCaseFile(path, document, savedSource);
+                }
                 base.SaveChanges();
-                SetStatus("케이스 저장 완료");
+                SetStatus(IsConversationAsset ? "대화 블럭 저장 완료" : "케이스 저장 완료");
             });
         }
 
         public override void DiscardChanges()
         {
             string path = AssetDatabase.GUIDToAssetPath(assetGuid);
-            if (!string.IsNullOrEmpty(path)) Guard(() => LoadAsset(AssetDatabase.LoadAssetAtPath<CodeCaseAsset>(path)));
+            if (IsConversationAsset) Guard(() => LoadConversationAsset(conversationAsset));
+            else if (!string.IsNullOrEmpty(path)) Guard(() => LoadAsset(AssetDatabase.LoadAssetAtPath<CodeCaseAsset>(path)));
             base.DiscardChanges();
         }
 
@@ -311,7 +328,7 @@ namespace Codetective.CaseEditor
         private void Edited(bool affectsRules = true)
         {
             hasUnsavedChanges = true;
-            if (affectsRules) branchPlan = null;
+            if (affectsRules) { branchPlan = null; graphOwners = null; }
             status = "";
             Repaint();
         }
@@ -319,6 +336,8 @@ namespace Codetective.CaseEditor
         private void OnUndoRedo()
         {
             if (document == null) return;
+            graphOwners = null;
+            if (!string.IsNullOrEmpty(openConversationId) && Node(openConversationId) == null) LeaveConversation(false);
             inlineObjectEditors.Clear();
             pendingCaptionPopup = null;
             EndInlineEdit();
@@ -333,6 +352,12 @@ namespace Codetective.CaseEditor
         {
             Guard(() =>
             {
+                if (IsConversationAsset)
+                {
+                    CodeCaseConversationGraph.BuildDefinition(document, document.nodes.Single(node => node.kind == CaseNodeKind.Conversation), conversationAssetBasis);
+                    SetStatus("대화 단계와 분기 검증 완료");
+                    return;
+                }
                 var plan = new CodeCaseCompiler(document);
                 CodeCaseTestWindow.CreateRuntime(document, PreviewWorld);
                 var warnings = plan.Warnings();
@@ -364,7 +389,7 @@ namespace Codetective.CaseEditor
                 try { catalog = world.CreateRuntime(); }
                 catch (CommandException error) { SetStatus(error.Message, MessageType.Error); }
             }
-            return new CodeCaseBranchPlan(document, catalog ?? new KernelRuntime());
+            return new CodeCaseBranchPlan(document, catalog ?? (IsConversationAsset ? ClinicScenario.Create() : new KernelRuntime()));
         }
 
         private void SetStatus(string message, MessageType type = MessageType.Info)

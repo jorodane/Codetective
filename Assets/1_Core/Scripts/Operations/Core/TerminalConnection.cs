@@ -1,8 +1,12 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace Codetective.Operations
 {
     public enum TerminalConnectionMode { OnPageOpen, Incoming, Outgoing }
+    public enum TerminalDisconnectPolicy { Resume, Locked, Abandon }
+    public enum TerminalResumePolicy { ContinueLine, RestartStep }
 
     public readonly struct TerminalContact
     {
@@ -34,16 +38,13 @@ namespace Codetective.Operations
             }
         }
 
-        public string TerminalReconnectId
-        {
-            get
-            {
-                if (TerminalConversationActive || IsDayEnded) return null;
-                foreach (TerminalConversationDefinition definition in terminalConversations.Values)
-                    if (definition.redialSeconds == 0 && terminalConversationProgress[definition.id].disconnected) return definition.id;
-                return null;
-            }
-        }
+        public IEnumerable<string> TerminalReconnectIds => TerminalConversationActive || IsDayEnded ?
+            Array.Empty<string>() : terminalConversations.Values.Where(definition =>
+                definition.redialSeconds == 0 &&
+                terminalConversationProgress[definition.id].disconnected).Select(definition => definition.id);
+
+        public string TerminalReconnectId => TerminalReconnectIds.FirstOrDefault();
+        public bool TerminalCanDisconnect => TerminalConversationActive && ConversationDefinition.disconnectPolicy != TerminalDisconnectPolicy.Locked;
 
         public TerminalContact ContactForTerminalConversation(string id)
         {
@@ -61,7 +62,7 @@ namespace Codetective.Operations
 
         public bool ResumeTerminalConnection(string id)
         {
-            if (string.IsNullOrEmpty(id) || TerminalIncomingConnectionId != null || TerminalReconnectId != id) return false;
+            if (string.IsNullOrEmpty(id) || TerminalIncomingConnectionId != null || !TerminalReconnectIds.Contains(id)) return false;
             ConnectTerminalConversation(id);
             return true;
         }
@@ -80,8 +81,20 @@ namespace Codetective.Operations
 
         public bool DisconnectTerminalConversation(string id)
         {
-            if (!TerminalConversationActive || Conversation.id != id) return false;
+            if (!TerminalCanDisconnect || Conversation.id != id) return false;
             TerminalConversationProgress progress = Conversation;
+            if (ConversationDefinition.disconnectPolicy == TerminalDisconnectPolicy.Abandon)
+            {
+                if (progress.phase == TerminalConversationPhase.Speaking && progress.activeLog >= 0 && !progress.log[progress.activeLog].complete)
+                    progress.log.RemoveAt(progress.activeLog);
+                progress.pending.Clear(); progress.activeLog = -1; progress.pendingIndex = 0; progress.receiving = false;
+                progress.phase = TerminalConversationPhase.Cancelled; progress.disconnected = false; progress.redialRemaining = 0;
+                AddTerminalConnectionNotice(TerminalConnectionNotice.Ended);
+                ApplyStoryEffects(ConversationDefinition.onCancel);
+                CheckCaseOutcomes();
+                ConversationChanged(true);
+                return true;
+            }
             progress.disconnected = true;
             progress.redialRemaining = ConversationDefinition.redialSeconds;
             AddTerminalConnectionNotice(TerminalConnectionNotice.Ended);
@@ -119,7 +132,14 @@ namespace Codetective.Operations
                 progress.activeLog = -1;
             }
             AddTerminalConnectionNotice(TerminalConnectionNotice.Started);
-            if (interrupted != null) progress.activeLog = AddConversationLog(interrupted);
+            if (ConversationDefinition.resumePolicy == TerminalResumePolicy.RestartStep &&
+                progress.phase != TerminalConversationPhase.Introducing)
+            {
+                progress.answerKey = "";
+                progress.reply = false;
+                BeginConversationSpeech(ConversationStep.lines, false);
+            }
+            else if (interrupted != null) progress.activeLog = AddConversationLog(interrupted);
             ConversationChanged(true);
         }
     }

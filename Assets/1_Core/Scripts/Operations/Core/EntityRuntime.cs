@@ -32,8 +32,9 @@ namespace Codetective.Operations
         public Datum Reference(Entity entity)
         {
             if (entity == null) throw new CommandException("개체 참조가 비어 있습니다.");
-            Datum value = Datum.Ref(entity.Kind, entity.Id, entity.Label);
-            value.labelKey = entity.LabelKey;
+            string hint = IdentityHint(entity.Id);
+            Datum value = Datum.Ref(entity.Kind, entity.Id, hint ?? entity.Label);
+            value.labelKey = hint != null ? "" : entity.LabelKey;
             value.schemaId = entity.Schema?.Id ?? "";
             return value;
         }

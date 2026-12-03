@@ -59,7 +59,7 @@ namespace Codetective.Operations
         }
         public string Text(string key, string fallback = "") => string.IsNullOrEmpty(key) ? fallback ?? "" :
             ObjectReferenceText.PlainText(Texts.Resolve(key, fallback, DisplayLanguage));
-        public string DisplayName(Entity entity) => entity == null ? "" : Text(entity.LabelKey, entity.Label);
+        public string DisplayName(Entity entity) => entity == null ? "" : IdentityHint(entity.Id) ?? Text(entity.LabelKey, entity.Label);
         public string KnownName(string id, string fallback = "")
         {
             Datum known = LastKnownValue(id, "name");
@@ -71,14 +71,18 @@ namespace Codetective.Operations
             if (value == null) return "";
             if (value.kind == DataKind.Array) return "[" + string.Join(", ", value.Elements.Select(Format)) + "]";
             if (value.kind == DataKind.Dictionary) return "{" + string.Join(", ", value.Elements.Select(Format)) + "}";
-            if (value.kind == DataKind.Text) return Text(value.textKey, string.IsNullOrEmpty(value.text) ? value.label : value.text);
+            if (value.kind == DataKind.Text) return value.authoredNarrative ? NarrativeText(value).Text :
+                Text(value.textKey, string.IsNullOrEmpty(value.text) ? value.label : value.text);
             if (value.CanReferenceEntity)
             {
-                string label = Text(value.labelKey, value.label), content = Text(value.textKey, value.text);
+                string label = IdentityHint(value.id) ?? Text(value.labelKey, value.label), content = Text(value.textKey, value.text);
                 return string.IsNullOrEmpty(content) || content == label ? label : label + " — " + content;
             }
             return value.ToString();
         }
+        internal ObjectReferenceText NarrativeText(Datum value) =>
+            ObjectReferenceText.Parse(Texts.Resolve(value.textKey, string.IsNullOrEmpty(value.text) ? value.label : value.text, DisplayLanguage));
+
         public string ObservationText(ObservationRecord record)
         {
             var text = new StringBuilder();

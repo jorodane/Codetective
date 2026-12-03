@@ -72,9 +72,43 @@ namespace Codetective.Gameplay
         public string informationId = "";
         public string[] informationFields = Array.Empty<string>();
         public string contactId = "";
+        // Dialogue steps are members of a conversation block; their stable node
+        // IDs also identify the runtime's saved dialogue checkpoint.
+        public string conversationId = "";
+        public CaseConversationSettings conversationSettings = new CaseConversationSettings();
+        public TerminalConversationStep dialogueStep;
+        // Legacy single-line case files are upgraded without changing their IDs.
         public TerminalDialogueLine dialogue = new TerminalDialogueLine();
 
         public string DisplayName => !string.IsNullOrWhiteSpace(title) ? title : string.IsNullOrWhiteSpace(titleKey) ? id : titleKey;
+    }
+
+    [Serializable]
+    public sealed class CaseConversationSettings
+    {
+        public int version = 1;
+        public TerminalDisconnectPolicy disconnectPolicy;
+        public TerminalResumePolicy resumePolicy;
+        public double redialSeconds;
+        public bool pauseWorld = true;
+        public bool advanceWithEnter = true;
+        public StoryEffects onComplete = new StoryEffects();
+        public StoryEffects onCancel = new StoryEffects();
+
+        public static CaseConversationSettings From(TerminalConversationDefinition definition) => new CaseConversationSettings
+        {
+            disconnectPolicy = definition.disconnectPolicy, resumePolicy = definition.resumePolicy, redialSeconds = definition.redialSeconds,
+            pauseWorld = definition.pauseWorld, advanceWithEnter = definition.advanceWithEnter,
+            onComplete = definition.onComplete?.Copy() ?? new StoryEffects(), onCancel = definition.onCancel?.Copy() ?? new StoryEffects()
+        };
+
+        public void Apply(TerminalConversationDefinition definition)
+        {
+            definition.disconnectPolicy = disconnectPolicy; definition.resumePolicy = resumePolicy; definition.redialSeconds = redialSeconds;
+            definition.pauseWorld = pauseWorld; definition.advanceWithEnter = advanceWithEnter;
+            definition.onComplete = onComplete?.Copy() ?? new StoryEffects();
+            definition.onCancel = onCancel?.Copy() ?? new StoryEffects();
+        }
     }
 
     [Serializable]
@@ -114,5 +148,8 @@ namespace Codetective.Gameplay
     public sealed class CaseLink
     {
         public string from = "", to = "";
+        // Answer routes are projected from the step's answers, not duplicated
+        // in the document's ordinary wire list.
+        [NonSerialized] public string answerKey = "";
     }
 }

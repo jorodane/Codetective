@@ -309,7 +309,7 @@ namespace Codetective.Terminal
             if (!conversation)
             {
                 var echo = new TerminalTranscript("> " + line);
-                var response = TerminalTranscript.Response((result.Success ? "" : "오류 ") + result.Message);
+                var response = TerminalTranscript.Response(result.LinkedContent ?? new ObjectReferenceText((result.Success ? "" : "오류 ") + result.Message));
                 AppendHistoryTranscript(TerminalTranscript.Join("\n", new[] { echo, response }));
             }
 

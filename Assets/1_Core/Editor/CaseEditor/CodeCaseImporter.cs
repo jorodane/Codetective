@@ -29,7 +29,13 @@ namespace Codetective.CaseEditor
         [OnOpenAsset]
         public static bool OpenAsset(int instanceId, int line)
         {
-            CodeCaseAsset asset = EditorUtility.InstanceIDToObject(instanceId) as CodeCaseAsset;
+            UnityEngine.Object opened = EditorUtility.InstanceIDToObject(instanceId);
+            if (opened is TerminalConversationAsset conversation)
+            {
+                CodeCaseWindow.Open(conversation);
+                return true;
+            }
+            CodeCaseAsset asset = opened as CodeCaseAsset;
             if (asset == null) return false;
             CodeCaseWindow.Open(asset);
             return true;

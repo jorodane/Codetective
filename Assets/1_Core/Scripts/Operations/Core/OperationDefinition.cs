@@ -272,7 +272,13 @@ namespace Codetective.Operations
             runtime.ApplyReports(invocation, Reports, Discoveries, Incidents);
             runtime.ApplyReportEffects(ReportEffects);
             invocation.CompletedContent = () => DescribeContent(invocation);
-            return !string.IsNullOrEmpty(ReturnField) ? target.GetValue(ReturnField) : returned ?? Result.Copy();
+            Datum value = !string.IsNullOrEmpty(ReturnField) ? target.GetValue(ReturnField) : returned ?? Result.Copy();
+            if (value.kind == DataKind.Text && string.IsNullOrEmpty(ReturnField) && returned == null)
+            {
+                value.authoredNarrative = true;
+                runtime.EncounterTextReferences(runtime.NarrativeText(value), target.Label);
+            }
+            return value;
         }
     }
 }

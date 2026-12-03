@@ -492,5 +492,210 @@ namespace Codetective.Tests.Operations
             bad = Definition(); bad.steps[1].id = bad.steps[0].id; Assert.That(() => World(bad), Throws.TypeOf<CommandException>());
             KernelRuntime r = World(); Assert.That(() => r.RegisterTerminalConversation(Definition()), Throws.TypeOf<CommandException>());
         }
+        private static TerminalConversationDefinition BranchingCall(TerminalResumePolicy resume = TerminalResumePolicy.ContinueLine)
+        {
+            return new TerminalConversationDefinition
+            {
+                id = "branchCall", connectionMode = TerminalConnectionMode.Outgoing, entryStepId = "ask", resumePolicy = resume,
+                steps = new[]
+                {
+                    new TerminalConversationStep { id = "ask", lines = new[] { Line("Choose a path.") }, answers = new[]
+                    {
+                        new TerminalAnswer { key = "y", nextStepId = "yes" },
+                        new TerminalAnswer { key = "n", nextStepId = "no" },
+                        new TerminalAnswer { key = "stop", endConversation = true }
+                    }, onComplete = new StoryEffects { triggers = new[] { new TriggerValue { id = "asked", value = true } } } },
+                    new TerminalConversationStep { id = "yes", lines = new[] { Line("YES path", 8) }, nextStepId = "end",
+                        onComplete = new StoryEffects { triggers = new[] { new TriggerValue { id = "yes.path", value = true } } } },
+                    new TerminalConversationStep { id = "no", lines = new[] { Line("NO path", 8) }, nextStepId = "end",
+                        onComplete = new StoryEffects { triggers = new[] { new TriggerValue { id = "no.path", value = true } } } },
+                    new TerminalConversationStep { id = "end", lines = new[] { Line("All done.") } }
+                },
+                onComplete = new StoryEffects { triggers = new[] { new TriggerValue { id = "branch.complete", value = true } } }
+            };
+        }
+
+        [TestCase("y", "yes.path", "no.path")]
+        [TestCase("n", "no.path", "yes.path")]
+        public void ExplicitAnswerRouteRunsOnlyItsBranchAndThenCompletes(string answer, string expected, string excluded)
+        {
+            var r = new KernelRuntime();
+            r.RegisterTerminalConversation(BranchingCall());
+            Assert.That(r.TryPlaceTerminalCall("branchCall"), Is.True);
+            Listen(r);
+            Assert.That(r.TerminalAwaitingAnswer, Is.True);
+            Assert.That(r.Execute(answer).Success, Is.True);
+            Listen(r);
+            Assert.That(r.TerminalConversationCompleted, Is.True);
+            Assert.That(r.GetTrigger(expected), Is.True);
+            Assert.That(r.GetTrigger(excluded), Is.False);
+            Assert.That(r.GetTrigger("branch.complete"), Is.True);
+            Assert.That(r.ConversationProgress("branchCall").completedStepIds, Is.EqualTo(new[] { "ask", answer == "y" ? "yes" : "no", "end" }));
+        }
+
+        [TestCase(TerminalResumePolicy.ContinueLine)]
+        [TestCase(TerminalResumePolicy.RestartStep)]
+        public void SuspendedBranchResumesTheSavedStepWithoutReplayingCompletedSteps(TerminalResumePolicy policy)
+        {
+            var r = new KernelRuntime();
+            TerminalConversationDefinition definition = BranchingCall(policy);
+            r.RegisterTerminalConversation(definition);
+            r.TryPlaceTerminalCall(definition.id); Listen(r);
+            r.Execute("n");
+            r.AdvanceTerminalConversation(0.85);
+            TerminalConversationProgress progress = r.ConversationProgress(definition.id);
+            int revealed = progress.log[progress.activeLog].visibleElements;
+            Assert.That(revealed, Is.GreaterThan(0));
+            Assert.That(r.DisconnectTerminalConversation(definition.id), Is.True);
+            var restored = new KernelRuntime();
+            restored.RegisterTerminalConversation(definition);
+            restored.Restore(r.Capture());
+            Assert.That(restored.TerminalReconnectId, Is.EqualTo(definition.id));
+            Assert.That(restored.ResumeTerminalConnection(definition.id), Is.True);
+            TerminalConversationProgress resumed = restored.ConversationProgress(definition.id);
+            Assert.That(resumed.stepId, Is.EqualTo("no"));
+            Assert.That(resumed.completedStepIds, Is.EqualTo(new[] { "ask" }));
+            Assert.That(resumed.log[resumed.activeLog].visibleElements,
+                Is.EqualTo(policy == TerminalResumePolicy.ContinueLine ? revealed : 0));
+            Listen(restored);
+            Assert.That(restored.GetTrigger("no.path"), Is.True);
+            Assert.That(restored.GetTrigger("yes.path"), Is.False);
+            Assert.That(restored.TerminalConversationCompleted, Is.True);
+        }
+
+        [Test]
+        public void ACallCanDisallowDisconnectOrEndWithoutCompletingItsNormalEffects()
+        {
+            var r = new KernelRuntime();
+            TerminalConversationDefinition locked = BranchingCall();
+            locked.disconnectPolicy = TerminalDisconnectPolicy.Locked;
+            r.RegisterTerminalConversation(locked);
+            r.TryPlaceTerminalCall(locked.id);
+            Assert.That(r.TerminalCanDisconnect, Is.False);
+            Assert.That(r.DisconnectTerminalConversation(locked.id), Is.False);
+            Listen(r); r.Execute("stop");
+            Assert.That(r.TerminalConversationCompleted, Is.True);
+
+            TerminalConversationDefinition cancelled = BranchingCall();
+            cancelled.id = "cancelled";
+            cancelled.disconnectPolicy = TerminalDisconnectPolicy.Abandon;
+            cancelled.onComplete = new StoryEffects { triggers = new[] { new TriggerValue { id = "normal.end", value = true } } };
+            cancelled.onCancel = new StoryEffects { triggers = new[] { new TriggerValue { id = "cancelled.flag", value = true } } };
+            r.RegisterTerminalConversation(cancelled);
+            r.TryPlaceTerminalCall(cancelled.id);
+            Assert.That(r.DisconnectTerminalConversation(cancelled.id), Is.True);
+            Assert.That(r.ConversationProgress(cancelled.id).phase, Is.EqualTo(TerminalConversationPhase.Cancelled));
+            Assert.That(r.TerminalConversationEnded, Is.True);
+            Assert.That(r.TerminalConversationCompleted, Is.False);
+            Assert.That(r.GetTrigger("normal.end"), Is.False);
+            Assert.That(r.GetTrigger("cancelled.flag"), Is.True);
+            Assert.That(r.TerminalReconnectIds, Is.Empty);
+            Assert.That(r.TryPlaceTerminalCall(cancelled.id), Is.False);
+        }
+
+        [Test]
+        public void BrokenAndCyclicConversationRoutesAreRejected()
+        {
+            TerminalConversationDefinition definition = BranchingCall();
+            definition.steps[1].nextStepId = "missing";
+            Assert.That(() => definition.Validate(), Throws.TypeOf<CommandException>());
+            definition.steps[1].nextStepId = "ask";
+            Assert.That(() => definition.Validate(), Throws.TypeOf<CommandException>());
+        }
+
+        private static Entity UnknownPerson(KernelRuntime r, string id)
+        {
+            Entity person = r.CreateInstance("Person", id, "Hidden name", false);
+            person.SetValue("description", Datum.Text("Secret details"));
+            r.Register(person, false);
+            return person;
+        }
+
+        [Test]
+        public void ReadingAnObjectBlockMakesOnlyItsIdentityAvailableAndLaterDiscoveryUpgradesIt()
+        {
+            var r = new KernelRuntime();
+            UnknownPerson(r, "unknown");
+            r.RegisterMail(new StoryMail { id = "hint", subject = "Message", body = "[[unknown|A witness]]" });
+            Assert.That(r.IsDiscovered("unknown"), Is.False);
+            r.ReadMail("hint");
+            Assert.That(r.IsIdentityOnly("unknown"), Is.True);
+            Assert.That(r.CanLinkObject("unknown"), Is.True);
+            Assert.That(r.LastKnownValue("unknown", "description").kind, Is.EqualTo(DataKind.Empty));
+            Assert.That(r.LastKnownValue("unknown", "name").text, Is.EqualTo("A witness"));
+            Assert.That(r.Evidence.Any(item => item.Id == "unknown"), Is.False);
+            Assert.That(r.ExecuteLinkedInput("witness = " + CommandObjectReference.Write("unknown"), "witness = A witness").Success, Is.True);
+            Assert.That(r.Data["witness"].value.id, Is.EqualTo("unknown"));
+            Assert.That(r.Format(r.Data["witness"].value), Is.EqualTo("A witness"));
+            r.Discover("unknown", "verified report", observeFields: true);
+            Assert.That(r.IsIdentityOnly("unknown"), Is.False);
+            Assert.That(r.LastKnownValue("unknown", "description").text, Is.EqualTo("Secret details"));
+            Assert.That(r.Evidence.Any(item => item.Id == "unknown"), Is.True);
+        }
+
+        [Test]
+        public void SpeechDoesNotDiscoverAnObjectUntilItsWholeReferenceHasBeenReceived()
+        {
+            var r = new KernelRuntime(); UnknownPerson(r, "unknown");
+            r.RegisterTerminalConversation(new TerminalConversationDefinition
+            {
+                id = "hintTalk", advanceWithEnter = true,
+                steps = new[] { new TerminalConversationStep { id = "line", lines = new[] { Line("Before [[unknown|Witness]] after", 5) } } }
+            });
+            r.StartTerminalConversation("hintTalk");
+            r.AdvanceTerminalConversation(1.8);
+            Assert.That(r.IsDiscovered("unknown"), Is.False);
+            r.AdvanceTerminalConversation(2);
+            Assert.That(r.IsIdentityOnly("unknown"), Is.True);
+            Assert.That(r.LastKnownValue("unknown", "description").kind, Is.EqualTo(DataKind.Empty));
+            Assert.That(r.TerminalConversationContent().Spans.Any(span => span.Id == "unknown"), Is.True);
+        }
+
+        [Test]
+        public void OnlyAuthoredResponseTextCanDeliverNewIdentityHints()
+        {
+            var r = new KernelRuntime(); UnknownPerson(r, "hidden");
+            Entity desk = r.CreateInstance("Place", "desk", "Desk", false); r.Register(desk, true);
+            desk.Operations.Add(new OperationDefinition { Code = "report", ReturnKind = DataKind.Text, Result = Datum.Text("[[hidden|Witness]]") }.Compile());
+            var literal = r.Execute("copy = \"[[hidden|Forged]]\"");
+            Assert.That(literal.Success, Is.True);
+            Assert.That(r.IsDiscovered("hidden"), Is.False);
+            ExecutionResult result = r.Execute("desk.report()");
+            Assert.That(result.Success, Is.True);
+            Assert.That(r.IsIdentityOnly("hidden"), Is.True);
+            Assert.That(result.LinkedContent.Spans.Single().Id, Is.EqualTo("hidden"));
+            Assert.That(result.Message, Is.EqualTo("Witness"));
+            desk.Operations.Add(new OperationDefinition
+            {
+                Code = "accept", Parameters = new[] { new OperationInput { Name = "person", Kind = DataKind.Person } },
+                ReturnKind = DataKind.Text, Result = Datum.Text("accepted")
+            }.Compile());
+            Assert.That(r.ExecuteLinkedInput("witness = " + CommandObjectReference.Write("hidden"), "witness = Witness").Success, Is.True);
+            Assert.That(r.Execute("desk.accept(witness)").Success, Is.True);
+        }
+
+        [Test]
+        public void DispatchedReportHintsArriveWithTheThreadAndSurviveAnInFlightSave()
+        {
+            KernelRuntime Create()
+            {
+                KernelRuntime r = ClinicScenario.Create(); UnknownPerson(r, "hintPerson");
+                Entity desk = r.CreateInstance("Place", "hintDesk", "Desk", false); r.Register(desk, true);
+                desk.Operations.Add(new OperationDefinition
+                {
+                    Code = "report", ReturnKind = DataKind.Text, Result = Datum.Text("[[hintPerson|Witness]]"),
+                    DispatchToThread = true, Minutes = 2
+                }.Compile());
+                return r;
+            }
+            KernelRuntime runtime = Create();
+            Assert.That(runtime.Execute("hintDesk.report()").Value.kind, Is.EqualTo(DataKind.Task));
+            Assert.That(runtime.IsDiscovered("hintPerson"), Is.False);
+            KernelRuntime restored = Create();
+            restored.Restore(runtime.Capture());
+            restored.Tick(5);
+            Assert.That(restored.IsIdentityOnly("hintPerson"), Is.True);
+            Assert.That(restored.LastKnownValue("hintPerson", "description").kind, Is.EqualTo(DataKind.Empty));
+        }
     }
 }

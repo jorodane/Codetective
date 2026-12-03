@@ -6,7 +6,7 @@ using System.Text.RegularExpressions;
 
 namespace Codetective.Operations
 {
-    public enum TerminalConversationPhase { Dormant, Speaking, AwaitingCommand, Completed, Introducing }
+    public enum TerminalConversationPhase { Dormant, Speaking, AwaitingCommand, Completed, Introducing, Cancelled }
     public enum TerminalGoalKind { None, Help, Allocate, BindReference, Invoke, Free, StoryCondition }
     public enum TerminalEmotion { Normal, Angry }
     [Serializable] public sealed class TerminalDialogueLine
@@ -30,6 +30,8 @@ namespace Codetective.Operations
     [Serializable] public sealed class TerminalConversationStep
     {
         public string id;
+        public string nextStepId = "";
+        public bool endConversation;
         public string[] previousIds = Array.Empty<string>();
         public TerminalDialogueLine[] lines = Array.Empty<TerminalDialogueLine>();
         public TerminalCommandGoal goal = new TerminalCommandGoal();
@@ -39,7 +41,7 @@ namespace Codetective.Operations
         public StoryEffects onComplete = new StoryEffects();
         public TerminalConversationStep Copy() => new TerminalConversationStep
         {
-            id = id,
+            id = id, nextStepId = nextStepId, endConversation = endConversation,
             previousIds = previousIds?.ToArray() ?? Array.Empty<string>(),
             lines = lines.Select(line => line.Copy()).ToArray(),
             goal = goal.Copy(),
@@ -52,11 +54,14 @@ namespace Codetective.Operations
     [Serializable] public sealed class TerminalAnswer
     {
         public string key;
+        // Empty inherits the step's normal route. An explicit end overrides it.
+        public string nextStepId = "";
+        public bool endConversation;
         public TerminalDialogueLine[] reply = Array.Empty<TerminalDialogueLine>();
         public StoryEffects effects = new StoryEffects();
         public TerminalAnswer Copy() => new TerminalAnswer
         {
-            key = key,
+            key = key, nextStepId = nextStepId, endConversation = endConversation,
             reply = reply?.Select(line => line.Copy()).ToArray() ?? Array.Empty<TerminalDialogueLine>(),
             effects = effects?.Copy() ?? new StoryEffects()
         };
@@ -69,7 +74,11 @@ namespace Codetective.Operations
         public string koreanVariableBase = "";
         public string contactId = "", legacyReadMailToSkip = "";
         public TerminalConnectionMode connectionMode;
+        public TerminalDisconnectPolicy disconnectPolicy;
+        public TerminalResumePolicy resumePolicy;
         public double redialSeconds;
+        // Empty preserves the sequential order of older conversation assets.
+        public string entryStepId = "";
         public int firstDay = 1, lastDay = int.MaxValue;
         public bool pauseWorld = true;
         public bool replacesStartupGuide;
@@ -81,22 +90,50 @@ namespace Codetective.Operations
         public TerminalConversationStep[] steps = Array.Empty<TerminalConversationStep>();
         public TerminalDialogueLine[] forgivingReplies = Array.Empty<TerminalDialogueLine>(), angryReplies = Array.Empty<TerminalDialogueLine>();
         public int angryAfter = 3;
+        public string[] completionDiscoveries = Array.Empty<string>();
+        public ObservationDefinition[] completionReports = Array.Empty<ObservationDefinition>();
         public StoryEffects onComplete = new StoryEffects();
+        public StoryEffects onCancel = new StoryEffects();
+
+        public bool HasExplicitRoutes => !string.IsNullOrEmpty(entryStepId) || steps.Any(step => step.endConversation ||
+            !string.IsNullOrEmpty(step.nextStepId) || (step.answers ?? Array.Empty<TerminalAnswer>()).Any(answer =>
+                answer.endConversation || !string.IsNullOrEmpty(answer.nextStepId)));
+
+        public TerminalConversationStep EntryStep => string.IsNullOrEmpty(entryStepId) ? steps.FirstOrDefault() :
+            steps.FirstOrDefault(step => step.id == entryStepId);
+
+        public TerminalConversationStep NextStep(TerminalConversationStep step, string answerKey = "")
+        {
+            if (step == null) return null;
+            TerminalAnswer answer = (step.answers ?? Array.Empty<TerminalAnswer>()).FirstOrDefault(item => item.key == answerKey);
+            if (answer?.endConversation == true) return null;
+            if (!string.IsNullOrEmpty(answer?.nextStepId)) return steps.FirstOrDefault(item => item.id == answer.nextStepId);
+            if (step.endConversation) return null;
+            if (!string.IsNullOrEmpty(step.nextStepId)) return steps.FirstOrDefault(item => item.id == step.nextStepId);
+            int index = Array.IndexOf(steps, step) + 1;
+            return string.IsNullOrEmpty(entryStepId) && index > 0 && index < steps.Length ? steps[index] : null;
+        }
+
         public TerminalConversationDefinition Copy() => new TerminalConversationDefinition { id = id, requiredMailRead = requiredMailRead, pageId = pageId,
             requiredMailAccepted = requiredMailAccepted, requiredMailChoice = requiredMailChoice,
             introductionTitle = introductionTitle, introductionSubtitle = introductionSubtitle, useSpeakerPrompt = useSpeakerPrompt,
-            contactId = contactId, legacyReadMailToSkip = legacyReadMailToSkip, connectionMode = connectionMode, redialSeconds = redialSeconds,
+            contactId = contactId, legacyReadMailToSkip = legacyReadMailToSkip, connectionMode = connectionMode,
+            disconnectPolicy = disconnectPolicy, resumePolicy = resumePolicy, redialSeconds = redialSeconds, entryStepId = entryStepId,
             variableBase = variableBase, koreanVariableBase = koreanVariableBase, speaker = speaker, speakerKey = speakerKey, firstDay = firstDay, lastDay = lastDay, pauseWorld = pauseWorld, replacesStartupGuide = replacesStartupGuide,
             unlockCommandsByStep = unlockCommandsByStep, advanceWithEnter = advanceWithEnter, skipIfMailAlreadyReadOnExistingSave = skipIfMailAlreadyReadOnExistingSave,
             condition = condition.Copy(), steps = steps.Select(s => s.Copy()).ToArray(), forgivingReplies = forgivingReplies.Select(l => l.Copy()).ToArray(),
-            angryReplies = angryReplies.Select(l => l.Copy()).ToArray(), angryAfter = angryAfter, onComplete = onComplete.Copy() };
+            angryReplies = angryReplies.Select(l => l.Copy()).ToArray(), angryAfter = angryAfter,
+            completionDiscoveries = (completionDiscoveries ?? Array.Empty<string>()).ToArray(),
+            completionReports = (completionReports ?? Array.Empty<ObservationDefinition>()).Select(report => report.Copy()).ToArray(),
+            onComplete = onComplete.Copy(), onCancel = onCancel?.Copy() ?? new StoryEffects() };
         public void Validate()
         {
             if (!string.IsNullOrEmpty(koreanVariableBase) && !CommandParser.IsIdentifier(koreanVariableBase))
                 throw new CommandException("한국어 연습용 암호 이름이 유효하지 않습니다.");
             if (!string.IsNullOrEmpty(requiredMailChoice) && (string.IsNullOrEmpty(requiredMailRead) || !CommandParser.IsIdentifier(requiredMailChoice)))
                 throw new CommandException("터미널 대화에 필요한 메일 선택지를 확인하세요.");
-            if (!Enum.IsDefined(typeof(TerminalConnectionMode), connectionMode) || redialSeconds < 0 || !Finite(redialSeconds))
+            if (!Enum.IsDefined(typeof(TerminalConnectionMode), connectionMode) || !Enum.IsDefined(typeof(TerminalDisconnectPolicy), disconnectPolicy) ||
+                !Enum.IsDefined(typeof(TerminalResumePolicy), resumePolicy) || redialSeconds < 0 || !Finite(redialSeconds))
                 throw new CommandException("터미널 연결 방식이나 재연결 대기 시간이 유효하지 않습니다.");
             if (string.IsNullOrWhiteSpace(id) || string.IsNullOrWhiteSpace(pageId) || !CommandParser.IsIdentifier(variableBase) || firstDay < 1 || lastDay < firstDay || angryAfter < 1 ||
                 steps == null || steps.Length == 0 || steps.Length > 64 || steps.Any(s => s == null || string.IsNullOrWhiteSpace(s.id) || s.goal == null || s.lines == null) || steps.Select(s => s.id).Distinct().Count() != steps.Length ||
@@ -132,7 +169,35 @@ namespace Codetective.Operations
             }
             if (lineCount > 1024) throw new CommandException("터미널 대사가 너무 많습니다.");
             onComplete.Validate();
+            onCancel?.Validate();
+            if ((completionDiscoveries ?? Array.Empty<string>()).Any(string.IsNullOrWhiteSpace) ||
+                (completionReports ?? Array.Empty<ObservationDefinition>()).Any(report => report == null || report.value == null || !Enum.IsDefined(typeof(InformationKind), report.kind)))
+                throw new CommandException("대화 종료 시 전달할 자료가 유효하지 않습니다.");
+            ValidateRoutes();
         }
+
+        private void ValidateRoutes()
+        {
+            var ids = new HashSet<string>(steps.Select(step => step.id), StringComparer.Ordinal);
+            if (EntryStep == null || steps.Any(step => !string.IsNullOrEmpty(step.nextStepId) && !ids.Contains(step.nextStepId) ||
+                (step.answers ?? Array.Empty<TerminalAnswer>()).Any(answer => !string.IsNullOrEmpty(answer.nextStepId) && !ids.Contains(answer.nextStepId))))
+                throw new CommandException("대화의 시작 또는 다음 단계가 존재하지 않습니다.");
+            var visited = new HashSet<string>(StringComparer.Ordinal);
+            var visiting = new HashSet<string>(StringComparer.Ordinal);
+            void Visit(TerminalConversationStep step)
+            {
+                if (step == null || visited.Contains(step.id)) return;
+                if (!visiting.Add(step.id)) throw new CommandException("대화 분기가 순환합니다: " + step.id);
+                if ((step.answers?.Length ?? 0) > 0)
+                    foreach (TerminalAnswer answer in step.answers) Visit(NextStep(step, answer.key));
+                else Visit(NextStep(step));
+                visiting.Remove(step.id); visited.Add(step.id);
+            }
+            Visit(EntryStep);
+            if (visited.Count != steps.Length)
+                throw new CommandException("시작 지점에서 이어지지 않는 대화 단계가 있습니다.");
+        }
+
         private static void ValidateLines(IEnumerable<TerminalDialogueLine> lines)
         {
             foreach (TerminalDialogueLine line in lines)
@@ -149,7 +214,7 @@ namespace Codetective.Operations
         public string text = "", textKey = "", speaker = "", speakerKey = "", englishCommand = "", koreanCommand = "";
         public string suffix = "";
         public int visibleElements;
-        public bool complete, authored, commandResult;
+        public bool complete, authored, commandResult, linkedResult;
         public TerminalConnectionNotice connectionNotice;
         public TerminalConversationLog Copy() => (TerminalConversationLog)MemberwiseClone();
     }
@@ -168,10 +233,12 @@ namespace Codetective.Operations
         public List<TerminalDialogueLine> pending = new List<TerminalDialogueLine>();
         public List<TerminalConversationLog> log = new List<TerminalConversationLog>();
         public List<TerminalActionProof> performed = new List<TerminalActionProof>();
+        public List<string> completedStepIds = new List<string>();
         public TerminalConversationProgress Copy() => new TerminalConversationProgress { id = id, stepId = stepId, slotName = slotName, answerKey = answerKey, phase = phase, deviations = deviations,
             pendingIndex = pendingIndex, activeLog = activeLog, reply = reply, goalMetWhileSpeaking = goalMetWhileSpeaking, receiving = receiving, elapsed = elapsed,
             disconnected = disconnected, redialRemaining = redialRemaining,
-            pending = pending.Select(l => l.Copy()).ToList(), log = log.Select(l => l.Copy()).ToList(), performed = performed.Select(p => p.Copy()).ToList() };
+            pending = pending.Select(l => l.Copy()).ToList(), log = log.Select(l => l.Copy()).ToList(), performed = performed.Select(p => p.Copy()).ToList(),
+            completedStepIds = (completedStepIds ?? new List<string>()).ToList() };
     }
     internal sealed class TerminalCommandTrace
     {
@@ -202,6 +269,7 @@ namespace Codetective.Operations
         private bool TerminalIntroducing => TerminalConversationActive && Conversation.phase == TerminalConversationPhase.Introducing;
         public bool TerminalConversationActive => IsActiveConversation(Conversation);
         public bool TerminalConversationCompleted => Conversation?.phase == TerminalConversationPhase.Completed;
+        public bool TerminalConversationEnded => TerminalConversationCompleted || Conversation?.phase == TerminalConversationPhase.Cancelled;
         public bool TerminalConversationSuspended => Conversation?.disconnected == true;
         public bool TerminalInputLocked => TerminalIntroducing;
         public bool TerminalCanContinueLine => TerminalLineInProgress && ConversationDefinition.advanceWithEnter;
@@ -217,11 +285,11 @@ namespace Codetective.Operations
                 if (progress.pendingIndex + 1 < progress.pending.Count) return true;
                 TerminalConversationStep step = ConversationStep;
                 if (progress.reply || IsUnanswered(step) || (!progress.goalMetWhileSpeaking && GoalRequiresInput(step.goal))) return false;
-                TerminalConversationStep[] steps = ConversationDefinition.steps;
-                for (int i = Array.IndexOf(steps, step) + 1; i < steps.Length; i++)
+                TerminalConversationDefinition definition = ConversationDefinition;
+                for (TerminalConversationStep next = definition.NextStep(step, progress.answerKey); next != null; next = definition.NextStep(next))
                 {
-                    if (steps[i].lines.Length > 0) return true;
-                    if (GoalRequiresInput(steps[i].goal)) break;
+                    if (next.lines.Length > 0) return true;
+                    if (GoalRequiresInput(next.goal) || (next.answers?.Length ?? 0) > 0) break;
                 }
                 return false;
             }
@@ -258,9 +326,13 @@ namespace Codetective.Operations
             if (IsDayEnded || (!string.IsNullOrEmpty(StoryStartFact) && !AwaitingAssignment)) return null;
             TerminalConversationDefinition tutorial = terminalConversations.Values.FirstOrDefault(definition =>
                 definition.unlockCommandsByStep && Day >= definition.firstDay && Day <= definition.lastDay &&
-                terminalConversationProgress[definition.id].phase != TerminalConversationPhase.Completed && definition.condition.Matches(this));
+                terminalConversationProgress[definition.id].phase != TerminalConversationPhase.Completed &&
+                terminalConversationProgress[definition.id].phase != TerminalConversationPhase.Cancelled && definition.condition.Matches(this));
             if (tutorial == null) return null;
-            string step = terminalConversationProgress[tutorial.id].stepId;
+            TerminalConversationProgress progress = terminalConversationProgress[tutorial.id];
+            string step = progress.stepId;
+            if (tutorial.HasExplicitRoutes)
+                return tutorial.steps.Where(item => item.id == step || progress.completedStepIds.Contains(item.id)).Select(item => item.goal);
             int current = Array.FindIndex(tutorial.steps, item => item.id == step);
             return tutorial.steps.Take(current + 1).Select(item => item.goal);
         }
@@ -332,12 +404,16 @@ namespace Codetective.Operations
             if (definition == null) throw new CommandException("터미널 대화가 비어 있습니다.");
             definition.Validate();
             foreach (TerminalConversationStep step in definition.steps)
+                if ((step.goal.kind == TerminalGoalKind.BindReference || step.goal.kind == TerminalGoalKind.Invoke) && Entity(step.goal.targetId) == null)
+                    throw new CommandException("대화 단계의 명령 대상이 없습니다: " + step.goal.targetId);
+            foreach (var (discoveries, reports) in definition.steps.Select(step => (step.discoveries, step.reports))
+                .Append((definition.completionDiscoveries, definition.completionReports)))
             {
-                IEnumerable<string> ids = (step.discoveries ?? Array.Empty<string>()).Concat(
-                    (step.reports ?? Array.Empty<ObservationDefinition>()).Select(report => report.subjectId).Where(id => !string.IsNullOrEmpty(id)));
+                IEnumerable<string> ids = (discoveries ?? Array.Empty<string>()).Concat(
+                    (reports ?? Array.Empty<ObservationDefinition>()).Select(report => report.subjectId).Where(id => !string.IsNullOrEmpty(id)));
                 foreach (string id in ids)
                     if (Entity(id) == null) throw new CommandException("터미널 대화가 참조하는 자료가 없습니다: " + id);
-                foreach (ObservationDefinition report in step.reports ?? Array.Empty<ObservationDefinition>())
+                foreach (ObservationDefinition report in reports ?? Array.Empty<ObservationDefinition>())
                     if (report.useCurrentField && Entity(report.subjectId)?.GetVariableDefinition(report.field) == null)
                         throw new CommandException("터미널 대화에서 관측할 변수가 없습니다: " + report.field);
             }
@@ -378,7 +454,7 @@ namespace Codetective.Operations
                 catch (CommandException) { }
                 candidate = basis + suffix++;
             }
-            p.slotName = candidate; p.stepId = definition.steps[0].id;
+            p.slotName = candidate; p.stepId = definition.EntryStep.id;
             AddTerminalConnectionNotice(TerminalConnectionNotice.Started);
             if (string.IsNullOrWhiteSpace(definition.introductionTitle)) BeginConversationSpeech(ConversationStep.lines, false);
             else p.phase = TerminalConversationPhase.Introducing;
@@ -425,7 +501,7 @@ namespace Codetective.Operations
             string slotName = p.slotName ?? "";
             string template = Texts.Resolve(entry.textKey, entry.text, DisplayLanguage);
             string text = template.Replace(SlotPlaceholder, slotName).Replace(CommandPlaceholder, command) + entry.suffix;
-            ObjectReferenceText content = entry.authored || !string.IsNullOrEmpty(entry.textKey) ? ObjectReferenceText.Parse(text) : new ObjectReferenceText(text);
+            ObjectReferenceText content = entry.authored || entry.linkedResult || !string.IsNullOrEmpty(entry.textKey) ? ObjectReferenceText.Parse(text) : new ObjectReferenceText(text);
             if (!styleForConsole || !entry.authored) return new TerminalTranscript(content);
 
             // Locate the examples in visible text so object markup does not offset the frame.
@@ -502,9 +578,15 @@ namespace Codetective.Operations
                 double duration = length / line.charactersPerSecond + (handsOffToInput ? 0 : line.pauseAfter);
                 double used = Math.Min(seconds, Math.Max(0, duration - p.elapsed)); p.elapsed += used; seconds -= used;
                 int visibleElements = Math.Min(length, (int)Math.Min(int.MaxValue, Math.Floor(p.elapsed * line.charactersPerSecond)));
-                if (visibleElements != entry.visibleElements) { entry.visibleElements = visibleElements; ConversationChanged(false); }
+                if (visibleElements != entry.visibleElements)
+                {
+                    entry.visibleElements = visibleElements;
+                    EncounterConversationLine(entry, p);
+                    ConversationChanged(false);
+                }
                 if (p.elapsed + 0.0000001 < duration) break;
                 entry.complete = true;
+                EncounterConversationLine(entry, p);
                 if (!waitForEnter) FinishTerminalLine();
                 ConversationChanged(false);
             }
@@ -518,12 +600,29 @@ namespace Codetective.Operations
             if (line.complete || !TerminalLineUsesEnter)
             {
                 line.complete = true;
+                EncounterConversationLine(line, Conversation);
                 FinishTerminalLine();
             }
-            else line.complete = true;
+            else
+            {
+                line.complete = true;
+                EncounterConversationLine(line, Conversation);
+            }
             ConversationChanged(false);
             return true;
         }
+        private void EncounterConversationLine(TerminalConversationLog entry, TerminalConversationProgress progress)
+        {
+            if (progress.receiving || !entry.authored) return;
+            ObjectReferenceText content = ConversationText(entry, progress).Content;
+            int[] elements = StringInfo.ParseCombiningCharacters(content.Text);
+            int length = entry.complete || entry.visibleElements >= elements.Length ? content.Text.Length : elements[entry.visibleElements];
+            string source = ObjectReferenceText.PlainText(Texts.Resolve(entry.speakerKey, entry.speaker, DisplayLanguage));
+            EncounterTextReferences(content, source, length);
+            if (length > 0 || entry.complete)
+                EncounterTextReferences(ObjectReferenceText.Parse(Texts.Resolve(entry.speakerKey, entry.speaker, DisplayLanguage)), source);
+        }
+
         private void FinishTerminalLine()
         {
             TerminalConversationProgress p = Conversation;
@@ -573,24 +672,27 @@ namespace Codetective.Operations
         private void CompleteConversationStep()
         {
             var p = Conversation; var definition = ConversationDefinition; var step = ConversationStep;
+            TerminalConversationStep next = definition.NextStep(step, p.answerKey);
             if (!string.IsNullOrEmpty(p.answerKey))
                 ApplyStoryEffects(step.answers.FirstOrDefault(answer => answer.key == p.answerKey)?.effects);
+            if (!p.completedStepIds.Contains(step.id)) p.completedStepIds.Add(step.id);
             p.answerKey = "";
             p.goalMetWhileSpeaking = false;
             string source = ObjectReferenceText.PlainText(Texts.Resolve(definition.speakerKey, definition.speaker, DisplayLanguage));
             foreach (string id in step.discoveries) Discover(id, source);
             foreach (ObservationDefinition report in step.reports) Observe(report);
             ApplyStoryEffects(step.onComplete);
-            int next = Array.IndexOf(definition.steps, step) + 1;
-            if (next >= definition.steps.Length)
+            if (next == null)
             {
+                foreach (string id in definition.completionDiscoveries) Discover(id, source);
+                foreach (ObservationDefinition report in definition.completionReports) Observe(report);
                 p.phase = TerminalConversationPhase.Completed;
                 p.activeLog = -1;
                 AddTerminalConnectionNotice(TerminalConnectionNotice.Ended);
                 definition.onComplete.Validate();
                 ApplyStoryEffects(definition.onComplete);
             }
-            else { p.stepId = definition.steps[next].id; BeginConversationSpeech(definition.steps[next].lines, false); }
+            else { p.stepId = next.id; BeginConversationSpeech(next.lines, false); }
             CheckCaseOutcomes();
             ConversationChanged(true);
         }
@@ -720,7 +822,7 @@ namespace Codetective.Operations
                 parts.Add(line);
                 if (!entry.complete) parts.Add(new TerminalTranscript("▌"));
                 TerminalTranscript displayed = parts.Count == 1 ? line : TerminalTranscript.Join("", parts);
-                yield return entry.commandResult && styleForConsole ? TerminalTranscript.Response(displayed.Text) : displayed;
+                yield return entry.commandResult && styleForConsole ? TerminalTranscript.Response(displayed.Content) : displayed;
             }
         }
         private void RestoreTerminalConversations(KernelSnapshot snapshot)
@@ -735,6 +837,8 @@ namespace Codetective.Operations
                     item.log == null || item.performed == null || item.performed.Any(a => a == null || a.targetId == null || a.operation == null || a.arguments < 0) || item.log.Count > 128 || item.pendingIndex < 0 || item.pendingIndex > item.pending.Count ||
                     item.elapsed < 0 || double.IsNaN(item.elapsed) || double.IsInfinity(item.elapsed) ||
                     item.log.Any(l => l == null || l.text == null || l.visibleElements < 0 || !Enum.IsDefined(typeof(TerminalConnectionNotice), l.connectionNotice)) ||
+                    (item.completedStepIds ?? new List<string>()).Any(string.IsNullOrWhiteSpace) ||
+                    (item.completedStepIds?.Count ?? 0) > 64 ||
                     item.redialRemaining < 0 || double.IsNaN(item.redialRemaining) || double.IsInfinity(item.redialRemaining) || item.disconnected && !HasConversationInProgress(item) ||
                     item.phase == TerminalConversationPhase.Speaking && (item.activeLog < 0 || item.activeLog >= item.log.Count || item.pendingIndex >= item.pending.Count))
                     throw new CommandException("저장된 터미널 대화 상태가 유효하지 않습니다.");
@@ -744,6 +848,18 @@ namespace Codetective.Operations
                     TerminalConversationStep replacement = definition.steps.FirstOrDefault(s => s.previousIds.Contains(state.stepId));
                     if (replacement == null) { state.phase = TerminalConversationPhase.Completed; state.disconnected = false; state.redialRemaining = 0; }
                     else { state.stepId = replacement.id; revisedSteps.Add(state.id); }
+                }
+                if (terminalConversations.TryGetValue(state.id, out var currentDefinition) && state.completedStepIds.Count == 0 &&
+                    currentDefinition.unlockCommandsByStep && HasConversationInProgress(state))
+                {
+                    // Older lessons saved just their current sequential step.
+                    var previous = new List<string>();
+                    var seen = new HashSet<string>(StringComparer.Ordinal);
+                    for (TerminalConversationStep step = currentDefinition.EntryStep; step != null && seen.Add(step.id); step = currentDefinition.NextStep(step))
+                    {
+                        if (step.id == state.stepId) { state.completedStepIds.AddRange(previous); break; }
+                        previous.Add(step.id);
+                    }
                 }
                 restored.Add(state.id, state);
             }

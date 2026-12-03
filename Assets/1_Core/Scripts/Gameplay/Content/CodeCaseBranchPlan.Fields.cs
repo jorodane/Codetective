@@ -8,7 +8,9 @@ namespace Codetective.Gameplay
     public sealed partial class CodeCaseBranchPlan
     {
         private readonly HashSet<(string Id, string Field)> initialFields;
-        private Dictionary<string, HashSet<(string Id, string Field)>> fieldsBefore;
+        private Dictionary<string, HashSet<(string Id, string Field)>> fieldsBefore, fieldsAfter;
+        private readonly Dictionary<string, HashSet<(string Id, string Field)>> conversationCompletionFields =
+            new Dictionary<string, HashSet<(string Id, string Field)>>(StringComparer.Ordinal);
 
         public IEnumerable<VariableDefinition> InformationFields(string id) =>
             (catalog.Entity(id)?.Variables ?? Schema(id)?.EffectiveVariables ?? Enumerable.Empty<VariableDefinition>())
@@ -111,10 +113,18 @@ namespace Codetective.Gameplay
             var fields = new HashSet<(string Id, string Field)>();
             if (node.kind == CaseNodeKind.Information) AddInformation(node);
             else if (node.kind == CaseNodeKind.Mail || node.kind == CaseNodeKind.MailChoice ||
-                node.kind == CaseNodeKind.Dialogue || node.kind == CaseNodeKind.Response)
+                node.kind == CaseNodeKind.Dialogue || node.kind == CaseNodeKind.Response || node.kind == CaseNodeKind.Conversation)
                 foreach (CaseNode child in outputs[node.id].Where(child => child.kind == CaseNodeKind.Information))
                     AddInformation(child);
 
+            if (node.kind == CaseNodeKind.Conversation) fields.UnionWith(ConversationCompletionFields(node));
+            foreach (string id in MentionedObjects(node)) AddIdentity(fields, id);
+            if (node.kind == CaseNodeKind.Dialogue)
+            {
+                TerminalConversationStep step = CodeCaseConversationGraph.Step(node);
+                foreach (string id in step.discoveries ?? Array.Empty<string>()) AddIdentity(fields, id);
+                foreach (ObservationDefinition report in step.reports ?? Array.Empty<ObservationDefinition>()) AddReport(fields, report);
+            }
             if (node.kind == CaseNodeKind.Response && node.response != null)
             {
                 foreach (string id in node.response.discoveries ?? Array.Empty<string>()) AddIdentity(fields, id);
@@ -146,7 +156,7 @@ namespace Codetective.Gameplay
         private void ProjectFieldKnowledge()
         {
             var beforeFields = nodes.Keys.ToDictionary(id => id, id => new HashSet<(string Id, string Field)>(initialFields), StringComparer.Ordinal);
-            var fieldsAfter = nodes.Keys.ToDictionary(id => id, id => new HashSet<(string Id, string Field)>(initialFields), StringComparer.Ordinal);
+            var afterFields = nodes.Keys.ToDictionary(id => id, id => new HashSet<(string Id, string Field)>(initialFields), StringComparer.Ordinal);
             var deliveries = nodes.Values.ToDictionary(node => node.id, DeliveredFields, StringComparer.Ordinal);
             CaseNode mail = document.EntryMail;
             bool changed;
@@ -156,23 +166,78 @@ namespace Codetective.Gameplay
                 foreach (CaseNode node in nodes.Values)
                 {
                     var before = beforeFields[node.id];
-                    var after = fieldsAfter[node.id];
+                    var after = afterFields[node.id];
                     int previousBefore = before.Count, previousAfter = after.Count;
                     IEnumerable<CaseNode> parents = inputs[node.id];
                     bool information = node.kind == CaseNodeKind.Information;
-                    bool alternatives = information || node.kind == CaseNodeKind.Any;
+                    bool alternatives = information || node.kind == CaseNodeKind.Any || node.kind == CaseNodeKind.Dialogue;
                     // An information node delivers with its producer, so its own delivery is not prior knowledge.
-                    MergeFields(before, parents.Select(parent => information ? beforeFields[parent.id] : fieldsAfter[parent.id]), alternatives);
+                    MergeFields(before, parents.Select(parent => information ? beforeFields[parent.id] :
+                        node.kind == CaseNodeKind.Dialogue && parent.kind == CaseNodeKind.Conversation ? beforeFields[parent.id] :
+                        FieldsAlongRoute(parent, node, afterFields[parent.id])), alternatives);
                     if (mail != null && (node.kind == CaseNodeKind.Command || node.kind == CaseNodeKind.Outcome ||
                         document.UsesActionFlow && node.kind == CaseNodeKind.Response))
-                        before.UnionWith(fieldsAfter[mail.id]);
+                        before.UnionWith(afterFields[mail.id]);
                     after.UnionWith(before);
-                    if (information) MergeFields(after, parents.Select(parent => fieldsAfter[parent.id]), alternatives: true);
+                    if (information) MergeFields(after, parents.Select(parent => afterFields[parent.id]), alternatives: true);
                     after.UnionWith(deliveries[node.id]);
                     changed |= before.Count != previousBefore || after.Count != previousAfter;
                 }
             } while (changed);
             fieldsBefore = beforeFields;
+            fieldsAfter = afterFields;
+        }
+
+        private HashSet<(string Id, string Field)> ConversationCompletionFields(CaseNode root)
+        {
+            if (conversationCompletionFields.TryGetValue(root.id, out var cached)) return cached;
+            var empty = new HashSet<(string Id, string Field)>();
+            // Drafts with unconnected steps should remain editable.
+            conversationCompletionFields[root.id] = empty;
+            TerminalConversationDefinition definition;
+            try { definition = CodeCaseConversationGraph.BuildDefinition(document, root); }
+            catch (CommandException) { return empty; }
+            var memo = new Dictionary<string, HashSet<(string Id, string Field)>>(StringComparer.Ordinal);
+            HashSet<(string Id, string Field)> Visit(TerminalConversationStep step)
+            {
+                if (step == null) return new HashSet<(string Id, string Field)>();
+                if (memo.TryGetValue(step.id, out var known)) return new HashSet<(string Id, string Field)>(known);
+                var delivered = DeliveredFields(nodes[step.id]);
+                var paths = new List<HashSet<(string Id, string Field)>>();
+                if (step.answers.Length == 0) paths.Add(Visit(definition.NextStep(step)));
+                else
+                    foreach (TerminalAnswer answer in step.answers)
+                    {
+                        var path = Visit(definition.NextStep(step, answer.key));
+                        foreach (string id in AnswerMentions(answer)) AddIdentity(path, id);
+                        paths.Add(path);
+                    }
+                MergeFields(delivered, paths, alternatives: true);
+                memo[step.id] = delivered;
+                return new HashSet<(string Id, string Field)>(delivered);
+            }
+            return conversationCompletionFields[root.id] = Visit(definition.EntryStep);
+        }
+
+        private HashSet<(string Id, string Field)> FieldsAlongRoute(CaseNode source, CaseNode destination,
+            HashSet<(string Id, string Field)> prior)
+        {
+            if (source.kind != CaseNodeKind.Dialogue || destination.kind != CaseNodeKind.Dialogue) return prior;
+            TerminalAnswer[] answers = CodeCaseConversationGraph.Step(source).answers ?? Array.Empty<TerminalAnswer>();
+            if (answers.Length == 0) return prior;
+            bool isDefault = document.links.Any(link => link?.from == source.id && link.to == destination.id);
+            var alternatives = answers.Where(answer => answer != null && !answer.endConversation &&
+                (answer.nextStepId == destination.id || string.IsNullOrEmpty(answer.nextStepId) && isDefault))
+                .Select(answer =>
+                {
+                    var fields = new HashSet<(string Id, string Field)>();
+                    foreach (string id in AnswerMentions(answer)) AddIdentity(fields, id);
+                    return fields;
+                }).ToArray();
+            if (alternatives.Length == 0) return prior;
+            var result = new HashSet<(string Id, string Field)>(prior);
+            MergeFields(result, alternatives, alternatives: true);
+            return result;
         }
 
         private static void MergeFields(HashSet<(string Id, string Field)> target,

@@ -186,7 +186,7 @@ namespace Codetective.Operations
                 agents = Threads.Select(a => new AgentSnapshot
                 {
                     id = a.Id, state = a.State, message = a.Message, location = a.Location, report = a.Report.Copy(), delay = a.Delay, sceneAction = a.SceneAction,
-                    observations = a.Observations.Select(o => o.Copy()).ToArray(), discoveries = a.Discoveries.ToArray(),
+                    observations = a.Observations.Select(o => o.Copy()).ToArray(), discoveries = a.Discoveries.ToArray(), identityHints = a.IdentityHints.Select(hint => hint.Copy()).ToArray(),
                     cipherTable = a.CipherTable.Select(p => new DataSlot { name = p.Key, value = p.Value.Copy() }).ToArray(),
                     knowledgeFlags = a.KnowledgeFlags.ToArray(), grantedAuthorities = a.GrantedAuthorities.ToArray(),
                     commandExecutions = a.CommandExecutions.Capture(),
@@ -215,6 +215,11 @@ namespace Codetective.Operations
                     Report = saved.report?.Copy() ?? Datum.Empty, Delay = saved.delay, SceneAction = saved.sceneAction };
                 agent.Observations.AddRange((saved.observations ?? Array.Empty<ObservationRecord>()).Select(o => o.Copy()));
                 agent.Discoveries.AddRange(saved.discoveries ?? Array.Empty<string>());
+                foreach (DiscoveryRecord hint in saved.identityHints ?? Array.Empty<DiscoveryRecord>())
+                {
+                    if (hint == null || Entity(hint.entityId) == null || !hint.identityOnly) throw new CommandException("저장된 참조 실마리가 유효하지 않습니다.");
+                    agent.IdentityHints.Add(hint.Copy());
+                }
                 agent.CommandExecutions.Restore(saved.commandExecutions);
                 foreach (StoryEffects effects in saved.reportEffects ?? Array.Empty<StoryEffects>())
                 { effects.Validate(); agent.ReportEffects.Add(effects.Copy()); }

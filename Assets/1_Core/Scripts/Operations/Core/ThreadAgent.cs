@@ -25,6 +25,7 @@ namespace Codetective.Operations
         internal readonly List<ObservationRecord> Observations = new List<ObservationRecord>();
         internal readonly List<StoryEffects> ReportEffects = new List<StoryEffects>();
         internal readonly List<string> Discoveries = new List<string>();
+        internal readonly List<DiscoveryRecord> IdentityHints = new List<DiscoveryRecord>();
         internal readonly Dictionary<string, Datum> CipherTable = new Dictionary<string, Datum>(StringComparer.Ordinal);
         internal readonly HashSet<string> KnowledgeFlags = new HashSet<string>(StringComparer.Ordinal);
         internal readonly HashSet<string> GrantedAuthorities = new HashSet<string>(StringComparer.Ordinal);
@@ -54,7 +55,7 @@ namespace Codetective.Operations
             agent.CipherTable.Clear(); foreach (var pair in data) agent.CipherTable[pair.Key] = pair.Value.value.Copy();
             Dictionary<string, Datum> locals = Bind(protocol, arguments, agent.CipherTable);
             agent.Frames.Clear();
-            agent.Observations.Clear(); agent.Discoveries.Clear();
+            agent.Observations.Clear(); agent.Discoveries.Clear(); agent.IdentityHints.Clear();
             agent.ReportEffects.Clear();
             agent.KnowledgeFlags.Clear(); agent.GrantedAuthorities.Clear();
             agent.CommandExecutions.Clear();
@@ -102,7 +103,7 @@ namespace Codetective.Operations
             if (agent.SceneAction != null) throw new CommandException("현장 전달 중에는 완료 보고를 기다리세요.");
             agent.Frames.Clear();
             agent.State = AgentState.Ready;
-            agent.Observations.Clear(); agent.Discoveries.Clear(); agent.CipherTable.Clear();
+            agent.Observations.Clear(); agent.Discoveries.Clear(); agent.IdentityHints.Clear(); agent.CipherTable.Clear();
             agent.ReportEffects.Clear();
             agent.KnowledgeFlags.Clear(); agent.GrantedAuthorities.Clear();
             agent.CommandExecutions.Clear();

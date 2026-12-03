@@ -43,7 +43,7 @@ namespace Codetective.Gameplay
             }
             foreach (CaseNode node in document.nodes.Where(node => !string.IsNullOrEmpty(node?.id)))
                 nodes.TryAdd(node.id, node);
-            CaseLink[] links = document.links.Where(link => link?.from != null && link.to != null &&
+            CaseLink[] links = CodeCaseConversationGraph.Links(document).Where(link => link?.from != null && link.to != null &&
                 nodes.ContainsKey(link.from) && nodes.ContainsKey(link.to)).ToArray();
             inputs = links.ToLookup(link => link.to, link => nodes[link.from], StringComparer.Ordinal);
             outputs = links.ToLookup(link => link.from, link => nodes[link.to], StringComparer.Ordinal);
@@ -85,11 +85,8 @@ namespace Codetective.Gameplay
 
         public CaseNode ConversationFor(CaseNode dialogue)
         {
-            var seen = new HashSet<string>(StringComparer.Ordinal);
-            CaseNode current = dialogue;
-            while (current?.kind == CaseNodeKind.Dialogue && seen.Add(current.id))
-                current = inputs[current.id].FirstOrDefault(parent => parent.kind == CaseNodeKind.Dialogue || parent.kind == CaseNodeKind.Conversation);
-            return current?.kind == CaseNodeKind.Conversation ? current : null;
+            string id = CodeCaseConversationGraph.OwnerId(document, dialogue);
+            return !string.IsNullOrEmpty(id) && nodes.TryGetValue(id, out CaseNode owner) ? owner : null;
         }
 
         public string MailDateLabel(int day)
@@ -108,6 +105,13 @@ namespace Codetective.Gameplay
             {
                 CaseNode node = pending.Pop();
                 if (!reached.Contains(node.id) || !visited.Add(node.id)) continue;
+                if (node.kind == CaseNodeKind.Dialogue || node.kind == CaseNodeKind.Conversation)
+                {
+                    if (fieldsAfter == null) ProjectFieldKnowledge();
+                    if (fieldsAfter.TryGetValue(node.id, out var delivered))
+                        result.UnionWith(delivered.Where(field => field.Field == "name").Select(field => field.Id));
+                    continue;
+                }
                 result.UnionWith(DiscoveriesFrom(node));
                 if (node.kind == CaseNodeKind.Information) result.Add(node.informationId);
                 if (node.kind == CaseNodeKind.Condition && node.condition?.kind == CaseCheckKind.Discovered && !node.condition.negate)
@@ -138,8 +142,7 @@ namespace Codetective.Gameplay
         public IEnumerable<CaseCommand> UnlockedCommands(IReadOnlyList<CaseNode> sources, KernelRuntime state = null)
         {
             if (!CanUnlockCommands(sources)) yield break;
-            string[][] discoveries = sources.Where(source => source.kind == CaseNodeKind.Information)
-                .Select(source => InformationObjects(source).Distinct(StringComparer.Ordinal).ToArray()).ToArray();
+            string[][] discoveries = sources.Select(UnlockObjects).Where(ids => ids != null && ids.Length > 0).ToArray();
             foreach (var (target, template, choices, existing) in CommandOptions(sources, state))
             {
                 foreach (string[] arguments in Bindings(choices))
@@ -155,7 +158,7 @@ namespace Codetective.Gameplay
         public BigInteger? UncreatedBranchCount(CaseNode source)
         {
             if (document.EntryMail == null || source == null || string.IsNullOrEmpty(source.id)) return null;
-            bool eligible = document.UsesActionFlow ? source.kind == CaseNodeKind.Information || source.kind == CaseNodeKind.All :
+            bool eligible = document.UsesActionFlow ? CanOfferCommands(source) :
                 source.kind == CaseNodeKind.Command;
             if (!eligible) return null;
             if (uncreatedBranchCounts.TryGetValue(source.id, out BigInteger count)) return count;
@@ -165,8 +168,8 @@ namespace Codetective.Gameplay
                 CaseNode[] sources = { source };
                 if (CanUnlockCommands(sources))
                 {
-                    var required = source.kind == CaseNodeKind.Information ?
-                        new HashSet<string>(InformationObjects(source), StringComparer.Ordinal) : null;
+                    string[] ids = UnlockObjects(source);
+                    var required = ids == null || ids.Length == 0 ? null : new HashSet<string>(ids, StringComparer.Ordinal);
                     foreach (var (target, _, choices, existing) in CommandOptions(sources, null))
                         count += CountMissingBindings(choices, existing, required != null && !required.Contains(target.id) ? required : null);
                 }
@@ -191,9 +194,18 @@ namespace Codetective.Gameplay
             return (ArgumentChoices(template, available), bound);
         }
 
+        public bool CanOfferCommands(CaseNode source) => source != null && (source.kind == CaseNodeKind.Information ||
+            source.kind == CaseNodeKind.All || (UnlockObjects(source)?.Length ?? 0) > 0);
+
+        private string[] UnlockObjects(CaseNode source)
+        {
+            if (source == null || source.kind == CaseNodeKind.All) return null;
+            IEnumerable<string> ids = source.kind == CaseNodeKind.Information ? InformationObjects(source) : MentionedObjects(source);
+            return ids.Where(id => id != null && objects.ContainsKey(id)).Distinct(StringComparer.Ordinal).ToArray();
+        }
+
         private bool CanUnlockCommands(IReadOnlyList<CaseNode> sources) =>
-            document.UsesActionFlow && sources.Count > 0 && sources.All(source => source != null && IsReachable(source) &&
-                (source.kind == CaseNodeKind.Information || source.kind == CaseNodeKind.All));
+            document.UsesActionFlow && sources.Count > 0 && sources.All(source => source != null && IsReachable(source) && CanOfferCommands(source));
 
         private IEnumerable<(Datum Target, Operation Template, string[][] Choices, string[][] Existing)> CommandOptions(
             IReadOnlyList<CaseNode> sources, KernelRuntime state)
@@ -253,7 +265,8 @@ namespace Codetective.Gameplay
 
         // Use the same discovery projection for the full editor graph and for
         // each mutually exclusive starting-mail choice in the report verifier.
-        private void ProjectDiscoveries(HashSet<string> reachable, HashSet<string> discovered, string mailChoice)
+        private void ProjectDiscoveries(HashSet<string> reachable, HashSet<string> discovered, string mailChoice,
+            IReadOnlyDictionary<string, string> dialoguePath = null)
         {
             bool changed;
             do
@@ -262,10 +275,11 @@ namespace Codetective.Gameplay
                 foreach (CaseNode node in nodes.Values)
                 {
                     if (mailChoice != null && node.kind == CaseNodeKind.MailChoice && node.id != mailChoice) continue;
+                    if (dialoguePath != null && node.kind == CaseNodeKind.Dialogue && !dialoguePath.ContainsKey(node.id)) continue;
                     if (reachable.Contains(node.id) || !CanReach(node, reachable, discovered)) continue;
                     reachable.Add(node.id);
                     changed = true;
-                    discovered.UnionWith(DiscoveriesFrom(node).Where(id => id != null && objects.ContainsKey(id)));
+                    discovered.UnionWith(DiscoveriesFrom(node, dialoguePath).Where(id => id != null && objects.ContainsKey(id)));
                 }
             } while (changed);
         }
@@ -282,6 +296,7 @@ namespace Codetective.Gameplay
                 case CaseNodeKind.Condition:
                     return node.condition != null && (node.condition.negate || node.condition.kind != CaseCheckKind.Discovered ||
                         discovered.Contains(node.condition.subject));
+                case CaseNodeKind.Dialogue:
                 case CaseNodeKind.Any: return parents.Any(parent => reachable.Contains(parent.id));
                 case CaseNodeKind.Command:
                     return all && node.command != null && discovered.Contains(node.command.targetId) && Template(node) is Operation template &&
@@ -299,10 +314,21 @@ namespace Codetective.Gameplay
             template.Parameters.Select((parameter, i) => discovered.Contains(ids[i]) && objects.TryGetValue(ids[i], out Datum value) &&
                 catalog.Schemas.Accepts(parameter.Kind, parameter.SchemaId, value, catalog.Entity)).All(match => match);
 
-        private IEnumerable<string> DiscoveriesFrom(CaseNode node)
+        private IEnumerable<string> DiscoveriesFrom(CaseNode node, IReadOnlyDictionary<string, string> dialoguePath = null)
         {
             if (node.kind != CaseNodeKind.Mail && node.kind != CaseNodeKind.Response &&
-                node.kind != CaseNodeKind.MailChoice && node.kind != CaseNodeKind.Dialogue) yield break;
+                node.kind != CaseNodeKind.MailChoice && node.kind != CaseNodeKind.Dialogue && node.kind != CaseNodeKind.Conversation) yield break;
+            foreach (string id in MentionedObjects(node)) yield return id;
+            if (node.kind == CaseNodeKind.Dialogue)
+            {
+                TerminalConversationStep step = CodeCaseConversationGraph.Step(node);
+                foreach (TerminalAnswer answer in step.answers ?? Array.Empty<TerminalAnswer>())
+                    if (answer != null && (dialoguePath == null || dialoguePath.TryGetValue(node.id, out string selected) && selected == answer.key))
+                        foreach (string id in AnswerMentions(answer)) yield return id;
+                foreach (string id in step.discoveries ?? Array.Empty<string>()) yield return id;
+                foreach (ObservationDefinition report in step.reports ?? Array.Empty<ObservationDefinition>())
+                    if (report != null) { yield return report.subjectId; foreach (string id in ReferenceIds(report.useCurrentField ? InformationValue(report.subjectId, report.field) : report.value)) yield return id; }
+            }
             foreach (CaseNode output in outputs[node.id].Where(output => output.kind == CaseNodeKind.Information))
                 foreach (string id in InformationObjects(output))
                     yield return id;
@@ -317,5 +343,40 @@ namespace Codetective.Gameplay
                     yield return id;
             }
         }
+        private ObjectReferenceText NarrativeReferences(string key, string fallback) =>
+            ObjectReferenceText.Parse(caseText.Resolve(key, catalog.Texts.Resolve(key, fallback, catalog.DisplayLanguage), catalog.DisplayLanguage));
+        private IEnumerable<string> Mentions(string key, string fallback) => NarrativeReferences(key, fallback).Spans.Select(span => span.Id);
+
+        public IEnumerable<string> MentionedObjects(CaseNode node)
+        {
+            if (node == null) yield break;
+            if (node.kind == CaseNodeKind.Conversation)
+                foreach (var field in ConversationCompletionFields(node))
+                    if (field.Field == "name") yield return field.Id;
+            if (node.kind == CaseNodeKind.Mail)
+                foreach (string id in Mentions("", node.mail?.body)) yield return id;
+            else if (node.kind == CaseNodeKind.Response && node.response?.result?.kind == DataKind.Text)
+                foreach (string id in Mentions(node.response.result.textKey, node.response.result.text)) yield return id;
+            else if (node.kind == CaseNodeKind.Dialogue)
+            {
+                TerminalConversationStep step = CodeCaseConversationGraph.Step(node);
+                foreach (TerminalDialogueLine line in step.lines ?? Array.Empty<TerminalDialogueLine>())
+                    if (line != null)
+                        foreach (string id in Mentions(line.textKey, line.text).Concat(Mentions(line.speakerKey, line.speaker))) yield return id;
+                // A shared step may finish through any selected answer. Only
+                // identities present in every possible reply are guaranteed here.
+                var replies = (step.answers ?? Array.Empty<TerminalAnswer>()).Where(answer => answer != null)
+                    .Select(answer => new HashSet<string>(AnswerMentions(answer), StringComparer.Ordinal)).ToArray();
+                if (replies.Length > 0)
+                {
+                    var common = replies[0];
+                    foreach (var reply in replies.Skip(1)) common.IntersectWith(reply);
+                    foreach (string id in common) yield return id;
+                }
+            }
+        }
+        private IEnumerable<string> AnswerMentions(TerminalAnswer answer) =>
+            (answer?.reply ?? Array.Empty<TerminalDialogueLine>()).Where(line => line != null)
+                .SelectMany(line => Mentions(line.textKey, line.text).Concat(Mentions(line.speakerKey, line.speaker)));
     }
 }

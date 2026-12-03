@@ -93,7 +93,7 @@ namespace Codetective.CaseEditor
                     DrawFlowChildren(node, CaseNodeKind.Conversation, "대화 시작 연결", false);
                     DrawInformationButton(node);
                     break;
-                case CaseNodeKind.Conversation: DrawConversation(node); break;
+                case CaseNodeKind.Conversation: DrawConversation(field, node); break;
                 case CaseNodeKind.Dialogue: DrawDialogue(field, node); break;
                 case CaseNodeKind.Information:
                     DrawInformationInspector(node);
@@ -107,7 +107,7 @@ namespace Codetective.CaseEditor
                     break;
             }
 
-            if (UsesActionFlow && (node.kind == CaseNodeKind.Information || node.kind == CaseNodeKind.All))
+            if (!IsConversationAsset && UsesActionFlow && BranchPlan.CanOfferCommands(node))
                 DrawUnlockedCommands(node);
             else if (UsesMailGraph && !UsesActionFlow && CanGrantAt(node)) DrawGrantButton(node);
         }

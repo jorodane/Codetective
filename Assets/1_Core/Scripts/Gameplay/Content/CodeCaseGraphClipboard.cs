@@ -65,8 +65,22 @@ namespace Codetective.Gameplay
 
         public static string Copy(CodeCaseDocument document, IEnumerable<string> selectedIds)
         {
-            var selection = new HashSet<string>(selectedIds ?? Array.Empty<string>(), StringComparer.Ordinal);
-            CaseNode[] nodes = document.nodes.Where(node => node != null && selection.Contains(node.id)).ToArray();
+            var selection = new HashSet<string>(CodeCaseConversationGraph.ExpandSelection(document, selectedIds), StringComparer.Ordinal);
+            var owners = CodeCaseConversationGraph.Owners(document);
+            CaseNode[] nodes = document.nodes.Where(node => node != null && selection.Contains(node.id)).Select(node =>
+            {
+                if (node.kind != CaseNodeKind.Dialogue) return node;
+                CaseNode copy = JsonUtility.FromJson<CaseNode>(JsonUtility.ToJson(node));
+                copy.conversationId = owners.TryGetValue(node.id, out string owner) && selection.Contains(owner) ? owner : "";
+                if (CodeCaseConversationGraph.HasStep(copy))
+                {
+                    copy.dialogueStep.nextStepId = "";
+                    foreach (TerminalAnswer answer in copy.dialogueStep.answers ?? Array.Empty<TerminalAnswer>())
+                        if (!string.IsNullOrEmpty(answer.nextStepId) && !selection.Contains(answer.nextStepId))
+                        { answer.nextStepId = ""; answer.endConversation = true; }
+                }
+                return copy;
+            }).ToArray();
             if (nodes.Length == 0) throw new CommandException("복사할 그래프 노드를 선택하세요.");
             var ids = new HashSet<string>(nodes.Select(node => node.id), StringComparer.Ordinal);
             var dependencies = new CaseGraphDependencies(nodes, document.objects, document.translations ?? Array.Empty<TextTranslation>());
@@ -120,8 +134,7 @@ namespace Codetective.Gameplay
             foreach (var incoming in fragment.links.GroupBy(link => link.to))
             {
                 CaseNode target = nodes[incoming.Key];
-                if ((target.kind == CaseNodeKind.MailChoice || target.kind == CaseNodeKind.Conversation ||
-                    target.kind == CaseNodeKind.Dialogue) && incoming.Count() > 1 ||
+                if ((target.kind == CaseNodeKind.MailChoice || target.kind == CaseNodeKind.Conversation) && incoming.Count() > 1 ||
                     target.kind == CaseNodeKind.Response && incoming.Count(link => nodes[link.from].kind == CaseNodeKind.Command) > 1)
                     throw new CommandException("복사된 그래프에 여러 개의 연결을 받을 수 없는 노드가 있습니다.");
             }
@@ -149,11 +162,14 @@ namespace Codetective.Gameplay
         }
 
         public static CaseGraphPaste PreparePaste(CodeCaseDocument destination, string json, float x, float y,
-            IEnumerable<string> sharedObjectIds = null)
+            IEnumerable<string> sharedObjectIds = null, string conversationOwnerId = null)
         {
             CaseGraphClipboardData fragment = Read(json);
             if (fragment.caseVersion != destination.version)
                 throw new CommandException("다른 버전의 케이스 그래프입니다. 케이스 파일 형식을 먼저 일치시켜 주세요.");
+            if (!string.IsNullOrEmpty(conversationOwnerId) && (!destination.nodes.Any(node => node?.kind == CaseNodeKind.Conversation && node.id == conversationOwnerId) ||
+                fragment.nodes.Any(node => node.kind != CaseNodeKind.Dialogue)))
+                throw new CommandException("대화 블럭 안에는 대화 단계만 붙여넣을 수 있습니다. 블럭 전체는 상위 그래프에 붙여넣으세요.");
             if (!Finite(x) || !Finite(y)) throw new CommandException("붙여넣을 그래프 위치가 유효하지 않습니다.");
 
             bool sameCase = !string.IsNullOrEmpty(fragment.sourceCaseId) && fragment.sourceCaseId == destination.id;
@@ -218,6 +234,11 @@ namespace Codetective.Gameplay
             {
                 if (node.kind == CaseNodeKind.Response)
                     signalMap[CodeCaseCompiler.ReportFlag(fragment.sourceCaseId, node.id)] = CodeCaseCompiler.ReportFlag(destination.id, nodeMap[node.id]);
+                if (node.kind == CaseNodeKind.Conversation)
+                {
+                    signalMap[CodeCaseCompiler.ConversationCompletedFlag(fragment.sourceCaseId, node.id)] = CodeCaseCompiler.ConversationCompletedFlag(destination.id, nodeMap[node.id]);
+                    signalMap[CodeCaseCompiler.ConversationCancelledFlag(fragment.sourceCaseId, node.id)] = CodeCaseCompiler.ConversationCancelledFlag(destination.id, nodeMap[node.id]);
+                }
                 if (node.kind == CaseNodeKind.Dialogue)
                     signalMap["case." + fragment.sourceCaseId + ".dialogue." + node.id] = "case." + destination.id + ".dialogue." + nodeMap[node.id];
             }
@@ -233,7 +254,27 @@ namespace Codetective.Gameplay
                     else if (check.kind == CaseCheckKind.MailRead && includesRoot)
                         check.subject = CodeCaseCompiler.MailId(destination.id);
                 });
-            foreach (CaseNode node in newNodes) { visitor.Visit(node); node.id = nodeMap[node.id]; }
+            foreach (CaseNode node in newNodes)
+            {
+                visitor.Visit(node);
+                if (node.kind == CaseNodeKind.Dialogue)
+                {
+                    node.conversationId = !string.IsNullOrEmpty(node.conversationId) && nodeMap.TryGetValue(node.conversationId, out string owner) ?
+                        owner : conversationOwnerId ?? "";
+                    if (!CodeCaseConversationGraph.HasStep(node)) node.dialogueStep = CodeCaseConversationGraph.Step(node);
+                    TerminalConversationStep step = node.dialogueStep;
+                    step.id = nodeMap[node.id];
+                    step.previousIds = Array.Empty<string>();
+                    step.nextStepId = "";
+                    foreach (TerminalAnswer answer in step.answers)
+                        if (!string.IsNullOrEmpty(answer.nextStepId))
+                        {
+                            if (nodeMap.TryGetValue(answer.nextStepId, out string next)) answer.nextStepId = next;
+                            else { answer.nextStepId = ""; answer.endConversation = true; }
+                        }
+                }
+                node.id = nodeMap[node.id];
+            }
             foreach (CaseObject item in newObjects) { visitor.Visit(item); item.id = ObjectId(item.id); }
             foreach (TextTranslation row in newText) visitor.Visit(row);
 
@@ -251,7 +292,14 @@ namespace Codetective.Gameplay
                     newLinks.Add(new CaseLink { from = edge.Item1, to = edge.Item2 });
             }
 
-            Place(newNodes, destination.nodes, x, y);
+            var destinationOwners = CodeCaseConversationGraph.Owners(destination);
+            CaseNode[] visible = string.IsNullOrEmpty(conversationOwnerId) ?
+                newNodes.Where(node => node.kind != CaseNodeKind.Dialogue || string.IsNullOrEmpty(node.conversationId)).ToArray() : newNodes;
+            IEnumerable<CaseNode> occupied = string.IsNullOrEmpty(conversationOwnerId) ?
+                destination.nodes.Where(node => node != null && !destinationOwners.ContainsKey(node.id)) :
+                destination.nodes.Where(node => node != null && (node.id == conversationOwnerId ||
+                    destinationOwners.TryGetValue(node.id, out string owner) && owner == conversationOwnerId));
+            Place(newNodes, visible, occupied, x, y);
             available.UnionWith(newObjects.Select(item => item.id));
             string[] missing = dependencies.Ids.Select(ObjectId).Where(id => !available.Contains(id))
                 .Distinct(StringComparer.Ordinal).OrderBy(id => id, StringComparer.Ordinal).ToArray();
@@ -268,10 +316,11 @@ namespace Codetective.Gameplay
                 actionFlow ? string.Join("\n", (node.command.argumentIds ?? Array.Empty<string>()).Select(Id)) : "");
         }
 
-        private static void Place(CaseNode[] nodes, IEnumerable<CaseNode> existing, float x, float y)
+        private static void Place(CaseNode[] nodes, CaseNode[] visible, IEnumerable<CaseNode> existing, float x, float y)
         {
             if (nodes.Length == 0) return;
-            float minX = nodes.Min(node => node.x), minY = nodes.Min(node => node.y);
+            if (visible.Length == 0) visible = nodes;
+            float minX = visible.Min(node => node.x), minY = visible.Min(node => node.y);
             foreach (CaseNode node in nodes) { node.x = node.x - minX + x; node.y = node.y - minY + y; }
             // Shift the whole fragment, not individual nodes, if it would cover
             // existing cards. Relative layout and all authored card sizes survive.
@@ -279,7 +328,7 @@ namespace Codetective.Gameplay
             while (true)
             {
                 float offset = 0;
-                foreach (CaseNode pasted in nodes)
+                foreach (CaseNode pasted in visible)
                 {
                     var size = CodeCaseGraphLayout.Size(pasted);
                     foreach (CaseNode other in occupied)
@@ -337,6 +386,26 @@ namespace Codetective.Gameplay
             node.informationId ??= ""; node.informationFields ??= Array.Empty<string>(); node.contactId ??= "";
             node.mail ??= new CaseMail(); node.mail.body ??= ""; node.mail.sender ??= ""; node.mail.subject ??= "";
             node.dialogue ??= new TerminalDialogueLine(); node.dialogue.text ??= ""; node.dialogue.speaker ??= "";
+            node.conversationId ??= "";
+            if (node.conversationSettings?.version != 1) node.conversationSettings = new CaseConversationSettings();
+            if (CodeCaseConversationGraph.HasStep(node))
+            {
+                TerminalConversationStep step = node.dialogueStep;
+                step.lines ??= Array.Empty<TerminalDialogueLine>(); step.answers ??= Array.Empty<TerminalAnswer>();
+                step.goal ??= new TerminalCommandGoal(); step.discoveries ??= Array.Empty<string>();
+                step.reports ??= Array.Empty<ObservationDefinition>(); step.onComplete ??= new StoryEffects();
+                if (step.lines.Any(line => line == null) || step.answers.Any(answer => answer == null) ||
+                    step.reports.Any(report => report?.value == null))
+                    throw new CommandException("복사된 대화 단계가 유효하지 않습니다.");
+                NormalizeEffects(step.onComplete);
+                foreach (TerminalAnswer answer in step.answers)
+                {
+                    answer.reply ??= Array.Empty<TerminalDialogueLine>();
+                    answer.effects ??= new StoryEffects();
+                    if (answer.reply.Any(line => line == null)) throw new CommandException("복사된 답변 대사가 유효하지 않습니다.");
+                    NormalizeEffects(answer.effects);
+                }
+            }
             node.command ??= new CaseCommand(); node.command.targetId ??= ""; node.command.code ??= ""; node.command.templateKey ??= "";
             node.command.argumentIds ??= Array.Empty<string>(); node.command.names ??= Array.Empty<LocalizedCommandName>();
             node.command.parameters ??= Array.Empty<OperationInput>();
@@ -353,6 +422,9 @@ namespace Codetective.Gameplay
                 node.response.writes.Any(field => field?.Value == null) || node.response.memberChanges.Any(change => change == null)) ||
                 node.kind == CaseNodeKind.Condition && !Enum.IsDefined(typeof(CaseCheckKind), node.condition.kind))
                 throw new CommandException("복사된 노드의 세부 데이터가 유효하지 않습니다.");
+            node.conversationSettings.onComplete ??= new StoryEffects();
+            node.conversationSettings.onCancel ??= new StoryEffects();
+            NormalizeEffects(node.conversationSettings.onComplete); NormalizeEffects(node.conversationSettings.onCancel);
             NormalizeEffects(node.outcome);
             NormalizeEffects(node.response.onExecute);
             NormalizeEffects(node.response.onReport);

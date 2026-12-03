@@ -126,9 +126,11 @@ namespace Codetective.Operations
         {
             StoryMail message = RequireMail(id);
             if (!mailProgress.TryGetValue(id, out MailProgress state)) mailProgress[id] = state = new MailProgress { id = id };
-            if (!state.read)
+            bool firstRead = !state.read;
+            state.read = true;
+            EncounterTextReferences(ObjectReferenceText.Parse(message.body), "메일 / " + message.subject);
+            if (firstRead)
             {
-                state.read = true;
                 Facts.UnionWith(message.readFacts);
                 foreach (string targetId in message.readDiscoveries)
                     Discover(targetId, "메일 / " + message.subject);

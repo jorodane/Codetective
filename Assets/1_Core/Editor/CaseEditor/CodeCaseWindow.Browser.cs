@@ -31,7 +31,8 @@ namespace Codetective.CaseEditor
                 GUILayout.Label("검색", EditorStyles.miniLabel, GUILayout.Width(29));
                 string query = EditorGUILayout.TextField(search);
                 if (query != search) { search = query; dataScroll = Vector2.zero; pingedObject = revealObject = null; }
-                if (GUILayout.Button("자료 추가", EditorStyles.toolbarButton, GUILayout.Width(76))) AddCaseObject();
+                using (new EditorGUI.DisabledScope(IsConversationAsset))
+                    if (GUILayout.Button("자료 추가", EditorStyles.toolbarButton, GUILayout.Width(76))) AddCaseObject();
             }
             GUILayout.EndArea();
             if (area.height <= toolbarHeight || area.width < 112) return;

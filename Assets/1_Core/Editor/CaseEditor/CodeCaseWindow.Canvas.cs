@@ -19,6 +19,8 @@ namespace Codetective.CaseEditor
         private string connecting = "", dragging = "";
         private bool panning, frameGraph, focusEntry, selecting, extendSelection, moved, collapseOnClick, draggedWire;
         private CaseLink pressedWire;
+        private bool rightPanArmed, rightPanMoved, ignoreRightContext;
+        private Vector2 rightPanStart;
         private Vector2 selectionStart;
         private Rect selectionBox;
         private GUIStyle nodeHeading, nodeSubtitle, nodeBranchCount;
@@ -42,14 +44,14 @@ namespace Codetective.CaseEditor
                 cardDropNodeId = "";
             PrepareNodeStyles();
             PrepareCardStyles();
-            bool cardInput = HandleCardInput(input, local, control);
+            bool cardInput = HandleRightPan(input, local, control) || HandleCardInput(input, local, control);
             if (!cardInput && (input.type == EventType.DragUpdated || input.type == EventType.DragPerform))
                 cardInput = HandleCardDrop(input, local, control) || HandleGraphReferenceDrop(input, local, control);
             if (input.type == EventType.Repaint)
             {
                 DrawGrid(local);
                 DrawWires(input.mousePosition);
-                foreach (CaseNode node in document.nodes.Where(node => node != null && local.Overlaps(NodeRect(node)))) DrawNode(node);
+                foreach (CaseNode node in GraphNodes().Where(node => local.Overlaps(NodeRect(node)))) DrawNode(node);
                 if (string.IsNullOrEmpty(cardDropNodeId) && DragAndDrop.activeControlID == control && local.Contains(input.mousePosition) &&
                     Hit(input.mousePosition, rect => rect, CanOutputInformation) is CaseNode producer)
                     DrawBorder(NodeRect(producer), new Color(0.58f, 0.84f, 0.65f));
@@ -58,7 +60,7 @@ namespace Codetective.CaseEditor
                     EditorGUI.DrawRect(selectionBox, new Color(0.29f, 0.63f, 0.79f, 0.16f));
                     DrawBorder(selectionBox, new Color(0.43f, 0.72f, 0.85f));
                 }
-                if (document.nodes.Count == 0)
+                if (!GraphNodes().Any())
                     GUI.Label(new Rect(24, 25, local.width - 48, 24), "우클릭으로 시작 노드를 추가하세요.", EditorStyles.label);
             }
             DrawInlineEditor();
@@ -78,7 +80,7 @@ namespace Codetective.CaseEditor
             if (item == null) return false;
             CaseNode hit = Hit(input.mousePosition, rect => rect, _ => true);
             bool existing = hit?.kind == CaseNodeKind.Information && hit.informationId == item.id;
-            bool accepted = hit == null || existing || CanOutputInformation(hit);
+            bool accepted = !IsConversationAsset && (hit == null && !InsideConversation || existing || hit != null && CanOutputInformation(hit));
             bool perform = input.type == EventType.DragPerform;
             DragAndDrop.visualMode = accepted ? DragAndDropVisualMode.Link : DragAndDropVisualMode.Rejected;
             DragAndDrop.activeControlID = accepted && !perform ? control : 0;
@@ -127,17 +129,20 @@ namespace Codetective.CaseEditor
         private void DrawWires(Vector2 pointer)
         {
             Handles.BeginGUI();
-            foreach (CaseLink wire in document.links.Where(wire => wire != null))
+            foreach (var (wire, source, target) in VisibleWires())
             {
-                CaseNode source = Node(wire.from), target = Node(wire.to);
-                if (source == null || target == null) continue;
-                Color color = Tint(source.kind);
-                if (!selectedNodes.Contains(wire.from) && !selectedNodes.Contains(wire.to)) color.a = 0.62f;
+                Color color = string.IsNullOrEmpty(wire.answerKey) ? Tint(source.kind) : new Color(0.86f, 0.66f, 0.34f);
+                if (!selectedNodes.Contains(source.id) && !selectedNodes.Contains(target.id)) color.a = 0.62f;
                 if (wire == pressedWire) color = new Color(0.98f, 0.48f, 0.40f);
-                Wire(Output(NodeRect(source)).center, Input(NodeRect(target)).center, color);
+                Vector2 start = Output(NodeRect(source)).center, end = Input(NodeRect(target)).center;
+                Wire(start, end, color);
+                string label = !string.IsNullOrEmpty(wire.answerKey) ? "[" + wire.answerKey + "]" :
+                    wire.from != source.id ? Node(wire.from)?.DisplayName ?? "" : "";
+                if (!string.IsNullOrEmpty(label) && zoom >= 0.50f)
+                    GUI.Label(new Rect((start.x + end.x) * 0.5f - 40, (start.y + end.y) * 0.5f - 19, 98, 18), label, nodeSubtitle);
             }
             CaseNode pending = Node(connecting);
-            if (pending != null) Wire(Output(NodeRect(pending)).center, pointer, Tint(pending.kind));
+            if (pending != null && VisibleEndpoint(pending) == pending) Wire(Output(NodeRect(pending)).center, pointer, Tint(pending.kind));
             Handles.EndGUI();
         }
 
@@ -155,9 +160,8 @@ namespace Codetective.CaseEditor
             if (Hit(point, rect => rect, _ => true) != null) return null;
             CaseLink nearest = null;
             float distance = 7;
-            foreach (CaseLink link in document.links)
+            foreach (var (link, source, target) in VisibleWires())
             {
-                if (link == null || !(Node(link.from) is CaseNode source) || !(Node(link.to) is CaseNode target)) continue;
                 Vector2 start = Output(NodeRect(source)).center;
                 Vector2 end = Input(NodeRect(target)).center;
                 Vector2 offset = WireOffset(start, end);
@@ -262,7 +266,7 @@ namespace Codetective.CaseEditor
             if (node.kind == CaseNodeKind.MailChoice) return "메일 버튼";
             if (node.kind == CaseNodeKind.Conversation) return "대화 시작 · " +
                 (string.IsNullOrEmpty(node.contactId) ? "인물 선택" : BranchPlan.Label(node.contactId));
-            if (node.kind == CaseNodeKind.Dialogue) return ObjectReferenceText.PlainText(node.dialogue?.text).Split('\n')[0];
+            if (node.kind == CaseNodeKind.Dialogue) return ObjectReferenceText.PlainText(CodeCaseConversationGraph.PrimaryLine(node)?.text).Split('\n')[0];
             if (node.kind == CaseNodeKind.Information)
             {
                 var known = new HashSet<string>(BranchPlan.RevealedBefore(node, node.informationId), StringComparer.Ordinal);
@@ -273,6 +277,76 @@ namespace Codetective.CaseEditor
             if (node.kind == CaseNodeKind.Response && UsesMailGraph && BranchPlan.Grant(node) is CaseNode grant)
                 return CallCaption(grant, UsesActionFlow ? grant.command.argumentIds : node.response.argumentIds);
             return node.kind == CaseNodeKind.Response ? "실행안 · 우선순위 " + node.priority : KindName(node.kind);
+        }
+
+        private bool HandleRightPan(Event input, Rect bounds, int control)
+        {
+            if (input.type == EventType.MouseDown && input.button == 1)
+            {
+                ignoreRightContext = false;
+                if (!bounds.Contains(input.mousePosition)) return false;
+                rightPanArmed = true; rightPanMoved = false; ignoreRightContext = false;
+                rightPanStart = input.mousePosition;
+                GUIUtility.hotControl = control;
+                input.Use();
+                return true;
+            }
+            if (input.type == EventType.ContextClick)
+            {
+                if (rightPanArmed || ignoreRightContext)
+                {
+                    ignoreRightContext = false;
+                    input.Use(); return true;
+                }
+                return false;
+            }
+            if (!rightPanArmed) return false;
+            if (GUIUtility.hotControl != control)
+            {
+                rightPanArmed = false;
+                return false;
+            }
+            if (input.type == EventType.MouseDrag && input.button == 1)
+            {
+                Vector2 distance = input.mousePosition - rightPanStart;
+                if (rightPanMoved) pan += input.delta;
+                else if (distance.sqrMagnitude >= 16f)
+                {
+                    rightPanMoved = true;
+                    pan += distance;
+                }
+                input.Use(); Repaint(); return true;
+            }
+            if (input.type == EventType.MouseUp && input.button == 1)
+            {
+                rightPanArmed = false; GUIUtility.hotControl = 0;
+                ignoreRightContext = true;
+                if (rightPanMoved || !bounds.Contains(input.mousePosition))
+                {
+                    input.Use(); Repaint(); return true;
+                }
+                // Route a short click through the same context event used by
+                // object chips and node menus. A drag never opens a menu.
+                input.type = EventType.ContextClick;
+                return false;
+            }
+            if (input.type == EventType.KeyDown && input.keyCode == KeyCode.Escape)
+            {
+                rightPanArmed = false; GUIUtility.hotControl = 0;
+                input.Use(); return true;
+            }
+            return false;
+        }
+
+        private void DisconnectWire(CaseLink wire)
+        {
+            if (string.IsNullOrEmpty(wire.answerKey)) document.links.Remove(wire);
+            else if (Node(wire.from) is CaseNode source)
+            {
+                TerminalAnswer answer = CodeCaseConversationGraph.Step(source).answers.FirstOrDefault(item =>
+                    item.key == wire.answerKey && item.nextStepId == wire.to);
+                if (answer != null) { answer.nextStepId = ""; answer.endConversation = false; }
+            }
         }
 
         private void HandleCanvas(Event input, Rect bounds, int control)
@@ -293,7 +367,7 @@ namespace Codetective.CaseEditor
                 {
                     if (!extendSelection) ClearSelection();
                     if (moved)
-                        foreach (CaseNode node in document.nodes.Where(node => node != null && selectionBox.Overlaps(NodeRect(node))))
+                        foreach (CaseNode node in GraphNodes().Where(node => selectionBox.Overlaps(NodeRect(node))))
                             if (!selectedNodes.Contains(node.id)) selectedNodes.Add(node.id);
                     selectedNode = selectedNodes.LastOrDefault() ?? "";
                     if (selectedNodes.Count > 0)
@@ -317,7 +391,7 @@ namespace Codetective.CaseEditor
                 if (wire != null)
                 {
                     if (!moved && bounds.Contains(input.mousePosition))
-                        Change("Disconnect case nodes", () => document.links.Remove(wire));
+                        Change("Disconnect case nodes", () => DisconnectWire(wire));
                     input.Use();
                     Repaint();
                 }
@@ -335,13 +409,21 @@ namespace Codetective.CaseEditor
                 }
                 else
                 {
-                    if (!moved) Undo.RegisterCompleteObjectUndo(this, "Move case nodes");
-                    foreach (CaseNode node in document.nodes.Where(node => node != null && selectedNodes.Contains(node.id)))
+                    var moving = new HashSet<string>(selectedNodes, StringComparer.Ordinal);
+                    if (InsideConversation) moving.Remove(openConversationId); // the nested entry is an anchor
+                    else
+                        foreach (var member in GraphOwners)
+                            if (moving.Contains(member.Value)) moving.Add(member.Key);
+                    if (moving.Count > 0)
                     {
-                        node.x += input.delta.x / zoom;
-                        node.y += input.delta.y / zoom;
+                        if (!moved) Undo.RegisterCompleteObjectUndo(this, "Move case nodes");
+                        foreach (CaseNode node in document.nodes.Where(node => node != null && moving.Contains(node.id)))
+                        {
+                            node.x += input.delta.x / zoom;
+                            node.y += input.delta.y / zoom;
+                        }
+                        Edited(false);
                     }
-                    Edited(false);
                 }
                 moved = true;
                 input.Use();
@@ -454,7 +536,7 @@ namespace Codetective.CaseEditor
         }
 
         private CaseNode Hit(Vector2 point, Func<Rect, Rect> zone, Func<CaseNode, bool> eligible) =>
-            document.nodes.LastOrDefault(node => node != null && eligible(node) && zone(NodeRect(node)).Contains(point));
+            GraphNodes().LastOrDefault(node => eligible(node) && zone(NodeRect(node)).Contains(point));
         private static Vector2 GraphNodeSize(CaseNode node)
         {
             var size = CodeCaseGraphLayout.Size(node);
@@ -482,7 +564,17 @@ namespace Codetective.CaseEditor
                 SetStatus("이 실행안에는 이미 명령이 연결되어 있습니다.", MessageType.Warning);
                 return;
             }
-            if ((destination.kind == CaseNodeKind.Conversation || destination.kind == CaseNodeKind.Dialogue || destination.kind == CaseNodeKind.MailChoice) &&
+            if (destination.kind == CaseNodeKind.Dialogue)
+            {
+                string owner = Owner(source), destinationOwner = Owner(destination);
+                if (string.IsNullOrEmpty(owner) || !string.IsNullOrEmpty(destinationOwner) && destinationOwner != owner ||
+                    DefaultDialogueChildren(source).Any())
+                {
+                    SetStatus("같은 대화 블럭에서 기본 다음 단계 하나를 연결하세요.", MessageType.Warning);
+                    return;
+                }
+            }
+            else if ((destination.kind == CaseNodeKind.Conversation || destination.kind == CaseNodeKind.MailChoice) &&
                 (document.links.Any(link => link?.to == destination.id) ||
                     document.links.Any(link => link?.from == source.id && Node(link.to)?.kind == destination.kind) && destination.kind != CaseNodeKind.MailChoice))
             {
@@ -490,14 +582,18 @@ namespace Codetective.CaseEditor
                 return;
             }
 
-            Change("Connect case nodes", () => document.links.Add(new CaseLink { from = source.id, to = destination.id }));
+            Change("Connect case nodes", () =>
+            {
+                document.links.Add(new CaseLink { from = source.id, to = destination.id });
+                if (destination.kind == CaseNodeKind.Dialogue) CodeCaseConversationGraph.Upgrade(document);
+            });
             SelectNode(destination);
         }
 
         private void FrameGraph()
         {
             frameGraph = false;
-            CaseNode[] nodes = document.nodes.Where(node => node != null && !float.IsNaN(node.x) && !float.IsNaN(node.y) &&
+            CaseNode[] nodes = GraphNodes().Where(node => !float.IsNaN(node.x) && !float.IsNaN(node.y) &&
                 !float.IsInfinity(node.x) && !float.IsInfinity(node.y)).ToArray();
             if (nodes.Length == 0) { pan = new Vector2(36, 36); zoom = 1; return; }
             Vector2 minimum = new Vector2(nodes.Min(node => node.x), nodes.Min(node => node.y));
@@ -516,7 +612,9 @@ namespace Codetective.CaseEditor
                 Vector2 location = fromPort ? at : NextColumn(source);
                 AddSuccessorItems(menu, source, location, fromPort);
             }
-            else if (!UsesMailGraph)
+            else if (InsideConversation)
+                menu.AddItem(new GUIContent("대화 단계 추가"), false, () => AddNode(CaseNodeKind.Dialogue, at));
+            else if (!UsesMailGraph && !IsConversationAsset)
             {
                 CaseNodeKind kind = UsesActionFlow ? CaseNodeKind.Mail : CaseNodeKind.Command;
                 menu.AddItem(new GUIContent(KindName(kind) + " 추가"), false, () => AddNode(kind, at));
@@ -535,16 +633,20 @@ namespace Codetective.CaseEditor
                     case CaseNodeKind.Mail: Add(CaseNodeKind.MailChoice); break;
                     case CaseNodeKind.MailChoice: Add(CaseNodeKind.Conversation, single: true); break;
                     case CaseNodeKind.Conversation:
-                    case CaseNodeKind.Dialogue: Add(CaseNodeKind.Dialogue, single: true); break;
-                    case CaseNodeKind.Information:
-                    case CaseNodeKind.All:
-                        CaseNode[] selection = selectedNodes.Select(Node).ToArray();
-                        CaseNode[] prerequisites = fromPort && selection.Contains(source) &&
-                            selection.All(node => node?.kind == CaseNodeKind.Information) ? selection : new[] { source };
-                        foreach (CaseCommand command in BranchPlan.UnlockedCommands(prerequisites))
-                            menu.AddItem(new GUIContent("명령/" + MenuText(CallCaption(command, command.argumentIds))),
-                                false, () => CreateCommandBranch(prerequisites, command, at));
+                        if (!InsideConversation)
+                            menu.AddItem(new GUIContent("대화 블럭 열기"), false, () => OpenConversation(source));
+                        else Add(CaseNodeKind.Dialogue, single: true);
                         break;
+                    case CaseNodeKind.Dialogue: Add(CaseNodeKind.Dialogue, single: true); break;
+                }
+                if (!IsConversationAsset && BranchPlan.CanOfferCommands(source))
+                {
+                    CaseNode[] selection = selectedNodes.Select(Node).ToArray();
+                    CaseNode[] prerequisites = fromPort && selection.Contains(source) &&
+                        selection.All(node => node?.kind == CaseNodeKind.Information) ? selection : new[] { source };
+                    foreach (CaseCommand command in BranchPlan.UnlockedCommands(prerequisites))
+                        menu.AddItem(new GUIContent("명령/" + MenuText(CallCaption(command, command.argumentIds))),
+                            false, () => CreateCommandBranch(prerequisites, command, at));
                 }
             }
             else if (UsesMailGraph && CanGrantAt(source)) AddGrantMenuItems(menu, source, at);
@@ -558,19 +660,24 @@ namespace Codetective.CaseEditor
             }
             if (source.kind == CaseNodeKind.Command && (!UsesMailGraph || UsesActionFlow)) Add(CaseNodeKind.Response);
             if (!UsesMailGraph && source.kind == CaseNodeKind.Response) Add(CaseNodeKind.Command);
-            if (UsesMailGraph && CanOutputInformation(source)) AddInformationMenuItems(menu, source, at);
+            if (!IsConversationAsset && UsesMailGraph && CanOutputInformation(source)) AddInformationMenuItems(menu, source, at);
 
             void Add(CaseNodeKind kind, bool single = false)
             {
-                if (single && BranchPlan.Children(source).Any(child => child.kind == kind)) return;
+                if (single && (kind == CaseNodeKind.Dialogue ? DefaultDialogueChildren(source).Any() :
+                    BranchPlan.Children(source).Any(child => child.kind == kind))) return;
                 menu.AddItem(new GUIContent(KindName(kind) + " 추가"), false, () => AddNode(kind, at, source));
             }
         }
 
         private void AddNode(CaseNodeKind kind, Vector2 at, CaseNode unlockFrom = null)
         {
-            at = FreePosition(at, kind);
-            var node = new CaseNode { id = NewId("node"), title = KindName(kind), x = at.x, y = at.y, kind = kind };
+            string owner = kind == CaseNodeKind.Dialogue ? unlockFrom != null ? Owner(unlockFrom) : openConversationId : "";
+            if (kind == CaseNodeKind.Dialogue && string.IsNullOrEmpty(owner))
+            { SetStatus("대화 블럭 안에서 단계를 추가하세요.", MessageType.Warning); return; }
+            at = FreePosition(at, kind, owner);
+            var node = new CaseNode { id = NewId("node"), title = KindName(kind), x = at.x, y = at.y, kind = kind, conversationId = owner };
+            if (kind == CaseNodeKind.Dialogue) node.dialogueStep = CodeCaseConversationGraph.Step(node);
             if (kind == CaseNodeKind.Mail) node.mail.subject = document.title;
             if (kind == CaseNodeKind.Command)
             {
@@ -582,6 +689,15 @@ namespace Codetective.CaseEditor
                 document.nodes.Add(node);
                 if (CodeCaseCompiler.CanConnect(unlockFrom, node))
                     document.links.Add(new CaseLink { from = unlockFrom.id, to = node.id });
+                if (kind == CaseNodeKind.Conversation)
+                {
+                    Vector2 location = NextColumn(node);
+                    var first = new CaseNode { id = NewId("step"), kind = CaseNodeKind.Dialogue, title = "대사",
+                        conversationId = node.id, x = location.x, y = location.y };
+                    first.dialogueStep = CodeCaseConversationGraph.Step(first);
+                    document.nodes.Add(first);
+                    document.links.Add(new CaseLink { from = node.id, to = first.id });
+                }
                 if (kind == CaseNodeKind.Command)
                 {
                     var response = new CaseNode { id = NewId("node"), kind = CaseNodeKind.Response,
@@ -597,6 +713,7 @@ namespace Codetective.CaseEditor
 
         private void SelectNode(CaseNode node)
         {
+            NavigateToNode(node);
             ClearSelection();
             FocusNode(node);
             if (canvasSize.x <= 0 || canvasSize.y <= 0) return;
@@ -627,12 +744,17 @@ namespace Codetective.CaseEditor
 
         private void DeleteSelection()
         {
-            var deleting = new HashSet<string>(selectedNodes.Where(id => Node(id) is CaseNode node && node.kind != CaseNodeKind.Mail), StringComparer.Ordinal);
+            IEnumerable<string> eligible = selectedNodes.Where(id => Node(id) is CaseNode node && node.kind != CaseNodeKind.Mail &&
+                !(node.kind == CaseNodeKind.Conversation && (InsideConversation || IsConversationAsset)));
+            var deleting = new HashSet<string>(CodeCaseConversationGraph.ExpandSelection(document, eligible), StringComparer.Ordinal);
             if (deleting.Count == 0) return;
             Change("Delete case nodes", () =>
             {
                 document.nodes.RemoveAll(node => node != null && deleting.Contains(node.id));
                 document.links.RemoveAll(link => link != null && (deleting.Contains(link.from) || deleting.Contains(link.to)));
+                foreach (CaseNode step in document.nodes.Where(node => node?.kind == CaseNodeKind.Dialogue && CodeCaseConversationGraph.HasStep(node)))
+                    foreach (TerminalAnswer answer in step.dialogueStep.answers)
+                        if (deleting.Contains(answer.nextStepId)) { answer.nextStepId = ""; answer.endConversation = true; }
                 selectedNodes.RemoveAll(deleting.Contains);
                 selectedNode = selectedNodes.LastOrDefault() ?? "";
                 connecting = "";
@@ -660,7 +782,7 @@ namespace Codetective.CaseEditor
                 case CaseNodeKind.Mail: return "메일 수신";
                 case CaseNodeKind.Information: return "자료 획득";
                 case CaseNodeKind.MailChoice: return "메일 선택지";
-                case CaseNodeKind.Conversation: return "대화 시작";
+                case CaseNodeKind.Conversation: return "대화 블럭";
                 case CaseNodeKind.Dialogue: return "대사";
                 default: return kind.ToString();
             }

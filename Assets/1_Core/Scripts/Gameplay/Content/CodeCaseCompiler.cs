@@ -33,15 +33,16 @@ namespace Codetective.Gameplay
                 throw new CommandException(Flow ? "같은 자료 조합에는 명령 노드 하나를 두고 응답을 추가하세요." :
                     "같은 대상의 같은 행동은 하나의 권한 노드에서 해금하세요.");
             nodes = document.nodes.ToDictionary(node => node.id, StringComparer.Ordinal);
-            var wires = new HashSet<(string, string)>();
-            foreach (CaseLink link in document.links)
+            var wires = new HashSet<(string, string, string)>();
+            CaseLink[] flowLinks = CodeCaseConversationGraph.Links(document).ToArray();
+            foreach (CaseLink link in flowLinks)
             {
                 if (link == null || !nodes.TryGetValue(link.from ?? "", out CaseNode from) ||
-                    !nodes.TryGetValue(link.to ?? "", out CaseNode to) || !CanConnect(from, to) || !wires.Add((link.from, link.to)))
+                    !nodes.TryGetValue(link.to ?? "", out CaseNode to) || !CanConnect(from, to) || !wires.Add((link.from, link.to, link.answerKey ?? "")))
                     throw new CommandException("유효하지 않거나 중복된 연결입니다. " + link?.from + " → " + link?.to);
             }
-            inputs = document.links.ToLookup(link => link.to, link => nodes[link.from], StringComparer.Ordinal);
-            outputs = document.links.ToLookup(link => link.from, link => nodes[link.to], StringComparer.Ordinal);
+            inputs = flowLinks.ToLookup(link => link.to, link => nodes[link.from], StringComparer.Ordinal);
+            outputs = flowLinks.ToLookup(link => link.from, link => nodes[link.to], StringComparer.Ordinal);
             foreach (CaseNode node in document.nodes) ValidateNode(node);
         }
 
@@ -51,9 +52,8 @@ namespace Codetective.Gameplay
             if (to.kind == CaseNodeKind.MailChoice) return from.kind == CaseNodeKind.Mail;
             if (to.kind == CaseNodeKind.Conversation) return from.kind == CaseNodeKind.MailChoice;
             if (to.kind == CaseNodeKind.Dialogue) return from.kind == CaseNodeKind.Conversation || from.kind == CaseNodeKind.Dialogue;
-            if (from.kind == CaseNodeKind.Conversation) return false;
             if (to.kind == CaseNodeKind.Information) return from.kind == CaseNodeKind.Mail || from.kind == CaseNodeKind.Response ||
-                from.kind == CaseNodeKind.MailChoice || from.kind == CaseNodeKind.Dialogue;
+                from.kind == CaseNodeKind.MailChoice || from.kind == CaseNodeKind.Dialogue || from.kind == CaseNodeKind.Conversation;
             if (from.kind == CaseNodeKind.Command) return to.kind == CaseNodeKind.Response;
             return to.kind == CaseNodeKind.Command || to.kind == CaseNodeKind.Response ||
                 to.kind == CaseNodeKind.All || to.kind == CaseNodeKind.Any || to.kind == CaseNodeKind.Outcome;
@@ -61,6 +61,8 @@ namespace Codetective.Gameplay
 
         public static string MailId(string caseId) => "case." + caseId + ".mail";
         public static string ConversationId(string caseId, string startId) => "case." + caseId + ".conversation." + startId;
+        public static string ConversationCompletedFlag(string caseId, string startId) => ConversationId(caseId, startId) + ".complete";
+        public static string ConversationCancelledFlag(string caseId, string startId) => ConversationId(caseId, startId) + ".cancelled";
         public static string ReportFlag(string caseId, string responseId) => "case." + caseId + ".response." + responseId;
         private string DialogueFlag(CaseNode node) => "case." + document.id + ".dialogue." + node.id;
 
@@ -81,6 +83,8 @@ namespace Codetective.Gameplay
                     check = new CaseCheck { kind = CaseCheckKind.MailRead, subject = MailId(document.id), label = source.DisplayName + " 확인" };
                 else if (source.kind == CaseNodeKind.MailChoice)
                     check = new CaseCheck { kind = CaseCheckKind.MailChoice, subject = MailId(document.id), field = source.id, label = source.DisplayName + " 선택" };
+                else if (source.kind == CaseNodeKind.Conversation)
+                    check = new CaseCheck { kind = CaseCheckKind.Flag, subject = ConversationCompletedFlag(document.id, source.id), label = source.DisplayName + " 완료" };
                 else if (source.kind == CaseNodeKind.Dialogue)
                     check = new CaseCheck { kind = CaseCheckKind.Flag, subject = DialogueFlag(source), label = source.DisplayName + " 수신" };
                 else if (source.kind == CaseNodeKind.Information)
@@ -119,7 +123,6 @@ namespace Codetective.Gameplay
                 if (prerequisites.Length > 1)
                     checks.Add(new CaseCheck { kind = CaseCheckKind.All, inputs = prerequisites, label = node.DisplayName + " 조건" });
             }
-            else if (node.kind == CaseNodeKind.Conversation) Visit(inputs[node.id].Single());
             else Visit(node);
             return new StoryCondition { checks = checks.ToArray() };
         }
@@ -158,11 +161,14 @@ namespace Codetective.Gameplay
                 (string.IsNullOrWhiteSpace(node.title) && string.IsNullOrWhiteSpace(node.titleKey)) ||
                 outputs[node.id].Count(output => output.kind == CaseNodeKind.Conversation) > 1))
                 throw new CommandException("메일 선택지에는 버튼 문구 또는 번역 키와 메일을 지정하고 연결할 대화는 하나만 두세요. " + node.DisplayName);
-            if (node.kind == CaseNodeKind.Conversation && (inputs[node.id].Count() != 1 || DialogueChildren(node).Count() != 1))
-                throw new CommandException("대화 시작에 메일 선택지와 첫 대사를 하나씩 연결하세요. " + node.DisplayName);
-            if (node.kind == CaseNodeKind.Dialogue && (node.dialogue == null || inputs[node.id].Count() != 1 ||
-                DialogueChildren(node).Count() > 1 || !BelongsToConversation(node)))
-                throw new CommandException("대사는 하나의 대화 시작 노드에서 순서대로 연결하세요. " + node.DisplayName);
+            if (node.kind == CaseNodeKind.Conversation)
+            {
+                if (inputs[node.id].Distinct().Count() != 1)
+                    throw new CommandException("대화 블럭에 메일 선택지를 연결하세요. " + node.DisplayName);
+                CodeCaseConversationGraph.BuildDefinition(document, node);
+            }
+            if (node.kind == CaseNodeKind.Dialogue && string.IsNullOrEmpty(CodeCaseConversationGraph.OwnerId(document, node)))
+                throw new CommandException("대사는 대화 블럭 안에 배치하세요. " + node.DisplayName);
             if (node.kind == CaseNodeKind.Condition && (node.condition == null ||
                 node.condition.kind == CaseCheckKind.All || node.condition.kind == CaseCheckKind.Any || string.IsNullOrWhiteSpace(node.condition.subject)))
                 throw new CommandException("조건 대상이 비어 있거나 형식이 잘못되었습니다. " + node.DisplayName);
@@ -184,17 +190,6 @@ namespace Codetective.Gameplay
             Conditions(node);
         }
 
-        private IEnumerable<CaseNode> DialogueChildren(CaseNode node) => outputs[node.id].Where(child => child.kind == CaseNodeKind.Dialogue);
-
-        private bool BelongsToConversation(CaseNode line)
-        {
-            var seen = new HashSet<string>(StringComparer.Ordinal);
-            CaseNode current = line;
-            while (current?.kind == CaseNodeKind.Dialogue && seen.Add(current.id))
-                current = inputs[current.id].FirstOrDefault();
-            return current?.kind == CaseNodeKind.Conversation;
-        }
-
         public IReadOnlyList<string> Warnings()
         {
             var warnings = new List<string>();
@@ -205,7 +200,7 @@ namespace Codetective.Gameplay
                 changed = false;
                 foreach (CaseNode node in document.nodes)
                 {
-                    bool available = node.kind == CaseNodeKind.Any || node.kind == CaseNodeKind.Information ? inputs[node.id].Any(parent => reachable.Contains(parent.id)) :
+                    bool available = node.kind == CaseNodeKind.Any || node.kind == CaseNodeKind.Information || node.kind == CaseNodeKind.Dialogue ? inputs[node.id].Any(parent => reachable.Contains(parent.id)) :
                         inputs[node.id].All(parent => reachable.Contains(parent.id));
                     if (available && reachable.Add(node.id)) changed = true;
                 }
@@ -362,23 +357,30 @@ namespace Codetective.Gameplay
 
         private TerminalConversationDefinition BuildConversation(KernelRuntime runtime, CaseNode start)
         {
-            var steps = new List<TerminalConversationStep>();
             CaseNode choice = inputs[start.id].Single();
             Entity contact = string.IsNullOrEmpty(start.contactId) ? null : RequireObject(runtime, start.contactId);
-            for (CaseNode line = DialogueChildren(start).Single(); line != null; line = DialogueChildren(line).SingleOrDefault())
-                steps.Add(new TerminalConversationStep
-                {
-                    id = line.id, lines = new[] { line.dialogue }, discoveries = InformationOutputs(line),
-                    reports = InformationReports(line, contact?.Label ?? start.DisplayName, contact?.Id ?? "", contact?.LabelKey ?? ""),
-                    onComplete = new StoryEffects { triggers = new[] { new TriggerValue { id = DialogueFlag(line), value = true } } }
-                });
-            return new TerminalConversationDefinition
+            TerminalConversationDefinition definition = CodeCaseConversationGraph.BuildDefinition(document, start);
+            definition.id = ConversationId(document.id, start.id);
+            definition.contactId = contact?.Id ?? "";
+            definition.speaker = contact?.Label ?? start.DisplayName;
+            definition.speakerKey = contact?.LabelKey ?? "";
+            definition.firstDay = entryMail.mail.day;
+            definition.requiredMailRead = MailId(document.id);
+            definition.requiredMailChoice = choice.id;
+            definition.connectionMode = TerminalConnectionMode.Outgoing;
+            definition.useSpeakerPrompt = true;
+            foreach (TerminalConversationStep step in definition.steps)
             {
-                id = ConversationId(document.id, start.id), contactId = contact?.Id ?? "",
-                speaker = contact?.Label ?? start.DisplayName, speakerKey = contact?.LabelKey ?? "",
-                firstDay = entryMail.mail.day, requiredMailRead = MailId(document.id), requiredMailChoice = choice.id,
-                connectionMode = TerminalConnectionMode.Outgoing, advanceWithEnter = true, useSpeakerPrompt = true, steps = steps.ToArray()
-            };
+                CaseNode line = nodes[step.id];
+                step.discoveries = step.discoveries.Concat(InformationOutputs(line)).Distinct(StringComparer.Ordinal).ToArray();
+                step.reports = step.reports.Concat(InformationReports(line, definition.speaker, definition.contactId, definition.speakerKey)).ToArray();
+                step.onComplete.triggers = step.onComplete.triggers.Append(new TriggerValue { id = DialogueFlag(line), value = true }).ToArray();
+            }
+            definition.completionDiscoveries = InformationOutputs(start);
+            definition.completionReports = InformationReports(start, definition.speaker, definition.contactId, definition.speakerKey);
+            definition.onComplete.triggers = definition.onComplete.triggers.Append(new TriggerValue { id = ConversationCompletedFlag(document.id, start.id), value = true }).ToArray();
+            definition.onCancel.triggers = definition.onCancel.triggers.Append(new TriggerValue { id = ConversationCancelledFlag(document.id, start.id), value = true }).ToArray();
+            return definition;
         }
 
         private void InstallCommand(KernelRuntime runtime, CaseNode[] commands)

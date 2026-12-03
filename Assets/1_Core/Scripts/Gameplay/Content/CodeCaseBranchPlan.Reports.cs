@@ -19,6 +19,7 @@ namespace Codetective.Gameplay
         }
 
         private List<Dictionary<(string Id, string Field), List<ReportDelivery>>> reportRoutes;
+        private bool truncatedDialoguePaths;
 
         /// <summary>Potential providers in reachable authored investigation routes. World
         /// data alone is not a provider. Submission checks actual player observations.</summary>
@@ -58,12 +59,43 @@ namespace Codetective.Gameplay
                 .Where(node => node.kind == CaseNodeKind.MailChoice).Select(node => node.id).ToArray();
             string start = document.report?.startNodeId;
             foreach (string choice in choices.Length == 0 ? new string[] { null } : choices)
+                foreach (IReadOnlyDictionary<string, string> path in ReportDialoguePaths(choice))
+                {
+                    var route = new HashSet<string>(StringComparer.Ordinal);
+                    var discovered = new HashSet<string>(initial, StringComparer.Ordinal);
+                    ProjectDiscoveries(route, discovered, choice, path);
+                    if (!string.IsNullOrEmpty(start) && !route.Contains(start)) continue;
+                    reportRoutes.Add(ProjectReportDeliveries(route, path));
+                }
+        }
+
+        private IEnumerable<IReadOnlyDictionary<string, string>> ReportDialoguePaths(string mailChoice)
+        {
+            CaseNode root = mailChoice == null ? null : outputs[mailChoice].FirstOrDefault(node => node.kind == CaseNodeKind.Conversation);
+            TerminalConversationDefinition definition = null;
+            if (root != null)
+                try { definition = CodeCaseConversationGraph.BuildDefinition(document, root); }
+                catch (CommandException) { /* Unfinished graphs can still be inspected. */ }
+            if (definition == null) { yield return null; yield break; }
+            const int limit = 256;
+            int count = 0;
+            var path = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (var result in Visit(definition.EntryStep))
             {
-                var route = new HashSet<string>(StringComparer.Ordinal);
-                var discovered = new HashSet<string>(initial, StringComparer.Ordinal);
-                ProjectDiscoveries(route, discovered, choice);
-                if (!string.IsNullOrEmpty(start) && !route.Contains(start)) continue;
-                reportRoutes.Add(ProjectReportDeliveries(route));
+                if (count++ >= limit) { truncatedDialoguePaths = true; yield break; }
+                yield return result;
+            }
+
+            IEnumerable<IReadOnlyDictionary<string, string>> Visit(TerminalConversationStep step)
+            {
+                if (step == null) { yield return new Dictionary<string, string>(path, StringComparer.Ordinal); yield break; }
+                string[] keys = step.answers.Length == 0 ? new[] { "" } : step.answers.Select(answer => answer.key).ToArray();
+                foreach (string key in keys)
+                {
+                    path[step.id] = key;
+                    foreach (var next in Visit(definition.NextStep(step, key))) yield return next;
+                    path.Remove(step.id);
+                }
             }
         }
 
@@ -74,6 +106,7 @@ namespace Codetective.Gameplay
             EnsureReportRoutes();
             if (document.EntryMail == null) warnings.Add("보고서 · 시작 메일이 필요합니다.");
             if (reportRoutes.Count == 0) warnings.Add("보고서 · 조사 착수 지점에 도달할 수 없습니다.");
+            if (truncatedDialoguePaths) warnings.Add("보고서 · 대화 분기가 많아 처음 256개 경로만 검사했습니다.");
             var slots = new List<CaseReportSlot>();
             foreach (CaseReportPage page in document.report.pages)
             {
@@ -102,7 +135,7 @@ namespace Codetective.Gameplay
             }
             if (warnings.Count == 0 && !reportRoutes.Any(route => slots.All(slot =>
                 (slot.alternatives ?? Array.Empty<CaseReportAnswer>()).Any(answer => AnswerCoveredIn(route, answer)))))
-                warnings.Add("보고서 · 서로 다른 메일 선택지에서만 확보되는 자료가 섞여 한 조사 경로에서 모든 제출칸을 채울 수 없습니다.");
+                warnings.Add("보고서 · 서로 다른 메일 선택지 또는 대화 분기에서만 확보되는 자료가 섞여 한 조사 경로에서 모든 제출칸을 채울 수 없습니다.");
             return warnings;
         }
 
@@ -112,7 +145,7 @@ namespace Codetective.Gameplay
             catch (CommandException) { return false; }
         }
 
-        private Dictionary<(string Id, string Field), List<ReportDelivery>> ProjectReportDeliveries(HashSet<string> reachable)
+        private Dictionary<(string Id, string Field), List<ReportDelivery>> ProjectReportDeliveries(HashSet<string> reachable, IReadOnlyDictionary<string, string> dialoguePath)
         {
             var reportDeliveries = new Dictionary<(string Id, string Field), List<ReportDelivery>>();
             var initialSource = new CaseReportSource { label = "초기 정보" };
@@ -152,6 +185,25 @@ namespace Codetective.Gameplay
 
             foreach (CaseNode node in nodes.Values.Where(node => reachable.Contains(node.id)))
             {
+                CaseReportSource narrativeSource = Source(node);
+                if (node.kind == CaseNodeKind.Mail) AddHints(narrativeSource, NarrativeReferences("", node.mail?.body));
+                if (node.kind == CaseNodeKind.Response && node.response?.result?.kind == DataKind.Text)
+                    AddHints(narrativeSource, NarrativeReferences(node.response.result.textKey, node.response.result.text));
+                if (node.kind == CaseNodeKind.Dialogue)
+                {
+                    TerminalConversationStep step = CodeCaseConversationGraph.Step(node);
+                    IEnumerable<TerminalDialogueLine> lines = step.lines ?? Array.Empty<TerminalDialogueLine>();
+                    if (dialoguePath != null && dialoguePath.TryGetValue(node.id, out string selected))
+                        lines = lines.Concat(step.answers.FirstOrDefault(answer => answer.key == selected)?.reply ?? Array.Empty<TerminalDialogueLine>());
+                    foreach (TerminalDialogueLine line in lines.Where(line => line != null))
+                    {
+                        AddHints(narrativeSource, NarrativeReferences(line.textKey, line.text));
+                        AddHints(narrativeSource, NarrativeReferences(line.speakerKey, line.speaker));
+                    }
+                    foreach (string id in step.discoveries ?? Array.Empty<string>()) AddIdentity(narrativeSource, id);
+                    foreach (ObservationDefinition report in step.reports ?? Array.Empty<ObservationDefinition>())
+                        AddObservation(narrativeSource, report, "", true);
+                }
                 if (node.kind == CaseNodeKind.Information)
                 {
                     CaseReportSource source = Source(node);
@@ -193,6 +245,16 @@ namespace Codetective.Gameplay
                 if (report.useCurrentField)
                     foreach (Datum value in CurrentValues(subject, report.field, dynamic)) AddField(source, subject, report.field, value);
                 else AddField(source, subject, report.field, report.value);
+            }
+
+            void AddHints(CaseReportSource source, ObjectReferenceText text)
+            {
+                foreach (ObjectReferenceSpan span in text.Spans)
+                {
+                    if (!objects.ContainsKey(span.Id)) continue;
+                    Add(source, span.Id, "id", Datum.Text(span.Id));
+                    Add(source, span.Id, "name", Datum.Text(text.Text.Substring(span.Start, span.Length)));
+                }
             }
 
             void AddIdentity(CaseReportSource source, string id)

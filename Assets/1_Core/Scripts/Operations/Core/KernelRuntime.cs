@@ -139,7 +139,11 @@ namespace Codetective.Operations
                 ExecutionResult result = ExecuteTerminalCommand(source, linkObjects);
                 if (observed)
                 {
-                    AddConversationLog(new TerminalConversationLog { text = (result.Success ? "" : "오류 ") + result.Message, complete = true, commandResult = true });
+                    AddConversationLog(new TerminalConversationLog
+                    {
+                        text = result.LinkedContent?.ToSource() ?? (result.Success ? "" : "오류 ") + result.Message,
+                        complete = true, commandResult = true, linkedResult = result.LinkedContent != null
+                    });
                     ObserveTerminalCommand(terminalCommandTrace, result);
                 }
                 if (result.Success) CheckCaseOutcomes();
@@ -182,7 +186,9 @@ namespace Codetective.Operations
                 if (terminalCommandTrace != null) terminalCommandTrace.assigned = statement.Assign;
                 Datum value = ExecuteStatement(statement, null, null);
                 Revision++;
-                return ExecutionResult.Ok(value.kind == DataKind.Empty ? "명령을 수행했습니다." : Format(value), value);
+                ExecutionResult result = ExecutionResult.Ok(value.kind == DataKind.Empty ? "명령을 수행했습니다." : Format(value), value);
+                if (value.kind == DataKind.Text && value.authoredNarrative) result.LinkedContent = NarrativeText(value);
+                return result;
             }
             catch (CommandException error) { return ExecutionResult.Error(error.Message + " (" + CommandVocabulary.KeywordName("help", Language) + "로 사용법 확인)"); }
         }

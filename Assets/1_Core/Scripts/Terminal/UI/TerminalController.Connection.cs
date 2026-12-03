@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Codetective.Operations;
 using UnityEngine;
 using UnityEngine.UI;
@@ -20,7 +21,9 @@ namespace Codetective.Terminal
         private RectTransform contactPanel, portraitFrame;
         private Text contactStatus, contactName, unknownPortrait, contactActionLabel, callIcon;
         private Image contactPortrait, ringBackdrop;
-        private Button contactAction;
+        private Button contactAction, reconnectCycle;
+        private Text reconnectCycleLabel;
+        private string selectedReconnectId;
         private MonitorPageHost contactHost;
         private float contactWidth;
         private Vector2 connectedNamePosition;
@@ -33,14 +36,21 @@ namespace Codetective.Terminal
         {
             string connected = Runtime.TerminalConversationActive ? Runtime.TerminalConversationId : null;
             string incoming = Runtime.TerminalIncomingConnectionId;
-            string reconnect = incoming == null && connected == null ? Runtime.TerminalReconnectId : null;
+            string[] waiting = incoming == null && connected == null ? Runtime.TerminalReconnectIds.ToArray() : Array.Empty<string>();
+            if (!waiting.Contains(selectedReconnectId)) selectedReconnectId = waiting.FirstOrDefault();
+            string reconnect = selectedReconnectId;
             string contactId = incoming ?? connected ?? reconnect;
             bool split = contactId != null;
             if (contactPanel == null && (!pageVisible || !split || !BuildConnectionView())) return;
 
             if (consoleSplit != split) LayoutConnectedConsole(split);
             contactPanel.gameObject.SetActive(pageVisible && split);
-            contactAction.interactable = interactionEnabled;
+            contactAction.interactable = interactionEnabled && (connected == null || Runtime.TerminalCanDisconnect);
+            reconnectCycle.gameObject.SetActive(pageVisible && waiting.Length > 1);
+            reconnectCycle.interactable = interactionEnabled;
+            if (waiting.Length > 1)
+                reconnectCycleLabel.text = (Runtime.DisplayLanguage == "en" ? "Other call " : "다른 통화 ") +
+                    (Array.IndexOf(waiting, reconnect) + 1) + "/" + waiting.Length;
             if (incoming != null && pageVisible)
             {
                 bool bright = contactHost == null || contactHost.IncomingConnectionBright(incoming);
@@ -75,7 +85,8 @@ namespace Codetective.Terminal
             else if (connected != null)
             {
                 contactStatus.text = english ? "Connected" : "연결됨";
-                contactActionLabel.text = english ? "Disconnect" : "연결 끊기";
+                contactActionLabel.text = Runtime.TerminalCanDisconnect ? (english ? "Disconnect" : "연결 끊기") :
+                    (english ? "Connection required" : "연결 유지");
             }
             else
             {
@@ -147,6 +158,10 @@ namespace Codetective.Terminal
             contactAction = MonitorWidgets.Button(contactPanel, font, new Vector2(padding, -height + 56), new Vector2(innerWidth, 44), "", UseContactAction);
             contactAction.name = "ContactAction";
             contactActionLabel = contactAction.GetComponentInChildren<Text>();
+            reconnectCycle = MonitorWidgets.Button(contactPanel, font, new Vector2(padding, -height + 106), new Vector2(innerWidth, 40), "", CycleReconnect);
+            reconnectCycle.name = "OtherDisconnectedCall";
+            reconnectCycleLabel = reconnectCycle.GetComponentInChildren<Text>();
+            reconnectCycle.gameObject.SetActive(false);
             return true;
         }
 
@@ -178,6 +193,14 @@ namespace Codetective.Terminal
                 answerQuestion.text = "";
             }
             QueueTranscriptScroll(toLatest: true);
+        }
+
+        private void CycleReconnect()
+        {
+            string[] waiting = Runtime.TerminalReconnectIds.ToArray();
+            if (waiting.Length < 2) return;
+            selectedReconnectId = waiting[(Array.IndexOf(waiting, selectedReconnectId) + 1) % waiting.Length];
+            RefreshConnectionPresentation();
         }
 
         private void UseContactAction()

@@ -109,6 +109,7 @@ namespace Codetective.CaseEditor
 
         private void AddCreateObjectItems(GenericMenu menu, string prefix, Parameter type, Action<Datum> bind)
         {
+            if (IsConversationAsset) return;
             foreach (EntitySchema schema in ObjectSchemas().Where(schema => AcceptsValue(type, ObjectReference(schema))))
             {
                 string label = MenuText(BranchPlan.SchemaName(schema.Id));

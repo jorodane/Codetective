@@ -7,6 +7,8 @@ namespace Codetective.Operations
     [Serializable] public sealed class DiscoveryRecord
     {
         public string entityId, source; public int day; public double minute;
+        public bool identityOnly;
+        public string hintLabel = "";
         public DiscoveryRecord Copy() => (DiscoveryRecord)MemberwiseClone();
     }
     [Serializable] public sealed class ObservationRecord
@@ -76,6 +78,38 @@ namespace Codetective.Operations
                 Discover(record.entityId, record.source, true, false);
         }
 
+        /// <summary>A delivered inline object reference supplies identity, not
+        /// the object's hidden attributes or a fully acquired evidence record.</summary>
+        internal void EncounterTextReferences(ObjectReferenceText content, string source, int visibleLength = int.MaxValue)
+        {
+            if (DryRun || content == null) return;
+            foreach (ObjectReferenceSpan span in content.Spans)
+            {
+                if (span.End > visibleLength || IsDiscovered(span.Id) || Entity(span.Id) == null) continue;
+                string caption = content.Text.Substring(span.Start, span.Length);
+                if (!string.IsNullOrEmpty(executingAgent))
+                {
+                    ThreadAgent agent = Agent(executingAgent);
+                    if (agent != null && !agent.IdentityHints.Any(hint => hint.entityId == span.Id))
+                        agent.IdentityHints.Add(new DiscoveryRecord { entityId = span.Id, source = source, identityOnly = true, hintLabel = caption, day = Day, minute = Minute });
+                }
+                else EncounterIdentity(span.Id, caption, source);
+            }
+        }
+
+        private void EncounterIdentity(string id, string caption, string source)
+        {
+            if (IsDiscovered(id) || Entity(id) == null) return;
+            discoveries[id] = new DiscoveryRecord { entityId = id, source = source, day = Day, minute = Minute,
+                identityOnly = true, hintLabel = caption ?? "" };
+            Observe(new ObservationDefinition { subjectId = id, field = "id", value = Datum.Text(id), source = source });
+            Observe(new ObservationDefinition { subjectId = id, field = "name", value = Datum.Text(caption ?? ""), source = source });
+            Revision++; NarrativeUpdated();
+        }
+
+        public bool IsIdentityOnly(string id) => id != null && discoveries.TryGetValue(id, out DiscoveryRecord record) && record.identityOnly;
+        private string IdentityHint(string id) => IsIdentityOnly(id) ? discoveries[id].hintLabel : null;
+
         public void Discover(string id, string source = "현장 보고", bool observeFields = false, bool listEvidence = true)
         {
             Entity entity = Entity(id) ?? throw new CommandException("발견 대상이 세계에 없습니다: " + id);
@@ -86,21 +120,19 @@ namespace Codetective.Operations
                 return;
             }
             bool fresh = !discoveries.ContainsKey(id);
-            if (fresh) discoveries[id] = new DiscoveryRecord { entityId = id, source = source, day = Day, minute = Minute };
-            if (fresh && listEvidence && source != "초기 작전망" && source != "이전 작전 기록" && source != "Kernel 초기 프로필" && !evidence.ContainsKey(id))
+            bool upgrade = IsIdentityOnly(id);
+            if (fresh || upgrade) discoveries[id] = new DiscoveryRecord { entityId = id, source = source, day = Day, minute = Minute };
+            if ((fresh || upgrade) && listEvidence && source != "초기 작전망" && source != "이전 작전 기록" && source != "Kernel 초기 프로필" && !evidence.ContainsKey(id))
                 evidence[id] = new EvidenceRecord { number = nextEvidenceNumber++, day = Day, minute = Minute, source = source, value = Reference(entity) };
-            if (fresh)
-            {
-                Observe(new ObservationDefinition { subjectId = id, field = "id", value = Datum.Text(id), source = source });
-                Observe(new ObservationDefinition { subjectId = id, field = "name", value = Datum.Text(entity.Label, entity.LabelKey), source = source });
-            }
+            if (fresh) Observe(new ObservationDefinition { subjectId = id, field = "id", value = Datum.Text(id), source = source });
+            if (fresh || upgrade) Observe(new ObservationDefinition { subjectId = id, field = "name", value = Datum.Text(entity.Label, entity.LabelKey), source = source });
             if (observeFields)
             {
                 foreach (VariableDefinition field in entity.Variables.Where(f => f.Code != "id" && f.Code != "name" && VariableDenial(entity, f, null) == null))
                     Observe(new ObservationDefinition { subjectId = id, field = field.Code, value = entity.GetValue(field.Code), source = source });
                 ObserveChildren(entity, source);
             }
-            if (fresh) { Revision++; NarrativeUpdated(); }
+            if (fresh || upgrade) { Revision++; NarrativeUpdated(); }
         }
         public ObservationRecord Observe(ObservationDefinition definition, int observedDay = 0, double observedMinute = -1)
         {
@@ -196,10 +228,11 @@ namespace Codetective.Operations
             try
             {
                 foreach (string id in agent.Discoveries) Discover(id, agent.Id);
+                foreach (DiscoveryRecord hint in agent.IdentityHints) EncounterIdentity(hint.entityId, hint.hintLabel, hint.source);
                 foreach (ObservationRecord report in agent.Observations) PublishObservation(report);
                 if (agent.KnowledgeFlags.Count > 0 || agent.GrantedAuthorities.Count > 0)
                 { Facts.UnionWith(agent.KnowledgeFlags); Authorities.UnionWith(agent.GrantedAuthorities); Revision++; NarrativeUpdated(); }
-                agent.Discoveries.Clear(); agent.Observations.Clear();
+                agent.Discoveries.Clear(); agent.IdentityHints.Clear(); agent.Observations.Clear();
                 agent.KnowledgeFlags.Clear(); agent.GrantedAuthorities.Clear(); agent.CipherTable.Clear();
             }
             finally { executingAgent = previous; }

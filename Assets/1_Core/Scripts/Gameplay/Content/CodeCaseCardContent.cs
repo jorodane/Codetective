@@ -23,8 +23,8 @@ namespace Codetective.Gameplay
                 case CaseCardField.Subject: return node.mail?.subject ?? "";
                 case CaseCardField.Day: return (node.mail?.day ?? 1).ToString(CultureInfo.InvariantCulture);
                 case CaseCardField.MailBody: return node.mail?.body ?? "";
-                case CaseCardField.Speaker: return node.dialogue?.speaker ?? "";
-                case CaseCardField.Dialogue: return node.dialogue?.text ?? "";
+                case CaseCardField.Speaker: return CodeCaseConversationGraph.PrimaryLine(node)?.speaker ?? "";
+                case CaseCardField.Dialogue: return CodeCaseConversationGraph.PrimaryLine(node)?.text ?? "";
                 case CaseCardField.Choice: return node.title ?? "";
                 case CaseCardField.ResponseText: return node.response?.result?.text ?? "";
                 default: return "";
@@ -58,8 +58,8 @@ namespace Codetective.Gameplay
                 case CaseCardField.Subject: (node.mail ??= new CaseMail()).subject = source; break;
                 case CaseCardField.Day: (node.mail ??= new CaseMail()).day = int.Parse(source, CultureInfo.InvariantCulture); break;
                 case CaseCardField.MailBody: (node.mail ??= new CaseMail()).body = source; break;
-                case CaseCardField.Speaker: (node.dialogue ??= new TerminalDialogueLine()).speaker = source; break;
-                case CaseCardField.Dialogue: (node.dialogue ??= new TerminalDialogueLine()).text = source; break;
+                case CaseCardField.Speaker: CodeCaseConversationGraph.EditPrimaryLine(node).speaker = source; break;
+                case CaseCardField.Dialogue: CodeCaseConversationGraph.EditPrimaryLine(node).text = source; break;
                 case CaseCardField.Choice: node.title = source; break;
                 case CaseCardField.ResponseText: node.response.result.text = node.response.result.label = source; break;
             }

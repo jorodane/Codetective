@@ -27,8 +27,9 @@ namespace Codetective.Operations
             CommandExamples = commandExamples;
         }
 
-        public static TerminalTranscript Response(string text) => new TerminalTranscript(new ObjectReferenceText(text),
-            WholeText(text?.Length ?? 0), NoRanges, NoRanges);
+        public static TerminalTranscript Response(string text) => Response(new ObjectReferenceText(text));
+        public static TerminalTranscript Response(ObjectReferenceText content) => new TerminalTranscript(content,
+            WholeText(content.Text.Length), NoRanges, NoRanges);
 
         public static TerminalTranscript Spoken(ObjectReferenceText text, IReadOnlyList<(int, int)> examples) =>
             new TerminalTranscript(text, NoRanges, WholeText(text.Text.Length), examples);

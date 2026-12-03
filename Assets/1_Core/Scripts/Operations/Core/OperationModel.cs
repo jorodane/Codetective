@@ -18,6 +18,8 @@ namespace Codetective.Operations
         public double number;
         public string schemaId = "";
         public CollectionValue collection;
+        // Only a trusted authored action may mark its returned text as narrative.
+        public bool authoredNarrative;
         public static Datum List(params Datum[] items) => CollectionValue.Create(DataKind.Array, items);
         public static Datum Dict(params Datum[] keysAndValues) => CollectionValue.Create(DataKind.Dictionary, keysAndValues);
         public Datum[] Elements
@@ -173,6 +175,7 @@ namespace Codetective.Operations
         public bool Success;
         public string Message;
         public Datum Value;
+        public ObjectReferenceText LinkedContent;
         public static ExecutionResult Ok(string message, Datum value = null) => new ExecutionResult { Success = true, Message = message, Value = value ?? Datum.Empty };
         public static ExecutionResult Error(string message) => new ExecutionResult { Message = message, Value = Datum.Empty };
     }
@@ -289,6 +292,7 @@ namespace Codetective.Operations
         public string[] knowledgeFlags, grantedAuthorities;
         public ObservationRecord[] observations;
         public string[] discoveries;
+        public DiscoveryRecord[] identityHints;
         public FrameSnapshot[] frames;
         public CommandExecutionRecord[] commandExecutions;
         public StoryEffects[] reportEffects;

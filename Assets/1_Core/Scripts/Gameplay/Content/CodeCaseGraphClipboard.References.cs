@@ -66,13 +66,30 @@ namespace Codetective.Gameplay
                     break;
                 case CaseNodeKind.Conversation:
                     Reference(ref node.contactId, objectId);
+                    Visit(node.conversationSettings?.onComplete); Visit(node.conversationSettings?.onCancel);
                     break;
                 case CaseNodeKind.Dialogue:
-                    if (node.dialogue != null)
+                    TerminalConversationStep step = CodeCaseConversationGraph.Step(node);
+                    foreach (TerminalDialogueLine line in step.lines ?? Array.Empty<TerminalDialogueLine>()) Visit(line);
+                    foreach (TerminalAnswer answer in step.answers ?? Array.Empty<TerminalAnswer>())
+                        if (answer != null)
+                        {
+                            foreach (TerminalDialogueLine line in answer.reply ?? Array.Empty<TerminalDialogueLine>()) Visit(line);
+                            Visit(answer.effects);
+                        }
+                    if (step.goal != null)
                     {
-                        Markup(ref node.dialogue.speaker); Markup(ref node.dialogue.text);
-                        Reference(ref node.dialogue.speakerKey, textKey); Reference(ref node.dialogue.textKey, textKey);
+                        Reference(ref step.goal.targetId, objectId);
+                        if (step.goal.condition != null)
+                        {
+                            foreach (CaseCheck condition in step.goal.condition.checks ?? Array.Empty<CaseCheck>()) Visit(condition);
+                            foreach (string[] flags in new[] { step.goal.condition.triggersOn, step.goal.condition.triggersOff })
+                                if (flags != null) for (int i = 0; i < flags.Length; i++) Reference(ref flags[i], signal);
+                        }
                     }
+                    Ids(step.discoveries);
+                    foreach (ObservationDefinition report in step.reports ?? Array.Empty<ObservationDefinition>()) Visit(report);
+                    Visit(step.onComplete);
                     break;
                 case CaseNodeKind.Information:
                     Reference(ref node.informationId, objectId);
@@ -89,15 +106,7 @@ namespace Codetective.Gameplay
                     {
                         CaseResponse response = node.response;
                         Visit(response.result); Ids(response.argumentIds); Ids(response.discoveries);
-                        foreach (ObservationDefinition report in response.reports ?? Array.Empty<ObservationDefinition>())
-                            if (report != null)
-                            {
-                                Reference(ref report.subjectId, objectId); Reference(ref report.keywordId, objectId);
-                                Reference(ref report.sourceId, objectId);
-                                Markup(ref report.source); Markup(ref report.statement);
-                                Reference(ref report.sourceKey, textKey); Reference(ref report.statementKey, textKey);
-                                Visit(report.value);
-                            }
+                        foreach (ObservationDefinition report in response.reports ?? Array.Empty<ObservationDefinition>()) Visit(report);
                         foreach (OperationFieldWrite field in response.writes ?? Array.Empty<OperationFieldWrite>())
                             if (field != null)
                             {
@@ -108,21 +117,38 @@ namespace Codetective.Gameplay
                     }
                     break;
                 case CaseNodeKind.Condition:
-                    CaseCheck check = node.condition;
-                    if (check != null)
-                    {
-                        if (check.kind == CaseCheckKind.Discovered || check.kind == CaseCheckKind.Evidence ||
-                            check.kind == CaseCheckKind.Observation || check.kind == CaseCheckKind.WorldField)
-                            Reference(ref check.subject, objectId);
-                        else if (check.kind == CaseCheckKind.Flag) Reference(ref check.subject, signal);
-                        if (write) remapCheck?.Invoke(check);
-                        Markup(ref check.label); Visit(check.expected);
-                    }
+                    Visit(node.condition);
                     break;
                 case CaseNodeKind.Outcome:
                     Visit(node.outcome);
                     break;
             }
+        }
+
+        private void Visit(TerminalDialogueLine line)
+        {
+            if (line == null) return;
+            Markup(ref line.speaker); Markup(ref line.text);
+            Reference(ref line.speakerKey, textKey); Reference(ref line.textKey, textKey);
+        }
+
+        private void Visit(ObservationDefinition report)
+        {
+            if (report == null) return;
+            Reference(ref report.subjectId, objectId); Reference(ref report.keywordId, objectId);
+            Reference(ref report.sourceId, objectId); Markup(ref report.source); Markup(ref report.statement);
+            Reference(ref report.sourceKey, textKey); Reference(ref report.statementKey, textKey); Visit(report.value);
+        }
+
+        private void Visit(CaseCheck check)
+        {
+            if (check == null) return;
+            if (check.kind == CaseCheckKind.Discovered || check.kind == CaseCheckKind.Evidence ||
+                check.kind == CaseCheckKind.Observation || check.kind == CaseCheckKind.WorldField)
+                Reference(ref check.subject, objectId);
+            else if (check.kind == CaseCheckKind.Flag) Reference(ref check.subject, signal);
+            if (write) remapCheck?.Invoke(check);
+            Markup(ref check.label); Visit(check.expected);
         }
 
         public void Visit(CaseObject item)

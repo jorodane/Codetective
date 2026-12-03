@@ -14,7 +14,7 @@ namespace Codetective.CaseEditor
         private int branchPage;
 
         private static bool CanOutputInformation(CaseNode node) => node.kind == CaseNodeKind.Mail || node.kind == CaseNodeKind.Response ||
-            node.kind == CaseNodeKind.MailChoice || node.kind == CaseNodeKind.Dialogue;
+            node.kind == CaseNodeKind.MailChoice || node.kind == CaseNodeKind.Dialogue || node.kind == CaseNodeKind.Conversation;
         private static bool CanGrantAt(CaseNode node) => node.kind != CaseNodeKind.Command && node.kind != CaseNodeKind.Outcome;
 
         private void DrawEntryMail(SerializedProperty field, CaseNode node)
@@ -31,7 +31,8 @@ namespace Codetective.CaseEditor
 
         private void DrawFlowChildren(CaseNode parent, CaseNodeKind kind, string addLabel, bool multiple = true)
         {
-            CaseNode[] children = BranchPlan.Children(parent).Where(node => node.kind == kind).ToArray();
+            CaseNode[] children = (kind == CaseNodeKind.Dialogue ? DefaultDialogueChildren(parent) :
+                BranchPlan.Children(parent).Where(node => node.kind == kind)).ToArray();
             EditorGUILayout.Space(8);
             foreach (CaseNode child in children)
                 if (GUILayout.Button("→ " + NodeCaption(child), WrappedButton)) SelectNode(child);
@@ -39,24 +40,21 @@ namespace Codetective.CaseEditor
                 AddNode(kind, NextColumn(parent), parent);
         }
 
-        private void DrawConversation(CaseNode node)
+        private void DrawConversation(SerializedProperty field, CaseNode node)
         {
             DrawObjectPicker(node.contactId, "인물 선택", new Parameter("", DataKind.Person),
                 contact => Change("Set case contact", () => node.contactId = contact?.id ?? ""), fieldLabel: "연결할 인물");
+            if (IsConversationAsset) Property(field, "titleKey", "화자 번역 키");
+            DrawConversationSettings(field, node);
             DrawFlowChildren(node, CaseNodeKind.Dialogue, "첫 대사 추가", false);
+            if (!IsConversationAsset)
+            {
+                EditorGUILayout.LabelField("대화 완료 시 전달", EditorStyles.boldLabel);
+                DrawDeliveredInformation(node);
+            }
         }
 
-        private void DrawDialogue(SerializedProperty field, CaseNode node)
-        {
-            SerializedProperty line = field.FindPropertyRelative("dialogue");
-            Property(line, "speaker", "별도 화자 표시");
-            Property(line, "speakerKey", "화자 번역 키");
-            EditorGUILayout.LabelField("대사");
-            DrawLinkedText(line.FindPropertyRelative("text"), 64);
-            Property(line, "textKey", "번역 키");
-            DrawInformationButton(node);
-            DrawFlowChildren(node, CaseNodeKind.Dialogue, "다음 대사 추가", false);
-        }
+        private void DrawDialogue(SerializedProperty field, CaseNode node) => DrawDialogueStep(field, node);
 
         private void DrawInformationButton(CaseNode node)
         {
@@ -88,6 +86,9 @@ namespace Codetective.CaseEditor
 
         private void LinkInformation(CaseNode source, Datum item, Vector2? location)
         {
+            if (IsConversationAsset) return;
+            if (source?.kind == CaseNodeKind.Dialogue && !string.IsNullOrEmpty(Owner(source)))
+                location = NextColumn(Node(Owner(source)));
             CaseNode info = UsesActionFlow ? null : InformationNode(item.id);
             if (UsesActionFlow && source != null)
                 info = BranchPlan.Children(source).FirstOrDefault(child => child.kind == CaseNodeKind.Information && child.informationId == item.id);
@@ -169,14 +170,18 @@ namespace Codetective.CaseEditor
 
         private Vector2 NextColumn(CaseNode source) => new Vector2(source.x + GraphNodeSize(source).x + 76, source.y);
 
-        private Vector2 FreePosition(Vector2 at, CaseNodeKind kind = CaseNodeKind.Command)
+        private Vector2 FreePosition(Vector2 at, CaseNodeKind kind = CaseNodeKind.Command, string ownerId = null)
         {
+            ownerId ??= openConversationId;
+            CaseNode[] occupied = (kind == CaseNodeKind.Dialogue && !string.IsNullOrEmpty(ownerId) ?
+                document.nodes.Where(node => node != null && (node.id == ownerId || node.kind == CaseNodeKind.Dialogue && Owner(node) == ownerId)) :
+                OuterNodes()).ToArray();
             var dimensions = CodeCaseGraphLayout.DefaultSize(kind);
             Vector2 size = new Vector2(dimensions.Width, dimensions.Height);
             while (true)
             {
                 Rect candidate = new Rect(at, size);
-                CaseNode[] collisions = document.nodes.Where(node => node != null &&
+                CaseNode[] collisions = occupied.Where(node =>
                     new Rect(new Vector2(node.x, node.y), GraphNodeSize(node) + new Vector2(12, 14)).Overlaps(candidate)).ToArray();
                 if (collisions.Length == 0) return at;
                 at.y = Mathf.Max(at.y + 24f, collisions.Max(node => node.y + GraphNodeSize(node).y + 24f));
@@ -209,6 +214,8 @@ namespace Codetective.CaseEditor
 
         private void CreateCommandBranch(IReadOnlyList<CaseNode> sources, CaseCommand command, Vector2 at)
         {
+            CaseNode owner = sources.Select(source => Node(Owner(source))).FirstOrDefault(node => node != null && node.kind == CaseNodeKind.Conversation);
+            if (owner != null && InsideConversation) at = NextColumn(owner);
             at = FreePosition(at);
             var trigger = new CaseNode { id = NewId("command"), kind = CaseNodeKind.Command, command = command,
                 title = CallCaption(command, command.argumentIds), x = at.x, y = at.y };
