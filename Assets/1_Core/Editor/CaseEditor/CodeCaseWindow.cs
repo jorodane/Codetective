@@ -101,6 +101,7 @@ namespace Codetective.CaseEditor
         private void OnGUI()
         {
             ResetReferenceDragTarget(Event.current);
+            OpenPendingCaptionPopup();
             DrawToolbar();
             if (document == null)
             {
@@ -237,7 +238,8 @@ namespace Codetective.CaseEditor
             inspectorScroll = Vector2.zero;
             ResetBrowser();
             dictionaryDrafts.Clear();
-            activeText = null;
+            inlineObjectEditors.Clear();
+            pendingCaptionPopup = null;
             if (UsesMailGraph) SelectNode(next.EntryMail);
             hasUnsavedChanges = upgraded;
             focusEntry = UsesActionFlow;
@@ -312,7 +314,8 @@ namespace Codetective.CaseEditor
         private void OnUndoRedo()
         {
             if (document == null) return;
-            activeText = null;
+            inlineObjectEditors.Clear();
+            pendingCaptionPopup = null;
             EndInlineEdit();
             dictionaryDrafts.Clear();
             selectedNodes.RemoveAll(id => Node(id) == null);

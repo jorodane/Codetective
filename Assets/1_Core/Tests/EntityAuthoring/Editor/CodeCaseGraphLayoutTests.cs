@@ -117,9 +117,11 @@ namespace Codetective.Tests
             document.links.Add(new CaseLink { from = choice.id, to = start.id });
             document.links.Add(new CaseLink { from = start.id, to = line.id });
 
-            mail.mail.body = "신고 [[reporter|Maggie]]";
-            string changed = CodeCaseCardContent.ReplaceVisibleText(mail.mail.body, CaseCardField.MailBody, "긴급 신고 Maggie", 0);
-            Assert.That(CodeCaseCardContent.Write(mail, CaseCardField.MailBody, changed), Is.True);
+            mail.mail.body = "신고 ";
+            CodeCaseInlineText authoredMail = CodeCaseInlineText.Parse(mail.mail.body);
+            CaseInlineEdit inserted = authoredMail.InsertObject(authoredMail.Display.Length, authoredMail.Display.Length, "reporter", "Maggie");
+            CaseInlineEdit changed = inserted.Text.ApplyNativeEdit(inserted.Text.Display.Insert(0, "긴급 "), 0, 0, 3, 0);
+            Assert.That(CodeCaseCardContent.Write(mail, CaseCardField.MailBody, changed.Text.Source), Is.True);
             Assert.That(ObjectReferenceText.Parse(mail.mail.body).Spans.Single().Id, Is.EqualTo("reporter"));
             Assert.That(CodeCaseCardContent.Write(mail, CaseCardField.Sender, "현장지원부"), Is.True);
             Assert.That(CodeCaseCardContent.Write(mail, CaseCardField.Subject, "새 실종 신고"), Is.True);
@@ -129,7 +131,10 @@ namespace Codetective.Tests
             Assert.That(CodeCaseCardContent.Write(mail, CaseCardField.Day, "1"), Is.True);
             Assert.That(CodeCaseCardContent.Write(choice, CaseCardField.Choice, "신고자 연결"), Is.True);
             Assert.That(CodeCaseCardContent.Write(line, CaseCardField.Speaker, "신고자"), Is.True);
-            Assert.That(CodeCaseCardContent.Write(line, CaseCardField.Dialogue, "수사를 요청합니다."), Is.True);
+            CodeCaseInlineText speech = CodeCaseInlineText.Parse("수사를 요청합니다. 신고자: ");
+            CaseInlineEdit linkedSpeech = speech.InsertObject(speech.Display.Length, speech.Display.Length, "reporter", "Maggie");
+            Assert.That(CodeCaseCardContent.Write(line, CaseCardField.Dialogue, linkedSpeech.Text.Source), Is.True);
+            Assert.That(ObjectReferenceText.Parse(line.dialogue.text).Spans.Single().Id, Is.EqualTo("reporter"));
             Assert.That(choice.titleKey, Is.EqualTo("choice.key"));
             Assert.That(line.dialogue.textKey, Is.EqualTo("dialogue.key"));
             Assert.That(line.dialogue.speakerKey, Is.EqualTo("speaker.key"));
@@ -145,7 +150,7 @@ namespace Codetective.Tests
             runtime.ReadMail(message.id);
             runtime.ChooseMail(message.id, choice.id);
             runtime.AdvanceTerminalConversation(60);
-            Assert.That(runtime.TerminalConversationTranscript(), Does.Contain("신고자").And.Contain("수사를 요청합니다."));
+            Assert.That(runtime.TerminalConversationTranscript(), Does.Contain("신고자").And.Contain("수사를 요청합니다.").And.Contain("Maggie"));
         }
 
         [Test]

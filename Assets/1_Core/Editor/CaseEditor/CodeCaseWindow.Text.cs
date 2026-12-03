@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Codetective.Gameplay;
 using Codetective.Operations;
 using UnityEditor;
 using UnityEngine;
@@ -9,9 +10,6 @@ namespace Codetective.CaseEditor
 {
     public sealed partial class CodeCaseWindow
     {
-        private string activeText;
-        private int textSelectionStart, textSelectionLength;
-
         private void DrawLinkedText(SerializedProperty field, float minimumHeight)
         {
             string path = field.propertyPath;
@@ -29,59 +27,56 @@ namespace Codetective.CaseEditor
 
         private string DrawLinkedText(string key, string source, float minimumHeight, Action<string> applyFromMenu)
         {
-            ObjectReferenceText body = ObjectReferenceText.Parse(source);
-            GUI.SetNextControlName(key);
-            string text = GUILayout.TextArea(body.Text, WrappedTextArea, GUILayout.MinHeight(minimumHeight), GUILayout.ExpandWidth(true));
-            Rect bodyArea = GUILayoutUtility.GetLastRect();
-            bool changed = text != body.Text;
-            int editStart = activeText == key ? textSelectionStart : int.MaxValue;
-            if (GUI.GetNameOfFocusedControl() == key && GUIUtility.keyboardControl != 0)
-            {
-                var editor = (TextEditor)GUIUtility.GetStateObject(typeof(TextEditor), GUIUtility.keyboardControl);
-                activeText = key;
-                textSelectionStart = Mathf.Clamp(Mathf.Min(editor.cursorIndex, editor.selectIndex), 0, text.Length);
-                textSelectionLength = Mathf.Clamp(Mathf.Abs(editor.selectIndex - editor.cursorIndex), 0, text.Length - textSelectionStart);
-                editStart = Mathf.Min(editStart, textSelectionStart);
-            }
-            if (changed) body = body.WithText(text, editStart);
-            int insertStart = activeText == key ? Mathf.Clamp(textSelectionStart, 0, text.Length) : text.Length;
-            int insertLength = activeText == key ? Mathf.Clamp(textSelectionLength, 0, text.Length - insertStart) : 0;
-            var referenceType = new Parameter("", DataKind.Any);
+            inspectorInlineStyle ??= InlineObjectStyle(WrappedTextArea);
+            InlineObjectState state = InlineState(key, source);
+            float height = Mathf.Max(minimumHeight, inspectorInlineStyle.CalcHeight(new GUIContent(state.Text.Display),
+                Mathf.Max(40f, inspectorContentWidth - 12f)));
+            Rect bodyArea = EditorGUILayout.GetControlRect(false, height, GUILayout.MinWidth(0), GUILayout.ExpandWidth(true));
             int bodyDrop = GUIUtility.GetControlID(FocusType.Passive, bodyArea);
-            HandleReferenceDrop(bodyArea, bodyDrop, referenceType, InsertReference);
-            DrawReferenceDropBorder(bodyArea, bodyDrop);
-
-            for (int i = 0; i < body.Spans.Count; i++)
+            var referenceType = new Parameter("", DataKind.Any);
+            Vector2 scroll = FocusedTextEditor(key)?.scrollOffset ?? Vector2.zero;
+            Event input = Event.current;
+            if ((input.type == EventType.DragUpdated || input.type == EventType.DragPerform) && bodyArea.Contains(input.mousePosition))
             {
-                int index = i;
-                ObjectReferenceSpan span = body.Spans[i];
-                Datum item = BranchPlan.Object(span.Id);
-                string caption = body.Text.Substring(span.Start, span.Length);
-                using (new EditorGUILayout.HorizontalScope())
-                {
-                    string label = item == null ? caption + " · 연결할 자료 없음" :
-                        "↳ " + (caption == item.label ? "" : caption + " → ") + ObjectLabel(item);
-                    DrawObjectPicker(span.Id, "자료 선택", referenceType, selected => applyFromMenu(body.InsertReference(span.Start,
-                        span.Length, selected.id, caption).ToSource()), allowEmpty: false, displayLabel: label);
-                    if (GUILayout.Button(new GUIContent("×", "본문에서 자료 연결 해제"), GUILayout.Width(25)))
-                        return body.RemoveReference(index).ToSource();
-                }
+                var at = InlineDropRange(state, bodyArea, inspectorInlineStyle, scroll, input.mousePosition);
+                HandleReferenceDrop(bodyArea, bodyDrop, referenceType, Inserter(at));
             }
+            if (input.type == EventType.Repaint)
+            {
+                EditorGUI.DrawRect(bodyArea, EditorGUIUtility.isProSkin ? new Color(0.17f, 0.18f, 0.19f) : new Color(0.95f, 0.95f, 0.95f));
+                DrawBorder(bodyArea, EditorGUIUtility.isProSkin ? new Color(0.30f, 0.32f, 0.34f) : new Color(0.66f, 0.67f, 0.68f));
+            }
+            string edited = DrawInlineObjects(bodyArea, key, source, inspectorInlineStyle, applyFromMenu, EditorGUIUtility.isProSkin,
+                pointerVisible: inspectorPointerVisible);
+            DrawReferenceDropBorder(bodyArea, bodyDrop);
+            if (input.type == EventType.Repaint && DragAndDrop.activeControlID == bodyDrop && inspectorPointerVisible && bodyArea.Contains(input.mousePosition))
+                DrawInlineInsertionCaret(state, bodyArea, inspectorInlineStyle, scroll, input.mousePosition);
 
             Rect insertArea = EditorGUILayout.GetControlRect(false, GUILayout.MinWidth(0), GUILayout.ExpandWidth(true));
             int insertDrop = GUIUtility.GetControlID(FocusType.Passive, insertArea);
-            HandleReferenceDrop(insertArea, insertDrop, referenceType, InsertReference);
+            Action<Datum> insert = Inserter(state.Text.ContentRange(state.Anchor, state.Caret));
+            HandleReferenceDrop(insertArea, insertDrop, referenceType, insert);
             if (GUI.Button(insertArea, "본문에 자료 넣기", EditorStyles.miniButton))
-                ShowObjectMenu(BranchPlan.Objects, null, InsertReference);
+                ShowObjectMenu(BranchPlan.Objects, null, insert);
             DrawReferenceDropBorder(insertArea, insertDrop);
-            return changed ? body.ToSource() : source ?? "";
+            return edited;
 
-            void InsertReference(Datum item)
+            Action<Datum> Inserter((int Start, int Length) range)
             {
-                string selection = text.Substring(insertStart, insertLength);
-                string label = ObjectReferenceText.IsReferenceLabel(selection) ? selection : ReferenceLabel(item);
-                applyFromMenu(body.InsertReference(insertStart, insertLength, item.id, label).ToSource());
-                activeText = null;
+                CodeCaseDocument target = document;
+                string original = state.Source;
+                CodeCaseInlineText text = state.Text;
+                return item =>
+                {
+                    if (this == null || document != target || state.Source != original || item == null || !inlineObjectEditors.ContainsValue(state)) return;
+                    int anchor = text.DisplayPosition(range.Start, range.Length > 0 ? -1 : 0);
+                    int caret = range.Length > 0 ? text.DisplayPosition(range.Start + range.Length, 1) : anchor;
+                    CaseInlineEdit edit = text.InsertObject(anchor, caret, item.id, ReferenceLabel(item));
+                    state.Apply(edit);
+                    state.RequestFocus = true;
+                    applyFromMenu(state.Source);
+                    Repaint();
+                };
             }
         }
 
