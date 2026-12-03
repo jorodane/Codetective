@@ -329,8 +329,12 @@ namespace Codetective.Tests
             Assert.That(paste.Nodes.All(node => node == root || node.conversationId == root.id), Is.True);
             Assert.That(info.informationId, Is.EqualTo(command.command.targetId));
             Assert.That(command.command.targetId, Is.Not.EqualTo("left"));
-            Assert.That(paste.Links.Select(link => (link.from, link.to)), Does.Contain((info.id, command.id))
-                .And.Contain((command.id, response.id)).And.Contain((response.id, finding.id)));
+            Assert.That(paste.Links.Any(link => link.from == info.id && link.to == command.id), Is.True,
+                "The copied information node must connect to the copied command.");
+            Assert.That(paste.Links.Any(link => link.from == command.id && link.to == response.id), Is.True,
+                "The copied command must connect to the copied response.");
+            Assert.That(paste.Links.Any(link => link.from == response.id && link.to == finding.id), Is.True,
+                "The copied response must connect to the copied finding.");
             paste.Apply(destination);
             Assert.That(CodeCaseConversationGraph.Members(destination, root.id).Length, Is.EqualTo(8));
             Assert.That(CodeCaseConversationGraph.BuildDefinition(destination, root).steps.Length, Is.EqualTo(4));
