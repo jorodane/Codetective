@@ -189,6 +189,11 @@ namespace Codetective.CaseEditor
             if (UsesActionFlow)
             {
                 EditorGUILayout.LabelField(CallCaption(node, node.command.argumentIds), EditorStyles.wordWrappedLabel);
+                if (CanSendExistingCommand(node) && GUILayout.Button("상위로 보내기"))
+                {
+                    SendCommandToParent(node);
+                    return;
+                }
                 DrawFlowChildren(node, CaseNodeKind.Response, "명령 응답 추가");
                 DrawTestCommand(node, node.command.argumentIds);
                 return;
@@ -223,6 +228,11 @@ namespace Codetective.CaseEditor
             CaseNode grant = UsesMailGraph ? BranchPlan.Grant(node) : null;
             string[] arguments = UsesActionFlow && grant != null ? grant.command.argumentIds : node.response.argumentIds;
             if (grant != null) EditorGUILayout.LabelField(CallCaption(grant, arguments), EditorStyles.wordWrappedLabel);
+            if (CanSendExistingCommand(node) && GUILayout.Button("이 명령 분기를 상위로 보내기"))
+            {
+                SendCommandToParent(node);
+                return;
+            }
             Property(field, "priority", "우선순위");
             SerializedProperty response = field.FindPropertyRelative("response");
             EditorGUILayout.Space(6);

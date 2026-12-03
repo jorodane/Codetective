@@ -16,7 +16,9 @@ namespace Codetective.CaseEditor
         [SerializeField] private TerminalConversationAsset conversationAsset;
         [SerializeField] private TerminalConversationDefinition conversationAssetBasis;
         [SerializeField] private string savedConversationTranslations;
+        [SerializeField] private string savedConversationLayout;
         [Serializable] private sealed class TranslationDraft { public TextTranslation[] rows; }
+        [Serializable] private sealed class LayoutDraft { public CaseCardLayout[] cards; }
         private Dictionary<string, string> graphOwners;
 
         private bool IsConversationAsset => conversationAsset != null;
@@ -39,17 +41,24 @@ namespace Codetective.CaseEditor
             if (node == null) return null;
             if (InsideConversation) return node.id == openConversationId ||
                 GraphOwners.TryGetValue(node.id, out string owner) && owner == openConversationId ? node : null;
-            // Only legacy links that actually cross a block boundary need a
-            // projected endpoint. All ordinary internal wires disappear here.
+            // Exported commands and legacy boundary links project their
+            // internal endpoint onto the outer conversation card.
             return GraphOwners.TryGetValue(node.id, out string block) ? Node(block) : node;
         }
 
-        private IEnumerable<(CaseLink Link, CaseNode From, CaseNode To)> VisibleWires()
+        private IEnumerable<(CaseLink Link, CaseNode From, CaseNode To, float Bend)> VisibleWires()
         {
-            foreach (CaseLink link in CodeCaseConversationGraph.Links(document).Where(link => link != null))
+            var projected = CodeCaseConversationGraph.Links(document).Where(link => link != null)
+                .Select(link => (Link: link, From: VisibleEndpoint(Node(link.from)), To: VisibleEndpoint(Node(link.to))))
+                .Where(item => item.From != null && item.To != null && item.From != item.To);
+            // Multiple internal prerequisites share the same projected outer
+            // ports. Keep the wires separately visible and separately editable.
+            foreach (var group in projected.GroupBy(item => (item.From.id, item.To.id)))
             {
-                CaseNode from = VisibleEndpoint(Node(link.from)), to = VisibleEndpoint(Node(link.to));
-                if (from != null && to != null && from != to) yield return (link, from, to);
+                var wires = group.ToArray();
+                for (int i = 0; i < wires.Length; i++)
+                    yield return (wires[i].Link, wires[i].From, wires[i].To,
+                        (i - (wires.Length - 1) * 0.5f) * 30 * Mathf.Clamp(zoom, 0.55f, 1.25f));
             }
         }
 
@@ -326,7 +335,7 @@ namespace Codetective.CaseEditor
         private void LoadConversationAsset(TerminalConversationAsset asset)
         {
             if (asset == null || asset.conversation == null) throw new CommandException("대화 에셋이 비어 있습니다.");
-            CodeCaseDocument draft = CodeCaseConversationGraph.CreateDraft(asset.conversation, asset.name);
+            CodeCaseDocument draft = CodeCaseConversationGraph.CreateDraft(asset.conversation, asset.name, asset.editorLayout);
             draft.translations = (asset.textTables ?? Array.Empty<ContentTextTableAsset>()).Where(table => table != null).Distinct()
                 .SelectMany(table => table.entries ?? Array.Empty<TextTranslation>()).Select(row => row.Copy()).ToArray();
             foreach (string guid in AssetDatabase.FindAssets("t:KernelScenarioDefinition"))
@@ -342,6 +351,7 @@ namespace Codetective.CaseEditor
             ClearSelection(); openConversationId = ""; graphOwners = null; branchPlan = null;
             document = draft; conversationAsset = asset; conversationAssetBasis = asset.conversation.Copy();
             savedConversationTranslations = TranslationSnapshot(draft.translations);
+            savedConversationLayout = LayoutSnapshot(asset.editorLayout);
             assetGuid = AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(asset)); savedSource = JsonUtility.ToJson(asset.conversation);
             document.id = "conversation_" + assetGuid;
             inlineObjectEditors.Clear(); dictionaryDrafts.Clear(); pendingCaptionPopup = null; ResetBrowser();
@@ -368,6 +378,8 @@ namespace Codetective.CaseEditor
         }
 
         private static string TranslationSnapshot(TextTranslation[] rows) => JsonUtility.ToJson(new TranslationDraft { rows = rows });
+        private static string LayoutSnapshot(CaseCardLayout[] cards) =>
+            JsonUtility.ToJson(new LayoutDraft { cards = cards ?? Array.Empty<CaseCardLayout>() });
 
         private void SaveConversationTranslations()
         {
@@ -402,14 +414,18 @@ namespace Codetective.CaseEditor
         {
             if (JsonUtility.ToJson(conversationAsset.conversation) != savedSource)
                 throw new CommandException("대화 에셋이 다른 곳에서 변경됐습니다. 다시 열어 주세요.");
+            if (!string.IsNullOrEmpty(savedConversationLayout) && LayoutSnapshot(conversationAsset.editorLayout) != savedConversationLayout)
+                throw new CommandException("대화의 그래프 배치가 다른 곳에서 변경됐습니다. 다시 열어 주세요.");
             CaseNode root = document.nodes.Single(node => node.kind == CaseNodeKind.Conversation);
             TerminalConversationDefinition definition = CodeCaseConversationGraph.BuildDefinition(document, root, conversationAssetBasis);
             SaveConversationTranslations();
             Undo.RecordObject(conversationAsset, "Save conversation block");
             conversationAsset.conversation = definition;
+            conversationAsset.editorLayout = CodeCaseGraphLayout.Capture(document);
             EditorUtility.SetDirty(conversationAsset);
             AssetDatabase.SaveAssets();
             conversationAssetBasis = definition.Copy(); savedSource = JsonUtility.ToJson(definition);
+            savedConversationLayout = LayoutSnapshot(conversationAsset.editorLayout);
         }
     }
 }

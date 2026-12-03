@@ -346,6 +346,7 @@ namespace Codetective.CaseEditor
             selectedNodes.RemoveAll(id => Node(id) == null);
             if (!selectedNodes.Contains(selectedNode)) selectedNode = selectedNodes.LastOrDefault() ?? "";
             if (!document.objects.Any(item => item?.id == selectedObject) || selectedNodes.Count > 0) selectedObject = "";
+            if (Node(selectedNode) is CaseNode selected && !GraphNodes().Contains(selected)) SelectNode(selected);
             Edited();
         }
 

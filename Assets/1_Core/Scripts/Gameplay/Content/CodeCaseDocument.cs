@@ -63,6 +63,8 @@ namespace Codetective.Gameplay
         public CaseNodeKind kind;
         public float x, y;
         public float editorWidth, editorHeight;
+        // The entry card has an independent position inside its conversation.
+        public float entryOffsetX, entryOffsetY;
         public int priority;
         public CaseCommand command = new CaseCommand();
         public CaseResponse response = new CaseResponse();
@@ -75,6 +77,9 @@ namespace Codetective.Gameplay
         // Dialogue, information and command branches may all belong to a
         // conversation block. Dialogue node IDs also identify saved checkpoints.
         public string conversationId = "";
+        // An empty legacy owner can be inferred from incoming wires. An explicit
+        // parent-graph node must remain outside, even with an internal prerequisite.
+        public bool keepInParentGraph;
         public CaseConversationSettings conversationSettings = new CaseConversationSettings();
         public TerminalConversationStep dialogueStep;
         // Legacy single-line case files are upgraded without changing their IDs.

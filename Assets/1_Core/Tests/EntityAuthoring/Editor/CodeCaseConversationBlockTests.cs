@@ -127,15 +127,57 @@ namespace Codetective.Tests
             Assert.That(branch.All(node => CodeCaseConversationGraph.OwnerId(document, node) == "call"), Is.True);
         }
 
-        [TestCase("y", true)]
-        [TestCase("n", false)]
-        public void InnerCluesAndCommandsAreDeliveredDuringTheSelectedDialogueNotOnBlockCompletion(string answer, bool chosen)
+        [Test]
+        public void SendingACommandToParentPreservesItsPrerequisitesAndDoesNotMoveTheAcquiredInformation()
+        {
+            CodeCaseDocument document = BranchCase();
+            CaseNode root = document.nodes.Single(node => node.id == "call");
+            CaseNode[] branch = AddInvestigationBranch(document);
+            CodeCaseConversationGraph.Upgrade(document);
+            // The new branch must be laid out using the outer card, not its
+            // independently moved entry inside the call.
+            CodeCaseGraphLayout.Move(root, 5000, 700, root.id);
+            CaseNode obstacle = document.nodes.Single(node => node.id == "completedInfo");
+            obstacle.x = root.x + CodeCaseGraphLayout.Size(root).Width + 76;
+            obstacle.y = root.y;
+            var wires = document.links.Select(link => (link.from, link.to)).ToArray();
+            var infoPosition = CodeCaseGraphLayout.Position(branch[0], root.id);
+            float distance = branch[2].x - branch[1].x;
+
+            CaseNode[] moved = CodeCaseConversationGraph.SendToParent(document, root.id, new[] { branch[1].id });
+            Assert.That(moved.Select(node => node.id), Is.EquivalentTo(branch.Skip(1).Select(node => node.id)));
+            Assert.That(moved.All(CodeCaseConversationGraph.ExplicitParent), Is.True);
+            Assert.That(moved.All(node => string.IsNullOrEmpty(node.conversationId)), Is.True);
+            Assert.That(branch[0].conversationId, Is.EqualTo(root.id));
+            Assert.That(CodeCaseGraphLayout.Position(branch[0], root.id), Is.EqualTo(infoPosition));
+            Assert.That(branch[1].x, Is.EqualTo(obstacle.x));
+            Assert.That(branch[1].y, Is.GreaterThan(obstacle.y + CodeCaseGraphLayout.Size(obstacle).Height));
+            Assert.That(branch[2].x - branch[1].x, Is.EqualTo(distance));
+            Assert.That(document.links.Select(link => (link.from, link.to)), Is.EqualTo(wires));
+            Assert.That(CodeCaseConversationGraph.Members(document, root.id).Select(node => node.id),
+                Is.EquivalentTo(new[] { "ask", "yes", "no", "end", "witnessInfo" }));
+            Assert.That(CodeCaseConversationGraph.ExpandSelection(document, new[] { root.id }), Does.Not.Contain(branch[1].id));
+            Assert.That(new CodeCaseCompiler(document).Warnings().Any(warning => warning.Contains("여러 그래프에 걸친")), Is.False);
+
+            CodeCaseDocument reloaded = CodeCaseAsset.Read(JsonUtility.ToJson(document));
+            Assert.That(CodeCaseConversationGraph.Upgrade(reloaded), Is.False);
+            Assert.That(reloaded.nodes.Where(node => moved.Any(item => item.id == node.id)).All(node =>
+                CodeCaseConversationGraph.ExplicitParent(node) && CodeCaseConversationGraph.OwnerId(reloaded, node) == ""), Is.True);
+        }
+
+        [TestCase("y", true, false)]
+        [TestCase("n", false, false)]
+        [TestCase("y", true, true)]
+        [TestCase("n", false, true)]
+        public void CluesUnlockCommandsDuringTheSelectedDialogueEvenWhenTheCommandIsSentToParent(string answer, bool chosen, bool exported)
         {
             CodeCaseDocument document = BranchCase();
             CaseNode[] branch = AddInvestigationBranch(document);
             CaseNode end = document.nodes.Single(node => node.id == "end");
             end.dialogueStep.answers = new[] { new TerminalAnswer { key = "ok", endConversation = true } };
             CodeCaseConversationGraph.Upgrade(document);
+            if (exported)
+                CodeCaseConversationGraph.SendToParent(document, "call", new[] { branch[1].id });
             var runtime = new KernelRuntime();
             CodeCaseCompiler.Install(runtime, new[] { document });
             string mail = CodeCaseCompiler.MailId(document.id), call = CodeCaseCompiler.ConversationId(document.id, "call");
@@ -172,6 +214,39 @@ namespace Codetective.Tests
         }
 
         [Test]
+        public void ACommandCreatedDirectlyInParentDoesNotBecomeAConversationMemberOnReload()
+        {
+            CodeCaseDocument document = BranchCase();
+            CaseNode[] branch = AddInvestigationBranch(document);
+            foreach (CaseNode node in branch.Skip(1)) CodeCaseConversationGraph.SetScope(node, "");
+            CodeCaseConversationGraph.Upgrade(document);
+            Assert.That(branch[0].conversationId, Is.EqualTo("call"));
+            Assert.That(branch.Skip(1).All(node => CodeCaseConversationGraph.ExplicitParent(node) &&
+                CodeCaseConversationGraph.OwnerId(document, node) == ""), Is.True);
+        }
+
+        [Test]
+        public void ExportingOneSideOfASharedLegacyBranchKeepsTheOtherOuterNodesInPlace()
+        {
+            CodeCaseDocument document = BranchCase();
+            CaseNode[] branch = AddInvestigationBranch(document);
+            CaseNode other = Add(document, CaseNodeKind.Conversation, "otherCall");
+            CaseNode otherStep = Step(document, other, "otherStep", "Second call");
+            CaseNode shared = Add(document, CaseNodeKind.All, "shared");
+            Wire(document, other, otherStep);
+            Wire(document, branch[3], shared);
+            Wire(document, otherStep, shared);
+            CodeCaseConversationGraph.Upgrade(document);
+            Assert.That(CodeCaseConversationGraph.OwnerId(document, shared), Is.Empty);
+            var original = CodeCaseGraphLayout.Position(shared);
+
+            CodeCaseConversationGraph.SendToParent(document, "call", new[] { branch[1].id });
+            Assert.That(CodeCaseConversationGraph.OwnerId(document, shared), Is.Empty);
+            Assert.That(CodeCaseGraphLayout.Position(shared), Is.EqualTo(original));
+            Assert.That(CodeCaseConversationGraph.OwnerId(document, otherStep), Is.EqualTo(other.id));
+        }
+
+        [Test]
         public void SharedLegacyBranchDoesNotAccidentallyBecomeOwnedByAnArbitraryConversation()
         {
             CodeCaseDocument document = BranchCase();
@@ -192,8 +267,9 @@ namespace Codetective.Tests
             Assert.That(branch.All(node => owners[node.id] == other.id), Is.True);
         }
 
-        [Test]
-        public void TwoCluesCanMergeIntoAnInternalThreadCommandAndDeliverItsReportBeforeDisconnecting()
+        [TestCase(false)]
+        [TestCase(true)]
+        public void TwoCluesCanMergeIntoAThreadCommandAndDeliverItsReportBeforeDisconnecting(bool exported)
         {
             CodeCaseDocument document = BranchCase();
             CaseNode root = document.nodes.Single(node => node.id == "call");
@@ -218,6 +294,14 @@ namespace Codetective.Tests
             Wire(document, command, response);
             CodeCaseConversationGraph.Upgrade(document);
             Assert.That(new[] { witness, topic, command, response }.All(node => node.conversationId == root.id), Is.True);
+            if (exported)
+            {
+                CodeCaseConversationGraph.SendToParent(document, root.id, new[] { command.id });
+                Assert.That(witness.conversationId, Is.EqualTo(root.id));
+                Assert.That(topic.conversationId, Is.EqualTo(root.id));
+                Assert.That(CodeCaseConversationGraph.ExplicitParent(command), Is.True);
+                Assert.That(document.links.Count(link => link.to == command.id), Is.EqualTo(2));
+            }
             var runtime = new KernelRuntime();
             runtime.Threads.Add(new ThreadAgent("field"));
             CodeCaseCompiler.Install(runtime, new[] { document });
@@ -341,6 +425,46 @@ namespace Codetective.Tests
         }
 
         [Test]
+        public void CopyingABlockWithAnExportedBranchKeepsTheCommandOnTheParentGraph()
+        {
+            CodeCaseDocument source = BranchCase(), destination = new CodeCaseDocument { id = "other" };
+            CaseNode[] branch = AddInvestigationBranch(source);
+            CodeCaseConversationGraph.Upgrade(source);
+            CaseNode sourceRoot = source.nodes.Single(node => node.kind == CaseNodeKind.Conversation);
+            CodeCaseGraphLayout.Move(sourceRoot, -130, 245, sourceRoot.id);
+            CodeCaseConversationGraph.SendToParent(source, sourceRoot.id, new[] { branch[1].id });
+            string json = CodeCaseGraphClipboard.Copy(source, new[] { sourceRoot.id }.Concat(branch.Skip(1).Select(node => node.id)));
+            CaseGraphPaste paste = CodeCaseGraphClipboard.PreparePaste(destination, json, 100, 200);
+            CaseNode root = paste.Nodes.Single(node => node.kind == CaseNodeKind.Conversation);
+            CaseNode info = paste.Nodes.Single(node => node.title == "witnessInfo");
+            CaseNode command = paste.Nodes.Single(node => node.kind == CaseNodeKind.Command);
+            Assert.That(info.conversationId, Is.EqualTo(root.id));
+            Assert.That(command.conversationId, Is.Empty);
+            Assert.That(CodeCaseConversationGraph.ExplicitParent(command), Is.True);
+            Assert.That(root.entryOffsetX, Is.EqualTo(sourceRoot.entryOffsetX));
+            Assert.That(root.entryOffsetY, Is.EqualTo(sourceRoot.entryOffsetY));
+            Assert.That(paste.Links.Any(link => link.from == info.id && link.to == command.id), Is.True);
+            paste.Apply(destination);
+            Assert.That(CodeCaseConversationGraph.Members(destination, root.id).Length, Is.EqualTo(5));
+            Assert.That(CodeCaseConversationGraph.Upgrade(destination), Is.False);
+        }
+
+        [Test]
+        public void PastingAnExportedBranchInsideAnotherBlockMakesItsNodesMembersAgain()
+        {
+            CodeCaseDocument source = BranchCase(), destination = BranchCase();
+            destination.id = "destination";
+            CaseNode[] branch = AddInvestigationBranch(source);
+            CodeCaseConversationGraph.Upgrade(source);
+            CodeCaseConversationGraph.SendToParent(source, "call", new[] { branch[1].id });
+            string json = CodeCaseGraphClipboard.Copy(source, branch.Skip(1).Select(node => node.id));
+            CaseGraphPaste paste = CodeCaseGraphClipboard.PreparePaste(destination, json, 100, 200, conversationOwnerId: "call");
+            Assert.That(paste.Nodes.All(node => !node.keepInParentGraph && node.conversationId == "call"), Is.True);
+            paste.Apply(destination);
+            Assert.That(CodeCaseConversationGraph.Members(destination, "call").Length, Is.EqualTo(7));
+        }
+
+        [Test]
         public void OnlyTheSelectedInvestigationNodesArePastedInsideTheDestinationBlock()
         {
             CodeCaseDocument source = BranchCase(), destination = BranchCase();
@@ -404,6 +528,17 @@ namespace Codetective.Tests
             Assert.That(rebuilt.steps.Select(step => step.goal.kind), Is.EqualTo(source.steps.Select(step => step.goal.kind)));
             Assert.That(rebuilt.steps.SelectMany(step => step.previousIds), Is.EqualTo(source.steps.SelectMany(step => step.previousIds)));
             Assert.That(rebuilt.onComplete.triggers.Single().id, Is.EqualTo("terminal.onboarding.complete"));
+            CodeCaseGraphLayout.Move(root, 120, -85, root.id);
+            CaseNode first = draft.nodes.Single(node => node.id == rebuilt.EntryStep.id);
+            CodeCaseGraphLayout.Move(first, 30, 90, root.id);
+            first.editorWidth = 450;
+            asset.editorLayout = CodeCaseGraphLayout.Capture(draft);
+            CodeCaseDocument reopened = CodeCaseConversationGraph.CreateDraft(rebuilt, "Tutorial", asset.editorLayout);
+            CaseNode reopenedRoot = reopened.nodes.Single(node => node.kind == CaseNodeKind.Conversation);
+            CaseNode reopenedFirst = reopened.nodes.Single(node => node.id == first.id);
+            Assert.That(CodeCaseGraphLayout.Position(reopenedRoot, reopenedRoot.id), Is.EqualTo(CodeCaseGraphLayout.Position(root, root.id)));
+            Assert.That(CodeCaseGraphLayout.Position(reopenedFirst), Is.EqualTo(CodeCaseGraphLayout.Position(first)));
+            Assert.That(reopenedFirst.editorWidth, Is.EqualTo(450f));
         }
         [Test]
         public void ReportCoverageDoesNotCombineIncompatibleAnswerRoutesOrTreatAHintAsAField()

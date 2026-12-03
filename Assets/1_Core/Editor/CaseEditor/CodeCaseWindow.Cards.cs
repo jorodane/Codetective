@@ -403,7 +403,7 @@ namespace Codetective.CaseEditor
                 if (input.clickCount < 2) { EndInlineEdit(); return false; }
                 SelectNode(hit);
                 zoom = 0.9f;
-                pan = bounds.center - (new Vector2(hit.x, hit.y) + GraphNodeSize(hit) * 0.5f) * zoom;
+                pan = bounds.center - (GraphNodePosition(hit) + GraphNodeSize(hit) * 0.5f) * zoom;
                 input.Use(); Repaint(); return true;
             }
             if (CardResizeRect(area).Contains(input.mousePosition))

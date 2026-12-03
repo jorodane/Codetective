@@ -129,20 +129,21 @@ namespace Codetective.CaseEditor
         private void DrawWires(Vector2 pointer)
         {
             Handles.BeginGUI();
-            foreach (var (wire, source, target) in VisibleWires())
+            foreach (var (wire, source, target, bend) in VisibleWires())
             {
                 Color color = string.IsNullOrEmpty(wire.answerKey) ? Tint(source.kind) : new Color(0.86f, 0.66f, 0.34f);
                 if (!selectedNodes.Contains(source.id) && !selectedNodes.Contains(target.id)) color.a = 0.62f;
                 if (wire == pressedWire) color = new Color(0.98f, 0.48f, 0.40f);
                 Vector2 start = Output(NodeRect(source)).center, end = Input(NodeRect(target)).center;
-                Wire(start, end, color);
+                Wire(start, end, color, bend);
                 string label = !string.IsNullOrEmpty(wire.answerKey) ? "[" + wire.answerKey + "]" : "";
                 if (wire.from != source.id || wire.to != target.id)
-                    label = (wire.from != source.id ? "내부: " + Node(wire.from)?.DisplayName : "") +
+                    label = (wire.from != source.id ? (CodeCaseConversationGraph.ExplicitParent(Node(wire.to)) ? "↗ " : "내부: ") + Node(wire.from)?.DisplayName : "") +
                         (wire.from != source.id && wire.to != target.id ? " → " : "") +
                         (wire.to != target.id ? "내부: " + Node(wire.to)?.DisplayName : "");
                 if (!string.IsNullOrEmpty(label) && zoom >= 0.50f)
-                    GUI.Label(new Rect((start.x + end.x) * 0.5f - 40, (start.y + end.y) * 0.5f - 19, 200, 18), label, nodeSubtitle);
+                    GUI.Label(new Rect((start.x + end.x) * 0.5f - 40, (start.y + end.y) * 0.5f + bend * 0.75f - 19, 200, 18),
+                        new GUIContent(label, label), nodeSubtitle);
             }
             CaseNode pending = Node(connecting);
             if (pending != null && VisibleEndpoint(pending) == pending) Wire(Output(NodeRect(pending)).center, pointer, Tint(pending.kind));
@@ -152,10 +153,11 @@ namespace Codetective.CaseEditor
         private static Vector2 WireOffset(Vector2 start, Vector2 end) =>
             Vector2.right * Mathf.Max(48, Mathf.Abs(end.x - start.x) * 0.48f);
 
-        private static void Wire(Vector2 start, Vector2 end, Color color)
+        private static void Wire(Vector2 start, Vector2 end, Color color, float bend = 0)
         {
             Vector2 offset = WireOffset(start, end);
-            Handles.DrawBezier(start, end, start + offset, end - offset, color, null, 2.5f);
+            Vector2 curve = Vector2.up * bend;
+            Handles.DrawBezier(start, end, start + offset + curve, end - offset + curve, color, null, 2.5f);
         }
 
         private CaseLink HitWire(Vector2 point)
@@ -163,18 +165,19 @@ namespace Codetective.CaseEditor
             if (Hit(point, rect => rect, _ => true) != null) return null;
             CaseLink nearest = null;
             float distance = 7;
-            foreach (var (link, source, target) in VisibleWires())
+            foreach (var (link, source, target, bend) in VisibleWires())
             {
                 Vector2 start = Output(NodeRect(source)).center;
                 Vector2 end = Input(NodeRect(target)).center;
                 Vector2 offset = WireOffset(start, end);
+                Vector2 curve = Vector2.up * bend;
                 Vector2 previous = start;
                 const int steps = 32;
                 for (int i = 1; i <= steps; i++)
                 {
                     float t = (float)i / steps, u = 1 - t;
-                    Vector2 next = start * (u * u * u) + (start + offset) * (3 * u * u * t) +
-                        (end - offset) * (3 * u * t * t) + end * (t * t * t);
+                    Vector2 next = start * (u * u * u) + (start + offset + curve) * (3 * u * u * t) +
+                        (end - offset + curve) * (3 * u * t * t) + end * (t * t * t);
                     float segment = HandleUtility.DistancePointLine(point, previous, next);
                     if (segment < distance)
                     {
@@ -413,18 +416,14 @@ namespace Codetective.CaseEditor
                 else
                 {
                     var moving = new HashSet<string>(selectedNodes, StringComparer.Ordinal);
-                    if (InsideConversation) moving.Remove(openConversationId); // the nested entry is an anchor
-                    else
+                    if (!InsideConversation)
                         foreach (var member in GraphOwners)
                             if (moving.Contains(member.Value)) moving.Add(member.Key);
                     if (moving.Count > 0)
                     {
                         if (!moved) Undo.RegisterCompleteObjectUndo(this, "Move case nodes");
                         foreach (CaseNode node in document.nodes.Where(node => node != null && moving.Contains(node.id)))
-                        {
-                            node.x += input.delta.x / zoom;
-                            node.y += input.delta.y / zoom;
-                        }
+                            CodeCaseGraphLayout.Move(node, input.delta.x / zoom, input.delta.y / zoom, GraphScope(null));
                         Edited(false);
                     }
                 }
@@ -545,7 +544,12 @@ namespace Codetective.CaseEditor
             var size = CodeCaseGraphLayout.Size(node);
             return new Vector2(size.Width, size.Height);
         }
-        private Rect NodeRect(CaseNode node) => new Rect(pan + new Vector2(node.x, node.y) * zoom, GraphNodeSize(node) * zoom);
+        private Vector2 GraphNodePosition(CaseNode node, string ownerId = null)
+        {
+            var position = CodeCaseGraphLayout.Position(node, ownerId ?? GraphScope(null));
+            return new Vector2(position.X, position.Y);
+        }
+        private Rect NodeRect(CaseNode node) => new Rect(pan + GraphNodePosition(node) * zoom, GraphNodeSize(node) * zoom);
         private Vector2 GraphPoint(Vector2 point) => (point - pan) / zoom;
         private static Rect Input(Rect rect) => new Rect(rect.x - 5, rect.center.y - 5, 10, 10);
         private static Rect Output(Rect rect) => new Rect(rect.xMax - 5, rect.center.y - 5, 10, 10);
@@ -602,12 +606,11 @@ namespace Codetective.CaseEditor
         private void FrameGraph()
         {
             frameGraph = false;
-            CaseNode[] nodes = GraphNodes().Where(node => !float.IsNaN(node.x) && !float.IsNaN(node.y) &&
-                !float.IsInfinity(node.x) && !float.IsInfinity(node.y)).ToArray();
+            CaseNode[] nodes = GraphNodes().Where(CodeCaseGraphLayout.ValidPosition).ToArray();
             if (nodes.Length == 0) { pan = new Vector2(36, 36); zoom = 1; return; }
-            Vector2 minimum = new Vector2(nodes.Min(node => node.x), nodes.Min(node => node.y));
-            Vector2 maximum = new Vector2(nodes.Max(node => node.x + GraphNodeSize(node).x),
-                nodes.Max(node => node.y + GraphNodeSize(node).y));
+            Vector2 minimum = new Vector2(nodes.Min(node => GraphNodePosition(node).x), nodes.Min(node => GraphNodePosition(node).y));
+            Vector2 maximum = new Vector2(nodes.Max(node => GraphNodePosition(node).x + GraphNodeSize(node).x),
+                nodes.Max(node => GraphNodePosition(node).y + GraphNodeSize(node).y));
             Vector2 extent = maximum - minimum;
             zoom = Mathf.Clamp(Mathf.Min((canvasSize.x - 65) / extent.x, (canvasSize.y - 65) / extent.y), MinimumZoom, 1.10f);
             pan = canvasSize * 0.5f - (minimum + extent * 0.5f) * zoom;
@@ -620,6 +623,9 @@ namespace Codetective.CaseEditor
             {
                 Vector2 location = fromPort ? at : NextColumn(source);
                 AddSuccessorItems(menu, source, location, fromPort);
+                if (!fromPort && CanSendExistingCommand(source))
+                    menu.AddItem(new GUIContent(source.kind == CaseNodeKind.Command ? "상위로 보내기" : "현재 명령 분기 상위로 보내기"),
+                        false, () => SendCommandToParent(source));
             }
             else if (InsideConversation)
             {
@@ -657,8 +663,13 @@ namespace Codetective.CaseEditor
                     CaseNode[] prerequisites = fromPort && selection.Contains(source) &&
                         selection.All(node => node?.kind == CaseNodeKind.Information) ? selection : new[] { source };
                     foreach (CaseCommand command in BranchPlan.UnlockedCommands(prerequisites))
-                        menu.AddItem(new GUIContent("명령/" + MenuText(CallCaption(command, command.argumentIds))),
-                            false, () => CreateCommandBranch(prerequisites, command, at));
+                    {
+                        string caption = MenuText(CallCaption(command, command.argumentIds));
+                        menu.AddItem(new GUIContent("명령/" + caption), false, () => CreateCommandBranch(prerequisites, command, at));
+                        if (prerequisites.All(CanSendNewCommandToParent))
+                            menu.AddItem(new GUIContent("상위로 보내기/" + caption),
+                                false, () => CreateCommandBranch(prerequisites, command, at, toParent: true));
+                    }
                 }
             }
             else if (UsesMailGraph && CanGrantAt(source)) AddGrantMenuItems(menu, source, at);
@@ -693,6 +704,7 @@ namespace Codetective.CaseEditor
             { SetStatus("대화 블럭 안에서 단계를 추가하세요.", MessageType.Warning); return; }
             at = FreePosition(at, kind, owner);
             var node = new CaseNode { id = NewId("node"), title = KindName(kind), x = at.x, y = at.y, kind = kind, conversationId = owner };
+            CodeCaseConversationGraph.SetScope(node, owner);
             if (kind == CaseNodeKind.Dialogue) node.dialogueStep = CodeCaseConversationGraph.Step(node);
             if (kind == CaseNodeKind.Mail) node.mail.subject = document.title;
             if (kind == CaseNodeKind.Command)
@@ -718,7 +730,8 @@ namespace Codetective.CaseEditor
                 {
                     var response = new CaseNode { id = NewId("node"), kind = CaseNodeKind.Response,
                         title = "기본 실행안", conversationId = owner };
-                    Vector2 location = FreePosition(NextColumn(node), CaseNodeKind.Response, owner);
+                    CodeCaseConversationGraph.SetScope(response, owner);
+                    Vector2 location = FreePosition(NextColumn(node, owner), CaseNodeKind.Response, owner);
                     response.x = location.x; response.y = location.y;
                     document.nodes.Add(response);
                     document.links.Add(new CaseLink { from = node.id, to = response.id });

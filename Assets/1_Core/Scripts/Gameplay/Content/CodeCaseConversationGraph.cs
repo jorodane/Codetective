@@ -40,26 +40,37 @@ namespace Codetective.Gameplay
             kind == CaseNodeKind.Response || kind == CaseNodeKind.Condition || kind == CaseNodeKind.All ||
             kind == CaseNodeKind.Any || kind == CaseNodeKind.Outcome;
 
+        public static bool ExplicitParent(CaseNode node) => node != null && node.keepInParentGraph &&
+            node.kind != CaseNodeKind.Dialogue && CanBeMember(node.kind);
+
+        public static void SetScope(CaseNode node, string ownerId)
+        {
+            node.conversationId = CanBeMember(node.kind) ? ownerId ?? "" : "";
+            node.keepInParentGraph = node.kind != CaseNodeKind.Dialogue && CanBeMember(node.kind) &&
+                string.IsNullOrEmpty(node.conversationId);
+        }
+
         public static Dictionary<string, string> Owners(CodeCaseDocument document)
         {
             var nodes = new Dictionary<string, CaseNode>(StringComparer.Ordinal);
             foreach (CaseNode node in document.nodes.Where(node => !string.IsNullOrEmpty(node?.id))) nodes.TryAdd(node.id, node);
             var explicitOwners = new Dictionary<string, string>(StringComparer.Ordinal);
-            foreach (CaseNode member in nodes.Values.Where(node => CanBeMember(node.kind)))
+            foreach (CaseNode member in nodes.Values.Where(node => CanBeMember(node.kind) && !ExplicitParent(node)))
                 if (!string.IsNullOrEmpty(member.conversationId) && nodes.TryGetValue(member.conversationId, out CaseNode root) && root.kind == CaseNodeKind.Conversation)
                     explicitOwners[member.id] = root.id;
             var owners = new Dictionary<string, string>(explicitOwners, StringComparer.Ordinal);
             var ambiguous = new HashSet<string>(StringComparer.Ordinal);
             var outgoing = Links(document).Where(link => link?.from != null && link.to != null &&
-                nodes.TryGetValue(link.to, out CaseNode target) && CanBeMember(target.kind))
+                nodes.TryGetValue(link.to, out CaseNode target) && CanBeMember(target.kind) && !ExplicitParent(target))
                 .ToLookup(link => link.from, link => link.to, StringComparer.Ordinal);
             // Older case files put the branches produced by individual dialogue
             // steps on the outer graph. Move those branches into the same block,
             // without changing their wires or execution conditions. The root's
             // non-dialogue outputs are deliberately different: they describe
             // what becomes available *after the entire conversation*.
-            // Explicit membership wins, and a legacy branch shared by multiple
-            // conversations is not arbitrarily assigned to just one of them.
+            // Explicit membership wins, including an intentional export to the
+            // parent graph. A shared legacy branch is not arbitrarily assigned
+            // to just one of several conversations.
             foreach (CaseNode start in nodes.Values.Where(node => node.kind == CaseNodeKind.Conversation))
             {
                 var pending = new Stack<string>();
@@ -109,10 +120,11 @@ namespace Codetective.Gameplay
                         var size = CodeCaseGraphLayout.Size(member);
                         foreach (CaseNode other in occupied)
                         {
+                            var position = CodeCaseGraphLayout.Position(other, group.Key);
                             var box = CodeCaseGraphLayout.Size(other);
-                            if (member.x < other.x + box.Width + 12 && member.x + size.Width + 12 > other.x &&
-                                member.y < other.y + box.Height + 14 && member.y + size.Height + 14 > other.y)
-                                offset = Math.Max(offset, other.y + box.Height + 24 - member.y);
+                            if (member.x < position.X + box.Width + 12 && member.x + size.Width + 12 > position.X &&
+                                member.y < position.Y + box.Height + 14 && member.y + size.Height + 14 > position.Y)
+                                offset = Math.Max(offset, position.Y + box.Height + 24 - member.y);
                         }
                     }
                     if (offset <= 0 || moving.Any(node => float.IsInfinity(node.y + offset) || node.y + offset <= node.y)) break;
@@ -126,7 +138,9 @@ namespace Codetective.Gameplay
                 if (!CanBeMember(node.kind)) continue;
                 if (node.kind == CaseNodeKind.Dialogue && !HasStep(node)) { node.dialogueStep = Step(node); changed = true; }
                 if (owners.TryGetValue(node.id, out string owner) && node.conversationId != owner)
-                { node.conversationId = owner; changed = true; }
+                { SetScope(node, owner); changed = true; }
+                else if (ExplicitParent(node) && !string.IsNullOrEmpty(node.conversationId))
+                { SetScope(node, ""); changed = true; }
             }
             return changed;
         }
@@ -144,6 +158,44 @@ namespace Codetective.Gameplay
             foreach (var pair in Owners(document))
                 if (ids.Contains(pair.Value)) ids.Add(pair.Key);
             return ids;
+        }
+
+        /// <summary>Move a command's investigation branch to the parent graph.
+        /// Its original information prerequisites, IDs and execution wires stay
+        /// intact; this is an authoring scope change, not a call-completion gate.</summary>
+        public static CaseNode[] SendToParent(CodeCaseDocument document, string rootId, IEnumerable<string> commandIds)
+        {
+            var owners = Owners(document);
+            CaseNode root = document.nodes.FirstOrDefault(node => node != null && node.id == rootId && node.kind == CaseNodeKind.Conversation);
+            var members = document.nodes.Where(node => node != null && owners.TryGetValue(node.id, out string owner) && owner == rootId)
+                .ToDictionary(node => node.id, StringComparer.Ordinal);
+            string[] commands = (commandIds ?? Array.Empty<string>()).Distinct(StringComparer.Ordinal).ToArray();
+            if (root == null || commands.Length == 0 || commands.Any(id => id == null ||
+                !members.TryGetValue(id, out CaseNode node) || node.kind != CaseNodeKind.Command))
+                throw new CommandException("상위로 보낼 대화 내부 명령을 선택하세요.");
+
+            var outgoing = document.links.Where(link => link?.from != null && link.to != null &&
+                members.TryGetValue(link.to, out CaseNode target) && target.kind != CaseNodeKind.Dialogue)
+                .ToLookup(link => link.from, link => link.to, StringComparer.Ordinal);
+            var pending = new Stack<string>(commands);
+            var moved = new HashSet<string>(StringComparer.Ordinal);
+            while (pending.Count > 0)
+            {
+                string id = pending.Pop();
+                if (!moved.Add(id)) continue;
+                foreach (string child in outgoing[id]) pending.Push(child);
+            }
+            CaseNode[] branch = document.nodes.Where(node => node != null && moved.Contains(node.id)).ToArray();
+            CodeCaseGraphLayout.PlaceGroup(branch, branch, document.nodes.Where(node => node != null && !owners.ContainsKey(node.id)),
+                root.x + CodeCaseGraphLayout.Size(root).Width + 76, root.y);
+            foreach (CaseNode node in branch) SetScope(node, "");
+            // Exporting one input of an old shared branch must not make that
+            // previously outer branch suddenly belong to a different call.
+            var after = Owners(document);
+            foreach (CaseNode node in document.nodes.Where(node => node != null && node.kind != CaseNodeKind.Dialogue &&
+                !owners.ContainsKey(node.id) && after.ContainsKey(node.id)))
+                SetScope(node, "");
+            return branch;
         }
 
         public static TerminalConversationDefinition BuildDefinition(CodeCaseDocument document, CaseNode root, TerminalConversationDefinition basis = null)
@@ -186,7 +238,7 @@ namespace Codetective.Gameplay
             return definition;
         }
 
-        public static CodeCaseDocument CreateDraft(TerminalConversationDefinition definition, string title)
+        public static CodeCaseDocument CreateDraft(TerminalConversationDefinition definition, string title, IEnumerable<CaseCardLayout> layout = null)
         {
             // Project a standalone conversation (including the onboarding asset)
             // into the same nested case graph editor without introducing a fake mail.
@@ -208,6 +260,7 @@ namespace Codetective.Gameplay
                 if (next != null) document.links.Add(new CaseLink { from = step.id, to = next.id });
             }
             if (source.EntryStep != null) document.links.Add(new CaseLink { from = rootId, to = source.EntryStep.id });
+            CodeCaseGraphLayout.Restore(document, layout);
             return document;
         }
     }

@@ -1,8 +1,17 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
+using Codetective.Operations;
 
 namespace Codetective.Gameplay
 {
+    [Serializable]
+    public sealed class CaseCardLayout
+    {
+        public string nodeId = "";
+        public float x, y, width, height, entryOffsetX, entryOffsetY;
+    }
+
     /// <summary>Editor-only dimensions stored alongside a case's graph positions.
     /// They do not participate in its compiled investigation rules.</summary>
     public static class CodeCaseGraphLayout
@@ -10,6 +19,95 @@ namespace Codetective.Gameplay
         public const int CurrentVersion = 1;
         public const float CompactWidth = 224, CompactHeight = 72;
         public const float MaximumWidth = 1200, MaximumHeight = 1800;
+
+        private static bool IsEntry(CaseNode node, string ownerId) => node.kind == CaseNodeKind.Conversation &&
+            !string.IsNullOrEmpty(ownerId) && node.id == ownerId;
+
+        public static (float X, float Y) Position(CaseNode node, string ownerId = "") =>
+            IsEntry(node, ownerId) ? (node.x + node.entryOffsetX, node.y + node.entryOffsetY) : (node.x, node.y);
+
+        public static void Move(CaseNode node, float dx, float dy, string ownerId = "")
+        {
+            if (IsEntry(node, ownerId))
+            { node.entryOffsetX += dx; node.entryOffsetY += dy; }
+            else { node.x += dx; node.y += dy; }
+        }
+
+        public static bool ValidPosition(CaseNode node) => Finite(node.x) && Finite(node.y) &&
+            (node.kind != CaseNodeKind.Conversation || Finite(node.x + node.entryOffsetX) && Finite(node.y + node.entryOffsetY));
+
+        // Standalone conversation assets use the same editor but do not store
+        // the case document itself. Keep their editor-only card layout by ID.
+        public static CaseCardLayout[] Capture(CodeCaseDocument document) =>
+            document.nodes.Where(node => node != null).Select(node => new CaseCardLayout
+            {
+                nodeId = node.id, x = node.x, y = node.y, width = node.editorWidth, height = node.editorHeight,
+                entryOffsetX = node.entryOffsetX, entryOffsetY = node.entryOffsetY
+            }).ToArray();
+
+        public static void Restore(CodeCaseDocument document, IEnumerable<CaseCardLayout> layout)
+        {
+            if (layout == null) return;
+            var byId = layout.Where(card => card != null && !string.IsNullOrEmpty(card.nodeId))
+                .ToLookup(card => card.nodeId, StringComparer.Ordinal);
+            foreach (CaseNode node in document.nodes.Where(node => node != null))
+            {
+                CaseCardLayout card = byId[node.id].LastOrDefault();
+                if (card == null || !Finite(card.x) || !Finite(card.y) ||
+                    !Finite(card.x + card.entryOffsetX) || !Finite(card.y + card.entryOffsetY)) continue;
+                node.x = card.x; node.y = card.y;
+                node.editorWidth = card.width; node.editorHeight = card.height;
+                node.entryOffsetX = card.entryOffsetX; node.entryOffsetY = card.entryOffsetY;
+            }
+        }
+
+        /// <summary>Place a graph fragment as one group, preserving relative
+        /// coordinates, and avoid the cards already in the destination view.</summary>
+        public static void PlaceGroup(CaseNode[] nodes, CaseNode[] visible, IEnumerable<CaseNode> existing,
+            float x, float y, string ownerId = "")
+        {
+            if (nodes.Length == 0) return;
+            if (visible.Length == 0) visible = nodes;
+            float dx = x - visible.Min(node => Position(node, ownerId).X);
+            float dy = y - visible.Min(node => Position(node, ownerId).Y);
+            if (!Finite(dx) || !Finite(dy) || nodes.Any(node => !ValidPosition(node)))
+                throw new CommandException("그래프의 위치 범위가 너무 큽니다.");
+            CaseNode[] occupied = existing.Where(node => node != null && ValidPosition(node) && !nodes.Contains(node)).ToArray();
+            while (true)
+            {
+                float offset = 0;
+                foreach (CaseNode moving in visible)
+                {
+                    var position = Position(moving, ownerId);
+                    var size = Size(moving);
+                    float left = position.X + dx, top = position.Y + dy;
+                    foreach (CaseNode other in occupied)
+                    {
+                        var at = Position(other, ownerId);
+                        var box = Size(other);
+                        if (left < at.X + box.Width + 12 && left + size.Width + 12 > at.X &&
+                            top < at.Y + box.Height + 14 && top + size.Height + 14 > at.Y)
+                            offset = Math.Max(offset, at.Y + box.Height + 24 - top);
+                    }
+                }
+                if (offset <= 0) break;
+                float next = dy + offset;
+                if (!Finite(next) || next <= dy) throw new CommandException("그래프의 위치 범위가 너무 큽니다.");
+                dy = next;
+            }
+            // Validate the complete translation before modifying the document.
+            foreach (CaseNode node in nodes)
+            {
+                var position = Position(node, ownerId);
+                if (!Finite(position.X + dx) || !Finite(position.Y + dy) ||
+                    (IsEntry(node, ownerId) ? !Finite(node.entryOffsetX + dx) || !Finite(node.entryOffsetY + dy) :
+                        !Finite(node.x + dx) || !Finite(node.y + dy) ||
+                        node.kind == CaseNodeKind.Conversation &&
+                        (!Finite(node.x + dx + node.entryOffsetX) || !Finite(node.y + dy + node.entryOffsetY))))
+                    throw new CommandException("그래프의 위치 범위가 너무 큽니다.");
+            }
+            foreach (CaseNode node in nodes) Move(node, dx, dy, ownerId);
+        }
 
         public static bool HasCard(CaseNodeKind kind) => kind == CaseNodeKind.Mail || kind == CaseNodeKind.Dialogue ||
             kind == CaseNodeKind.MailChoice || kind == CaseNodeKind.Conversation || kind == CaseNodeKind.Response;

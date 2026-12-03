@@ -152,8 +152,7 @@ namespace Codetective.Gameplay
 
         private void ValidateNode(CaseNode node)
         {
-            if (!Enum.IsDefined(typeof(CaseNodeKind), node.kind) || float.IsNaN(node.x) || float.IsNaN(node.y) ||
-                float.IsInfinity(node.x) || float.IsInfinity(node.y))
+            if (!Enum.IsDefined(typeof(CaseNodeKind), node.kind) || !CodeCaseGraphLayout.ValidPosition(node))
                 throw new CommandException("노드가 유효하지 않습니다. " + node.id);
             if (!Flow && node.kind >= CaseNodeKind.MailChoice)
                 throw new CommandException("메일 선택지와 대화에는 새 케이스 파일 형식이 필요합니다.");
@@ -198,7 +197,7 @@ namespace Codetective.Gameplay
             {
                 string fromOwner = owners.TryGetValue(link.from, out string source) ? source : "";
                 string toOwner = owners.TryGetValue(link.to, out string target) ? target : "";
-                if (fromOwner != toOwner && link.from != toOwner)
+                if (fromOwner != toOwner && link.from != toOwner && !CodeCaseConversationGraph.ExplicitParent(nodes[link.to]))
                     warnings.Add(nodes[link.from].DisplayName + " → " + nodes[link.to].DisplayName +
                         " · 여러 그래프에 걸친 기존 연결입니다. 대화 내부 조사 경로를 확인하세요.");
             }

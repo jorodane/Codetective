@@ -119,7 +119,7 @@ namespace Codetective.Gameplay
                 throw new CommandException("시작 메일은 하나만 둘 수 있습니다.");
             foreach (CaseNode node in fragment.nodes)
             {
-                if (!Enum.IsDefined(typeof(CaseNodeKind), node.kind) || !Finite(node.x) || !Finite(node.y))
+                if (!Enum.IsDefined(typeof(CaseNodeKind), node.kind) || !CodeCaseGraphLayout.ValidPosition(node))
                     throw new CommandException("복사된 노드의 종류 또는 위치가 유효하지 않습니다.");
                 if (fragment.caseVersion == 1 && node.kind >= CaseNodeKind.MailChoice)
                     throw new CommandException("메일 선택지와 대화는 새 케이스 형식이 필요합니다.");
@@ -277,8 +277,9 @@ namespace Codetective.Gameplay
             {
                 visitor.Visit(node);
                 if (CodeCaseConversationGraph.CanBeMember(node.kind))
-                    node.conversationId = !string.IsNullOrEmpty(node.conversationId) && nodeMap.TryGetValue(node.conversationId, out string owner) ?
-                        owner : conversationOwnerId ?? "";
+                    CodeCaseConversationGraph.SetScope(node,
+                        !string.IsNullOrEmpty(node.conversationId) && nodeMap.TryGetValue(node.conversationId, out string owner) ?
+                            owner : conversationOwnerId ?? "");
                 if (node.kind == CaseNodeKind.Dialogue)
                 {
                     if (!CodeCaseConversationGraph.HasStep(node)) node.dialogueStep = CodeCaseConversationGraph.Step(node);
@@ -318,7 +319,7 @@ namespace Codetective.Gameplay
                 destination.nodes.Where(node => node != null && !destinationOwners.ContainsKey(node.id)) :
                 destination.nodes.Where(node => node != null && (node.id == conversationOwnerId ||
                     destinationOwners.TryGetValue(node.id, out string owner) && owner == conversationOwnerId));
-            Place(newNodes, visible, occupied, x, y);
+            CodeCaseGraphLayout.PlaceGroup(newNodes, visible, occupied, x, y, conversationOwnerId ?? "");
             available.UnionWith(newObjects.Select(item => item.id));
             string[] missing = dependencies.Ids.Select(ObjectId).Where(id => !available.Contains(id))
                 .Distinct(StringComparer.Ordinal).OrderBy(id => id, StringComparer.Ordinal).ToArray();
@@ -333,41 +334,6 @@ namespace Codetective.Gameplay
             string Id(string id) => map == null ? id : map(id);
             return (Id(node.command.targetId), node.command.templateKey,
                 actionFlow ? string.Join("\n", (node.command.argumentIds ?? Array.Empty<string>()).Select(Id)) : "");
-        }
-
-        private static void Place(CaseNode[] nodes, CaseNode[] visible, IEnumerable<CaseNode> existing, float x, float y)
-        {
-            if (nodes.Length == 0) return;
-            if (visible.Length == 0) visible = nodes;
-            float minX = visible.Min(node => node.x), minY = visible.Min(node => node.y);
-            foreach (CaseNode node in nodes) { node.x = node.x - minX + x; node.y = node.y - minY + y; }
-            // Shift the whole fragment, not individual nodes, if it would cover
-            // existing cards. Relative layout and all authored card sizes survive.
-            CaseNode[] occupied = existing.Where(node => node != null && Finite(node.x) && Finite(node.y)).ToArray();
-            while (true)
-            {
-                float offset = 0;
-                foreach (CaseNode pasted in visible)
-                {
-                    var size = CodeCaseGraphLayout.Size(pasted);
-                    foreach (CaseNode other in occupied)
-                    {
-                        var box = CodeCaseGraphLayout.Size(other);
-                        if (pasted.x < other.x + box.Width + 12 && pasted.x + size.Width + 12 > other.x &&
-                            pasted.y < other.y + box.Height + 14 && pasted.y + size.Height + 14 > other.y)
-                            offset = Math.Max(offset, other.y + box.Height + 24 - pasted.y);
-                    }
-                }
-                if (offset <= 0) break;
-                foreach (CaseNode node in nodes)
-                {
-                    float next = node.y + offset;
-                    if (!Finite(next) || next <= node.y) throw new CommandException("붙여넣을 그래프의 위치 범위가 너무 큽니다.");
-                    node.y = next;
-                }
-            }
-            if (nodes.Any(node => !Finite(node.x) || !Finite(node.y)))
-                throw new CommandException("붙여넣을 그래프의 위치 범위가 너무 큽니다.");
         }
 
         private static void RequireUnique(IEnumerable<string> ids, string kind)

@@ -9,5 +9,6 @@ namespace Codetective.Gameplay
     {
         public TerminalConversationDefinition conversation = new TerminalConversationDefinition();
         public ContentTextTableAsset[] textTables = Array.Empty<ContentTextTableAsset>();
+        [HideInInspector] public CaseCardLayout[] editorLayout = Array.Empty<CaseCardLayout>();
     }
 }

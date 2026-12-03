@@ -114,7 +114,7 @@ End Minute=0인 기존 상담은 다음 확정 예약까지 진행되므로 새 
 
 터미널 대화와 첫 작전망 안내
 Create > Codetective > Story > Terminal Conversation으로 대화 에셋을 만들고 Scenario의 Terminal Conversations에 등록한다.
-MainScene의 ClinicScenario에는 Story/Terminal/KernelOnboarding.asset이 연결되어 있다.
+MainScene의 ClinicScenario에는 Story/Cases/KernelOnboarding.asset이 연결되어 있다.
 새 게임에서 government-intro 메일을 읽은 뒤 Kernel 페이지로 돌아오면 “Kernel을 찾으셨군요.”로 시작한다.
 메일의 임무 수락 여부와 별개로 안내를 받을 수 있다. 실제 업무 시작에는 기존 메일 수락 조건을 유지한다.
 
@@ -141,7 +141,7 @@ Pause World가 켜진 대화는 진행 중 게임 시계를 멈춘다. 초기 �
 
 기본 안내는 도움말 → 빈 치환문 등록 → 지휘소 연결 → 통신 확인 → 치환문 해제로 진행한다.
 지휘소나 새 세계 객체를 만들거나 지우는 연습이 아니다. 커피 요청은 종료 안내에서 다음 사용 예로 소개한다.
-대사 번역은 KernelOnboardingTexts.asset의 키로 관리하며 기존 Text Table / Excel Translations를 사용한다.
+대사 번역은 Story/Cases/KernelOnboardingTexts.asset의 키로 관리하며 기존 Text Table / Excel Translations를 사용한다.
 On Complete와 각 단계의 On Complete는 공통 트리거·퀘스트 결과를 설정한다.
 
 단계, 현재 출력 위치, 지시 외 행동 횟수, 연습 이름, 대사 기록을 저장한다. 수동·빠른 저장으로 출력 도중에도

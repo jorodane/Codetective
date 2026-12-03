@@ -71,6 +71,51 @@ namespace Codetective.Tests
         }
 
         [Test]
+        public void MovingTheConversationEntryDoesNotMoveTheOuterCardOrItsDialogueSteps()
+        {
+            var document = new CodeCaseDocument { id = "entryLayout", graphLayoutVersion = CodeCaseGraphLayout.CurrentVersion };
+            CaseNode root = Node("call", CaseNodeKind.Conversation, 100, 200);
+            CaseNode step = Node("first", CaseNodeKind.Dialogue, 500, 200);
+            step.conversationId = root.id;
+            document.nodes.AddRange(new[] { root, step });
+            CodeCaseGraphLayout.Move(root, 65, -120, root.id);
+            Assert.That(CodeCaseGraphLayout.Position(root), Is.EqualTo((100f, 200f)));
+            Assert.That(CodeCaseGraphLayout.Position(root, root.id), Is.EqualTo((165f, 80f)));
+            Assert.That(CodeCaseGraphLayout.Position(step, root.id), Is.EqualTo((500f, 200f)));
+
+            CodeCaseDocument loaded = CodeCaseAsset.Read(JsonUtility.ToJson(document));
+            CaseNode loadedRoot = loaded.nodes[0], loadedStep = loaded.nodes[1];
+            Assert.That(CodeCaseGraphLayout.Position(loadedRoot, loadedRoot.id), Is.EqualTo((165f, 80f)));
+            // A move on the parent canvas translates the entire call so its
+            // nested relative layout is still unchanged.
+            CodeCaseGraphLayout.Move(loadedRoot, -70, 35);
+            CodeCaseGraphLayout.Move(loadedStep, -70, 35);
+            Assert.That(CodeCaseGraphLayout.Position(loadedRoot), Is.EqualTo((30f, 235f)));
+            Assert.That(CodeCaseGraphLayout.Position(loadedRoot, loadedRoot.id), Is.EqualTo((95f, 115f)));
+            Assert.That(CodeCaseGraphLayout.Position(loadedStep, loadedRoot.id), Is.EqualTo((430f, 235f)));
+        }
+
+        [Test]
+        public void PastingInsideAConversationAvoidsTheMovedEntryRatherThanTheOuterCardPosition()
+        {
+            var source = new CodeCaseDocument { id = "source" };
+            CaseNode info = Node("info", CaseNodeKind.Information, 0, 0);
+            info.informationId = "someData";
+            source.nodes.Add(info);
+            var destination = new CodeCaseDocument { id = "destination" };
+            CaseNode root = Node("call", CaseNodeKind.Conversation, 0, 0);
+            CodeCaseGraphLayout.Move(root, 500, 250, root.id);
+            destination.nodes.Add(root);
+            CaseGraphPaste paste = CodeCaseGraphClipboard.PreparePaste(destination,
+                CodeCaseGraphClipboard.Copy(source, new[] { info.id }), 500, 250, conversationOwnerId: root.id);
+            CaseNode pasted = paste.Nodes.Single();
+            Assert.That(pasted.x, Is.EqualTo(500f));
+            Assert.That(pasted.y, Is.GreaterThan(250 + CodeCaseGraphLayout.Size(root).Height));
+            Assert.That(CodeCaseGraphLayout.Position(root), Is.EqualTo((0f, 0f)));
+            Assert.That(pasted.conversationId, Is.EqualTo(root.id));
+        }
+
+        [Test]
         public void DialogueCardUsesTheConnectedConversationAndMailUsesThePreviewCalendar()
         {
             var document = new CodeCaseDocument { id = "preview" };
