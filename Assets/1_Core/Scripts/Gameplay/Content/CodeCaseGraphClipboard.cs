@@ -69,10 +69,10 @@ namespace Codetective.Gameplay
             var owners = CodeCaseConversationGraph.Owners(document);
             CaseNode[] nodes = document.nodes.Where(node => node != null && selection.Contains(node.id)).Select(node =>
             {
-                if (node.kind != CaseNodeKind.Dialogue) return node;
+                if (!CodeCaseConversationGraph.CanBeMember(node.kind)) return node;
                 CaseNode copy = JsonUtility.FromJson<CaseNode>(JsonUtility.ToJson(node));
                 copy.conversationId = owners.TryGetValue(node.id, out string owner) && selection.Contains(owner) ? owner : "";
-                if (CodeCaseConversationGraph.HasStep(copy))
+                if (copy.kind == CaseNodeKind.Dialogue && CodeCaseConversationGraph.HasStep(copy))
                 {
                     copy.dialogueStep.nextStepId = "";
                     foreach (TerminalAnswer answer in copy.dialogueStep.answers ?? Array.Empty<TerminalAnswer>())
@@ -158,6 +158,15 @@ namespace Codetective.Gameplay
             foreach (TextTranslation row in fragment.translations)
                 if (row == null || string.IsNullOrWhiteSpace(row.key) || row.text == null || !locales.Add(TranslationIdentity(row)))
                     throw new CommandException("복사된 번역 문구의 키 또는 언어가 유효하지 않습니다.");
+            // Older clipboard JSON can contain investigation branches without
+            // their owner IDs. Recover membership only from the copied graph,
+            // never from node IDs in the original document.
+            var owners = CodeCaseConversationGraph.Owners(new CodeCaseDocument
+            {
+                nodes = fragment.nodes.ToList(), links = fragment.links.ToList()
+            });
+            foreach (CaseNode node in fragment.nodes)
+                node.conversationId = owners.TryGetValue(node.id, out string owner) ? owner : "";
             return fragment;
         }
 
@@ -168,8 +177,8 @@ namespace Codetective.Gameplay
             if (fragment.caseVersion != destination.version)
                 throw new CommandException("다른 버전의 케이스 그래프입니다. 케이스 파일 형식을 먼저 일치시켜 주세요.");
             if (!string.IsNullOrEmpty(conversationOwnerId) && (!destination.nodes.Any(node => node?.kind == CaseNodeKind.Conversation && node.id == conversationOwnerId) ||
-                fragment.nodes.Any(node => node.kind != CaseNodeKind.Dialogue)))
-                throw new CommandException("대화 블럭 안에는 대화 단계만 붙여넣을 수 있습니다. 블럭 전체는 상위 그래프에 붙여넣으세요.");
+                fragment.nodes.Any(node => !CodeCaseConversationGraph.CanBeMember(node.kind))))
+                throw new CommandException("메일과 대화 블럭 자체는 상위 그래프에 붙여넣으세요.");
             if (!Finite(x) || !Finite(y)) throw new CommandException("붙여넣을 그래프 위치가 유효하지 않습니다.");
 
             bool sameCase = !string.IsNullOrEmpty(fragment.sourceCaseId) && fragment.sourceCaseId == destination.id;
@@ -185,6 +194,7 @@ namespace Codetective.Gameplay
             string ObjectId(string id) => Remap(objectMap, id);
 
             CaseNode entry = destination.EntryMail;
+            var destinationOwners = CodeCaseConversationGraph.Owners(destination);
             var existingCommands = new Dictionary<(string, string, string), CaseNode>();
             bool hasMailGraph = entry != null || fragment.nodes.Any(node => node.kind == CaseNodeKind.Mail);
             if (hasMailGraph)
@@ -201,7 +211,16 @@ namespace Codetective.Gameplay
                 if (!hasMailGraph || !BoundCommand(node)) continue;
                 var key = CommandIdentity(node, destination.UsesActionFlow, ObjectId);
                 if (!signatures.Add(key)) throw new CommandException("복사된 그래프에 같은 자료 조합의 명령이 중복되어 있습니다.");
-                if (existingCommands.TryGetValue(key, out CaseNode existing)) anchors.Add(node.id, existing);
+                if (existingCommands.TryGetValue(key, out CaseNode existing))
+                {
+                    string existingOwner = destinationOwners.TryGetValue(existing.id, out string owner) ? owner : "";
+                    // A copied block gets a new ID. Reusing a command from a
+                    // different scope would leave its responses wired outside
+                    // the pasted block and silently change the branch's meaning.
+                    if (!string.IsNullOrEmpty(node.conversationId) || existingOwner != (conversationOwnerId ?? ""))
+                        throw new CommandException("같은 명령이 다른 그래프에 있습니다. 기존 명령 노드에서 응답을 추가하세요. " + node.DisplayName);
+                    anchors.Add(node.id, existing);
+                }
             }
 
             CaseNode[] newNodes = fragment.nodes.Where(node => !anchors.ContainsKey(node.id)).ToArray();
@@ -257,10 +276,11 @@ namespace Codetective.Gameplay
             foreach (CaseNode node in newNodes)
             {
                 visitor.Visit(node);
-                if (node.kind == CaseNodeKind.Dialogue)
-                {
+                if (CodeCaseConversationGraph.CanBeMember(node.kind))
                     node.conversationId = !string.IsNullOrEmpty(node.conversationId) && nodeMap.TryGetValue(node.conversationId, out string owner) ?
                         owner : conversationOwnerId ?? "";
+                if (node.kind == CaseNodeKind.Dialogue)
+                {
                     if (!CodeCaseConversationGraph.HasStep(node)) node.dialogueStep = CodeCaseConversationGraph.Step(node);
                     TerminalConversationStep step = node.dialogueStep;
                     step.id = nodeMap[node.id];
@@ -292,9 +312,8 @@ namespace Codetective.Gameplay
                     newLinks.Add(new CaseLink { from = edge.Item1, to = edge.Item2 });
             }
 
-            var destinationOwners = CodeCaseConversationGraph.Owners(destination);
             CaseNode[] visible = string.IsNullOrEmpty(conversationOwnerId) ?
-                newNodes.Where(node => node.kind != CaseNodeKind.Dialogue || string.IsNullOrEmpty(node.conversationId)).ToArray() : newNodes;
+                newNodes.Where(node => string.IsNullOrEmpty(node.conversationId)).ToArray() : newNodes;
             IEnumerable<CaseNode> occupied = string.IsNullOrEmpty(conversationOwnerId) ?
                 destination.nodes.Where(node => node != null && !destinationOwners.ContainsKey(node.id)) :
                 destination.nodes.Where(node => node != null && (node.id == conversationOwnerId ||

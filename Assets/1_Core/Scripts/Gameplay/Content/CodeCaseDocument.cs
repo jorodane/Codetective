@@ -72,8 +72,8 @@ namespace Codetective.Gameplay
         public string informationId = "";
         public string[] informationFields = Array.Empty<string>();
         public string contactId = "";
-        // Dialogue steps are members of a conversation block; their stable node
-        // IDs also identify the runtime's saved dialogue checkpoint.
+        // Dialogue, information and command branches may all belong to a
+        // conversation block. Dialogue node IDs also identify saved checkpoints.
         public string conversationId = "";
         public CaseConversationSettings conversationSettings = new CaseConversationSettings();
         public TerminalConversationStep dialogueStep;

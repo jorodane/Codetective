@@ -6,7 +6,8 @@ using Codetective.Operations;
 namespace Codetective.Gameplay
 {
     /// <summary>One conversation block on the case graph, with a nested graph of
-    /// stable dialogue steps. The same step and routing model plays story and tutorial calls.</summary>
+    /// dialogue steps and the investigation branches they create. Only dialogue
+    /// steps participate in the call's sequential/answer routing.</summary>
     public static class CodeCaseConversationGraph
     {
         public static bool HasStep(CaseNode node) => node?.dialogueStep != null && !string.IsNullOrEmpty(node.dialogueStep.id);
@@ -34,23 +35,36 @@ namespace Codetective.Gameplay
                         yield return new CaseLink { from = node.id, to = answer.nextStepId, answerKey = answer.key };
         }
 
+        public static bool CanBeMember(CaseNodeKind kind) =>
+            kind == CaseNodeKind.Dialogue || kind == CaseNodeKind.Information || kind == CaseNodeKind.Command ||
+            kind == CaseNodeKind.Response || kind == CaseNodeKind.Condition || kind == CaseNodeKind.All ||
+            kind == CaseNodeKind.Any || kind == CaseNodeKind.Outcome;
+
         public static Dictionary<string, string> Owners(CodeCaseDocument document)
         {
             var nodes = new Dictionary<string, CaseNode>(StringComparer.Ordinal);
             foreach (CaseNode node in document.nodes.Where(node => !string.IsNullOrEmpty(node?.id))) nodes.TryAdd(node.id, node);
-            var owners = new Dictionary<string, string>(StringComparer.Ordinal);
-            foreach (CaseNode step in nodes.Values.Where(node => node.kind == CaseNodeKind.Dialogue))
-                if (!string.IsNullOrEmpty(step.conversationId) && nodes.TryGetValue(step.conversationId, out CaseNode root) && root.kind == CaseNodeKind.Conversation)
-                    owners[step.id] = root.id;
+            var explicitOwners = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (CaseNode member in nodes.Values.Where(node => CanBeMember(node.kind)))
+                if (!string.IsNullOrEmpty(member.conversationId) && nodes.TryGetValue(member.conversationId, out CaseNode root) && root.kind == CaseNodeKind.Conversation)
+                    explicitOwners[member.id] = root.id;
+            var owners = new Dictionary<string, string>(explicitOwners, StringComparer.Ordinal);
+            var ambiguous = new HashSet<string>(StringComparer.Ordinal);
             var outgoing = Links(document).Where(link => link?.from != null && link.to != null &&
-                nodes.TryGetValue(link.to, out CaseNode target) && target.kind == CaseNodeKind.Dialogue)
+                nodes.TryGetValue(link.to, out CaseNode target) && CanBeMember(target.kind))
                 .ToLookup(link => link.from, link => link.to, StringComparer.Ordinal);
-            // Infer ownership for older files and for orphan steps newly connected to a block.
+            // Older case files put the branches produced by individual dialogue
+            // steps on the outer graph. Move those branches into the same block,
+            // without changing their wires or execution conditions. The root's
+            // non-dialogue outputs are deliberately different: they describe
+            // what becomes available *after the entire conversation*.
+            // Explicit membership wins, and a legacy branch shared by multiple
+            // conversations is not arbitrarily assigned to just one of them.
             foreach (CaseNode start in nodes.Values.Where(node => node.kind == CaseNodeKind.Conversation))
             {
                 var pending = new Stack<string>();
                 pending.Push(start.id);
-                foreach (var item in owners.Where(pair => pair.Value == start.id).ToArray()) pending.Push(item.Key);
+                foreach (var item in explicitOwners.Where(pair => pair.Value == start.id)) pending.Push(item.Key);
                 var visited = new HashSet<string>(StringComparer.Ordinal);
                 while (pending.Count > 0)
                 {
@@ -58,12 +72,15 @@ namespace Codetective.Gameplay
                     if (!visited.Add(id)) continue;
                     foreach (string child in outgoing[id])
                     {
-                        if (owners.TryGetValue(child, out string owner) && owner != start.id) continue;
-                        owners[child] = start.id;
+                        if (id == start.id && nodes[child].kind != CaseNodeKind.Dialogue) continue;
+                        if (explicitOwners.TryGetValue(child, out string explicitOwner) && explicitOwner != start.id) continue;
+                        if (owners.TryGetValue(child, out string owner) && owner != start.id) ambiguous.Add(child);
+                        else owners[child] = start.id;
                         pending.Push(child);
                     }
                 }
             }
+            foreach (string id in ambiguous) owners.Remove(id);
             return owners;
         }
 
@@ -74,12 +91,40 @@ namespace Codetective.Gameplay
         {
             bool changed = false;
             var owners = Owners(document);
+            // These nodes were formerly laid out on a different canvas, so
+            // they can occupy exactly the same coordinates as a dialogue card.
+            // Keep the old branch layout, shifting it only if it would overlap
+            // existing members of the conversation.
+            foreach (var group in document.nodes.Where(node => node != null && node.kind != CaseNodeKind.Dialogue &&
+                owners.TryGetValue(node.id, out string owner) && node.conversationId != owner).GroupBy(node => owners[node.id]))
+            {
+                CaseNode[] moving = group.ToArray();
+                var occupied = document.nodes.Where(node => node != null && (node.id == group.Key ||
+                    owners.TryGetValue(node.id, out string owner) && owner == group.Key) && !moving.Contains(node)).ToArray();
+                while (true)
+                {
+                    float offset = 0;
+                    foreach (CaseNode member in moving)
+                    {
+                        var size = CodeCaseGraphLayout.Size(member);
+                        foreach (CaseNode other in occupied)
+                        {
+                            var box = CodeCaseGraphLayout.Size(other);
+                            if (member.x < other.x + box.Width + 12 && member.x + size.Width + 12 > other.x &&
+                                member.y < other.y + box.Height + 14 && member.y + size.Height + 14 > other.y)
+                                offset = Math.Max(offset, other.y + box.Height + 24 - member.y);
+                        }
+                    }
+                    if (offset <= 0 || moving.Any(node => float.IsInfinity(node.y + offset) || node.y + offset <= node.y)) break;
+                    foreach (CaseNode member in moving) member.y += offset;
+                }
+            }
             foreach (CaseNode node in document.nodes.Where(node => node != null))
             {
                 if (node.kind == CaseNodeKind.Conversation && (node.conversationSettings?.version ?? 0) == 0)
                 { node.conversationSettings = new CaseConversationSettings(); changed = true; }
-                if (node.kind != CaseNodeKind.Dialogue) continue;
-                if (!HasStep(node)) { node.dialogueStep = Step(node); changed = true; }
+                if (!CanBeMember(node.kind)) continue;
+                if (node.kind == CaseNodeKind.Dialogue && !HasStep(node)) { node.dialogueStep = Step(node); changed = true; }
                 if (owners.TryGetValue(node.id, out string owner) && node.conversationId != owner)
                 { node.conversationId = owner; changed = true; }
             }
@@ -89,7 +134,7 @@ namespace Codetective.Gameplay
         public static CaseNode[] Members(CodeCaseDocument document, string rootId)
         {
             var owners = Owners(document);
-            return document.nodes.Where(node => node?.kind == CaseNodeKind.Dialogue &&
+            return document.nodes.Where(node => node != null &&
                 owners.TryGetValue(node.id, out string owner) && owner == rootId).ToArray();
         }
 
@@ -104,7 +149,7 @@ namespace Codetective.Gameplay
         public static TerminalConversationDefinition BuildDefinition(CodeCaseDocument document, CaseNode root, TerminalConversationDefinition basis = null)
         {
             if (root?.kind != CaseNodeKind.Conversation) throw new CommandException("대화 블럭을 선택하세요.");
-            CaseNode[] members = Members(document, root.id);
+            CaseNode[] members = Members(document, root.id).Where(node => node.kind == CaseNodeKind.Dialogue).ToArray();
             var memberIds = new HashSet<string>(members.Select(node => node.id), StringComparer.Ordinal);
             var ownerMap = Owners(document);
             var byId = document.nodes.Where(node => node != null).ToDictionary(node => node.id, StringComparer.Ordinal);

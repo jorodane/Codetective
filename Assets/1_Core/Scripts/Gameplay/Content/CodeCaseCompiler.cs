@@ -193,6 +193,15 @@ namespace Codetective.Gameplay
         public IReadOnlyList<string> Warnings()
         {
             var warnings = new List<string>();
+            var owners = CodeCaseConversationGraph.Owners(document);
+            foreach (CaseLink link in document.links)
+            {
+                string fromOwner = owners.TryGetValue(link.from, out string source) ? source : "";
+                string toOwner = owners.TryGetValue(link.to, out string target) ? target : "";
+                if (fromOwner != toOwner && link.from != toOwner)
+                    warnings.Add(nodes[link.from].DisplayName + " → " + nodes[link.to].DisplayName +
+                        " · 여러 그래프에 걸친 기존 연결입니다. 대화 내부 조사 경로를 확인하세요.");
+            }
             var reachable = new HashSet<string>(StringComparer.Ordinal);
             bool changed;
             do

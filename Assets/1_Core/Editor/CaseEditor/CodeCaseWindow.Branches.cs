@@ -32,7 +32,7 @@ namespace Codetective.CaseEditor
         private void DrawFlowChildren(CaseNode parent, CaseNodeKind kind, string addLabel, bool multiple = true)
         {
             CaseNode[] children = (kind == CaseNodeKind.Dialogue ? DefaultDialogueChildren(parent) :
-                BranchPlan.Children(parent).Where(node => node.kind == kind)).ToArray();
+                BranchPlan.Children(parent).Where(node => node.kind == kind && GraphScope(node) == GraphScope(parent))).ToArray();
             EditorGUILayout.Space(8);
             foreach (CaseNode child in children)
                 if (GUILayout.Button("→ " + NodeCaption(child), WrappedButton)) SelectNode(child);
@@ -70,9 +70,8 @@ namespace Codetective.CaseEditor
             foreach (var (item, name) in NamedObjects(BranchPlan.Objects))
             {
                 string label = prefix + name;
-                CaseNode existing = UsesActionFlow ? BranchPlan.Children(source).FirstOrDefault(child => child.kind == CaseNodeKind.Information &&
-                    child.informationId == item.id) : InformationNode(item.id);
-                bool connected = existing != null && document.links.Any(link => link?.from == source.id && link.to == existing.id);
+                CaseNode existing = InformationNode(source, item.id);
+                bool connected = existing != null && source != null && document.links.Any(link => link?.from == source.id && link.to == existing.id);
                 if (connected) menu.AddDisabledItem(new GUIContent(label + " ✓"));
                 else menu.AddItem(new GUIContent(label), false, () => LinkInformation(source, item, at));
             }
@@ -81,17 +80,19 @@ namespace Codetective.CaseEditor
 
         private static string MenuText(string label) => label.Replace('/', '／');
 
-        private CaseNode InformationNode(string id) =>
-            document.nodes.FirstOrDefault(node => node?.kind == CaseNodeKind.Information && node.informationId == id);
+        private CaseNode InformationNode(CaseNode source, string id)
+        {
+            string scope = GraphScope(source);
+            IEnumerable<CaseNode> candidates = UsesActionFlow ?
+                source == null ? Enumerable.Empty<CaseNode>() : BranchPlan.Children(source) : document.nodes;
+            return candidates.FirstOrDefault(node => node?.kind == CaseNodeKind.Information && node.informationId == id && GraphScope(node) == scope);
+        }
 
         private void LinkInformation(CaseNode source, Datum item, Vector2? location)
         {
             if (IsConversationAsset) return;
-            if (source?.kind == CaseNodeKind.Dialogue && !string.IsNullOrEmpty(Owner(source)))
-                location = NextColumn(Node(Owner(source)));
-            CaseNode info = UsesActionFlow ? null : InformationNode(item.id);
-            if (UsesActionFlow && source != null)
-                info = BranchPlan.Children(source).FirstOrDefault(child => child.kind == CaseNodeKind.Information && child.informationId == item.id);
+            string scope = GraphScope(source);
+            CaseNode info = InformationNode(source, item.id);
             if (info != null && (source == null || document.links.Any(link => link?.from == source.id && link.to == info.id)))
             {
                 SelectNode(info);
@@ -101,9 +102,9 @@ namespace Codetective.CaseEditor
             {
                 if (info == null)
                 {
-                    Vector2 at = FreePosition(location ?? (source == null ? GraphPoint(canvasSize * 0.5f) : NextColumn(source)), CaseNodeKind.Information);
+                    Vector2 at = FreePosition(location ?? (source == null ? GraphPoint(canvasSize * 0.5f) : NextColumn(source)), CaseNodeKind.Information, scope);
                     info = new CaseNode { id = NewId("info"), kind = CaseNodeKind.Information, title = item.label,
-                        informationId = item.id, x = at.x, y = at.y };
+                        informationId = item.id, conversationId = scope, x = at.x, y = at.y };
                     document.nodes.Add(info);
                 }
                 if (source != null) document.links.Add(new CaseLink { from = source.id, to = info.id });
@@ -140,10 +141,11 @@ namespace Codetective.CaseEditor
 
         private void CreateGrant(CaseNode source, Datum target, Operation template, Vector2 at)
         {
-            at = FreePosition(at, CaseNodeKind.Command);
+            string scope = GraphScope(source);
+            at = FreePosition(at, CaseNodeKind.Command, scope);
             var grant = new CaseNode
             {
-                id = NewId("grant"), kind = CaseNodeKind.Command,
+                id = NewId("grant"), kind = CaseNodeKind.Command, conversationId = scope,
                 title = target.label + " · " + template.NameFor(CommandLocale.Korean), x = at.x, y = at.y,
                 command = new CaseCommand { targetId = target.id, templateKey = template.Key, code = template.Code,
                     dispatchToThread = template.DispatchToThread, minutes = (float)template.Minutes }
@@ -172,10 +174,8 @@ namespace Codetective.CaseEditor
 
         private Vector2 FreePosition(Vector2 at, CaseNodeKind kind = CaseNodeKind.Command, string ownerId = null)
         {
-            ownerId ??= openConversationId;
-            CaseNode[] occupied = (kind == CaseNodeKind.Dialogue && !string.IsNullOrEmpty(ownerId) ?
-                document.nodes.Where(node => node != null && (node.id == ownerId || node.kind == CaseNodeKind.Dialogue && Owner(node) == ownerId)) :
-                OuterNodes()).ToArray();
+            ownerId ??= GraphScope(null);
+            CaseNode[] occupied = NodesInScope(ownerId).ToArray();
             var dimensions = CodeCaseGraphLayout.DefaultSize(kind);
             Vector2 size = new Vector2(dimensions.Width, dimensions.Height);
             while (true)
@@ -190,10 +190,11 @@ namespace Codetective.CaseEditor
 
         private void CreateCall(CaseNode grant, string[] arguments, Vector2 at, int priority = 0)
         {
-            at = FreePosition(at, CaseNodeKind.Response);
+            string scope = GraphScope(grant);
+            at = FreePosition(at, CaseNodeKind.Response, scope);
             var node = new CaseNode
             {
-                id = NewId("response"), kind = CaseNodeKind.Response, x = at.x, y = at.y, priority = priority,
+                id = NewId("response"), kind = CaseNodeKind.Response, conversationId = scope, x = at.x, y = at.y, priority = priority,
                 title = priority == 0 ? "실행 내용" : "조건부 실행 내용",
                 response = new CaseResponse { argumentIds = arguments.ToArray() }
             };
@@ -203,7 +204,7 @@ namespace Codetective.CaseEditor
                 document.links.Add(new CaseLink { from = grant.id, to = node.id });
                 if (!UsesActionFlow)
                     foreach (string id in arguments.Distinct(StringComparer.Ordinal))
-                        if (InformationNode(id) is CaseNode info)
+                        if (InformationNode(grant, id) is CaseNode info)
                             document.links.Add(new CaseLink { from = info.id, to = node.id });
             });
             SelectNode(node);
@@ -214,13 +215,16 @@ namespace Codetective.CaseEditor
 
         private void CreateCommandBranch(IReadOnlyList<CaseNode> sources, CaseCommand command, Vector2 at)
         {
-            CaseNode owner = sources.Select(source => Node(Owner(source))).FirstOrDefault(node => node != null && node.kind == CaseNodeKind.Conversation);
-            if (owner != null && InsideConversation) at = NextColumn(owner);
-            at = FreePosition(at);
+            if (sources.Count == 0) return;
+            string scope = GraphScope(sources[0]);
+            if (sources.Any(source => GraphScope(source) != scope))
+            { SetStatus("같은 그래프 안의 자료를 연결하세요.", MessageType.Warning); return; }
+            at = FreePosition(at, CaseNodeKind.Command, scope);
             var trigger = new CaseNode { id = NewId("command"), kind = CaseNodeKind.Command, command = command,
-                title = CallCaption(command, command.argumentIds), x = at.x, y = at.y };
-            Vector2 next = FreePosition(NextColumn(trigger), CaseNodeKind.Response);
-            var response = new CaseNode { id = NewId("response"), kind = CaseNodeKind.Response, title = "명령 응답", x = next.x, y = next.y };
+                conversationId = scope, title = CallCaption(command, command.argumentIds), x = at.x, y = at.y };
+            Vector2 next = FreePosition(NextColumn(trigger), CaseNodeKind.Response, scope);
+            var response = new CaseNode { id = NewId("response"), kind = CaseNodeKind.Response,
+                conversationId = scope, title = "명령 응답", x = next.x, y = next.y };
             Change("Connect command response", () =>
             {
                 document.nodes.Add(trigger);
@@ -239,12 +243,14 @@ namespace Codetective.CaseEditor
             var commands = CommandsFrom(source).Skip(branchPage * BranchPageSize).Take(BranchPageSize + 1).ToArray();
             EditorGUILayout.Space(10);
             EditorGUILayout.LabelField("자료로 열리는 명령", EditorStyles.boldLabel);
-            foreach (CaseNode trigger in BranchPlan.Children(source).Where(child => child.kind == CaseNodeKind.Command))
+            CaseNode[] triggers = BranchPlan.Children(source).Where(child => child.kind == CaseNodeKind.Command &&
+                GraphScope(child) == GraphScope(source)).ToArray();
+            foreach (CaseNode trigger in triggers)
                 if (GUILayout.Button("→ " + trigger.DisplayName, WrappedButton)) SelectNode(trigger);
             foreach (CaseCommand command in commands.Take(BranchPageSize))
                 if (GUILayout.Button("+ " + CallCaption(command, command.argumentIds), WrappedButton))
                     CreateCommandBranch(source, command, NextColumn(source));
-            if (commands.Length == 0 && branchPage == 0 && !BranchPlan.Children(source).Any(child => child.kind == CaseNodeKind.Command))
+            if (commands.Length == 0 && branchPage == 0 && triggers.Length == 0)
                 EditorGUILayout.LabelField("이 자료로 실행할 수 있는 명령 조합이 아직 없습니다.", EditorStyles.wordWrappedLabel);
             if (branchPage > 0 || commands.Length > BranchPageSize)
             {

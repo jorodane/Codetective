@@ -115,7 +115,7 @@ namespace Codetective.CaseEditor
             else
             {
                 ClearSelection();
-                selectedNodes.AddRange(GraphNodes().Where(node => !InsideConversation || node.kind == CaseNodeKind.Dialogue).Select(node => node.id));
+                selectedNodes.AddRange(GraphNodes().Where(node => !InsideConversation || node.id != openConversationId).Select(node => node.id));
                 selectedNode = selectedNodes.LastOrDefault() ?? "";
                 Repaint();
             }

@@ -56,7 +56,8 @@ namespace Codetective.CaseEditor
             {
                 hasUnsavedChanges = true;
                 branchPlan = null;
-                SetStatus("새 카드 크기에 맞춰 그래프 간격을 조정했습니다. 저장하면 반영됩니다.");
+                graphOwners = null;
+                SetStatus("대화 블럭과 카드 구조를 새 형식으로 정리했습니다. 저장하면 반영됩니다.");
             }
         }
 

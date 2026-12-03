@@ -80,7 +80,7 @@ namespace Codetective.CaseEditor
             if (item == null) return false;
             CaseNode hit = Hit(input.mousePosition, rect => rect, _ => true);
             bool existing = hit?.kind == CaseNodeKind.Information && hit.informationId == item.id;
-            bool accepted = !IsConversationAsset && (hit == null && !InsideConversation || existing || hit != null && CanOutputInformation(hit));
+            bool accepted = !IsConversationAsset && (hit == null || existing || CanOutputInformation(hit));
             bool perform = input.type == EventType.DragPerform;
             DragAndDrop.visualMode = accepted ? DragAndDropVisualMode.Link : DragAndDropVisualMode.Rejected;
             DragAndDrop.activeControlID = accepted && !perform ? control : 0;
@@ -136,10 +136,13 @@ namespace Codetective.CaseEditor
                 if (wire == pressedWire) color = new Color(0.98f, 0.48f, 0.40f);
                 Vector2 start = Output(NodeRect(source)).center, end = Input(NodeRect(target)).center;
                 Wire(start, end, color);
-                string label = !string.IsNullOrEmpty(wire.answerKey) ? "[" + wire.answerKey + "]" :
-                    wire.from != source.id ? Node(wire.from)?.DisplayName ?? "" : "";
+                string label = !string.IsNullOrEmpty(wire.answerKey) ? "[" + wire.answerKey + "]" : "";
+                if (wire.from != source.id || wire.to != target.id)
+                    label = (wire.from != source.id ? "내부: " + Node(wire.from)?.DisplayName : "") +
+                        (wire.from != source.id && wire.to != target.id ? " → " : "") +
+                        (wire.to != target.id ? "내부: " + Node(wire.to)?.DisplayName : "");
                 if (!string.IsNullOrEmpty(label) && zoom >= 0.50f)
-                    GUI.Label(new Rect((start.x + end.x) * 0.5f - 40, (start.y + end.y) * 0.5f - 19, 98, 18), label, nodeSubtitle);
+                    GUI.Label(new Rect((start.x + end.x) * 0.5f - 40, (start.y + end.y) * 0.5f - 19, 200, 18), label, nodeSubtitle);
             }
             CaseNode pending = Node(connecting);
             if (pending != null && VisibleEndpoint(pending) == pending) Wire(Output(NodeRect(pending)).center, pointer, Tint(pending.kind));
@@ -546,7 +549,8 @@ namespace Codetective.CaseEditor
         private Vector2 GraphPoint(Vector2 point) => (point - pan) / zoom;
         private static Rect Input(Rect rect) => new Rect(rect.x - 5, rect.center.y - 5, 10, 10);
         private static Rect Output(Rect rect) => new Rect(rect.xMax - 5, rect.center.y - 5, 10, 10);
-        private static bool HasInput(CaseNode node) => node.kind != CaseNodeKind.Condition && node.kind != CaseNodeKind.Mail;
+        private bool HasInput(CaseNode node) => node.kind != CaseNodeKind.Condition && node.kind != CaseNodeKind.Mail &&
+            (!InsideConversation || node.id != openConversationId);
         private static bool HasOutput(CaseNode node) => node.kind != CaseNodeKind.Outcome;
 
         private void Connect(CaseNode destination)
@@ -573,6 +577,11 @@ namespace Codetective.CaseEditor
                     SetStatus("같은 대화 블럭에서 기본 다음 단계 하나를 연결하세요.", MessageType.Warning);
                     return;
                 }
+            }
+            else if (GraphScope(source) != GraphScope(destination))
+            {
+                SetStatus("대화 블럭 내부의 노드는 같은 블럭 안에서 연결하세요.", MessageType.Warning);
+                return;
             }
             else if ((destination.kind == CaseNodeKind.Conversation || destination.kind == CaseNodeKind.MailChoice) &&
                 (document.links.Any(link => link?.to == destination.id) ||
@@ -613,7 +622,10 @@ namespace Codetective.CaseEditor
                 AddSuccessorItems(menu, source, location, fromPort);
             }
             else if (InsideConversation)
+            {
                 menu.AddItem(new GUIContent("대화 단계 추가"), false, () => AddNode(CaseNodeKind.Dialogue, at));
+                if (!IsConversationAsset) AddInformationMenuItems(menu, null, at);
+            }
             else if (!UsesMailGraph && !IsConversationAsset)
             {
                 CaseNodeKind kind = UsesActionFlow ? CaseNodeKind.Mail : CaseNodeKind.Command;
@@ -672,7 +684,11 @@ namespace Codetective.CaseEditor
 
         private void AddNode(CaseNodeKind kind, Vector2 at, CaseNode unlockFrom = null)
         {
-            string owner = kind == CaseNodeKind.Dialogue ? unlockFrom != null ? Owner(unlockFrom) : openConversationId : "";
+            string owner = kind == CaseNodeKind.Dialogue && unlockFrom?.kind == CaseNodeKind.Conversation ?
+                unlockFrom.id : GraphScope(unlockFrom);
+            if (IsConversationAsset && kind != CaseNodeKind.Dialogue ||
+                !string.IsNullOrEmpty(owner) && !CodeCaseConversationGraph.CanBeMember(kind))
+            { SetStatus("이 종류의 노드는 현재 그래프에 추가할 수 없습니다.", MessageType.Warning); return; }
             if (kind == CaseNodeKind.Dialogue && string.IsNullOrEmpty(owner))
             { SetStatus("대화 블럭 안에서 단계를 추가하세요.", MessageType.Warning); return; }
             at = FreePosition(at, kind, owner);
@@ -701,8 +717,8 @@ namespace Codetective.CaseEditor
                 if (kind == CaseNodeKind.Command)
                 {
                     var response = new CaseNode { id = NewId("node"), kind = CaseNodeKind.Response,
-                        title = "기본 실행안" };
-                    Vector2 location = FreePosition(NextColumn(node), CaseNodeKind.Response);
+                        title = "기본 실행안", conversationId = owner };
+                    Vector2 location = FreePosition(NextColumn(node), CaseNodeKind.Response, owner);
                     response.x = location.x; response.y = location.y;
                     document.nodes.Add(response);
                     document.links.Add(new CaseLink { from = node.id, to = response.id });

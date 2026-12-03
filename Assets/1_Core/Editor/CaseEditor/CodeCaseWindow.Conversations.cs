@@ -24,18 +24,24 @@ namespace Codetective.CaseEditor
         private Dictionary<string, string> GraphOwners => graphOwners ??= CodeCaseConversationGraph.Owners(document);
         private string Owner(CaseNode node) => node?.kind == CaseNodeKind.Conversation ? node.id :
             node != null && GraphOwners.TryGetValue(node.id, out string id) ? id : "";
-        private IEnumerable<CaseNode> OuterNodes() => document.nodes.Where(node => node != null &&
-            (node.kind != CaseNodeKind.Dialogue || !GraphOwners.ContainsKey(node.id)));
-        private IEnumerable<CaseNode> GraphNodes() => InsideConversation ?
-            document.nodes.Where(node => node != null && (node.id == openConversationId ||
-                node.kind == CaseNodeKind.Dialogue && Owner(node) == openConversationId)) : OuterNodes();
+        // The root is a completion event on the outer graph, and the entry
+        // anchor inside its own graph. New branches inherit the source's scope.
+        private string GraphScope(CaseNode node) => node == null || node.kind == CaseNodeKind.Conversation ?
+            InsideConversation && (node == null || node.id == openConversationId) ? openConversationId : "" : Owner(node);
+        private IEnumerable<CaseNode> OuterNodes() => document.nodes.Where(node => node != null && !GraphOwners.ContainsKey(node.id));
+        private IEnumerable<CaseNode> NodesInScope(string ownerId) => string.IsNullOrEmpty(ownerId) ? OuterNodes() :
+            document.nodes.Where(node => node != null && (node.id == ownerId ||
+                GraphOwners.TryGetValue(node.id, out string owner) && owner == ownerId));
+        private IEnumerable<CaseNode> GraphNodes() => NodesInScope(InsideConversation ? openConversationId : "");
 
         private CaseNode VisibleEndpoint(CaseNode node)
         {
             if (node == null) return null;
             if (InsideConversation) return node.id == openConversationId ||
-                node.kind == CaseNodeKind.Dialogue && Owner(node) == openConversationId ? node : null;
-            return node.kind == CaseNodeKind.Dialogue && !string.IsNullOrEmpty(Owner(node)) ? Node(Owner(node)) : node;
+                GraphOwners.TryGetValue(node.id, out string owner) && owner == openConversationId ? node : null;
+            // Only legacy links that actually cross a block boundary need a
+            // projected endpoint. All ordinary internal wires disappear here.
+            return GraphOwners.TryGetValue(node.id, out string block) ? Node(block) : node;
         }
 
         private IEnumerable<(CaseLink Link, CaseNode From, CaseNode To)> VisibleWires()
@@ -73,9 +79,9 @@ namespace Codetective.CaseEditor
 
         private void NavigateToNode(CaseNode node)
         {
-            if (node?.kind == CaseNodeKind.Dialogue && !string.IsNullOrEmpty(Owner(node)))
+            if (node != null && GraphOwners.TryGetValue(node.id, out string owner))
             {
-                if (Owner(node) != openConversationId) OpenConversation(Node(Owner(node)));
+                if (owner != openConversationId) OpenConversation(Node(owner));
             }
             else if (InsideConversation && node?.id != openConversationId) LeaveConversation(false);
         }
@@ -88,12 +94,15 @@ namespace Codetective.CaseEditor
         private void DrawConversationCardFooter(CaseNode node, Rect rect)
         {
             CaseConversationSettings settings = CodeCaseConversationGraph.Settings(node);
-            int steps = GraphOwners.Count(pair => pair.Value == node.id);
+            CaseNode[] members = document.nodes.Where(member => member != null &&
+                GraphOwners.TryGetValue(member.id, out string owner) && owner == node.id).ToArray();
+            int steps = members.Count(member => member.kind == CaseNodeKind.Dialogue);
+            int branches = members.Length - steps;
             string connection = settings.disconnectPolicy == TerminalDisconnectPolicy.Locked ? "중단 불가" :
                 settings.disconnectPolicy == TerminalDisconnectPolicy.Abandon ? "중단 시 종료" :
                 settings.redialSeconds > 0 ? "자동 재연결" : "수동 재연결";
             GUI.Label(new Rect(rect.x + 12 * zoom, rect.y + 62 * zoom, rect.width - 24 * zoom, 24 * zoom),
-                steps + "개 단계 · " + connection, cardCaption);
+                steps + "개 대사 · " + branches + "개 조사 노드 · " + connection, cardCaption);
             Rect button = ConversationEditButton(rect);
             EditorGUI.DrawRect(button, new Color(0.23f, 0.34f, 0.35f));
             GUI.Label(button, InsideConversation ? "← 상위 그래프" : "대화 블럭 열기  →", cardButton);
@@ -301,7 +310,8 @@ namespace Codetective.CaseEditor
 
         private void DrawDeliveredInformation(CaseNode source)
         {
-            foreach (CaseNode info in BranchPlan.Children(source).Where(node => node.kind == CaseNodeKind.Information))
+            string scope = GraphScope(source);
+            foreach (CaseNode info in BranchPlan.Children(source).Where(node => node.kind == CaseNodeKind.Information && GraphScope(node) == scope))
                 if (GUILayout.Button("→ " + BranchPlan.Label(info.informationId) + "  [획득]", WrappedButton)) SelectNode(info);
             DrawInformationButton(source);
         }
