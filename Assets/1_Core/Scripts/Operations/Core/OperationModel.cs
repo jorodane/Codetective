@@ -188,6 +188,9 @@ namespace Codetective.Operations
     [Serializable]
     public sealed class ConsultationLine
     {
+        // Empty entry IDs in the containing appointment/episode retain the
+        // original sequential dialogue. Graph-authored lines have stable IDs.
+        public string id = "", nextLineId = "";
         public string profileId = "client";
         public string speaker = "상담 손님";
         public string sentence;
@@ -196,11 +199,14 @@ namespace Codetective.Operations
         public string dataName;
         public DataKind kind = DataKind.Clue;
         public string[] responses = Array.Empty<string>();
+        public ConsultationResponseRoute[] responseRoutes = Array.Empty<ConsultationResponseRoute>();
         public int ResponseCount => responses?.Length ?? 0;
         public ConsultationLine Copy()
         {
             var copy = (ConsultationLine)MemberwiseClone();
             copy.responses = responses?.ToArray() ?? Array.Empty<string>();
+            copy.responseRoutes = (responseRoutes ?? Array.Empty<ConsultationResponseRoute>())
+                .Select(route => route?.Copy() ?? new ConsultationResponseRoute()).ToArray();
             return copy;
         }
     }

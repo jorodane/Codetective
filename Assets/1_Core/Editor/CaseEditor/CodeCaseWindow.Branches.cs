@@ -42,6 +42,7 @@ namespace Codetective.CaseEditor
 
         private void DrawConversation(SerializedProperty field, CaseNode node)
         {
+            if (IsConsultationAsset) { DrawConsultationRoot(field, node); return; }
             DrawObjectPicker(node.contactId, "인물 선택", new Parameter("", DataKind.Person),
                 contact => Change("Set case contact", () => node.contactId = contact?.id ?? ""), fieldLabel: "연결할 인물");
             if (IsConversationAsset) Property(field, "titleKey", "화자 번역 키");
@@ -54,7 +55,11 @@ namespace Codetective.CaseEditor
             }
         }
 
-        private void DrawDialogue(SerializedProperty field, CaseNode node) => DrawDialogueStep(field, node);
+        private void DrawDialogue(SerializedProperty field, CaseNode node)
+        {
+            if (IsConsultationAsset) DrawConsultationLine(field, node);
+            else DrawDialogueStep(field, node);
+        }
 
         private void DrawInformationButton(CaseNode node)
         {
@@ -90,7 +95,7 @@ namespace Codetective.CaseEditor
 
         private void LinkInformation(CaseNode source, Datum item, Vector2? location)
         {
-            if (IsConversationAsset) return;
+            if (IsStandaloneGraph) return;
             string scope = GraphScope(source);
             CaseNode info = InformationNode(source, item.id);
             if (info != null && (source == null || document.links.Any(link => link?.from == source.id && link.to == info.id)))
@@ -178,7 +183,7 @@ namespace Codetective.CaseEditor
         private Vector2 FreePosition(Vector2 at, CaseNodeKind kind = CaseNodeKind.Command, string ownerId = null)
         {
             ownerId ??= GraphScope(null);
-            CaseNode[] occupied = NodesInScope(ownerId).ToArray();
+            CaseNode[] occupied = NodesInScope(ownerId).Concat(ExitsInScope(ownerId).Select(exit => exit.Layout)).ToArray();
             var dimensions = CodeCaseGraphLayout.DefaultSize(kind);
             Vector2 size = new Vector2(dimensions.Width, dimensions.Height);
             while (true)
@@ -214,7 +219,7 @@ namespace Codetective.CaseEditor
             SelectNode(node);
         }
 
-        private bool CanSendNewCommandToParent(CaseNode source) => !IsConversationAsset && InsideConversation &&
+        private bool CanSendNewCommandToParent(CaseNode source) => !IsStandaloneGraph && InsideConversation &&
             source != null && GraphScope(source) == openConversationId;
 
         private void CreateCommandBranch(CaseNode source, CaseCommand command, Vector2 at, bool toParent = false) =>
@@ -240,6 +245,7 @@ namespace Codetective.CaseEditor
                 conversationId = scope, title = "명령 응답", x = next.x, y = next.y };
             CodeCaseConversationGraph.SetScope(trigger, scope);
             CodeCaseConversationGraph.SetScope(response, scope);
+            if (toParent) trigger.parentExitFrom = openConversationId;
             Change("Connect command response", () =>
             {
                 document.nodes.Add(trigger);

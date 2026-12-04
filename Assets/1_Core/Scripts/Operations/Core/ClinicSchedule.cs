@@ -37,6 +37,7 @@ namespace Codetective.Operations
         public string episodePoolId;
         public string greeting = "안녕하세요. 예약하고 왔습니다.";
         public string farewell = "오늘 말씀해 주셔서 감사합니다. 다음 상담에서 이어가겠습니다.";
+        public string entryLineId = "";
         public ConsultationLine[] dialogue = Array.Empty<ConsultationLine>();
         public StoryCondition condition = new StoryCondition();
         public StoryEffects onArrival = new StoryEffects();
@@ -44,7 +45,7 @@ namespace Codetective.Operations
         public StoryEffects onTimeLimit = new StoryEffects();
         public PatientAppointment Copy() => new PatientAppointment { id = id, profileId = profileId, patientName = patientName, title = title, description = description, startMinute = startMinute,
             beforeAssignment = beforeAssignment, afterConversation = afterConversation, episodePoolId = episodePoolId,
-            endMinute = endMinute, greeting = greeting, farewell = farewell, dialogue = dialogue.Select(l => l.Copy()).ToArray(),
+            endMinute = endMinute, greeting = greeting, farewell = farewell, entryLineId = entryLineId, dialogue = dialogue.Select(l => l.Copy()).ToArray(),
             condition = condition?.Copy() ?? new StoryCondition(), onArrival = onArrival?.Copy() ?? new StoryEffects(),
             onCompleted = onCompleted?.Copy() ?? new StoryEffects(), onTimeLimit = onTimeLimit?.Copy() ?? new StoryEffects() };
     }
@@ -59,13 +60,20 @@ namespace Codetective.Operations
     {
         public string id, profileId, patientName, title, episodeId;
         public int startMinute, endMinute, lineStart, lineCount, cursor;
+        // Per-session route, not just a prefix of the authored line array.
+        public int[] heardLines = Array.Empty<int>();
         public double startedMinute, finishedMinute;
         public double SessionStart => startedMinute > 0 ? startedMinute : startMinute;
         public double SessionEnd => finishedMinute > 0 ? finishedMinute : SessionStart;
         public VisitPhase phase;
         public VisitOutcome outcome;
         public bool HasJournal => phase == VisitPhase.Finished && outcome != VisitOutcome.Missed;
-        public AppointmentProgress Copy() => (AppointmentProgress)MemberwiseClone();
+        public AppointmentProgress Copy()
+        {
+            var copy = (AppointmentProgress)MemberwiseClone();
+            copy.heardLines = heardLines?.ToArray() ?? Array.Empty<int>();
+            return copy;
+        }
     }
     [Serializable] public sealed class ClinicDayState
     {
@@ -140,7 +148,7 @@ namespace Codetective.Operations
         private void ValidateAppointment(PatientAppointment a)
         {
             if (a == null || !CommandParser.IsIdentifier(a.id) || string.IsNullOrWhiteSpace(a.profileId) ||
-                a.dialogue == null || a.dialogue.Any(l => l == null || !HasValidConsultationResponses(l)))
+                a.dialogue == null || a.dialogue.Any(l => l == null || !ConsultationFlow.ValidResponses(l)))
                 throw new CommandException("상담 예약의 ID/시간/대사를 확인하세요.");
             if (!ClinicHours.ContainsBooking(a.startMinute, a.BookingEndMinute))
                 throw new CommandException("상담은 09:00~12:00 또는 13:00~18:00 사이에 한 시간 단위로 예약할 수 있습니다.");
@@ -148,6 +156,7 @@ namespace Codetective.Operations
                 throw new CommandException("일상 상담 예약에는 등록된 에피소드 모음 하나를 지정하세요.");
             if (!string.IsNullOrEmpty(a.afterConversation) && !terminalConversations.ContainsKey(a.afterConversation))
                 throw new CommandException("상담 예약의 선행 터미널 대화가 없습니다: " + a.afterConversation);
+            ConsultationFlow.Validate(a.dialogue, a.entryLineId);
             a.onArrival?.Validate(); a.onCompleted?.Validate(); a.onTimeLimit?.Validate();
         }
         private void RegisterAppointment(string id, PatientAppointment appointment)
@@ -190,6 +199,9 @@ namespace Codetective.Operations
             if (next == null || next.startMinute > Minute || IsDayEnded || Minute >= ClinicHours.Closing) return;
             PatientAppointment definition = appointmentDefinitions[next.id];
             SelectVisitEpisode(next, definition);
+            var flow = VisitFlow(next);
+            next.cursor = ConsultationFlow.Entry(flow.Lines, flow.Entry);
+            next.heardLines = Array.Empty<int>();
             next.startedMinute = Minute;
             next.phase = VisitPhase.Arriving; ResponseMinutes = 0;
             SetTrigger("clinic.met." + next.profileId, true); SetTrigger("clinic.present." + next.profileId, true); ApplyStoryEffects(definition.onArrival);
@@ -237,16 +249,36 @@ namespace Codetective.Operations
             if (!CanWaitUntilClosing) throw new CommandException("오늘 예약을 모두 마친 뒤 마감까지 기다릴 수 있습니다.");
             Tick(ClinicHours.Closing - Minute); NarrativeUpdated();
         }
-        private void ReplyToAppointment()
+        private (ConsultationLine[] Lines, string Entry) VisitFlow(AppointmentProgress visit)
+        {
+            ConsultationEpisode episode = EpisodeFor(visit);
+            PatientAppointment definition = appointmentDefinitions[visit.id];
+            return episode != null ? (episode.lines, episode.entryLineId) : (definition.dialogue, definition.entryLineId);
+        }
+
+        private static int[] HeardVisitLines(AppointmentProgress visit)
+        {
+            if ((visit.heardLines?.Length ?? 0) > 0) return visit.heardLines;
+            // Saves made before graph routes used a sequential cursor.
+            if (visit.phase == VisitPhase.Waiting || visit.phase == VisitPhase.Arriving || visit.outcome == VisitOutcome.Missed)
+                return Array.Empty<int>();
+            return Enumerable.Range(0, Math.Max(0, Math.Min(visit.cursor + 1, visit.lineCount))).ToArray();
+        }
+
+        private void ReplyToAppointment(int response = -1)
         {
             AppointmentProgress active = ActiveVisit; if (active?.phase != VisitPhase.Talking) return;
-            ResponseMinutes = 0; active.cursor++;
+            ResponseMinutes = 0;
+            active.heardLines = HeardVisitLines(active);
+            var flow = VisitFlow(active);
+            active.cursor = ConsultationFlow.Next(flow.Lines, flow.Entry, active.cursor, response);
             if (active.cursor >= active.lineCount) CloseVisit(VisitOutcome.Completed);
             else { HearVisitLine(active); Revision++; NarrativeUpdated(); }
         }
 
         private void HearVisitLine(AppointmentProgress visit)
         {
+            visit.heardLines = (visit.heardLines ?? Array.Empty<int>()).Append(visit.cursor).ToArray();
             if (!string.IsNullOrEmpty(visit.episodeId)) { ConsultationIndex = -1; return; }
             ConsultationIndex = visit.lineStart + visit.cursor;
             heardConsultationLines.Add(ConsultationIndex);
@@ -255,7 +287,8 @@ namespace Codetective.Operations
         private bool IsSavedVisitValid(AppointmentProgress visit)
         {
             if (!appointmentDefinitions.TryGetValue(visit.id, out PatientAppointment definition) || visit.cursor < 0 || visit.cursor > visit.lineCount ||
-                visit.lineStart != appointmentLines[visit.id] || !Enum.IsDefined(typeof(VisitPhase), visit.phase)) return false;
+                visit.lineStart != appointmentLines[visit.id] || !Enum.IsDefined(typeof(VisitPhase), visit.phase) ||
+                (visit.heardLines ?? Array.Empty<int>()).Any(index => index < 0 || index >= visit.lineCount)) return false;
             ConsultationEpisode episode = EpisodeFor(visit);
             if (!string.IsNullOrEmpty(visit.episodeId)) return episode != null && visit.lineCount == episode.lines.Length;
             return visit.lineCount == definition.dialogue.Length && (string.IsNullOrEmpty(definition.episodePoolId) ||

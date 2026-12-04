@@ -31,9 +31,11 @@ namespace Codetective.CaseEditor
             {
                 CaseGraphPaste paste = CodeCaseGraphClipboard.PreparePaste(document, GUIUtility.systemCopyBuffer, at.x, at.y,
                     BranchPlan.Objects.Select(item => item.id), InsideConversation ? openConversationId : null);
-                if (IsConversationAsset && (!InsideConversation || paste.Objects.Length > 0 || paste.Nodes.Any(node => node.kind != CaseNodeKind.Dialogue)))
+                if (IsStandaloneGraph && (!InsideConversation || paste.Objects.Length > 0 ||
+                    paste.Nodes.Any(node => node.kind != CaseNodeKind.Dialogue || node.consultationNode != IsConsultationAsset)) ||
+                    !IsStandaloneGraph && paste.Nodes.Any(node => node.consultationNode))
                 {
-                    SetStatus("대화 에셋에는 공용 자료를 참조하는 대화 단계만 붙여넣을 수 있습니다.", MessageType.Warning);
+                    SetStatus("현재 그래프와 같은 종류의 대사 노드를 붙여넣으세요.", MessageType.Warning);
                     return;
                 }
                 if (paste.Nodes.Length == 0)

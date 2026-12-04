@@ -165,6 +165,50 @@ namespace Codetective.Tests
                 CodeCaseConversationGraph.ExplicitParent(node) && CodeCaseConversationGraph.OwnerId(reloaded, node) == ""), Is.True);
         }
 
+        [Test]
+        public void ExportedCommandsHaveOneInnerExitWithTheirOriginalDependencyWiresButNoDuplicateRuntimeNode()
+        {
+            CodeCaseDocument document = BranchCase();
+            CaseNode[] branch = AddInvestigationBranch(document);
+            CaseNode clue = branch[0], command = branch[1];
+            CaseNode extra = Add(document, CaseNodeKind.Information, "secondInfo");
+            extra.informationId = "common";
+            Wire(document, document.nodes.Single(node => node.id == "yes"), extra);
+            Wire(document, extra, command);
+            CodeCaseConversationGraph.Upgrade(document);
+            CodeCaseConversationGraph.SendToParent(document, "call", new[] { command.id });
+            int count = document.nodes.Count;
+            CaseParentExit exit = CodeCaseConversationGraph.ParentExits(document, "call").Single();
+            Assert.That(exit.Target, Is.SameAs(command));
+            Assert.That(exit.Inputs.Select(link => link.from), Is.EquivalentTo(new[] { clue.id, extra.id }));
+            Assert.That(exit.Inputs.All(link => link.to == command.id), Is.True);
+            Assert.That(document.nodes.Count, Is.EqualTo(count));
+            Assert.That(document.nodes.Contains(exit.Layout), Is.False);
+            var position = CodeCaseGraphLayout.Position(exit.Layout);
+            CodeCaseGraphLayout.Move(command, 1000, 2000);
+            Assert.That(CodeCaseGraphLayout.Position(CodeCaseConversationGraph.ParentExits(document, "call").Single().Layout), Is.EqualTo(position));
+            CodeCaseDocument reloaded = CodeCaseAsset.Read(JsonUtility.ToJson(document));
+            Assert.That(CodeCaseConversationGraph.ParentExits(reloaded, "call").Single().Target.id, Is.EqualTo(command.id));
+            Assert.That(CodeCaseConversationGraph.Members(reloaded, "call").Any(node => node.id == command.id), Is.False);
+        }
+
+        [Test]
+        public void OnlyAnExplicitlyExportedRootCompletionLinkIsShownAsAnInnerExit()
+        {
+            CodeCaseDocument document = BranchCase();
+            CaseNode after = document.nodes.Single(node => node.id == "completedInfo");
+            CodeCaseConversationGraph.SetScope(after, "");
+            Assert.That(CodeCaseConversationGraph.ParentExits(document, "call"), Is.Empty);
+            after.parentExitFrom = "call";
+            Assert.That(CodeCaseConversationGraph.ParentExits(document, "call").Single().Target, Is.SameAs(after));
+            string json = CodeCaseGraphClipboard.Copy(document, new[] { "call", after.id });
+            var destination = new CodeCaseDocument { id = "other" };
+            CaseGraphPaste paste = CodeCaseGraphClipboard.PreparePaste(destination, json, 100, 100);
+            CaseNode root = paste.Nodes.Single(node => node.kind == CaseNodeKind.Conversation);
+            paste.Apply(destination);
+            Assert.That(CodeCaseConversationGraph.ParentExits(destination, root.id).Single().Target.parentExitFrom, Is.EqualTo(root.id));
+        }
+
         [TestCase("y", true, false)]
         [TestCase("n", false, false)]
         [TestCase("y", true, true)]

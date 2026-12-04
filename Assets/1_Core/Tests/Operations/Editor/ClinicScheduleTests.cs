@@ -20,6 +20,97 @@ namespace Codetective.Tests.Operations
         private static void Advance(KernelRuntime r)
         { AppointmentProgress v = r.CurrentAppointment; r.AdvanceVisitPresentation(v.id, v.phase); }
         private static void Leave(KernelRuntime r) { while (r.IsClinicTransitioning) Advance(r); }
+
+        [Test]
+        public void GraphAppointmentHearsOnlyTheChosenPathAndResumesWithoutLeakingTheOtherClue()
+        {
+            var appointment = new PatientAppointment { id = "branch", profileId = "client", entryLineId = "question", dialogue = new[]
+            {
+                new ConsultationLine { id = "skipped", sentence = "듣지 않은 진술", keyword = "숨은 단서", fact = "skippedClue", nextLineId = "end" },
+                new ConsultationLine { id = "chosen", sentence = "선택한 진술", keyword = "선택한 단서", fact = "chosenClue", nextLineId = "end" },
+                new ConsultationLine { id = "question", sentence = "어떤 이야기를 할까요?", responses = new[] { "첫째", "둘째" },
+                    responseRoutes = new[] { new ConsultationResponseRoute { nextLineId = "chosen" }, new ConsultationResponseRoute { nextLineId = "skipped" } } },
+                new ConsultationLine { id = "end", sentence = "마지막 진술" }
+            } };
+            KernelRuntime Open()
+            {
+                KernelRuntime runtime = ClinicScenario.Create();
+                runtime.RegisterClinicDay(new ClinicDayPlan { appointments = new[] { appointment } });
+                return runtime;
+            }
+            KernelRuntime r = Open();
+            r.Tick(1); Advance(r);
+            Assert.That(r.CurrentConsultation.id, Is.EqualTo("question"));
+            r.ReplyToConsultationChoice(0);
+            Assert.That(r.CurrentConsultation.id, Is.EqualTo("chosen"));
+            int offset = r.CurrentAppointment.lineStart;
+            Assert.That(r.RecordClue(offset + 1).id, Is.EqualTo("chosenClue"));
+            Assert.That(() => r.RecordClue(offset), Throws.TypeOf<CommandException>());
+            KernelRuntime loaded = Open();
+            loaded.Restore(r.Capture());
+            Assert.That(loaded.CurrentConsultation.id, Is.EqualTo("chosen"));
+            loaded.Reply();
+            Assert.That(loaded.CurrentConsultation.id, Is.EqualTo("end"));
+            loaded.Reply(); Leave(loaded);
+            Assert.That(loaded.DailyAppointments.Single().heardLines, Is.EqualTo(new[] { 2, 1, 3 }));
+            string journal = loaded.AppointmentJournalText(1, "1:branch");
+            Assert.That(journal, Does.Contain("어떤 이야기를 할까요?").And.Contain("선택한 진술").And.Contain("마지막 진술"));
+            Assert.That(journal, Does.Not.Contain("듣지 않은 진술"));
+            Assert.That(journal.IndexOf("어떤 이야기를 할까요?", StringComparison.Ordinal),
+                Is.LessThan(journal.IndexOf("선택한 진술", StringComparison.Ordinal)));
+            loaded.WaitUntilClosing(); loaded.NextDay();
+            Assert.That(loaded.AppointmentJournalText(1, "1:branch"), Does.Not.Contain("듣지 않은 진술"));
+        }
+
+        [TestCase(0, false)]
+        [TestCase(1, true)]
+        public void AGraphEpisodeCanEndOrContinueAccordingToTheSelectedAnswer(int choice, bool continues)
+        {
+            var r = ClinicScenario.Create();
+            r.RegisterConsultationPool("graphPool", new[] { new ConsultationEpisode { id = "branch", entryLineId = "question", lines = new[]
+            {
+                new ConsultationLine { id = "question", sentence = "질문", responses = new[] { "여기까지", "계속" }, responseRoutes = new[]
+                {
+                    new ConsultationResponseRoute { endConsultation = true },
+                    new ConsultationResponseRoute { nextLineId = "extra" }
+                } },
+                new ConsultationLine { id = "extra", sentence = "더 이야기할 내용" }
+            } } });
+            r.RegisterClinicDay(new ClinicDayPlan { appointments = new[] { new PatientAppointment
+                { id = "regular", profileId = "client", episodePoolId = "graphPool" } } });
+            r.Tick(1); Advance(r);
+            r.ReplyToConsultationChoice(choice);
+            if (continues)
+            {
+                Assert.That(r.CurrentConsultation.id, Is.EqualTo("extra"));
+                r.Reply();
+            }
+            Assert.That(r.CurrentAppointment.phase, Is.EqualTo(VisitPhase.Closing));
+            Leave(r);
+            string journal = r.AppointmentJournalText(1, "1:regular");
+            Assert.That(journal.Contains("더 이야기할 내용"), Is.EqualTo(continues));
+            Assert.That(r.ConsultationIndex, Is.EqualTo(-1));
+        }
+
+        [Test]
+        public void OldSequentialSavesStillKeepTheirEarlierHeardDialogueWhenResuming()
+        {
+            KernelRuntime r = World();
+            r.WaitForNextAppointment(); Advance(r);
+            KernelSnapshot old = r.Capture();
+            old.clinicDay.appointments.First().heardLines = null;
+            KernelRuntime loaded = World(); loaded.Restore(old);
+            loaded.Reply(); loaded.Reply(); Leave(loaded);
+            Assert.That(loaded.AppointmentJournalText(1, "1:morning"), Does.Contain("첫 진술").And.Contain("두 번째 진술"));
+        }
+
+        [TestCase("missing")]
+        [TestCase("question")]
+        public void ConsultationRouteValidationRejectsMissingTargetsAndCycles(string target)
+        {
+            var lines = new[] { new ConsultationLine { id = "question", sentence = "질문", nextLineId = target } };
+            Assert.That(() => ConsultationFlow.Validate(lines, "question"), Throws.TypeOf<CommandException>());
+        }
         [Test]
         public void PatientArrivesAtTheirReservationAndDialogueWaitsForTheEntrance()
         {

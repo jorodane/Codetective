@@ -80,8 +80,17 @@ namespace Codetective.Gameplay
         // An empty legacy owner can be inferred from incoming wires. An explicit
         // parent-graph node must remain outside, even with an internal prerequisite.
         public bool keepInParentGraph;
+        // A root-completion command explicitly exported from inside the block
+        // also has a visible exit there. Ordinary outer completion links don't.
+        public string parentExitFrom = "";
         public CaseConversationSettings conversationSettings = new CaseConversationSettings();
         public TerminalConversationStep dialogueStep;
+        // Standalone consultation drafts share the graph/card routing tools,
+        // but retain their own authored response captions and clue fields.
+        public bool consultationNode;
+        public string consultationKey = "", consultationPoolId = "";
+        public string consultationGreeting = "", consultationFarewell = "";
+        public ConsultationLine consultationLine = new ConsultationLine();
         // Legacy single-line case files are upgraded without changing their IDs.
         public TerminalDialogueLine dialogue = new TerminalDialogueLine();
 

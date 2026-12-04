@@ -134,12 +134,12 @@ namespace Codetective.Operations
             if (IsDayEnded) throw new CommandException("오늘의 상담 시간이 끝났습니다.");
             ConsultationLine line = CurrentConsultation;
             if (line == null || index < 0 || index >= line.ResponseCount) throw new CommandException("현재 상담의 응답을 선택하세요.");
-            AdvanceConsultation();
+            AdvanceConsultation(index);
         }
 
-        private void AdvanceConsultation()
+        private void AdvanceConsultation(int response = -1)
         {
-            if (HasClinicSchedule) { ReplyToAppointment(); return; }
+            if (HasClinicSchedule) { ReplyToAppointment(response); return; }
             ResponseMinutes = 0;
             ConsultationIndex++;
             Report(CurrentConsultation == null ? "상담이 끝났습니다. 프로필에서 진술을 다시 확인할 수 있습니다." : "상담 응답: 음, 계속 말씀해 주세요.");

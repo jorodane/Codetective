@@ -5,7 +5,8 @@ namespace Codetective.Gameplay
 {
     public enum CaseCardField
     {
-        None, Sender, Recipient, Subject, Day, MailBody, Speaker, Dialogue, Choice, Contact, ResponseText, ResponseValue
+        None, Sender, Recipient, Subject, Day, MailBody, Speaker, Dialogue, Choice, Contact, ResponseText, ResponseValue,
+        ConsultationChoice1, ConsultationChoice2
     }
 
     /// <summary>Card text is a direct view of the same authored fields compiled
@@ -27,6 +28,10 @@ namespace Codetective.Gameplay
                 case CaseCardField.Dialogue: return CodeCaseConversationGraph.PrimaryLine(node)?.text ?? "";
                 case CaseCardField.Choice: return node.title ?? "";
                 case CaseCardField.ResponseText: return node.response?.result?.text ?? "";
+                case CaseCardField.ConsultationChoice1:
+                case CaseCardField.ConsultationChoice2:
+                    int index = field == CaseCardField.ConsultationChoice1 ? 0 : 1;
+                    return index < (node.consultationLine?.ResponseCount ?? 0) ? node.consultationLine.responses[index] : "";
                 default: return "";
             }
         }
@@ -45,6 +50,10 @@ namespace Codetective.Gameplay
                 case CaseCardField.Dialogue: return node.kind == CaseNodeKind.Dialogue;
                 case CaseCardField.Choice: return node.kind == CaseNodeKind.MailChoice;
                 case CaseCardField.ResponseText: return node.kind == CaseNodeKind.Response && node.response?.result?.kind == DataKind.Text;
+                case CaseCardField.ConsultationChoice1:
+                case CaseCardField.ConsultationChoice2:
+                    return node.consultationNode && node.kind == CaseNodeKind.Dialogue &&
+                        (node.consultationLine?.ResponseCount ?? 0) > (field == CaseCardField.ConsultationChoice1 ? 0 : 1);
                 default: return false;
             }
         }
@@ -62,6 +71,9 @@ namespace Codetective.Gameplay
                 case CaseCardField.Dialogue: CodeCaseConversationGraph.EditPrimaryLine(node).text = source; break;
                 case CaseCardField.Choice: node.title = source; break;
                 case CaseCardField.ResponseText: node.response.result.text = node.response.result.label = source; break;
+                case CaseCardField.ConsultationChoice1:
+                case CaseCardField.ConsultationChoice2:
+                    node.consultationLine.responses[field == CaseCardField.ConsultationChoice1 ? 0 : 1] = source; break;
             }
             return true;
         }

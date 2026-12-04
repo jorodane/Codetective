@@ -49,7 +49,8 @@ namespace Codetective.CaseEditor
         private IEnumerable<(CaseLink Link, CaseNode From, CaseNode To, float Bend)> VisibleWires()
         {
             var projected = CodeCaseConversationGraph.Links(document).Where(link => link != null)
-                .Select(link => (Link: link, From: VisibleEndpoint(Node(link.from)), To: VisibleEndpoint(Node(link.to))))
+                .Select(link => (Link: link, From: VisibleEndpoint(Node(link.from)),
+                    To: VisibleEndpoint(Node(link.to)) ?? ExitFor(Node(link.to))?.Target))
                 .Where(item => item.From != null && item.To != null && item.From != item.To);
             // Multiple internal prerequisites share the same projected outer
             // ports. Keep the wires separately visible and separately editable.
@@ -65,6 +66,11 @@ namespace Codetective.CaseEditor
         private void OpenConversation(CaseNode root)
         {
             if (root?.kind != CaseNodeKind.Conversation || openConversationId == root.id) return;
+            if (IsConsultationAsset && !string.IsNullOrEmpty(root.consultationPoolId))
+            {
+                OpenLinkedConsultationPool(root.consultationPoolId);
+                return;
+            }
             if (InsideConversation) LeaveConversation(false);
             ClearSelection(); connecting = dragging = ""; selecting = false;
             outerGraphPan = pan; outerGraphZoom = zoom;
@@ -107,6 +113,17 @@ namespace Codetective.CaseEditor
                 GraphOwners.TryGetValue(member.id, out string owner) && owner == node.id).ToArray();
             int steps = members.Count(member => member.kind == CaseNodeKind.Dialogue);
             int branches = members.Length - steps;
+            if (IsConsultationAsset)
+            {
+                bool poolReference = !string.IsNullOrEmpty(node.consultationPoolId);
+                GUI.Label(new Rect(rect.x + 12 * zoom, rect.y + 42 * zoom, rect.width - 24 * zoom, 24 * zoom),
+                    poolReference ? "무작위 상담 · " + node.consultationPoolId : steps + "개 상담 대사", cardCaption);
+                Rect open = ConversationEditButton(rect);
+                EditorGUI.DrawRect(open, new Color(0.23f, 0.34f, 0.35f));
+                GUI.Label(open, poolReference ? "에피소드 모음 열기 →" : InsideConversation ? "← 상담 목록" : "상담 그래프 열기 →", cardButton);
+                EditorGUIUtility.AddCursorRect(open, MouseCursor.Link);
+                return;
+            }
             string connection = settings.disconnectPolicy == TerminalDisconnectPolicy.Locked ? "중단 불가" :
                 settings.disconnectPolicy == TerminalDisconnectPolicy.Abandon ? "중단 시 종료" :
                 settings.redialSeconds > 0 ? "자동 재연결" : "수동 재연결";
@@ -300,13 +317,15 @@ namespace Codetective.CaseEditor
             return text.Length > 24 ? text.Substring(0, 24) + "…" : text;
         }
 
-        private void CreateAnswerStep(CaseNode source, int answerIndex)
+        private void CreateAnswerStep(CaseNode source, int answerIndex, Vector2? location = null)
         {
             TerminalConversationStep step = CodeCaseConversationGraph.Step(source);
             if (answerIndex >= step.answers.Length || string.IsNullOrEmpty(Owner(source))) return;
             string owner = Owner(source);
-            Vector2 at = FreePosition(NextColumn(source) + new Vector2(0, 120f * (answerIndex + 1)), CaseNodeKind.Dialogue, owner);
+            Vector2 at = FreePosition(location ?? NextColumn(source) + new Vector2(0, 120f * (answerIndex + 1)), CaseNodeKind.Dialogue, owner);
             var next = new CaseNode { id = NewId("step"), kind = CaseNodeKind.Dialogue, title = "대사", conversationId = owner, x = at.x, y = at.y };
+            next.consultationNode = source.consultationNode;
+            if (next.consultationNode) next.title = "상담 대사";
             next.dialogueStep = CodeCaseConversationGraph.Step(next);
             Change("Add answer branch", () =>
             {
@@ -350,6 +369,7 @@ namespace Codetective.CaseEditor
             Undo.ClearUndo(this);
             ClearSelection(); openConversationId = ""; graphOwners = null; branchPlan = null;
             document = draft; conversationAsset = asset; conversationAssetBasis = asset.conversation.Copy();
+            consultationAsset = null;
             savedConversationTranslations = TranslationSnapshot(draft.translations);
             savedConversationLayout = LayoutSnapshot(asset.editorLayout);
             assetGuid = AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(asset)); savedSource = JsonUtility.ToJson(asset.conversation);
@@ -380,6 +400,13 @@ namespace Codetective.CaseEditor
         private static string TranslationSnapshot(TextTranslation[] rows) => JsonUtility.ToJson(new TranslationDraft { rows = rows });
         private static string LayoutSnapshot(CaseCardLayout[] cards) =>
             JsonUtility.ToJson(new LayoutDraft { cards = cards ?? Array.Empty<CaseCardLayout>() });
+        private static string NormalizeLayoutSnapshot(string snapshot)
+        {
+            if (string.IsNullOrEmpty(snapshot)) return snapshot;
+            // An open editor draft may predate additional layout-only fields.
+            try { return LayoutSnapshot(JsonUtility.FromJson<LayoutDraft>(snapshot)?.cards); }
+            catch (ArgumentException) { return snapshot; }
+        }
 
         private void SaveConversationTranslations()
         {
@@ -414,7 +441,8 @@ namespace Codetective.CaseEditor
         {
             if (JsonUtility.ToJson(conversationAsset.conversation) != savedSource)
                 throw new CommandException("대화 에셋이 다른 곳에서 변경됐습니다. 다시 열어 주세요.");
-            if (!string.IsNullOrEmpty(savedConversationLayout) && LayoutSnapshot(conversationAsset.editorLayout) != savedConversationLayout)
+            if (!string.IsNullOrEmpty(savedConversationLayout) &&
+                LayoutSnapshot(conversationAsset.editorLayout) != NormalizeLayoutSnapshot(savedConversationLayout))
                 throw new CommandException("대화의 그래프 배치가 다른 곳에서 변경됐습니다. 다시 열어 주세요.");
             CaseNode root = document.nodes.Single(node => node.kind == CaseNodeKind.Conversation);
             TerminalConversationDefinition definition = CodeCaseConversationGraph.BuildDefinition(document, root, conversationAssetBasis);

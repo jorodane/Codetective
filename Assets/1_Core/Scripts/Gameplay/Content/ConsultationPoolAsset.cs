@@ -9,5 +9,6 @@ namespace Codetective.Gameplay
     {
         public string poolId;
         public ConsultationEpisode[] episodes = Array.Empty<ConsultationEpisode>();
+        [HideInInspector] public CaseCardLayout[] editorLayout = Array.Empty<CaseCardLayout>();
     }
 }

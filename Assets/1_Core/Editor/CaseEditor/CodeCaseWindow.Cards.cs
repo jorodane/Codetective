@@ -87,15 +87,27 @@ namespace Codetective.CaseEditor
                     Body(CardField.MailBody, 5);
                     break;
                 case CaseNodeKind.Dialogue:
-                    Row(CardField.Speaker, "화자");
-                    Body(CardField.Dialogue, 5);
+                    if (node.consultationNode)
+                    {
+                        int choices = Mathf.Min(2, node.consultationLine?.ResponseCount ?? 0);
+                        bottom -= choices * row;
+                        Body(CardField.Dialogue, 5);
+                        y = bottom;
+                        if (choices > 0) Row(CardField.ConsultationChoice1, "응답 1");
+                        if (choices > 1) Row(CardField.ConsultationChoice2, "응답 2");
+                    }
+                    else
+                    {
+                        Row(CardField.Speaker, "화자");
+                        Body(CardField.Dialogue, 5);
+                    }
                     break;
                 case CaseNodeKind.MailChoice:
                     fields.Add(new CardFieldRect(CardField.Choice, default,
                         new Rect(x, y + 3 * zoom, width, Mathf.Max(row, bottom - y - 3 * zoom))));
                     break;
                 case CaseNodeKind.Conversation:
-                    Row(CardField.Contact, "연결 인물");
+                    if (!node.consultationNode) Row(CardField.Contact, "연결 인물");
                     break;
                 case CaseNodeKind.Response:
                     y += 20 * zoom; // The bound command is shown above its actual output.
@@ -120,11 +132,13 @@ namespace Codetective.CaseEditor
 
         private void DrawContentCard(CaseNode node, Rect rect, Color accent)
         {
-            string kind = KindName(node.kind);
+            string kind = node.consultationNode ? node.kind == CaseNodeKind.Conversation ? "상담 시작" : "상담 대사" : KindName(node.kind);
             string title = node.kind != CaseNodeKind.MailChoice && !string.IsNullOrWhiteSpace(node.title) && node.title != kind ?
                 kind + " · " + node.title : kind;
+            if (node.consultationNode && node.kind == CaseNodeKind.Conversation && IsConsultationPool)
+                title = "상담 · " + node.consultationKey;
             Rect header = new Rect(rect.x + 12 * zoom, rect.y + 6 * zoom, rect.width - 24 * zoom, 23 * zoom);
-            var remaining = IsConversationAsset ? null : BranchPlan.UncreatedBranchCount(node);
+            var remaining = IsStandaloneGraph ? null : BranchPlan.UncreatedBranchCount(node);
             if (remaining.HasValue)
             {
                 string count = remaining.Value.IsZero ? "0" : "+" + remaining.Value;
@@ -136,7 +150,7 @@ namespace Codetective.CaseEditor
                 GUI.Label(badgeRect, badge, nodeBranchCount);
                 header.width = Mathf.Max(0, header.width - width - 4 * zoom);
             }
-            GUI.Label(header, new GUIContent(title, CanOutputInformation(node) ? "헤더를 드래그하여 이동 / 자료를 놓아 획득 노드 연결" : "헤더를 드래그하여 이동"), nodeHeading);
+            GUI.Label(header, new GUIContent(title, !IsStandaloneGraph && CanOutputInformation(node) ? "헤더를 드래그하여 이동 / 자료를 놓아 획득 노드 연결" : "헤더를 드래그하여 이동"), nodeHeading);
             EditorGUI.DrawRect(new Rect(rect.x + 12 * zoom, rect.y + 31 * zoom, rect.width - 24 * zoom, 1f), new Color(0.28f, 0.36f, 0.39f));
             if (node.kind == CaseNodeKind.Response)
                 GUI.Label(new Rect(rect.x + 12 * zoom, rect.y + 34 * zoom, rect.width - 24 * zoom, 18 * zoom), NodeSubtitle(node), cardCaption);

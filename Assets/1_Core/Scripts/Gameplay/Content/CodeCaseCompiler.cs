@@ -152,6 +152,7 @@ namespace Codetective.Gameplay
 
         private void ValidateNode(CaseNode node)
         {
+            if (node.consultationNode) throw new CommandException("상담 그래프는 상담 에셋에서 편집하세요.");
             if (!Enum.IsDefined(typeof(CaseNodeKind), node.kind) || !CodeCaseGraphLayout.ValidPosition(node))
                 throw new CommandException("노드가 유효하지 않습니다. " + node.id);
             if (!Flow && node.kind >= CaseNodeKind.MailChoice)

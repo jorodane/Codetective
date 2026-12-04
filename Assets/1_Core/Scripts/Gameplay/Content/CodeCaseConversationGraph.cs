@@ -5,6 +5,17 @@ using Codetective.Operations;
 
 namespace Codetective.Gameplay
 {
+    /// <summary>A visual-only portal to an already authored parent node. It is
+    /// derived from real dependency wires, never installed as another action.</summary>
+    public sealed class CaseParentExit
+    {
+        public CaseNode Target { get; }
+        public CaseNode Layout { get; }
+        public CaseLink[] Inputs { get; }
+        internal CaseParentExit(CaseNode target, CaseNode layout, CaseLink[] inputs)
+        { Target = target; Layout = layout; Inputs = inputs; }
+    }
+
     /// <summary>One conversation block on the case graph, with a nested graph of
     /// dialogue steps and the investigation branches they create. Only dialogue
     /// steps participate in the call's sequential/answer routing.</summary>
@@ -48,6 +59,7 @@ namespace Codetective.Gameplay
             node.conversationId = CanBeMember(node.kind) ? ownerId ?? "" : "";
             node.keepInParentGraph = node.kind != CaseNodeKind.Dialogue && CanBeMember(node.kind) &&
                 string.IsNullOrEmpty(node.conversationId);
+            if (!node.keepInParentGraph) node.parentExitFrom = "";
         }
 
         public static Dictionary<string, string> Owners(CodeCaseDocument document)
@@ -152,6 +164,39 @@ namespace Codetective.Gameplay
                 owners.TryGetValue(node.id, out string owner) && owner == rootId).ToArray();
         }
 
+        public static CaseParentExit[] ParentExits(CodeCaseDocument document, string rootId, Dictionary<string, string> owners = null)
+        {
+            if (string.IsNullOrEmpty(rootId)) return Array.Empty<CaseParentExit>();
+            owners ??= Owners(document);
+            var nodes = document.nodes.Where(node => node != null && !string.IsNullOrEmpty(node.id))
+                .GroupBy(node => node.id, StringComparer.Ordinal).ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal);
+            if (!nodes.TryGetValue(rootId, out CaseNode root) || root.kind != CaseNodeKind.Conversation)
+                return Array.Empty<CaseParentExit>();
+            var occupied = nodes.Values.Where(node => node.id == rootId ||
+                owners.TryGetValue(node.id, out string owner) && owner == rootId).ToList();
+            var exits = new List<CaseParentExit>();
+            foreach (var group in document.links.Where(link => link != null && link.from != null && link.to != null &&
+                nodes.TryGetValue(link.to, out CaseNode target) && ExplicitParent(target) &&
+                (owners.TryGetValue(link.from, out string owner) && owner == rootId ||
+                    link.from == rootId && target.parentExitFrom == rootId))
+                .GroupBy(link => link.to, StringComparer.Ordinal))
+            {
+                CaseLink[] inputs = group.ToArray();
+                CaseNode target = nodes[group.Key];
+                CaseNode[] sources = inputs.Select(link => nodes[link.from]).Where(CodeCaseGraphLayout.ValidPosition).ToArray();
+                if (sources.Length == 0) continue;
+                // A portal stays next to its real prerequisites, regardless of
+                // where the command is moved on the outer canvas.
+                var layout = new CaseNode { id = target.id, kind = CaseNodeKind.Command };
+                float x = sources.Max(source => CodeCaseGraphLayout.Position(source, rootId).X + CodeCaseGraphLayout.Size(source).Width) + 76;
+                float y = sources.Min(source => CodeCaseGraphLayout.Position(source, rootId).Y);
+                CodeCaseGraphLayout.PlaceGroup(new[] { layout }, new[] { layout }, occupied, x, y, rootId);
+                occupied.Add(layout);
+                exits.Add(new CaseParentExit(target, layout, inputs));
+            }
+            return exits.ToArray();
+        }
+
         public static IEnumerable<string> ExpandSelection(CodeCaseDocument document, IEnumerable<string> selected)
         {
             var ids = new HashSet<string>(selected ?? Array.Empty<string>(), StringComparer.Ordinal);
@@ -188,7 +233,11 @@ namespace Codetective.Gameplay
             CaseNode[] branch = document.nodes.Where(node => node != null && moved.Contains(node.id)).ToArray();
             CodeCaseGraphLayout.PlaceGroup(branch, branch, document.nodes.Where(node => node != null && !owners.ContainsKey(node.id)),
                 root.x + CodeCaseGraphLayout.Size(root).Width + 76, root.y);
-            foreach (CaseNode node in branch) SetScope(node, "");
+            foreach (CaseNode node in branch)
+            {
+                SetScope(node, "");
+                if (document.links.Any(link => link?.from == rootId && link.to == node.id)) node.parentExitFrom = rootId;
+            }
             // Exporting one input of an old shared branch must not make that
             // previously outer branch suddenly belong to a different call.
             var after = Owners(document);

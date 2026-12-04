@@ -81,9 +81,10 @@ namespace Codetective.CaseEditor
                 return;
             }
             CaseNode node = document.nodes[index];
-            EditorGUILayout.LabelField(UsesMailGraph && !UsesActionFlow && node.kind == CaseNodeKind.Command ? "권한 해금" : KindName(node.kind), EditorStyles.boldLabel);
+            EditorGUILayout.LabelField(IsConsultationAsset ? node.kind == CaseNodeKind.Conversation ? "상담 시작" : "상담 대사" :
+                UsesMailGraph && !UsesActionFlow && node.kind == CaseNodeKind.Command ? "권한 해금" : KindName(node.kind), EditorStyles.boldLabel);
             SerializedProperty field = content.FindPropertyRelative("nodes").GetArrayElementAtIndex(index);
-            if (node.kind != CaseNodeKind.Information && (!UsesActionFlow || node.kind != CaseNodeKind.Command))
+            if (!IsConsultationAsset && node.kind != CaseNodeKind.Information && (!UsesActionFlow || node.kind != CaseNodeKind.Command))
                 Property(field, "title", node.kind == CaseNodeKind.MailChoice ? "기본 버튼 문구" : "이름");
             switch (node.kind)
             {
@@ -107,7 +108,7 @@ namespace Codetective.CaseEditor
                     break;
             }
 
-            if (!IsConversationAsset && UsesActionFlow && BranchPlan.CanOfferCommands(node))
+            if (!IsStandaloneGraph && UsesActionFlow && BranchPlan.CanOfferCommands(node))
                 DrawUnlockedCommands(node);
             else if (UsesMailGraph && !UsesActionFlow && CanGrantAt(node)) DrawGrantButton(node);
         }

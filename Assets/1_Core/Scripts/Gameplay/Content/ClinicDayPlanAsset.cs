@@ -1,3 +1,4 @@
+using System;
 using Codetective.Operations;
 using UnityEngine;
 
@@ -7,5 +8,6 @@ namespace Codetective.Gameplay
     public sealed class ClinicDayPlanAsset : ScriptableObject
     {
         public ClinicDayPlan plan = new ClinicDayPlan();
+        [HideInInspector] public CaseCardLayout[] editorLayout = Array.Empty<CaseCardLayout>();
     }
 }

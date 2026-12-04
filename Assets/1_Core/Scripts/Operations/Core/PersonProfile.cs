@@ -109,9 +109,11 @@ namespace Codetective.Operations
             if (appointment.phase == VisitPhase.Waiting || appointment.phase == VisitPhase.Arriving || appointment.outcome == VisitOutcome.Missed ||
                 (!requireJournal && !VisibleProfileIds.Contains(appointment.profileId))) return details.ToString();
 
-            // The saved cursor belongs to this visit, including repeats with the same lines on another day.
+            // The saved route belongs to this visit, including repeats of the
+            // same episode and branches that skip other authored dialogue.
             ConsultationLine[] dialogue = EpisodeFor(appointment)?.lines ?? definition?.dialogue ?? Array.Empty<ConsultationLine>();
-            string[] heard = dialogue.Take(Math.Min(appointment.cursor + 1, appointment.lineCount)).Select(line => ObjectReferenceText.PlainText(line.sentence))
+            string[] heard = HeardVisitLines(appointment).Where(index => index >= 0 && index < dialogue.Length)
+                .Select(index => ObjectReferenceText.PlainText(dialogue[index].sentence))
                 .Where(line => !string.IsNullOrWhiteSpace(line)).ToArray();
             if (heard.Length > 0)
                 details.Append("\n\n상담에서 들은 내용\n").Append(string.Join("\n\n", heard));

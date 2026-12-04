@@ -5,11 +5,90 @@ using System.Linq;
 namespace Codetective.Operations
 {
     [Serializable]
+    public sealed class ConsultationResponseRoute
+    {
+        // Empty inherits the line's ordinary next route. An explicit end
+        // allows a choice to finish the session instead of taking that route.
+        public string nextLineId = "";
+        public bool endConsultation;
+        public ConsultationResponseRoute Copy() => (ConsultationResponseRoute)MemberwiseClone();
+    }
+
+    /// <summary>Shared playback/validation for appointments and random episodes.
+    /// Existing assets without an entry ID are ordinary sequential dialogue.</summary>
+    public static class ConsultationFlow
+    {
+        public static bool ValidResponses(ConsultationLine line) => line.responses == null ||
+            (line.responses.Length <= 2 && !line.responses.Any(string.IsNullOrWhiteSpace));
+
+        private static int Index(ConsultationLine[] lines, string id)
+        {
+            if (string.IsNullOrEmpty(id)) return lines.Length;
+            int index = Array.FindIndex(lines, line => line.id == id);
+            if (index < 0) throw new CommandException("연결된 상담 대사가 없습니다: " + id);
+            return index;
+        }
+
+        public static int Entry(ConsultationLine[] lines, string entryId) =>
+            string.IsNullOrEmpty(entryId) ? 0 : Index(lines, entryId);
+
+        public static int Next(ConsultationLine[] lines, string entryId, int cursor, int response = -1)
+        {
+            if (cursor < 0 || cursor >= lines.Length) return lines.Length;
+            if (string.IsNullOrEmpty(entryId)) return Math.Min(cursor + 1, lines.Length);
+            ConsultationLine line = lines[cursor];
+            ConsultationResponseRoute[] routes = line.responseRoutes ?? Array.Empty<ConsultationResponseRoute>();
+            ConsultationResponseRoute choice = response >= 0 && response < routes.Length ? routes[response] : null;
+            if (choice?.endConsultation == true) return lines.Length;
+            return Index(lines, !string.IsNullOrEmpty(choice?.nextLineId) ? choice.nextLineId : line.nextLineId);
+        }
+
+        public static void Validate(ConsultationLine[] lines, string entryId)
+        {
+            if (lines == null || lines.Any(line => line == null || !ValidResponses(line)))
+                throw new CommandException("상담 대사와 응답 선택지를 확인하세요.");
+            if (string.IsNullOrEmpty(entryId)) return;
+            if (lines.Length == 0 || lines.Any(line => !CommandParser.IsIdentifier(line.id) || string.IsNullOrWhiteSpace(line.sentence)) ||
+                lines.Select(line => line.id).Distinct(StringComparer.Ordinal).Count() != lines.Length)
+                throw new CommandException("상담 대사의 ID와 내용을 확인하세요.");
+            foreach (ConsultationLine line in lines)
+            {
+                Index(lines, line.nextLineId);
+                ConsultationResponseRoute[] routes = line.responseRoutes ?? Array.Empty<ConsultationResponseRoute>();
+                if (routes.Length != 0 && routes.Length != line.ResponseCount)
+                    throw new CommandException("응답 선택지와 분기 수가 맞지 않습니다: " + line.id);
+                foreach (ConsultationResponseRoute route in routes)
+                {
+                    if (route == null) continue;
+                    if (route.endConsultation && !string.IsNullOrEmpty(route.nextLineId))
+                        throw new CommandException("응답의 다음 대사와 상담 종료 중 하나만 지정하세요: " + line.id);
+                    Index(lines, route.nextLineId);
+                }
+            }
+            var visited = new HashSet<int>();
+            var visiting = new HashSet<int>();
+            void Visit(int index)
+            {
+                if (index == lines.Length || visited.Contains(index)) return;
+                if (!visiting.Add(index)) throw new CommandException("상담 분기가 순환합니다: " + lines[index].id);
+                if (lines[index].ResponseCount == 0) Visit(Next(lines, entryId, index));
+                else for (int i = 0; i < lines[index].ResponseCount; i++) Visit(Next(lines, entryId, index, i));
+                visiting.Remove(index);
+                visited.Add(index);
+            }
+            Visit(Entry(lines, entryId));
+            if (visited.Count != lines.Length)
+                throw new CommandException("상담 시작점에서 이어지지 않는 대사가 있습니다.");
+        }
+    }
+
+    [Serializable]
     public sealed class ConsultationEpisode
     {
         public string id;
+        public string entryLineId = "";
         public ConsultationLine[] lines = Array.Empty<ConsultationLine>();
-        public ConsultationEpisode Copy() => new ConsultationEpisode { id = id, lines = lines.Select(line => line.Copy()).ToArray() };
+        public ConsultationEpisode Copy() => new ConsultationEpisode { id = id, entryLineId = entryLineId, lines = lines.Select(line => line.Copy()).ToArray() };
     }
 
     public sealed partial class KernelRuntime
@@ -24,14 +103,12 @@ namespace Codetective.Operations
                 episodes.Any(episode => episode == null || !CommandParser.IsIdentifier(episode.id) || episode.lines == null || episode.lines.Length == 0 ||
                     episode.lines.Any(line => line == null || string.IsNullOrWhiteSpace(line.sentence) ||
                         !string.IsNullOrWhiteSpace(line.keyword) || !string.IsNullOrWhiteSpace(line.fact) ||
-                        !HasValidConsultationResponses(line))) ||
+                        !ConsultationFlow.ValidResponses(line))) ||
                 episodes.Select(episode => episode.id).Distinct(StringComparer.Ordinal).Count() != episodes.Length)
                 throw new CommandException("일상 상담의 에피소드와 응답을 확인하세요: " + id);
+            foreach (ConsultationEpisode episode in episodes) ConsultationFlow.Validate(episode.lines, episode.entryLineId);
             consultationPools.Add(id, episodes.Select(episode => episode.Copy()).ToArray());
         }
-
-        private static bool HasValidConsultationResponses(ConsultationLine line) =>
-            line.responses == null || (line.responses.Length <= 2 && !line.responses.Any(string.IsNullOrWhiteSpace));
 
         private void SelectVisitEpisode(AppointmentProgress visit, PatientAppointment definition)
         {

@@ -9,6 +9,7 @@ namespace Codetective.Gameplay
     public sealed class CaseCardLayout
     {
         public string nodeId = "";
+        public string consultationKey = "";
         public float x, y, width, height, entryOffsetX, entryOffsetY;
     }
 
@@ -42,7 +43,8 @@ namespace Codetective.Gameplay
             document.nodes.Where(node => node != null).Select(node => new CaseCardLayout
             {
                 nodeId = node.id, x = node.x, y = node.y, width = node.editorWidth, height = node.editorHeight,
-                entryOffsetX = node.entryOffsetX, entryOffsetY = node.entryOffsetY
+                entryOffsetX = node.entryOffsetX, entryOffsetY = node.entryOffsetY,
+                consultationKey = node.consultationNode && node.kind == CaseNodeKind.Conversation ? node.consultationKey : ""
             }).ToArray();
 
         public static void Restore(CodeCaseDocument document, IEnumerable<CaseCardLayout> layout)
@@ -50,9 +52,12 @@ namespace Codetective.Gameplay
             if (layout == null) return;
             var byId = layout.Where(card => card != null && !string.IsNullOrEmpty(card.nodeId))
                 .ToLookup(card => card.nodeId, StringComparer.Ordinal);
+            var byConsultation = layout.Where(card => card != null && !string.IsNullOrEmpty(card.consultationKey))
+                .ToLookup(card => card.consultationKey, StringComparer.Ordinal);
             foreach (CaseNode node in document.nodes.Where(node => node != null))
             {
-                CaseCardLayout card = byId[node.id].LastOrDefault();
+                CaseCardLayout card = node.consultationNode && node.kind == CaseNodeKind.Conversation ?
+                    byConsultation[node.consultationKey].LastOrDefault() ?? byId[node.id].LastOrDefault() : byId[node.id].LastOrDefault();
                 if (card == null || !Finite(card.x) || !Finite(card.y) ||
                     !Finite(card.x + card.entryOffsetX) || !Finite(card.y + card.entryOffsetY)) continue;
                 node.x = card.x; node.y = card.y;

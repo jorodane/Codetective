@@ -35,6 +35,11 @@ namespace Codetective.CaseEditor
                 CodeCaseWindow.Open(conversation);
                 return true;
             }
+            if (opened is ScriptableObject consultation && CodeCaseWindow.CanOpenConsultationAsset(consultation))
+            {
+                CodeCaseWindow.OpenConsultation(consultation);
+                return true;
+            }
             CodeCaseAsset asset = opened as CodeCaseAsset;
             if (asset == null) return false;
             CodeCaseWindow.Open(asset);

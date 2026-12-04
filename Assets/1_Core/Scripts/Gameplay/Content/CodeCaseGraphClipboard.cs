@@ -72,6 +72,7 @@ namespace Codetective.Gameplay
                 if (!CodeCaseConversationGraph.CanBeMember(node.kind)) return node;
                 CaseNode copy = JsonUtility.FromJson<CaseNode>(JsonUtility.ToJson(node));
                 copy.conversationId = owners.TryGetValue(node.id, out string owner) && selection.Contains(owner) ? owner : "";
+                if (!selection.Contains(copy.parentExitFrom ?? "")) copy.parentExitFrom = "";
                 if (copy.kind == CaseNodeKind.Dialogue && CodeCaseConversationGraph.HasStep(copy))
                 {
                     copy.dialogueStep.nextStepId = "";
@@ -280,6 +281,8 @@ namespace Codetective.Gameplay
                     CodeCaseConversationGraph.SetScope(node,
                         !string.IsNullOrEmpty(node.conversationId) && nodeMap.TryGetValue(node.conversationId, out string owner) ?
                             owner : conversationOwnerId ?? "");
+                node.parentExitFrom = CodeCaseConversationGraph.ExplicitParent(node) && !string.IsNullOrEmpty(node.parentExitFrom) &&
+                    nodeMap.TryGetValue(node.parentExitFrom, out string exitRoot) ? exitRoot : "";
                 if (node.kind == CaseNodeKind.Dialogue)
                 {
                     if (!CodeCaseConversationGraph.HasStep(node)) node.dialogueStep = CodeCaseConversationGraph.Step(node);
@@ -372,6 +375,9 @@ namespace Codetective.Gameplay
             node.mail ??= new CaseMail(); node.mail.body ??= ""; node.mail.sender ??= ""; node.mail.subject ??= "";
             node.dialogue ??= new TerminalDialogueLine(); node.dialogue.text ??= ""; node.dialogue.speaker ??= "";
             node.conversationId ??= "";
+            node.parentExitFrom ??= "";
+            node.consultationLine ??= new ConsultationLine();
+            node.consultationLine.responses ??= Array.Empty<string>();
             if (node.conversationSettings?.version != 1) node.conversationSettings = new CaseConversationSettings();
             if (CodeCaseConversationGraph.HasStep(node))
             {
@@ -391,6 +397,10 @@ namespace Codetective.Gameplay
                     NormalizeEffects(answer.effects);
                 }
             }
+            if (node.consultationNode && node.kind == CaseNodeKind.Dialogue &&
+                (!CodeCaseConversationGraph.HasStep(node) || node.dialogueStep.lines.Length != 1 ||
+                    node.consultationLine.ResponseCount > 2 || node.dialogueStep.answers.Length != node.consultationLine.ResponseCount))
+                throw new CommandException("복사된 상담 대사와 응답 분기가 유효하지 않습니다.");
             node.command ??= new CaseCommand(); node.command.targetId ??= ""; node.command.code ??= ""; node.command.templateKey ??= "";
             node.command.argumentIds ??= Array.Empty<string>(); node.command.names ??= Array.Empty<LocalizedCommandName>();
             node.command.parameters ??= Array.Empty<OperationInput>();
