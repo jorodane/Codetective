@@ -767,8 +767,9 @@ namespace Codetective.Terminal.Tests.UI
             finally { Object.DestroyImmediate(system); Object.DestroyImmediate(navigation); Object.DestroyImmediate(canvas); Object.DestroyImmediate(terminal); }
         }
 
-        [Test]
-        public void AChoiceLineOnlyEntersCounselWhenClickedAndKeepsTheChoiceUnansweredUntilPicked()
+        [TestCase(2, 0, false)]
+        [TestCase(20, 17, true)]
+        public void AChoiceLineOnlyEntersCounselWhenClickedAndKeepsTheChoiceUnansweredUntilPicked(int choiceCount, int pickedIndex, bool scrollable)
         {
             var system = new GameObject("Consultation choices"); system.SetActive(false);
             var navigation = new GameObject("Navigation", typeof(Camera), typeof(CameraAngleController), FindType("Codetective.Interaction.PauseMenuView"));
@@ -791,24 +792,28 @@ namespace Codetective.Terminal.Tests.UI
                     game, game.GetType().GetMethod("EnterView", BindingFlags.Instance | BindingFlags.NonPublic)));
                 Call(inspection, "InspectAngle", presets[1]);
                 KernelRuntime runtime = ClinicScenario.Create();
+                string[] labels = Enumerable.Range(1, choiceCount).Select(index => "응답 " + index).ToArray();
                 runtime.RegisterClinicDay(new ClinicDayPlan { appointments = new[] { new PatientAppointment
                 {
-                    id = "choiceVisit", endMinute = 660, dialogue = new[] {
-                        new ConsultationLine { sentence = "일반 대사" },
-                        new ConsultationLine { sentence = "선택이 필요한 대사", responses = new[] { "첫 번째", "두 번째" } },
-                        new ConsultationLine { sentence = "응답 이후" }
+                    id = "choiceVisit", endMinute = 660, entryLineId = "greeting", dialogue = new[] {
+                        new ConsultationLine { id = "greeting", sentence = "일반 대사", nextLineId = "question" },
+                        new ConsultationLine { id = "question", sentence = "선택이 필요한 대사", responses = labels,
+                            responseRoutes = Enumerable.Range(0, choiceCount).Select(index => new ConsultationResponseRoute
+                                { nextLineId = index == pickedIndex ? "picked" : "different" }).ToArray() },
+                        new ConsultationLine { id = "picked", sentence = "응답 이후" },
+                        new ConsultationLine { id = "different", sentence = "다른 응답의 대사" }
                     }
                 } } });
                 runtime.Tick(1);
                 runtime.AdvanceVisitPresentation(runtime.CurrentAppointment.id, VisitPhase.Arriving);
                 Set(game, "<Runtime>k__BackingField", runtime);
-                ((RectTransform)canvas.transform).sizeDelta = new Vector2(1280, 720);
+                ((RectTransform)canvas.transform).sizeDelta = scrollable ? new Vector2(640, 360) : new Vector2(1280, 720);
                 Component overlay = system.AddComponent(FindType("Codetective.Gameplay.ConsultationOverlay"));
                 Call(overlay, "Initialize", game, inspection, canvas.transform, Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"),
                     null, navigation.GetComponent<Camera>(), null);
                 Button speech = (Button)overlay.GetType().GetField("main", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(overlay);
-                Button first = (Button)overlay.GetType().GetField("firstResponse", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(overlay);
-                Button second = (Button)overlay.GetType().GetField("secondResponse", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(overlay);
+                List<Button> responses = (List<Button>)overlay.GetType().GetField("responseButtons", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(overlay);
+                ScrollRect scroll = canvas.GetComponentInChildren<ScrollRect>(true);
 
                 speech.onClick.Invoke();
                 Assert.That(views.ActiveAngle.Id, Is.EqualTo("monitor"));
@@ -817,7 +822,7 @@ namespace Codetective.Terminal.Tests.UI
                 Call(overlay, "Refresh");
                 Assert.That(views.ActiveAngle.Id, Is.EqualTo("monitor"));
                 Assert.That(speech.interactable, Is.True);
-                Assert.That(first.gameObject.activeSelf || second.gameObject.activeSelf, Is.False);
+                Assert.That(responses.Any(button => button.gameObject.activeSelf), Is.False);
                 Assert.That(((Text)overlay.GetType().GetField("feedback", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(overlay)).text,
                     Is.EqualTo("선택지 보기 >"));
 
@@ -830,17 +835,75 @@ namespace Codetective.Terminal.Tests.UI
                 Assert.That(runtime.CurrentConsultation.sentence, Is.EqualTo("선택이 필요한 대사"));
                 Call(overlay, "Refresh");
                 Assert.That(speech.interactable, Is.False);
-                Assert.That(first.gameObject.activeSelf && second.gameObject.activeSelf, Is.True);
-                Assert.That(first.GetComponentInChildren<Text>().text, Is.EqualTo("첫 번째"));
-                Assert.That(second.GetComponentInChildren<Text>().text, Is.EqualTo("두 번째"));
-                first.onClick.Invoke();
+                Assert.That(responses.Count(button => button.gameObject.activeSelf), Is.EqualTo(choiceCount));
+                for (int i = 0; i < choiceCount; i++)
+                    Assert.That(responses[i].GetComponentInChildren<Text>().text, Is.EqualTo(labels[i]));
+                Assert.That(scroll.enabled, Is.EqualTo(scrollable));
+                Assert.That(scroll.horizontal, Is.False);
+                if (scrollable)
+                {
+                    Assert.That(scroll.content.rect.height, Is.GreaterThan(scroll.viewport.rect.height));
+                    scroll.verticalNormalizedPosition = 0;
+                    Call(overlay, "Refresh");
+                    Assert.That(scroll.verticalNormalizedPosition, Is.EqualTo(0).Within(0.001f));
+                }
+                responses[pickedIndex].onClick.Invoke();
                 Assert.That(runtime.CurrentConsultation.sentence, Is.EqualTo("응답 이후"));
                 Assert.That(views.ActiveAngle.Id, Is.EqualTo("counsel"));
+                Assert.That(responses.Count(button => button.gameObject.activeSelf), Is.EqualTo(2));
+                Assert.That(scroll.enabled, Is.False);
             }
             finally
             {
                 Object.DestroyImmediate(system); Object.DestroyImmediate(navigation); Object.DestroyImmediate(canvas);
                 Object.DestroyImmediate(set); foreach (CameraAnglePreset preset in presets) Object.DestroyImmediate(preset);
+            }
+        }
+
+        [Test]
+        public void ConsultationBreadcrumbsCanReturnOneLevelOrSkipToTheOriginalDayGraph()
+        {
+            Type editorType = FindType("Codetective.CaseEditor.CodeCaseWindow");
+            FieldInfo activeEditor = editorType.GetField("openEditor", BindingFlags.NonPublic | BindingFlags.Static);
+            object previousEditor = activeEditor.GetValue(null);
+            var editor = (EditorWindow)ScriptableObject.CreateInstance(editorType);
+            var day = ScriptableObject.CreateInstance<Codetective.Gameplay.ClinicDayPlanAsset>();
+            var pool = ScriptableObject.CreateInstance<Codetective.Gameplay.ConsultationPoolAsset>();
+            T Read<T>(string name) => (T)editorType.GetField(name, BindingFlags.NonPublic | BindingFlags.Instance).GetValue(editor);
+            try
+            {
+                day.name = "Day plan"; pool.name = "Random stories"; pool.poolId = "testPool";
+                day.plan.appointments = new[] { new PatientAppointment { id = "booking", episodePoolId = pool.poolId } };
+                pool.episodes = new[] { new ConsultationEpisode { id = "testEpisode", lines = new[] { new ConsultationLine { sentence = "테스트" } } } };
+                Call(editor, "LoadConsultationAsset", day, false);
+                var original = Read<Codetective.Gameplay.CodeCaseDocument>("document").nodes.Single();
+                Set(editor, "pan", new Vector2(-40, 125)); Set(editor, "zoom", 0.65f);
+                Call(editor, "EnterLinkedGraph", pool, original.id);
+                var episode = Read<Codetective.Gameplay.CodeCaseDocument>("document").nodes.Single(node => node.kind == Codetective.Gameplay.CaseNodeKind.Conversation);
+                Set(editor, "pan", new Vector2(120, 24)); Set(editor, "zoom", 0.9f);
+                Call(editor, "OpenConversation", episode);
+                Assert.That(Read<string>("openConversationId"), Is.EqualTo(episode.id));
+                Call(editor, "NavigateGraphParent");
+                Assert.That(Read<string>("openConversationId"), Is.Empty);
+                Assert.That(Read<ScriptableObject>("consultationAsset"), Is.SameAs(pool));
+                Assert.That(Read<Vector2>("pan"), Is.EqualTo(new Vector2(120, 24)));
+                Assert.That(Read<float>("zoom"), Is.EqualTo(0.9f));
+
+                Call(editor, "OpenConversation", episode);
+                Call(editor, "ReturnToLinkedParent", 0);
+                Assert.That(Read<ScriptableObject>("consultationAsset"), Is.SameAs(day));
+                Assert.That(Read<string>("openConversationId"), Is.Empty);
+                Assert.That(Read<string>("selectedNode"), Is.EqualTo(original.id));
+                Assert.That(Read<Vector2>("pan"), Is.EqualTo(new Vector2(-40, 125)));
+                Assert.That(Read<float>("zoom"), Is.EqualTo(0.65f));
+                Assert.That(editorType.GetProperty("HasGraphParent", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(editor), Is.False);
+                Call(editor, "NavigateGraphParent");
+                Assert.That(Read<ScriptableObject>("consultationAsset"), Is.SameAs(day));
+            }
+            finally
+            {
+                Object.DestroyImmediate(editor); Object.DestroyImmediate(day); Object.DestroyImmediate(pool);
+                activeEditor.SetValue(null, previousEditor);
             }
         }
 

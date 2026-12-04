@@ -18,24 +18,28 @@ namespace Codetective.CaseEditor
             public readonly CardField Field;
             public readonly Rect Label, Value;
             public readonly string Caption;
-            public CardFieldRect(CardField field, Rect label, Rect value, string caption = "")
-            { Field = field; Label = label; Value = value; Caption = caption; }
+            public readonly int Index;
+            public CardFieldRect(CardField field, Rect label, Rect value, string caption = "", int index = -1)
+            { Field = field; Label = label; Value = value; Caption = caption; Index = index; }
         }
 
         private string inlineNodeId = "", inlineDayDraft = "", resizeNodeId = "";
         private CardField inlineField, cardDropField;
+        private int inlineChoiceIndex = -1;
         private string cardDropNodeId = "";
         private bool requestInlineFocus, resizeRecorded;
         private Vector2 resizeStart, resizeSize;
         private GUIStyle cardCaption, cardValue, cardBody, cardInlineStyle, cardButton, cardTextField;
 
-        private static string CardControlName(string nodeId, CardField field) => "CaseCard/" + nodeId + "/" + field;
-        private string InlineControlName => CardControlName(inlineNodeId, inlineField);
+        private static string CardControlName(string nodeId, CardField field, int index = -1) =>
+            "CaseCard/" + nodeId + "/" + field + (index >= 0 ? "/" + index : "");
+        private string InlineControlName => CardControlName(inlineNodeId, inlineField, inlineChoiceIndex);
         private bool InlineFieldFocused => !string.IsNullOrEmpty(inlineNodeId) && GUI.GetNameOfFocusedControl() == InlineControlName;
 
         private static bool IsBody(CardField field) => CodeCaseCardContent.IsLinkedText(field);
         private static bool IsTextField(CardField field) =>
-            field != CardField.None && field != CardField.Recipient && field != CardField.Contact && field != CardField.ResponseValue;
+            field != CardField.None && field != CardField.Recipient && field != CardField.Contact &&
+            field != CardField.ResponseValue && field != CardField.ConsultationChoiceOverflow;
         private static CardField BodyField(CaseNode node) => node.kind == CaseNodeKind.Mail ? CardField.MailBody :
             node.kind == CaseNodeKind.Dialogue ? CardField.Dialogue :
             node.kind == CaseNodeKind.Response && node.response?.result?.kind == DataKind.Text ? CardField.ResponseText : CardField.None;
@@ -76,7 +80,7 @@ namespace Codetective.CaseEditor
             var fields = new List<CardFieldRect>();
             float x = rect.x + 12 * zoom, width = rect.width - 24 * zoom;
             float y = rect.y + 34 * zoom;
-            float row = 25 * zoom, labelWidth = 78 * zoom;
+            float row = CodeCaseGraphLayout.ConsultationChoiceRowHeight * zoom, labelWidth = 78 * zoom;
             float bottom = rect.yMax - (BodyField(node) != CardField.None ? 34 : 14) * zoom;
             switch (node.kind)
             {
@@ -89,12 +93,18 @@ namespace Codetective.CaseEditor
                 case CaseNodeKind.Dialogue:
                     if (node.consultationNode)
                     {
-                        int choices = Mathf.Min(2, node.consultationLine?.ResponseCount ?? 0);
-                        bottom -= choices * row;
+                        int total = node.consultationLine?.ResponseCount ?? 0;
+                        int capacity = Mathf.Max(0, Mathf.FloorToInt((bottom - y - 5 * zoom -
+                            CodeCaseGraphLayout.ConsultationSpeechMinHeight * zoom + 0.01f) / row));
+                        bool overflow = total > capacity;
+                        int choices = Mathf.Min(total, overflow ? Mathf.Max(0, capacity - 1) : capacity);
+                        bottom -= (choices + (overflow ? 1 : 0)) * row;
                         Body(CardField.Dialogue, 5);
                         y = bottom;
-                        if (choices > 0) Row(CardField.ConsultationChoice1, "응답 1");
-                        if (choices > 1) Row(CardField.ConsultationChoice2, "응답 2");
+                        for (int i = 0; i < choices; i++) Row(CardField.ConsultationChoice, "응답 " + (i + 1), i);
+                        if (overflow)
+                            fields.Add(new CardFieldRect(CardField.ConsultationChoiceOverflow, default,
+                                new Rect(x, y, width, row - 3 * zoom), index: total - choices));
                     }
                     else
                     {
@@ -116,10 +126,10 @@ namespace Codetective.CaseEditor
             }
             return fields;
 
-            void Row(CardField field, string caption)
+            void Row(CardField field, string caption, int index = -1)
             {
                 fields.Add(new CardFieldRect(field, new Rect(x, y, labelWidth, row),
-                    new Rect(x + labelWidth + 4 * zoom, y, width - labelWidth - 4 * zoom, row - 3 * zoom), caption));
+                    new Rect(x + labelWidth + 4 * zoom, y, width - labelWidth - 4 * zoom, row - 3 * zoom), caption, index));
                 y += row;
             }
 
@@ -166,10 +176,10 @@ namespace Codetective.CaseEditor
                 EditorGUI.DrawRect(field.Value, fill);
                 if (editable)
                     EditorGUIUtility.AddCursorRect(field.Value, field.Field == CardField.Contact ? MouseCursor.Link : MouseCursor.Text);
-                bool editing = inlineNodeId == node.id && inlineField == field.Field;
+                bool editing = inlineNodeId == node.id && inlineField == field.Field && inlineChoiceIndex == field.Index;
                 if (!editing)
                 {
-                    string preview = CardPreview(node, field.Field);
+                    string preview = CardPreview(node, field.Field, field.Index);
                     string key = CardTranslationKey(node, field.Field);
                     string tooltip = preview + (string.IsNullOrEmpty(key) ? "" : "\n번역 키: " + key + " · 기본 문구 편집");
                     GUIStyle style = IsBody(field.Field) || field.Field == CardField.ResponseValue ? cardBody :
@@ -212,11 +222,12 @@ namespace Codetective.CaseEditor
             EditorGUIUtility.AddCursorRect(grip, MouseCursor.ResizeUpLeft);
         }
 
-        private string CardPreview(CaseNode node, CardField field)
+        private string CardPreview(CaseNode node, CardField field, int index = -1)
         {
             switch (field)
             {
                 case CardField.Recipient: return "Kernel";
+                case CardField.ConsultationChoiceOverflow: return "+ " + index + "개 응답 · 인스펙터에서 편집";
                 case CardField.Day:
                     int day = node.mail?.day ?? 1;
                     return "DAY " + day.ToString("00", CultureInfo.InvariantCulture) + "   " + BranchPlan.MailDateLabel(day);
@@ -243,7 +254,7 @@ namespace Codetective.CaseEditor
                     if (value.CanReferenceEntity) return BranchPlan.Object(value.id)?.label ?? "자료 선택";
                     return value.ToString();
             }
-            string source = ReadCardSource(node, field);
+            string source = ReadCardSource(node, field, index);
             string key = CardTranslationKey(node, field);
             if (string.IsNullOrEmpty(source) && !string.IsNullOrEmpty(key)) return ObjectReferenceText.PlainText(BranchPlan.Text(key, ""));
             string text = ObjectReferenceText.PlainText(source);
@@ -265,30 +276,31 @@ namespace Codetective.CaseEditor
             }
         }
 
-        private string ReadCardSource(CaseNode node, CardField field) =>
-            TutorialTranslation(CardTranslationKey(node, field))?.text ?? CodeCaseCardContent.Read(node, field);
+        private string ReadCardSource(CaseNode node, CardField field, int index = -1) =>
+            TutorialTranslation(CardTranslationKey(node, field))?.text ?? CodeCaseCardContent.Read(node, field, index);
 
-        private void WriteCardSource(string nodeId, CardField field, string source)
+        private void WriteCardSource(string nodeId, CardField field, string source, int index = -1)
         {
             CaseNode node = Node(nodeId);
-            if (!CodeCaseCardContent.CanWrite(node, field, source) || ReadCardSource(node, field) == source) return;
+            if (!CodeCaseCardContent.CanWrite(node, field, source, index) || ReadCardSource(node, field, index) == source) return;
             bool referencesChanged = IsBody(field) && !ObjectReferenceText.Parse(ReadCardSource(node, field)).Spans.Select(span => span.Id)
                 .SequenceEqual(ObjectReferenceText.Parse(source).Spans.Select(span => span.Id));
             TextTranslation translated = TutorialTranslation(CardTranslationKey(node, field));
             Change("Edit case card", () =>
             {
-                CodeCaseCardContent.Write(node, field, source);
+                CodeCaseCardContent.Write(node, field, source, index);
                 if (translated != null) translated.text = source;
             }, affectsRules: field == CardField.Choice || referencesChanged);
         }
 
-        private void BeginInlineEdit(CaseNode node, CardField field)
+        private void BeginInlineEdit(CaseNode node, CardField field, int index = -1)
         {
-            if (inlineNodeId == node.id && inlineField == field) return;
+            if (inlineNodeId == node.id && inlineField == field && inlineChoiceIndex == index) return;
             SelectNode(node);
             inlineNodeId = node.id;
             inlineField = field;
-            inlineDayDraft = ReadCardSource(node, field);
+            inlineChoiceIndex = index;
+            inlineDayDraft = ReadCardSource(node, field, index);
             requestInlineFocus = true;
             connecting = dragging = "";
             Repaint();
@@ -307,6 +319,7 @@ namespace Codetective.CaseEditor
                 state.RequestFocus = false;
             inlineNodeId = inlineDayDraft = "";
             inlineField = CardField.None;
+            inlineChoiceIndex = -1;
             requestInlineFocus = false;
         }
 
@@ -315,10 +328,10 @@ namespace Codetective.CaseEditor
             if (string.IsNullOrEmpty(inlineNodeId)) return;
             CaseNode node = Node(inlineNodeId);
             if (node == null || zoom < CardDetailZoom) { EndInlineEdit(); return; }
-            CardFieldRect field = CardFields(node, NodeRect(node)).FirstOrDefault(item => item.Field == inlineField);
+            CardFieldRect field = CardFields(node, NodeRect(node)).FirstOrDefault(item => item.Field == inlineField && item.Index == inlineChoiceIndex);
             if (field.Field == CardField.None) { EndInlineEdit(); return; }
 
-            string source = ReadCardSource(node, inlineField);
+            string source = ReadCardSource(node, inlineField, inlineChoiceIndex);
             string control = InlineControlName;
             if (IsBody(inlineField))
             {
@@ -342,7 +355,7 @@ namespace Codetective.CaseEditor
             if (InlineFieldFocused) EditorGUIUtility.editingTextField = true;
             if (next == current) return;
             if (inlineField == CardField.Day) inlineDayDraft = next;
-            WriteCardSource(node.id, inlineField, next);
+            WriteCardSource(node.id, inlineField, next, inlineChoiceIndex);
         }
 
         private bool HandleCardInput(Event input, Rect bounds, int control)
@@ -363,7 +376,7 @@ namespace Codetective.CaseEditor
                     {
                         if (!resizeRecorded) { Undo.RegisterCompleteObjectUndo(this, "Resize case card"); resizeRecorded = true; }
                         Vector2 size = resizeSize + (input.mousePosition - resizeStart) / zoom;
-                        var clamped = CodeCaseGraphLayout.ClampSize(node.kind, size.x, size.y);
+                        var clamped = CodeCaseGraphLayout.ClampSize(node, size.x, size.y);
                         node.editorWidth = clamped.Width; node.editorHeight = clamped.Height;
                         Edited(false);
                     }
@@ -398,7 +411,8 @@ namespace Codetective.CaseEditor
             }
             if ((input.type == EventType.ContextClick || input.type == EventType.MouseDown && input.button == 0 && input.shift) &&
                 InlineFieldFocused && Node(inlineNodeId) is CaseNode editing &&
-                CardFields(editing, NodeRect(editing)).Any(field => field.Field == inlineField && field.Value.Contains(input.mousePosition)))
+                CardFields(editing, NodeRect(editing)).Any(field => field.Field == inlineField && field.Index == inlineChoiceIndex &&
+                    field.Value.Contains(input.mousePosition)))
                 return true;
             if (input.type != EventType.MouseDown || !bounds.Contains(input.mousePosition)) return false;
             if (input.button != 0 || input.alt || input.shift) { if (input.button != 1) EndInlineEdit(); return false; }
@@ -452,7 +466,7 @@ namespace Codetective.CaseEditor
             }
             if (IsTextField(field.Field))
             {
-                BeginInlineEdit(hit, field.Field);
+                BeginInlineEdit(hit, field.Field, field.Index);
                 return true; // The text control receives this very mouse-down, not the node drag.
             }
             EndInlineEdit();

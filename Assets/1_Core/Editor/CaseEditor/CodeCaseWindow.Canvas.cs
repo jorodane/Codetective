@@ -508,6 +508,14 @@ namespace Codetective.CaseEditor
                 }
                 else
                 {
+                    if (input.clickCount >= 2 && HasGraphParent && !input.shift && !input.control && !input.command &&
+                        destination == null && string.IsNullOrEmpty(connecting) && HitWire(input.mousePosition) == null &&
+                        !parentExits.Any(exit => NodeRect(exit.Layout).Contains(input.mousePosition)))
+                    {
+                        input.Use();
+                        NavigateGraphParent();
+                        return;
+                    }
                     connecting = "";
                     selecting = true;
                     extendSelection = input.shift;

@@ -19,7 +19,7 @@ namespace Codetective.Operations
     public static class ConsultationFlow
     {
         public static bool ValidResponses(ConsultationLine line) => line.responses == null ||
-            (line.responses.Length <= 2 && !line.responses.Any(string.IsNullOrWhiteSpace));
+            !line.responses.Any(string.IsNullOrWhiteSpace);
 
         private static int Index(ConsultationLine[] lines, string id)
         {

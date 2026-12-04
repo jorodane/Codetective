@@ -26,8 +26,8 @@ namespace Codetective.Tests
             CaseNode root = doc.nodes.Single(node => node.kind == CaseNodeKind.Conversation);
             CaseNode[] steps = CodeCaseConversationGraph.Members(doc, root.id);
             Assert.That(steps.Length, Is.EqualTo(3));
-            Assert.That(CodeCaseCardContent.Read(steps[1], CaseCardField.ConsultationChoice1), Is.EqualTo("그렇군요."));
-            Assert.That(CodeCaseCardContent.Write(steps[1], CaseCardField.ConsultationChoice2, "생각해볼게요."), Is.True);
+            Assert.That(CodeCaseCardContent.Read(steps[1], CaseCardField.ConsultationChoice, 0), Is.EqualTo("그렇군요."));
+            Assert.That(CodeCaseCardContent.Write(steps[1], CaseCardField.ConsultationChoice, "생각해볼게요.", 1), Is.True);
             Assert.That(CodeCaseCardContent.Write(steps[2], CaseCardField.Dialogue, "또 뵙겠습니다."), Is.True);
             ConsultationEpisode built = CodeCaseConsultationGraph.BuildPool(doc).Single();
             Assert.That(built.entryLineId, Is.EqualTo(steps[0].id));
@@ -50,22 +50,29 @@ namespace Codetective.Tests
             Assert.That(CodeCaseGraphLayout.Position(renamed, renamed.id), Is.EqualTo(CodeCaseGraphLayout.Position(root, root.id)));
         }
 
-        [Test]
-        public void TheEditorCanCreateAnEpisodeAndCompileDistinctAnswerRoutes()
+        [TestCase(2)]
+        [TestCase(9)]
+        public void TheEditorCanCreateAnEpisodeAndCompileDistinctAnswerRoutes(int count)
         {
             CodeCaseDocument doc = CodeCaseConsultationGraph.CreateDraft(Array.Empty<ConsultationEpisode>(), "New pool");
             CaseNode root = CodeCaseConsultationGraph.AddEpisode(doc, "test", 100, 200);
             CaseNode question = CodeCaseConversationGraph.Members(doc, root.id).Single();
-            question.consultationLine.responses = new[] { "끝내기", "계속하기" };
+            question.consultationLine.responses = Enumerable.Range(1, count).Select(index => "응답 " + index).ToArray();
             var extra = new CaseNode { id = "extra", kind = CaseNodeKind.Dialogue, consultationNode = true, conversationId = root.id };
             extra.dialogueStep = new TerminalConversationStep { id = extra.id, lines = new[] { new TerminalDialogueLine { text = "추가 진술" } } };
             doc.nodes.Add(extra);
-            question.dialogueStep.answers = new[] { new TerminalAnswer { key = "a1", endConversation = true },
-                new TerminalAnswer { key = "a2", nextStepId = extra.id } };
+            question.dialogueStep.answers = Enumerable.Range(1, count).Select(index => new TerminalAnswer
+                { key = "a" + index, endConversation = index != count, nextStepId = index == count ? extra.id : "" }).ToArray();
+            Assert.That(CodeCaseCardContent.Write(question, CaseCardField.ConsultationChoice, "계속하기", count - 1), Is.True);
+            Assert.That(CodeCaseCardContent.Write(question, CaseCardField.ConsultationChoice, "없는 응답", count), Is.False);
+            Assert.That(CodeCaseCardContent.Read(question, CaseCardField.ConsultationChoice, 0), Is.EqualTo("응답 1"));
+            Assert.That(CodeCaseGraphLayout.Size(question).Height, Is.GreaterThanOrEqualTo(
+                CodeCaseGraphLayout.ConsultationSpeechMinHeight + count * CodeCaseGraphLayout.ConsultationChoiceRowHeight));
             ConsultationEpisode episode = CodeCaseConsultationGraph.BuildPool(doc).Single();
-            Assert.That(CodeCaseConsultationGraph.AnswerLabel(question, "a2"), Is.EqualTo("계속하기"));
+            Assert.That(episode.lines[0].ResponseCount, Is.EqualTo(count));
+            Assert.That(CodeCaseConsultationGraph.AnswerLabel(question, "a" + count), Is.EqualTo("계속하기"));
             Assert.That(ConsultationFlow.Next(episode.lines, episode.entryLineId, 0, 0), Is.EqualTo(episode.lines.Length));
-            Assert.That(ConsultationFlow.Next(episode.lines, episode.entryLineId, 0, 1), Is.EqualTo(1));
+            Assert.That(ConsultationFlow.Next(episode.lines, episode.entryLineId, 0, count - 1), Is.EqualTo(1));
         }
 
         [Test]
@@ -96,22 +103,26 @@ namespace Codetective.Tests
             Assert.That(appointment.dialogue.Single().sentence, Is.EqualTo("첫 이야기"));
         }
 
-        [Test]
-        public void CopyingCounselingLinesRemapsTheirChoiceTargetsAndKeepsTheCaptions()
+        [TestCase(2)]
+        [TestCase(8)]
+        public void CopyingCounselingLinesRemapsTheirChoiceTargetsAndKeepsTheCaptions(int count)
         {
             CodeCaseDocument source = CodeCaseConsultationGraph.CreateDraft(new[] { LegacyEpisode() }, "Source");
             CaseNode root = source.nodes.Single(node => node.kind == CaseNodeKind.Conversation);
             CaseNode[] steps = CodeCaseConversationGraph.Members(source, root.id);
-            steps[1].dialogueStep.answers[0].nextStepId = steps[2].id;
+            steps[1].consultationLine.responses = Enumerable.Range(1, count).Select(index => "응답 " + index).ToArray();
+            steps[1].dialogueStep.answers = Enumerable.Range(1, count).Select(index => new TerminalAnswer
+                { key = "a" + index, nextStepId = index == count ? steps[2].id : "" }).ToArray();
             CodeCaseDocument destination = CodeCaseConsultationGraph.CreateDraft(new[] { LegacyEpisode() }, "Destination");
             destination.id = "destination";
             CaseNode target = destination.nodes.Single(node => node.kind == CaseNodeKind.Conversation);
             CaseGraphPaste paste = CodeCaseGraphClipboard.PreparePaste(destination,
                 CodeCaseGraphClipboard.Copy(source, steps.Skip(1).Select(node => node.id)), 500, 400, conversationOwnerId: target.id);
             Assert.That(paste.Nodes.All(node => node.consultationNode && node.conversationId == target.id), Is.True);
-            CaseNode question = paste.Nodes.Single(node => node.consultationLine.ResponseCount == 2);
+            CaseNode question = paste.Nodes.Single(node => node.consultationLine.ResponseCount == count);
             CaseNode reply = paste.Nodes.Single(node => node != question);
-            Assert.That(question.dialogueStep.answers[0].nextStepId, Is.EqualTo(reply.id));
+            Assert.That(question.dialogueStep.answers.Length, Is.EqualTo(count));
+            Assert.That(question.dialogueStep.answers[count - 1].nextStepId, Is.EqualTo(reply.id));
             Assert.That(question.consultationLine.responses, Is.EqualTo(steps[1].consultationLine.responses));
         }
     }

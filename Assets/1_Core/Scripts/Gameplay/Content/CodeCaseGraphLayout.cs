@@ -20,6 +20,8 @@ namespace Codetective.Gameplay
         public const int CurrentVersion = 1;
         public const float CompactWidth = 224, CompactHeight = 72;
         public const float MaximumWidth = 1200, MaximumHeight = 1800;
+        public const float ConsultationChoiceRowHeight = 25, ConsultationSpeechMinHeight = 64;
+        private const float ConsultationVerticalPadding = 73;
 
         private static bool IsEntry(CaseNode node, string ownerId) => node.kind == CaseNodeKind.Conversation &&
             !string.IsNullOrEmpty(ownerId) && node.id == ownerId;
@@ -147,8 +149,17 @@ namespace Codetective.Gameplay
         {
             var fallback = DefaultSize(node.kind);
             if (!HasCard(node.kind)) return fallback;
-            return ClampSize(node.kind, node.editorWidth > 0 && Finite(node.editorWidth) ? node.editorWidth : fallback.Width,
+            return ClampSize(node, node.editorWidth > 0 && Finite(node.editorWidth) ? node.editorWidth : fallback.Width,
                 node.editorHeight > 0 && Finite(node.editorHeight) ? node.editorHeight : fallback.Height);
+        }
+
+        public static (float Width, float Height) ClampSize(CaseNode node, float width, float height)
+        {
+            var clamped = ClampSize(node.kind, width, height);
+            if (!node.consultationNode || node.kind != CaseNodeKind.Dialogue) return clamped;
+            float required = ConsultationVerticalPadding + ConsultationSpeechMinHeight +
+                ConsultationChoiceRowHeight * (node.consultationLine?.ResponseCount ?? 0);
+            return (clamped.Width, Math.Max(clamped.Height, Math.Min(MaximumHeight, required)));
         }
 
         public static (float Width, float Height) ClampSize(CaseNodeKind kind, float width, float height)

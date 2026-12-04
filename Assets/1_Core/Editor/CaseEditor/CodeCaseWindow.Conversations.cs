@@ -68,7 +68,7 @@ namespace Codetective.CaseEditor
             if (root?.kind != CaseNodeKind.Conversation || openConversationId == root.id) return;
             if (IsConsultationAsset && !string.IsNullOrEmpty(root.consultationPoolId))
             {
-                OpenLinkedConsultationPool(root.consultationPoolId);
+                OpenLinkedConsultationPool(root.consultationPoolId, root.id);
                 return;
             }
             if (InsideConversation) LeaveConversation(false);
@@ -367,6 +367,7 @@ namespace Codetective.CaseEditor
                 }
             }
             Undo.ClearUndo(this);
+            ClearGraphParents();
             ClearSelection(); openConversationId = ""; graphOwners = null; branchPlan = null;
             document = draft; conversationAsset = asset; conversationAssetBasis = asset.conversation.Copy();
             consultationAsset = null;

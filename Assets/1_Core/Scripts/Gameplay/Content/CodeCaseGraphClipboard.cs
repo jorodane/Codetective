@@ -399,7 +399,7 @@ namespace Codetective.Gameplay
             }
             if (node.consultationNode && node.kind == CaseNodeKind.Dialogue &&
                 (!CodeCaseConversationGraph.HasStep(node) || node.dialogueStep.lines.Length != 1 ||
-                    node.consultationLine.ResponseCount > 2 || node.dialogueStep.answers.Length != node.consultationLine.ResponseCount))
+                    node.dialogueStep.answers.Length != node.consultationLine.ResponseCount))
                 throw new CommandException("복사된 상담 대사와 응답 분기가 유효하지 않습니다.");
             node.command ??= new CaseCommand(); node.command.targetId ??= ""; node.command.code ??= ""; node.command.templateKey ??= "";
             node.command.argumentIds ??= Array.Empty<string>(); node.command.names ??= Array.Empty<LocalizedCommandName>();

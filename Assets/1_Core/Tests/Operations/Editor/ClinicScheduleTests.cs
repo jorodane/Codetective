@@ -92,6 +92,57 @@ namespace Codetective.Tests.Operations
             Assert.That(r.ConsultationIndex, Is.EqualTo(-1));
         }
 
+        [TestCase(0)]
+        [TestCase(4)]
+        [TestCase(7)]
+        public void EightChoicesFollowTheirOwnRoutesAcrossSaveAndRestore(int choice)
+        {
+            const int count = 8;
+            var branches = Enumerable.Range(0, count).Select(index => new ConsultationLine
+                { id = "branch" + index, sentence = "선택한 진술 " + index }).ToArray();
+            var question = new ConsultationLine
+            {
+                id = "question", sentence = "어떤 이야기를 할까요?",
+                responses = Enumerable.Range(0, count).Select(index => "응답 " + index).ToArray(),
+                responseRoutes = branches.Select(line => new ConsultationResponseRoute { nextLineId = line.id }).ToArray()
+            };
+            KernelRuntime Open()
+            {
+                KernelRuntime r = ClinicScenario.Create();
+                r.RegisterConsultationPool("choices", new[] { new ConsultationEpisode
+                    { id = "episode", entryLineId = question.id, lines = new[] { question }.Concat(branches).ToArray() } });
+                r.RegisterClinicDay(new ClinicDayPlan { appointments = new[] { new PatientAppointment
+                    { id = "manyChoices", profileId = "client", episodePoolId = "choices" } } });
+                return r;
+            }
+            KernelRuntime runtime = Open();
+            runtime.Tick(1); Advance(runtime);
+            Assert.That(runtime.CurrentConsultation.ResponseCount, Is.EqualTo(count));
+            Assert.That(() => runtime.ReplyToConsultationChoice(count), Throws.TypeOf<CommandException>());
+            runtime.ReplyToConsultationChoice(choice);
+            Assert.That(runtime.CurrentConsultation.id, Is.EqualTo(branches[choice].id));
+            KernelRuntime loaded = Open();
+            loaded.Restore(runtime.Capture());
+            Assert.That(loaded.CurrentConsultation.id, Is.EqualTo(branches[choice].id));
+            loaded.Reply(); Leave(loaded);
+            Assert.That(loaded.DailyAppointments.Single().heardLines, Is.EqualTo(new[] { 0, choice + 1 }));
+            string journal = loaded.AppointmentJournalText(1, "1:manyChoices");
+            for (int i = 0; i < count; i++)
+                Assert.That(journal.Contains(branches[i].sentence), Is.EqualTo(i == choice));
+        }
+
+        [Test]
+        public void ManyResponsesStillRequireNonemptyLabelsAndMatchingRoutes()
+        {
+            var line = new ConsultationLine { id = "question", sentence = "질문",
+                responses = new[] { "1", "2", "3", "4", " " } };
+            Assert.That(() => ConsultationFlow.Validate(new[] { line }, line.id), Throws.TypeOf<CommandException>());
+            line.responses[4] = "5";
+            Assert.That(() => ConsultationFlow.Validate(new[] { line }, line.id), Throws.Nothing);
+            line.responseRoutes = new[] { new ConsultationResponseRoute() };
+            Assert.That(() => ConsultationFlow.Validate(new[] { line }, line.id), Throws.TypeOf<CommandException>());
+        }
+
         [Test]
         public void OldSequentialSavesStillKeepTheirEarlierHeardDialogueWhenResuming()
         {

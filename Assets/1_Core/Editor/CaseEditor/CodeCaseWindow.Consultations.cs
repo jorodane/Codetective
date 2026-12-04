@@ -25,7 +25,7 @@ namespace Codetective.CaseEditor
             window.Focus();
         }
 
-        private void LoadConsultationAsset(ScriptableObject asset)
+        private void LoadConsultationAsset(ScriptableObject asset, bool keepParents = false)
         {
             CodeCaseDocument draft;
             if (asset is ConsultationPoolAsset pool)
@@ -48,6 +48,7 @@ namespace Codetective.CaseEditor
                 break;
             }
             Undo.ClearUndo(this);
+            if (!keepParents) ClearGraphParents();
             ClearSelection();
             openConversationId = ""; connecting = dragging = ""; graphOwners = null; branchPlan = null;
             conversationAsset = null; conversationAssetBasis = null;
@@ -114,13 +115,13 @@ namespace Codetective.CaseEditor
             OpenConversation(root);
         }
 
-        private void OpenLinkedConsultationPool(string id)
+        private void OpenLinkedConsultationPool(string id, string sourceId)
         {
             ConsultationPoolAsset pool = AssetDatabase.FindAssets("t:ConsultationPoolAsset")
                 .Select(guid => AssetDatabase.LoadAssetAtPath<ConsultationPoolAsset>(AssetDatabase.GUIDToAssetPath(guid)))
                 .FirstOrDefault(asset => asset != null && asset.poolId == id);
             if (pool == null) { SetStatus("연결된 상담 에피소드 모음을 찾을 수 없습니다: " + id, MessageType.Warning); return; }
-            if (CanSwitchDocument()) Guard(() => LoadConsultationAsset(pool));
+            EnterLinkedGraph(pool, sourceId);
         }
 
         private void DrawConsultationRoot(SerializedProperty field, CaseNode node)
@@ -140,7 +141,11 @@ namespace Codetective.CaseEditor
             if (!string.IsNullOrEmpty(node.consultationPoolId))
             {
                 EditorGUILayout.LabelField("에피소드 모음", node.consultationPoolId);
-                if (GUILayout.Button("상담 에피소드 모음 열기", WrappedButton)) OpenLinkedConsultationPool(node.consultationPoolId);
+                if (GUILayout.Button("상담 에피소드 모음 열기", WrappedButton))
+                {
+                    if (field.serializedObject.ApplyModifiedProperties()) Edited();
+                    OpenLinkedConsultationPool(node.consultationPoolId, node.id);
+                }
                 return;
             }
             if (GUILayout.Button(InsideConversation ? "상위 그래프로 돌아가기" : "상담 그래프 열기"))
@@ -172,15 +177,14 @@ namespace Codetective.CaseEditor
             EditorGUILayout.Space(6);
             using (new EditorGUILayout.HorizontalScope())
             {
-                EditorGUILayout.LabelField("응답 선택지  " + labels.arraySize + " / 2", EditorStyles.boldLabel);
-                using (new EditorGUI.DisabledScope(labels.arraySize >= 2))
-                    if (GUILayout.Button("+", GUILayout.Width(27)))
-                    {
-                        int index = labels.arraySize;
-                        labels.arraySize++;
-                        labels.GetArrayElementAtIndex(index).stringValue = "";
-                        AppendConsultationAnswer(answers);
-                    }
+                EditorGUILayout.LabelField("응답 선택지  " + labels.arraySize + "개", EditorStyles.boldLabel);
+                if (GUILayout.Button("+", GUILayout.Width(27)))
+                {
+                    int index = labels.arraySize;
+                    labels.arraySize++;
+                    labels.GetArrayElementAtIndex(index).stringValue = "";
+                    AppendConsultationAnswer(answers);
+                }
             }
             for (int i = 0; i < labels.arraySize; i++)
             {

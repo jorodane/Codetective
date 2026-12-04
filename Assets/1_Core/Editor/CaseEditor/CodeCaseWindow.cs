@@ -112,7 +112,8 @@ namespace Codetective.CaseEditor
                 return;
             }
 
-            const float top = 23, footer = 29, dividerWidth = 6;
+            const float top = 47, footer = 29, dividerWidth = 6;
+            DrawGraphBreadcrumbs(new Rect(0, top - 24, position.width, 24));
             float contentWidth = Mathf.Max(20, position.width - dividerWidth);
             float minSidebarWidth = Mathf.Min(280, contentWidth * 0.44f);
             float maxSidebarWidth = contentWidth - Mathf.Min(300, contentWidth * 0.56f);
@@ -144,7 +145,7 @@ namespace Codetective.CaseEditor
             Rect bottom = new Rect(0, position.height - footer, position.width, footer);
             EditorGUI.DrawRect(bottom, new Color(0.15f, 0.17f, 0.19f));
             GUI.Label(new Rect(10, bottom.y + 4, bottom.width - 20, 20),
-                string.IsNullOrEmpty(status) ? "카드 편집 · 포트 연결 · 우클릭 드래그 이동 · Ctrl+C/V JSON · Alt+클릭 선 삭제" : status,
+                string.IsNullOrEmpty(status) ? "카드 편집 · 포트 연결 · 우클릭 드래그 이동 · 빈 공간 더블클릭 상위로 · Ctrl+C/V · Alt+클릭 선 삭제" : status,
                 statusType == MessageType.Error ? EditorStyles.wordWrappedLabel : EditorStyles.miniLabel);
         }
 
@@ -202,7 +203,6 @@ namespace Codetective.CaseEditor
                 using (new EditorGUI.DisabledScope(document == null))
                 {
                     if (GUILayout.Button("저장", EditorStyles.toolbarButton)) SaveChanges();
-                    if (InsideConversation && GUILayout.Button("← 상위 그래프", EditorStyles.toolbarButton)) LeaveConversation();
                     if (GUILayout.Button("화면 맞추기", EditorStyles.toolbarButton)) frameGraph = true;
                     using (new EditorGUI.DisabledScope(IsStandaloneGraph))
                     {
@@ -212,8 +212,6 @@ namespace Codetective.CaseEditor
                     if (GUILayout.Button("검증", EditorStyles.toolbarButton)) ValidateDocument();
                 }
                 GUILayout.FlexibleSpace();
-                if (document != null) GUILayout.Label(document.title + (InsideConversation ? " / " + Node(openConversationId).DisplayName : "") +
-                    (hasUnsavedChanges ? " *" : ""), EditorStyles.miniBoldLabel);
             }
         }
 
@@ -245,6 +243,7 @@ namespace Codetective.CaseEditor
             if (asset == null) throw new CommandException("프로젝트에서 .codecase 파일을 가져올 수 없습니다.");
             CodeCaseDocument next = asset.Read();
             Undo.ClearUndo(this);
+            ClearGraphParents();
             conversationAsset = null; conversationAssetBasis = null;
             consultationAsset = null;
             openConversationId = ""; graphOwners = null;
@@ -316,7 +315,7 @@ namespace Codetective.CaseEditor
         public override void DiscardChanges()
         {
             string path = AssetDatabase.GUIDToAssetPath(assetGuid);
-            if (IsConsultationAsset) Guard(() => LoadConsultationAsset(consultationAsset));
+            if (IsConsultationAsset) Guard(() => LoadConsultationAsset(consultationAsset, keepParents: true));
             else if (IsConversationAsset) Guard(() => LoadConversationAsset(conversationAsset));
             else if (!string.IsNullOrEmpty(path)) Guard(() => LoadAsset(AssetDatabase.LoadAssetAtPath<CodeCaseAsset>(path)));
             base.DiscardChanges();

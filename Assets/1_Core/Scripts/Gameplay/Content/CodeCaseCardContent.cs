@@ -6,7 +6,7 @@ namespace Codetective.Gameplay
     public enum CaseCardField
     {
         None, Sender, Recipient, Subject, Day, MailBody, Speaker, Dialogue, Choice, Contact, ResponseText, ResponseValue,
-        ConsultationChoice1, ConsultationChoice2
+        ConsultationChoice, ConsultationChoiceOverflow
     }
 
     /// <summary>Card text is a direct view of the same authored fields compiled
@@ -16,7 +16,7 @@ namespace Codetective.Gameplay
         public static bool IsLinkedText(CaseCardField field) =>
             field == CaseCardField.MailBody || field == CaseCardField.Dialogue || field == CaseCardField.ResponseText;
 
-        public static string Read(CaseNode node, CaseCardField field)
+        public static string Read(CaseNode node, CaseCardField field, int index = -1)
         {
             switch (field)
             {
@@ -28,15 +28,13 @@ namespace Codetective.Gameplay
                 case CaseCardField.Dialogue: return CodeCaseConversationGraph.PrimaryLine(node)?.text ?? "";
                 case CaseCardField.Choice: return node.title ?? "";
                 case CaseCardField.ResponseText: return node.response?.result?.text ?? "";
-                case CaseCardField.ConsultationChoice1:
-                case CaseCardField.ConsultationChoice2:
-                    int index = field == CaseCardField.ConsultationChoice1 ? 0 : 1;
-                    return index < (node.consultationLine?.ResponseCount ?? 0) ? node.consultationLine.responses[index] : "";
+                case CaseCardField.ConsultationChoice:
+                    return index >= 0 && index < (node.consultationLine?.ResponseCount ?? 0) ? node.consultationLine.responses[index] : "";
                 default: return "";
             }
         }
 
-        public static bool CanWrite(CaseNode node, CaseCardField field, string source)
+        public static bool CanWrite(CaseNode node, CaseCardField field, string source, int index = -1)
         {
             if (node == null || source == null) return false;
             switch (field)
@@ -50,17 +48,16 @@ namespace Codetective.Gameplay
                 case CaseCardField.Dialogue: return node.kind == CaseNodeKind.Dialogue;
                 case CaseCardField.Choice: return node.kind == CaseNodeKind.MailChoice;
                 case CaseCardField.ResponseText: return node.kind == CaseNodeKind.Response && node.response?.result?.kind == DataKind.Text;
-                case CaseCardField.ConsultationChoice1:
-                case CaseCardField.ConsultationChoice2:
-                    return node.consultationNode && node.kind == CaseNodeKind.Dialogue &&
-                        (node.consultationLine?.ResponseCount ?? 0) > (field == CaseCardField.ConsultationChoice1 ? 0 : 1);
+                case CaseCardField.ConsultationChoice:
+                    return node.consultationNode && node.kind == CaseNodeKind.Dialogue && index >= 0 &&
+                        index < (node.consultationLine?.ResponseCount ?? 0);
                 default: return false;
             }
         }
 
-        public static bool Write(CaseNode node, CaseCardField field, string source)
+        public static bool Write(CaseNode node, CaseCardField field, string source, int index = -1)
         {
-            if (!CanWrite(node, field, source)) return false;
+            if (!CanWrite(node, field, source, index)) return false;
             switch (field)
             {
                 case CaseCardField.Sender: (node.mail ??= new CaseMail()).sender = source; break;
@@ -71,9 +68,8 @@ namespace Codetective.Gameplay
                 case CaseCardField.Dialogue: CodeCaseConversationGraph.EditPrimaryLine(node).text = source; break;
                 case CaseCardField.Choice: node.title = source; break;
                 case CaseCardField.ResponseText: node.response.result.text = node.response.result.label = source; break;
-                case CaseCardField.ConsultationChoice1:
-                case CaseCardField.ConsultationChoice2:
-                    node.consultationLine.responses[field == CaseCardField.ConsultationChoice1 ? 0 : 1] = source; break;
+                case CaseCardField.ConsultationChoice:
+                    node.consultationLine.responses[index] = source; break;
             }
             return true;
         }
