@@ -51,15 +51,18 @@ namespace Codetective.Gameplay
             if (saved == null) throw new CommandException("저장된 기록이 비어 있습니다.");
             KernelRuntime candidate = CreateRuntime(); candidate.Restore(saved); ClinicScenario.EnsureKernelProfile(candidate); return candidate;
         }
-        private bool TrySave(GameSaveKind kind)
+        private bool TrySave(GameSaveKind kind, string destination = null)
         {
             if (!initialized || Runtime == null || !IsSessionActive || changingScene) return false;
+            string slot = destination ?? ActiveSaveSlot;
             try
             {
                 EnsureSaveHistory();
-                History.Save(JsonUtility.ToJson(Runtime.Capture()), kind, Runtime.Day, Runtime.Minute, SaveSituation(Runtime));
+                History.Save(slot, JsonUtility.ToJson(Runtime.Capture()), kind, Runtime.Day, Runtime.Minute, SaveSituation(Runtime));
                 if (inspection != null) inspection.GetComponent<PauseMenuView>().RefreshSaveList();
-                narrativeDirty = false; Feedback = "저장되었습니다."; return true;
+                if (slot == ActiveSaveSlot) narrativeDirty = false;
+                Feedback = slot == ActiveSaveSlot ? "저장되었습니다." : "다른 슬롯에 저장했습니다. 현재 진행 슬롯은 유지됩니다.";
+                return true;
             }
             catch (Exception error)
             {
@@ -78,6 +81,15 @@ namespace Codetective.Gameplay
             if (quickSaving) { inspection.GetComponent<PauseMenuView>().ShowFeedback("빠른 저장 중입니다."); return; }
             TextInputFocus.ReleaseAll();
             bool saved = TrySave(GameSaveKind.Manual);
+            inspection.GetComponent<PauseMenuView>().ShowFeedback(Feedback);
+            ui?.ShowSaveStatus(saved ? "저장되었습니다." : "저장 실패", 2f);
+        }
+        public void SaveToSlot(string slot)
+        {
+            if (!SaveHistory.IsSlotId(slot) || changingScene || !IsSessionActive) return;
+            if (quickSaving) { inspection.GetComponent<PauseMenuView>().ShowFeedback("빠른 저장 중입니다."); return; }
+            TextInputFocus.ReleaseAll();
+            bool saved = TrySave(GameSaveKind.Manual, slot);
             inspection.GetComponent<PauseMenuView>().ShowFeedback(Feedback);
             ui?.ShowSaveStatus(saved ? "저장되었습니다." : "저장 실패", 2f);
         }
@@ -118,22 +130,31 @@ namespace Codetective.Gameplay
                 foreach (GameSaveSlot slot in History.Slots)
                 {
                     GameSaveRecord record = slot.Record;
-                    if (!slot.Available) { result.Add(new SystemSaveInfo { Id = slot.Id, Situation = slot.Error }); continue; }
+                    if (!slot.Available)
+                    {
+                        result.Add(new SystemSaveInfo { Id = slot.Id, Occupied = slot.Occupied, Situation = slot.Error ?? "비어 있음", Active = slot.Id == ActiveSaveSlot });
+                        continue;
+                    }
                     string kind = record.kind == GameSaveKind.Auto ? "Auto" : record.kind == GameSaveKind.Quick ? "빠른 저장" : "수동 저장";
                     string situation = (record.situation ?? "").Replace('\n', ' ').Replace('\r', ' ');
                     if (situation.Length > 40) situation = situation.Substring(0, 40) + "…";
                     string stamp = DateTimeOffset.ParseExact(record.savedAtUtc, "O", CultureInfo.InvariantCulture).ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss");
-                    result.Add(new SystemSaveInfo { Id = slot.Id, Available = true, Day = record.day,
+                    result.Add(new SystemSaveInfo { Id = slot.Id, Available = true, Occupied = true, Active = slot.Id == ActiveSaveSlot, Order = record.order, Day = record.day,
                         GameTime = KernelRuntime.TimeOfDay(record.minute), Kind = kind, Situation = situation, SavedAt = stamp });
                 }
-                if (result.Count == 0 && legacyError != null) result.Add(new SystemSaveInfo { Situation = legacyError });
+                if (legacyError != null && result.All(slot => !slot.Occupied)) result[0].Situation = legacyError;
             }
             catch (Exception error) { result.Add(new SystemSaveInfo { Situation = "저장 목록을 읽을 수 없습니다: " + error.Message }); }
             return result;
         }
         public void LoadGame(string id)
         {
-            if (changingScene || quickSaving) return;
+            if (changingScene || quickSaving || !SaveHistory.IsSlotId(id)) return;
+            if (IsSessionActive && id != ActiveSaveSlot && !TrySave(GameSaveKind.Auto))
+            {
+                inspection.GetComponent<PauseMenuView>().ShowFeedback(Feedback);
+                return;
+            }
             RestartScene(SessionStart.Continue, id);
         }
         public void ReturnToTitle()
@@ -147,13 +168,13 @@ namespace Codetective.Gameplay
         private IEnumerator ShowTitleCovered()
         {
             yield return Transitions.CoverScene();
-            IsSessionActive = false; ui.HideContext(); inspection.ShowTitleMenu();
+            IsSessionActive = false; ActiveSaveSlot = null; ui.HideContext(); inspection.ShowTitleMenu();
             yield return Transitions.RevealScene();
             changingScene = false;
         }
         private void RestartScene(SessionStart start, string saveId = null)
         {
-            if (changingScene) return;
+            if (changingScene || quickSaving || !SaveHistory.IsSlotId(saveId)) return;
             changingScene = true; inspection.NavigationBlocked = true;
             StartCoroutine(RestartCovered(start, saveId));
         }

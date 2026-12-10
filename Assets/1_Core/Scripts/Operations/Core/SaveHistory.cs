@@ -22,7 +22,8 @@ namespace Codetective.Operations
         public string Id { get; internal set; }
         public GameSaveRecord Record { get; internal set; }
         public string Error { get; internal set; }
-        public bool Available => Record != null && Error == null;
+        public bool Occupied { get; internal set; }
+        public bool Available => Occupied && Record != null && Error == null;
     }
     public sealed class LegacySaveDescription
     {
@@ -31,10 +32,12 @@ namespace Codetective.Operations
         public string Situation;
     }
 
-    /// <summary>Ten immutable saves, newest first. Publish a complete new file before removing the oldest.</summary>
+    /// <summary>Three independent, fixed slots. Publish a new generation before retiring the previous generation of that slot.</summary>
     public sealed class SaveHistory
     {
-        public const int Capacity = 10;
+        public const int Capacity = 3;
+        public static string SlotId(int number) => number >= 1 && number <= Capacity ? "slot-" + number : throw new ArgumentOutOfRangeException(nameof(number));
+        public static bool IsSlotId(string id) => Enumerable.Range(1, Capacity).Any(number => SlotId(number) == id);
         private static readonly Regex FilePattern = new Regex(@"^save-([0-9]{20})-([0-9a-f]{32})\.json$", RegexOptions.CultureInvariant);
         private readonly string directory;
         private readonly Func<GameSaveRecord, string> encode;
@@ -47,11 +50,11 @@ namespace Codetective.Operations
             clock = utcNow ?? (() => DateTimeOffset.UtcNow);
         }
         private sealed class SaveFile { public string Path, Id; public long Order; }
-        private SaveFile[] Files()
+        private static SaveFile[] Files(string folder)
         {
-            if (!Directory.Exists(directory)) return Array.Empty<SaveFile>();
+            if (!Directory.Exists(folder)) return Array.Empty<SaveFile>();
             var files = new List<SaveFile>();
-            foreach (string path in Directory.GetFiles(directory, "save-*.json", SearchOption.TopDirectoryOnly))
+            foreach (string path in Directory.GetFiles(folder, "save-*.json", SearchOption.TopDirectoryOnly))
             {
                 Match match = FilePattern.Match(Path.GetFileName(path));
                 if (match.Success && long.TryParse(match.Groups[1].Value, NumberStyles.None, CultureInfo.InvariantCulture, out long order) && order > 0)
@@ -59,8 +62,22 @@ namespace Codetective.Operations
             }
             return files.OrderByDescending(f => f.Order).ThenByDescending(f => f.Id, StringComparer.Ordinal).ToArray();
         }
-        /// <summary>Listing never restores a world or retains its snapshot. Old saves acquire a small index once.</summary>
-        public IReadOnlyList<GameSaveSlot> Slots => Files().Take(Capacity).Select(ReadMetadata).ToArray();
+        private string SlotDirectory(string id)
+        {
+            if (!IsSlotId(id)) throw new CommandException("선택한 저장 슬롯이 유효하지 않습니다.");
+            return Path.Combine(directory, id);
+        }
+        private SaveFile LatestFile(string id) => Files(SlotDirectory(id)).FirstOrDefault();
+
+        /// <summary>Stable slot order, including empty and damaged slots. Listing uses only small metadata indexes.</summary>
+        public IReadOnlyList<GameSaveSlot> Slots => Enumerable.Range(1, Capacity).Select(number =>
+        {
+            string id = SlotId(number);
+            SaveFile file = LatestFile(id);
+            if (file == null) return new GameSaveSlot { Id = id };
+            GameSaveSlot slot = ReadMetadata(file); slot.Id = id; return slot;
+        }).ToArray();
+        public GameSaveSlot LatestAvailable => Slots.Where(slot => slot.Available).OrderByDescending(slot => slot.Record.order).FirstOrDefault();
         private static GameSaveRecord Metadata(GameSaveRecord record) => new GameSaveRecord {
             version = record.version, id = record.id, order = record.order, kind = record.kind,
             day = record.day, minute = record.minute, savedAtUtc = record.savedAtUtc, situation = record.situation
@@ -75,7 +92,7 @@ namespace Codetective.Operations
                     if (reader.ReadLine() != "Codetective Save Info 1" || reader.ReadLine() != source.Length.ToString(CultureInfo.InvariantCulture) ||
                         reader.ReadLine() != source.LastWriteTimeUtc.Ticks.ToString(CultureInfo.InvariantCulture)) throw new IOException("Stale save index.");
                     GameSaveRecord info = decode(reader.ReadToEnd()); Validate(info, file.Id, file.Order, false);
-                    info.snapshot = null; return new GameSaveSlot { Id = file.Id, Record = info };
+                    info.snapshot = null; return new GameSaveSlot { Id = file.Id, Occupied = true, Record = info };
                 }
             }
             catch (Exception)
@@ -106,46 +123,51 @@ namespace Codetective.Operations
             try
             {
                 GameSaveRecord record = decode(File.ReadAllText(file.Path)); Validate(record, file.Id, file.Order);
-                return new GameSaveSlot { Id = file.Id, Record = record };
+                return new GameSaveSlot { Id = file.Id, Occupied = true, Record = record };
             }
-            catch (Exception error) { return new GameSaveSlot { Id = file.Id, Error = "저장 기록을 읽을 수 없습니다: " + error.Message }; }
+            catch (Exception error) { return new GameSaveSlot { Id = file.Id, Occupied = true, Error = "저장 기록을 읽을 수 없습니다: " + error.Message }; }
         }
         public GameSaveRecord Read(string id)
         {
-            if (!Guid.TryParseExact(id, "N", out _)) throw new CommandException("선택한 저장 기록이 유효하지 않습니다.");
-            SaveFile file = Files().Take(Capacity).FirstOrDefault(f => f.Id == id);
-            if (file == null) throw new CommandException("선택한 저장 기록이 없습니다.");
+            SaveFile file = LatestFile(id);
+            if (file == null) throw new CommandException("선택한 저장 슬롯이 비어 있습니다.");
             GameSaveSlot slot = ReadFile(file);
             if (!slot.Available) throw new CommandException(slot.Error);
             return slot.Record;
         }
-        public GameSaveSlot Save(string snapshot, GameSaveKind kind, int day, double minute, string situation, DateTimeOffset? savedAt = null)
+        public GameSaveSlot Save(string slotId, string snapshot, GameSaveKind kind, int day, double minute, string situation, DateTimeOffset? savedAt = null)
         {
-            SaveFile[] files = Files();
-            string id = Guid.NewGuid().ToString("N"); long order = checked((files.FirstOrDefault()?.Order ?? 0) + 1);
+            string folder = SlotDirectory(slotId);
+            SaveFile latestFile = LatestFile(slotId);
+            // Duplicate callbacks in the same slot never create another checkpoint.
+            if (kind == GameSaveKind.Auto && latestFile != null)
+            {
+                GameSaveSlot latest = ReadFile(latestFile);
+                if (latest.Available && latest.Record.snapshot == snapshot) { latest.Id = slotId; return latest; }
+            }
+            string id = Guid.NewGuid().ToString("N");
+            long order = checked(Enumerable.Range(1, Capacity).Select(n => LatestFile(SlotId(n))?.Order ?? 0).Max() + 1);
             var record = new GameSaveRecord { id = id, order = order, savedAtUtc = (savedAt ?? clock()).ToUniversalTime().ToString("O", CultureInfo.InvariantCulture),
                 kind = kind, day = day, minute = minute, situation = situation ?? "", snapshot = snapshot };
-            Validate(record, id, order);
-            // Several callbacks can request the same automatic checkpoint in a single frame.
-            if (kind == GameSaveKind.Auto && files.Length > 0)
+            Publish(folder, record);
+            // Only this slot is pruned, and only after its new generation was published.
+            foreach (SaveFile previous in Files(folder).Skip(1))
             {
-                GameSaveSlot latest = ReadFile(files[0]);
-                if (latest.Available && latest.Record.snapshot == snapshot) return latest;
+                try { File.Delete(previous.Path); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+                try { File.Delete(previous.Path + ".info"); } catch (IOException) { } catch (UnauthorizedAccessException) { }
             }
-            string serialized = encode(record); Validate(decode(serialized), id, order);
-            string path = Path.Combine(directory, "save-" + order.ToString("D20", CultureInfo.InvariantCulture) + "-" + id + ".json");
+            return new GameSaveSlot { Id = slotId, Occupied = true, Record = record };
+        }
+        private void Publish(string folder, GameSaveRecord record)
+        {
+            Validate(record, record.id, record.order);
+            string serialized = encode(record); Validate(decode(serialized), record.id, record.order);
+            string path = Path.Combine(folder, "save-" + record.order.ToString("D20", CultureInfo.InvariantCulture) + "-" + record.id + ".json");
             string temporary = path + ".tmp";
-            Directory.CreateDirectory(directory);
+            Directory.CreateDirectory(folder);
             try { File.WriteAllText(temporary, serialized); File.Move(temporary, path); }
             catch { if (File.Exists(temporary)) File.Delete(temporary); throw; }
             WriteMetadata(path, record);
-            foreach (SaveFile oldest in Files().Skip(Capacity))
-            {
-                File.Delete(oldest.Path);
-                if (File.Exists(oldest.Path + ".info"))
-                    try { File.Delete(oldest.Path + ".info"); } catch (IOException) { } catch (UnauthorizedAccessException) { }
-            }
-            return new GameSaveSlot { Id = id, Record = record };
         }
         private static void Validate(GameSaveRecord record, string id, long order, bool requireSnapshot = true)
         {
@@ -154,14 +176,29 @@ namespace Codetective.Operations
                 (requireSnapshot && string.IsNullOrWhiteSpace(record.snapshot)) || !DateTimeOffset.TryParseExact(record.savedAtUtc, "O", CultureInfo.InvariantCulture, DateTimeStyles.None, out _))
                 throw new CommandException("저장 파일의 정보가 유효하지 않습니다.");
         }
+        /// <summary>Copy the newest three readable old history records once. Originals remain compatibility backups.</summary>
         public bool ImportLegacy(string path, Func<string, LegacySaveDescription> describe)
         {
-            string marker = Path.Combine(directory, "legacy-imported");
-            if (File.Exists(marker) || Files().Length > 0 || !File.Exists(path)) return false;
-            string snapshot = File.ReadAllText(path); LegacySaveDescription info = describe(snapshot);
-            Save(snapshot, GameSaveKind.Auto, info.Day, info.Minute, info.Situation, new DateTimeOffset(File.GetLastWriteTimeUtc(path)));
-            File.WriteAllText(marker, "1"); // Retain the original file as a compatibility backup.
-            return true;
+            string marker = Path.Combine(directory, "slots-imported");
+            if (File.Exists(marker)) return false;
+            GameSaveRecord[] old = Files(directory).Select(ReadFile).Where(slot => slot.Available)
+                .Take(Capacity).Select(slot => slot.Record).ToArray();
+            bool imported = false;
+            for (int i = 0; i < old.Length; i++)
+            {
+                string slot = SlotId(i + 1);
+                if (LatestFile(slot) != null) continue;
+                Publish(SlotDirectory(slot), old[i]); imported = true;
+            }
+            if (old.Length == 0 && !Slots.Any(slot => slot.Occupied) && !File.Exists(Path.Combine(directory, "legacy-imported")) && File.Exists(path))
+            {
+                string snapshot = File.ReadAllText(path); LegacySaveDescription info = describe(snapshot);
+                Save(SlotId(1), snapshot, GameSaveKind.Auto, info.Day, info.Minute, info.Situation, new DateTimeOffset(File.GetLastWriteTimeUtc(path)));
+                imported = true;
+            }
+            Directory.CreateDirectory(directory);
+            File.WriteAllText(marker, "1");
+            return imported;
         }
     }
 }

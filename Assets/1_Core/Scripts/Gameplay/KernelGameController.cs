@@ -39,6 +39,7 @@ namespace Codetective.Gameplay
 
         public KernelRuntime Runtime { get; private set; }
         public bool IsSessionActive { get; private set; }
+        public string ActiveSaveSlot { get; private set; }
         public SceneTransitionController Transitions { get; private set; }
         public string CurrentView { get; private set; } = "overview";
         public bool IsViewTransitioning => views != null && (views.IsTransitioning || (Transitions != null && Transitions.IsBusy));
@@ -103,10 +104,12 @@ namespace Codetective.Gameplay
             SessionStart start = nextStart; string saveId = nextSaveId; KernelRuntime prepared = nextRuntime;
             nextStart = SessionStart.Title; nextSaveId = null; nextRuntime = null;
             Runtime = start == SessionStart.Continue && prepared != null ? prepared : CreateRuntime(); IsSessionActive = start != SessionStart.Title;
+            ActiveSaveSlot = IsSessionActive && SaveHistory.IsSlotId(saveId) ? saveId : null;
+            if (IsSessionActive && ActiveSaveSlot == null) IsSessionActive = false;
             if (start == SessionStart.Continue && prepared == null)
             {
                 if (TryReadSave(saveId, out KernelRuntime restored, out string error)) { Runtime = restored; Feedback = "날짜 기록을 불러왔습니다."; }
-                else { IsSessionActive = false; Feedback = error; }
+                else { IsSessionActive = false; ActiveSaveSlot = null; Feedback = error; }
             }
             ClinicScenario.EnsureKernelProfile(Runtime);
             CommandLocale defaultLanguage = Runtime.DisplayLanguage == "en" ? CommandLocale.English : CommandLocale.Korean;
@@ -169,10 +172,12 @@ namespace Codetective.Gameplay
             if (views.ActiveAngle == null && views.AngleSet != null) views.TryGoToIndex(views.AngleSet.InitialIndex, true);
             presentationInitialized = true; RefreshRoomTime();
             inspection.GetComponent<PauseMenuView>().Configure(new SystemMenuActions {
-                NewGame = () => RestartScene(SessionStart.NewGame), Load = LoadGame, Save = SaveNow,
+                NewGame = slot => RestartScene(SessionStart.NewGame, slot), Load = LoadGame, Save = SaveNow,
+                SaveAs = SaveToSlot, CurrentSlot = () => ActiveSaveSlot,
                 Title = ReturnToTitle, Quit = QuitGame, ReadSaves = ReadSaveInfos,
                 GetLanguage = () => Runtime.Language, SetLanguage = SetCommandLanguage });
             if (!IsSessionActive) inspection.ShowTitleMenu();
+            else if (!Runtime.DayIntroSeen) AutoSave();
             StartCoroutine(StartReadySession());
         }
         private IEnumerator StartReadySession()

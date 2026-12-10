@@ -697,5 +697,157 @@ namespace Codetective.Tests.Operations
             Assert.That(restored.IsIdentityOnly("hintPerson"), Is.True);
             Assert.That(restored.LastKnownValue("hintPerson", "description").kind, Is.EqualTo(DataKind.Empty));
         }
+
+        private static TerminalConversationDefinition ConsoleCall(string id, string contact, string speaker, string line, double speed = 32) =>
+            new TerminalConversationDefinition
+            {
+                id = id, contactId = contact, speaker = speaker, connectionMode = TerminalConnectionMode.Outgoing,
+                steps = new[] { new TerminalConversationStep { id = "listen", lines = new[] { Line(line, speed) },
+                    goal = new TerminalCommandGoal { kind = TerminalGoalKind.Help } } }
+            };
+
+        [Test]
+        public void MainAndEachContactHaveIndependentSavedConsolePagesWithSharedConnectionNotices()
+        {
+            KernelRuntime World()
+            {
+                var r = ClinicScenario.Create(); r.DisplayLanguage = "en";
+                r.RegisterTerminalConversation(ConsoleCall("alice-first", "alice", "Alice", "First Alice message [[hq|Office]]."));
+                r.RegisterTerminalConversation(ConsoleCall("bob-first", "bob", "Bob", "Private Bob message."));
+                r.RegisterTerminalConversation(ConsoleCall("alice-second", "alice", "Alice", "Second Alice message."));
+                return r;
+            }
+            var runtime = World();
+            Assert.That(runtime.Execute("personalNote = 1").Success, Is.True);
+            Assert.That(runtime.TerminalConsoleTranscript().Text, Does.Contain("> personalNote = 1"));
+            Assert.That(runtime.TryPlaceTerminalCall("alice-first"), Is.True); runtime.AdvanceTerminalConversation(1000);
+            string firstPage = runtime.TerminalConsolePageKey;
+            Assert.That(firstPage, Is.Not.EqualTo(KernelRuntime.GeneralConsolePage));
+            Assert.That(runtime.TerminalConsoleTranscript().Text, Does.Contain("→ Connection started (Alice)").And.Contain("First Alice message").And.Not.Contain("personalNote"));
+            Assert.That(runtime.TerminalConsoleTranscript().Content.Spans.Single().Id, Is.EqualTo("hq"));
+            Assert.That(runtime.Execute("aliceNote = 11").Success, Is.True);
+            Assert.That(runtime.DisconnectTerminalConversation("alice-first"), Is.True);
+            Assert.That(runtime.TerminalConsolePageKey, Is.EqualTo(KernelRuntime.GeneralConsolePage));
+            Assert.That(runtime.TerminalConsoleTranscript().Text, Does.Contain("→ Connection started (Alice)").And.Contain("← Connection ended (Alice)")
+                .And.Contain("personalNote").And.Not.Contain("First Alice message").And.Not.Contain("aliceNote"));
+
+            Assert.That(runtime.TryPlaceTerminalCall("bob-first"), Is.True); runtime.AdvanceTerminalConversation(1000);
+            Assert.That(runtime.TerminalConsolePageKey, Is.Not.EqualTo(firstPage));
+            Assert.That(runtime.TerminalConsoleTranscript().Text, Does.Contain("Private Bob message").And.Not.Contain("Alice").And.Not.Contain("personalNote"));
+            Assert.That(runtime.DisconnectTerminalConversation("bob-first"), Is.True);
+
+            Assert.That(runtime.ResumeTerminalConnection("alice-first"), Is.True);
+            Assert.That(runtime.TerminalConsoleTranscript().Text, Does.Contain("First Alice message").And.Contain("aliceNote").And.Contain("← Connection ended (Alice)").And.Not.Contain("Private Bob message"));
+            Assert.That(runtime.Execute("help").Success, Is.True);
+            Assert.That(runtime.TerminalConsolePageKey, Is.EqualTo(KernelRuntime.GeneralConsolePage));
+            Assert.That(runtime.TryPlaceTerminalCall("alice-second"), Is.True); runtime.AdvanceTerminalConversation(1000);
+            Assert.That(runtime.TerminalConsolePageKey, Is.EqualTo(firstPage));
+            string savedPage = runtime.TerminalConsoleTranscript().Text;
+            Assert.That(savedPage, Does.Contain("First Alice message").And.Contain("Second Alice message").And.Not.Contain("Private Bob message"));
+            Assert.That(savedPage.IndexOf("First Alice message", StringComparison.Ordinal), Is.LessThan(savedPage.IndexOf("Second Alice message", StringComparison.Ordinal)));
+            var restored = World(); restored.Restore(runtime.Capture());
+            Assert.That(restored.TerminalConsoleTranscript().Text, Is.EqualTo(savedPage));
+            Assert.That(restored.Data["aliceNote"].value.number, Is.EqualTo(11));
+            Assert.That(restored.DisconnectTerminalConversation("alice-second"), Is.True);
+            Assert.That(restored.TerminalConsoleTranscript().Text, Does.Contain("personalNote").And.Contain("← Connection ended (Bob)").And.Not.Contain("Second Alice message"));
+        }
+
+        [Test]
+        public void ClearingTheCurrentPagePreservesObjectsConversationProgressAndOtherPages()
+        {
+            var definition = ConsoleCall("clear-call", "alice", "Alice", "ABCDEFGH", 1);
+            KernelRuntime World() { var r = ClinicScenario.Create(); r.RegisterTerminalConversation(definition); return r; }
+            var runtime = World();
+            Assert.That(runtime.Execute("note = 42").Success, Is.True);
+            Assert.That(runtime.Execute("화면.클리어()").Success, Is.True);
+            Assert.That(runtime.TerminalConsoleTranscript().Text, Is.Empty);
+            Assert.That(runtime.Data["note"].value.number, Is.EqualTo(42));
+            runtime.Execute("retained = 7");
+            Assert.That(runtime.TryPlaceTerminalCall(definition.id), Is.True);
+            runtime.AdvanceTerminalConversation(3.1);
+            Assert.That(runtime.TerminalConsoleTranscript().Text, Does.EndWith("ABC"));
+            Assert.That(runtime.TerminalConsoleTranscript().CursorIndex, Is.EqualTo(runtime.TerminalConsoleTranscript().Text.Length));
+            string step = runtime.ConversationProgress(definition.id).stepId;
+            Assert.That(runtime.Execute("screen.clear()").Success, Is.True);
+            Assert.That(runtime.TerminalConsoleTranscript().Text, Is.Empty);
+            runtime.AdvanceTerminalConversation(1000);
+            Assert.That(runtime.TerminalConsoleTranscript().Text, Is.EqualTo("DEFGH"));
+            Assert.That(runtime.TerminalConsoleTranscript().CursorIndex, Is.EqualTo(-1));
+            Assert.That(runtime.ConversationProgress(definition.id).stepId, Is.EqualTo(step));
+            Assert.That(runtime.DisconnectTerminalConversation(definition.id), Is.True);
+            Assert.That(runtime.TerminalConsoleTranscript().Text, Does.Contain("retained = 7").And.Not.Contain("note = 42"));
+            var restored = World(); restored.Restore(runtime.Capture());
+            Assert.That(restored.ResumeTerminalConnection(definition.id), Is.True);
+            Assert.That(restored.TerminalConsoleTranscript().Text, Does.Contain("DEFGH").And.Not.Contain("ABC").And.Not.Contain("retained"));
+            Assert.That(restored.Execute("help").Success, Is.True);
+            Assert.That(restored.TerminalConversationCompleted, Is.True);
+        }
+
+        [Test]
+        public void ScreenCommandsAreAlwaysAvailableAndDoNotCountAsTutorialDetours()
+        {
+            TerminalConversationDefinition tutorial = Definition();
+            tutorial.unlockCommandsByStep = true; tutorial.replacesStartupGuide = true;
+            var runtime = World(tutorial);
+            runtime.Language = CommandLocale.Korean;
+            double minute = runtime.Minute;
+            Assert.That(runtime.Complete("화면.", linkObjects: true).Select(c => c.Replacement), Is.EqualTo(new[]
+                { "화면.클리어()", "화면.글자크기(", "화면.글자색상(", "화면.배경색상(" }));
+            Assert.That(runtime.Complete("화면.글자색상(초", linkObjects: true).Single().Replacement, Is.EqualTo("화면.글자색상(초록)"));
+            Assert.That(runtime.Execute("화면.글자크기(32)").Success, Is.True);
+            Assert.That(runtime.Execute("화면.글자색상(녹색)").Success, Is.True);
+            Assert.That(runtime.Execute("screen.backgroundColor(\"#123456\")").Success, Is.True);
+            Assert.That(runtime.Execute("screen.fontSize(5)").Success, Is.False);
+            Assert.That(runtime.Execute("screen.fontSize(40)").Success, Is.False);
+            Assert.That(runtime.Execute("screen.fontSize(26.5)").Success, Is.False);
+            Assert.That(runtime.Execute("screen.textColor(unknown)").Success, Is.False);
+            Assert.That(runtime.ConsoleSettings.fontSize, Is.EqualTo(32));
+            Assert.That(runtime.ConsoleSettings.textColor, Is.EqualTo("#99E6B3"));
+            Assert.That(runtime.ConsoleSettings.backgroundColor, Is.EqualTo("#123456"));
+            Assert.That(runtime.Minute, Is.EqualTo(minute));
+            Assert.That(runtime.ConversationProgress(tutorial.id).deviations, Is.Zero);
+            var restored = World(tutorial, false); restored.Restore(runtime.Capture());
+            Assert.That(restored.ConsoleSettings.fontSize, Is.EqualTo(32));
+            Assert.That(restored.ConsoleSettings.textColor, Is.EqualTo("#99E6B3"));
+            Assert.That(restored.Execute("screen.textColor(default)").Success, Is.True);
+            Assert.That(restored.ConsoleSettings.textColor, Is.Empty);
+            Assert.That(restored.Execute("화면.배경색상(기본)").Success, Is.True);
+            Assert.That(restored.ConsoleSettings.backgroundColor, Is.Empty);
+        }
+
+        [Test]
+        public void ConsoleCursorIsMetadataAndDoesNotChangeTheLastLineWhenItFinishes()
+        {
+            var runtime = new KernelRuntime();
+            var definition = ConsoleCall("cursor", "alice", "Alice", "ABC", 1);
+            runtime.RegisterTerminalConversation(definition);
+            runtime.TryPlaceTerminalCall(definition.id);
+            runtime.AdvanceTerminalConversation(2.1);
+            TerminalTranscript typing = runtime.TerminalConsoleTranscript();
+            Assert.That(typing.Text, Does.EndWith("AB").And.Not.Contain("▌"));
+            Assert.That(typing.CursorIndex, Is.EqualTo(typing.Text.Length));
+            Assert.That(typing.Slice(typing.Text.Length - 2, 2).CursorIndex, Is.EqualTo(2));
+            runtime.AdvanceTerminalConversation(0.95);
+            TerminalTranscript complete = runtime.TerminalConsoleTranscript();
+            Assert.That(complete.Text, Does.EndWith("ABC").And.Not.Contain("▌"));
+            Assert.That(complete.CursorIndex, Is.EqualTo(-1));
+        }
+
+        [Test]
+        public void LegacyDialogueSavesAcquireIndependentConsolePagesWithoutLosingTheirHistory()
+        {
+            var definition = ConsoleCall("old-call", "alice", "Alice", "Previously received testimony.");
+            KernelRuntime World() { var r = ClinicScenario.Create(); r.RegisterTerminalConversation(definition); return r; }
+            var runtime = World(); runtime.TryPlaceTerminalCall(definition.id); runtime.AdvanceTerminalConversation(1000);
+            runtime.DisconnectTerminalConversation(definition.id);
+            KernelSnapshot old = runtime.Capture(); old.terminalConsole = null;
+            foreach (var log in old.terminalConversations.Single().log) log.consoleOrder = 0;
+            var restored = World(); restored.Restore(old);
+            Assert.That(restored.TerminalConsoleTranscript().Text, Does.Contain("→ 연결 시작 (Alice)").And.Contain("← 연결 종료 (Alice)")
+                .And.Not.Contain("Previously received testimony."));
+            Assert.That(restored.ResumeTerminalConnection(definition.id), Is.True);
+            Assert.That(restored.TerminalConsoleTranscript().Text, Does.Contain("Previously received testimony.").And.Contain("← 연결 종료 (Alice)"));
+            Assert.That(restored.ConsoleSettings.fontSize, Is.EqualTo(TerminalConsoleSettings.DefaultFontSize));
+        }
     }
 }

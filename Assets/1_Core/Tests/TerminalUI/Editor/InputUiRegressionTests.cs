@@ -402,6 +402,16 @@ namespace Codetective.Terminal.Tests.UI
                 Assert.That(Padded(acrossLines[i]).yMin, Is.GreaterThan(Padded(acrossLines[i + 1]).yMax));
             Assert.That(Glyphs(acrossLines[1]).width, Is.EqualTo(70f));
             Assert.That(Glyphs(acrossLines[2]).width, Is.EqualTo(30f));
+            // A caret following a word that exactly fills the available line
+            // stays inside that line rather than adding a wrapping glyph.
+            int commandEnd = text.IndexOf("COMMAND", StringComparison.Ordinal) + "COMMAND".Length;
+            Rect cursor = (Rect)layoutType.GetMethod("CursorRect", BindingFlags.Instance | BindingFlags.NonPublic)
+                .Invoke(layout, new object[] { commandEnd, new Rect(0, -120, 70, 120), 20f });
+            Assert.That(cursor.xMax, Is.EqualTo(70f).Within(0.01f));
+            Assert.That(cursor.width, Is.EqualTo(3f));
+            Assert.That(cursor.yMin, Is.GreaterThanOrEqualTo(lines[3].topY - lines[3].height));
+            Assert.That(cursor.yMax, Is.LessThanOrEqualTo(lines[3].topY));
+
 
             object[] Ranges(int first, int last) => ((System.Collections.IEnumerable)layoutType.GetMethod("Rects")
                 .Invoke(layout, new object[] { first, last })).Cast<object>().ToArray();

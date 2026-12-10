@@ -52,7 +52,7 @@ namespace Codetective.Operations
 
         private bool HasCommandName(string name, Dictionary<string, Datum> locals) =>
             locals != null && locals.ContainsKey(name) || data.ContainsKey(name) || protocols.ContainsKey(name) ||
-            CommandVocabulary.Keyword(name) != null || CommandParser.IsAllocationKeyword(name);
+            CommandVocabulary.Keyword(name) != null || CommandParser.IsAllocationKeyword(name) || IsScreenName(name);
 
         private bool ShadowsDisplayedCaption(string caption, Dictionary<string, Datum> locals)
         {

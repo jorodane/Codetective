@@ -135,7 +135,7 @@ namespace Codetective.Terminal
             explicitCompletionSelection = false;
             GetComponent<MonitorPageHost>()?.AttachRuntime(runtime);
         }
-        private readonly TerminalHistory history = new TerminalHistory();
+        private const int MaxVisibleCompletionRows = 2;
         private IReadOnlyList<TerminalCompletion> completions = Array.Empty<TerminalCompletion>();
         private int selectedCompletion;
         private int firstVisibleCompletion;
@@ -173,10 +173,12 @@ namespace Codetective.Terminal
             if (canvas != null && canvas.worldCamera == null)
                 canvas.worldCamera = Camera.main;
 
-            if (!session.Runtime.TerminalUsesGuidedStartup) history.Append("CODETECTIVE 메모리 터미널 준비 완료\n\n" +
-                           "Kernel 작전망 연결 완료\n" + session.Runtime.StartupGuide);
-            DrawTranscript(history.Transcript);
+            EnsureConsoleVerticalLayout();
+            SyncConsolePage();
+            ApplyConsoleSettings();
+            DrawTranscript(ConversationTranscript());
             completionPanel.SetActive(false);
+            LayoutConsoleVertical(0);
             SetInteractionEnabled(interactionEnabled);
         }
 
@@ -200,20 +202,22 @@ namespace Codetective.Terminal
         {
             UpdateConversationPresentation();
             RestoreCommandFocus();
-            if (runtimeRevision != session.Runtime.Revision)
+            bool settingsChanged = ApplyConsoleSettings();
+            bool runtimeChanged = runtimeRevision != session.Runtime.Revision;
+            if (runtimeChanged || settingsChanged || !Mathf.Approximately(renderedTranscriptWidth, transcript.rectTransform.rect.width))
             {
                 runtimeRevision = session.Runtime.Revision;
                 DrawTranscript(ConversationTranscript());
-                RefreshCompletions();
             }
-            else if (!Mathf.Approximately(renderedTranscriptWidth, transcript.rectTransform.rect.width)) DrawTranscript(ConversationTranscript());
+            ApplyQueuedTranscriptScroll();
+            PublishVisibleTranscriptReferences();
+
             TerminalCompletionInput current = input.CompletionInput;
             RefreshCommandAction(current);
             bool textChanged = current.Text != lastText || current.IsComposing != lastComposing;
-            if (textChanged || current.Caret != lastCaret || current.Anchor != lastAnchor ||
+            if (runtimeChanged || settingsChanged || textChanged || current.Caret != lastCaret || current.Anchor != lastAnchor ||
                 input.isFocused != lastFocus || referenceRevision != session.DisplayedReferenceRevision)
             {
-                // IME changes do not raise onValueChanged until the syllable is committed.
                 if (textChanged)
                 {
                     visibility.Edit();
@@ -222,24 +226,27 @@ namespace Codetective.Terminal
                 }
                 RefreshCompletions(current);
             }
+            ApplyQueuedTranscriptScroll();
+            PublishVisibleTranscriptReferences();
+        }
 
-            if (scrollTranscript && pageVisible)
+        private void ApplyQueuedTranscriptScroll()
+        {
+            if (!scrollTranscript || !pageVisible) return;
+            Canvas.ForceUpdateCanvases();
+            if (followTranscript)
             {
-                Canvas.ForceUpdateCanvases();
-                if (followTranscript)
-                {
-                    transcriptScroll.StopMovement();
-                    transcriptScroll.verticalNormalizedPosition = 0f;
-                }
-                else
-                {
-                    float maximum = Mathf.Max(0f, transcriptScroll.content.rect.height - TranscriptViewport.rect.height);
-                    preservedTranscriptPosition.y = Mathf.Clamp(preservedTranscriptPosition.y, 0f, maximum);
-                    transcriptScroll.content.anchoredPosition = preservedTranscriptPosition;
-                }
-                transcriptScroll.Rebuild(CanvasUpdate.PostLayout);
-                scrollTranscript = false;
+                transcriptScroll.StopMovement();
+                transcriptScroll.verticalNormalizedPosition = 0f;
             }
+            else
+            {
+                float maximum = Mathf.Max(0f, transcriptScroll.content.rect.height - TranscriptViewport.rect.height);
+                preservedTranscriptPosition.y = Mathf.Clamp(preservedTranscriptPosition.y, 0f, maximum);
+                transcriptScroll.content.anchoredPosition = preservedTranscriptPosition;
+            }
+            transcriptScroll.Rebuild(CanvasUpdate.PostLayout);
+            scrollTranscript = false;
         }
 
         private void BuildCommandAction()
@@ -287,7 +294,7 @@ namespace Codetective.Terminal
             bool enabled = AcceptsInput && isActiveAndEnabled && Time.timeScale > 0f && (next || !string.IsNullOrWhiteSpace(current.Text));
             commandAction.interactable = enabled;
             commandActionLabel.text = next ? "Next" : "Send";
-            commandActionLabel.color = enabled ? MonitorWidgets.Foreground : new Color(0.34f, 0.51f, 0.41f);
+            commandActionLabel.color = enabled ? customForeground ?? MonitorWidgets.Foreground : new Color(0.34f, 0.51f, 0.41f);
         }
 
         private void ClickCommandAction()
@@ -309,36 +316,19 @@ namespace Codetective.Terminal
             if (string.IsNullOrWhiteSpace(line)) return;
 
             restoreCommandFocus = true;
-            bool conversation = session.Runtime.TerminalConversationActive;
-            MergeCompletedConversation();
-            CommandResult result = session.ExecuteLinkedInput(input.EncodeReferences(line), line);
-            if (!conversation)
-            {
-                var echo = new TerminalTranscript("> " + line);
-                var response = TerminalTranscript.Response(result.LinkedContent ?? new ObjectReferenceText((result.Success ? "" : "오류 ") + result.Message));
-                AppendHistoryTranscript(TerminalTranscript.Join("\n", new[] { echo, response }));
-            }
-
+            session.ExecuteLinkedInput(input.EncodeReferences(line), line);
+            completionReferenceFrozen = false;
             input.ClearDraft();
+            SyncConsolePage();
+            ApplyConsoleSettings();
+            RefreshConnectionPresentation();
+            RefreshAnswerPrompt();
+            DrawTranscript(ConversationTranscript());
             ApplyInputInteraction();
             RestoreCommandFocus();
             visibility.Edit();
             explicitCompletionSelection = false;
             RefreshCompletions();
-        }
-
-        private void AppendHistoryTranscript(TerminalTranscript entry)
-        {
-            QueueTranscriptScroll();
-            TerminalTranscript before = history.Transcript;
-            string removed = history.AppendTranscript(entry);
-            if (!followTranscript && removed.Length > 0)
-            {
-                int offset = Math.Min(removed.Length, before.Text.Length);
-                TerminalTranscript remaining = before.Slice(offset, before.Text.Length - offset);
-                preservedTranscriptPosition.y -= MeasureHistory(before) - MeasureHistory(remaining);
-            }
-            DrawTranscript(ConversationTranscript());
         }
 
         private void QueueTranscriptScroll(bool toLatest = false)
@@ -355,14 +345,6 @@ namespace Codetective.Terminal
 
         private RectTransform TranscriptViewport => transcriptScroll.viewport != null ?
             transcriptScroll.viewport : (RectTransform)transcriptScroll.transform;
-
-        private float MeasureHistory(TerminalTranscript content)
-        {
-            if (content.Text.Length == 0)
-                return 0f;
-            var settings = transcript.GetGenerationSettings(new Vector2(transcript.rectTransform.rect.width, 0f));
-            return transcript.cachedTextGeneratorForLayout.GetPreferredHeight(FormatTranscript(content).Text, settings) / transcript.pixelsPerUnit;
-        }
 
         private void InputChanged(string value)
         {
@@ -392,7 +374,6 @@ namespace Codetective.Terminal
             lastAnchor = current.Anchor;
             lastFocus = input.isFocused;
             lastComposing = current.IsComposing;
-            referenceRevision = session.DisplayedReferenceRevision;
 
             // Pointer-down selects the candidate button before its click is delivered.
             // Keep the candidates alive until pointer-up can apply that choice.
@@ -406,10 +387,17 @@ namespace Codetective.Terminal
                 }
             }
 
+            bool show = visibility.ShouldShow(current, lastFocus, AcceptsInput);
+            if (show && !completionReferenceFrozen && !completionPanel.activeSelf)
+            {
+                if (!CanvasUpdateRegistry.IsRebuildingLayout() && !CanvasUpdateRegistry.IsRebuildingGraphics()) ApplyQueuedTranscriptScroll();
+                PublishVisibleTranscriptReferences();
+            }
+            referenceRevision = session.DisplayedReferenceRevision;
             string command = input.EncodeReferences(current.Text);
             if (draftCheck != null)
                 draftCheck.gameObject.SetActive(AcceptsInput && !current.IsComposing && session.IsCompletedLinkedCommand(command));
-            completions = visibility.ShouldShow(current, lastFocus, AcceptsInput)
+            completions = show
                 ? session.Complete(command, current.IsComposing, linkObjects: true)
                 : Array.Empty<TerminalCompletion>();
             // A fully typed substitution still wins, but must not hide the
@@ -432,12 +420,17 @@ namespace Codetective.Terminal
 
         private void DrawCompletions()
         {
-            completionPanel.SetActive(completions.Count > 0);
+            int visibleRows = Math.Min(MaxVisibleCompletionRows, completionButtons.Length);
+            int rows = Math.Min(visibleRows, completions.Count);
+            if (rows > 0) completionReferenceFrozen = true;
+            else if (input.CompletionInput.Text.Length == 0) completionReferenceFrozen = false;
+            completionPanel.SetActive(rows > 0);
+            LayoutConsoleVertical(rows);
+            for (int row = visibleRows; row < completionButtons.Length; row++) completionButtons[row].gameObject.SetActive(false);
             input.SetInlinePreview(completions.Count > 0 ? DisplayCompletion(completions[selectedCompletion]) : (InlineCompletion?)null);
             if (completions.Count == 0)
                 return;
 
-            int visibleRows = completionButtons.Length;
             if (completionChecks == null)
             {
                 completionChecks = new RectTransform[visibleRows];
@@ -516,6 +509,7 @@ namespace Codetective.Terminal
         private void DismissCompletions()
         {
             explicitCompletionSelection = false;
+            completionReferenceFrozen = false;
             visibility.Dismiss();
             RefreshCompletions();
         }

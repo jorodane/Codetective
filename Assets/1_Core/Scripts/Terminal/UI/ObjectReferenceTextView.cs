@@ -34,9 +34,32 @@ namespace Codetective.Terminal
         private Vector2 measuredSize;
         private string measuredText;
         private TextGenerator layoutGenerator;
+        private int cursorIndex = -1;
+        private Rect? cursorBounds;
+        private Color? consoleTextColor;
 
         public IReadOnlyList<DisplayedObjectReference> DisplayedReferences => clicked == null || label == null ?
             Array.Empty<DisplayedObjectReference>() : DisplayedObjectReference.FromText(new ObjectReferenceText(label.text, spans));
+
+        public IReadOnlyList<DisplayedObjectReference> VisibleDisplayedReferences
+        {
+            get
+            {
+                if (clicked == null || label == null || spans.Length == 0) return Array.Empty<DisplayedObjectReference>();
+                RefreshLayout();
+                Rect? visible = background?.VisibleAreaInLabel();
+                if (!visible.HasValue) return DisplayedReferences;
+                return links.Where(link => link.block.Overlaps(visible.Value))
+                    .Select(link => spans[link.link]).Distinct()
+                    .Select(span => new DisplayedObjectReference(span.Id, label.text.Substring(span.Start, span.Length))).Distinct().ToArray();
+            }
+        }
+
+        internal void SetConsoleTextColor(Color? color)
+        {
+            if (consoleTextColor == color) return;
+            consoleTextColor = color; label.SetVerticesDirty();
+        }
 
         public static ObjectReferenceTextView Attach(Text label, Action<string, string> onClick = null)
         {
@@ -63,10 +86,11 @@ namespace Codetective.Terminal
         internal void ShowTranscript(TerminalTranscript content, Func<string, bool> visible)
         {
             label.text = content.Text;
-            if (!dialogueRanges.SequenceEqual(content.Dialogue) || !exampleRanges.SequenceEqual(content.CommandExamples))
+            if (!dialogueRanges.SequenceEqual(content.Dialogue) || !exampleRanges.SequenceEqual(content.CommandExamples) || cursorIndex != content.CursorIndex)
             {
                 dialogueRanges = content.Dialogue;
                 exampleRanges = content.CommandExamples;
+                cursorIndex = content.CursorIndex;
                 UpdateStyling();
             }
             SetSpans(content.Content.Spans.Where(span => visible(span.Id)));
@@ -117,7 +141,7 @@ namespace Codetective.Terminal
 
         private void UpdateStyling()
         {
-            bool hasBlocks = spans.Length > 0 || exampleRanges.Count > 0;
+            bool hasBlocks = spans.Length > 0 || exampleRanges.Count > 0 || cursorIndex >= 0;
             if (hasBlocks && background == null) background = TextBlockBackground.Attach(label, this);
             if (background != null) background.gameObject.SetActive(hasBlocks);
             InvalidateLayout();
@@ -212,12 +236,14 @@ namespace Codetective.Terminal
             links.Clear();
             dialogue.Clear();
             examples.Clear();
+            cursorBounds = null;
             // Do not repopulate the Text's render/IME generator while another Graphic
             // is rebuilding or scrolling. The measurement has the very same settings.
             layoutGenerator ??= new TextGenerator();
             if (label.font != null && layoutGenerator.Populate(label.text, label.GetGenerationSettings(size)))
             {
                 var layout = new TextRangeLayout(label, layoutGenerator);
+                if (cursorIndex >= 0) cursorBounds = layout.CursorRect(cursorIndex, label.rectTransform.rect, label.fontSize);
                 for (int i = 0; i < spans.Length; i++)
                     foreach (TextRangeBounds bounds in layout.Rects(spans[i].Start, spans[i].End))
                         links.Add((bounds.Glyphs, bounds.Padded(clicked == null ? 3f : 5f), i));
@@ -241,6 +267,8 @@ namespace Codetective.Terminal
                 TextBlockBackground.AddBlock(mesh, placement, bounds.Padded(6f), ExampleBackground, visibleArea);
             foreach (var link in links)
                 TextBlockBackground.AddBlock(mesh, placement, link.block, hoveredLink == link.link ? HoverBackground : LinkBackground, visibleArea);
+            if (cursorBounds.HasValue)
+                TextBlockBackground.AddBlock(mesh, placement, cursorBounds.Value, consoleTextColor ?? (Color)DialogueColor, visibleArea);
         }
 
         private void Decorate(VertexHelper mesh)
@@ -256,8 +284,8 @@ namespace Codetective.Terminal
                 Vector2 center = (corner + (Vector2)vertex.position) * 0.5f;
                 Color32 tint;
                 if (IsLinkGlyph(center)) tint = LinkColor;
-                else if (IsExampleGlyph(center)) tint = ExampleColor;
-                else if (Contains(dialogue, center)) tint = DialogueColor;
+                else if (IsExampleGlyph(center)) tint = consoleTextColor.HasValue ? (Color32)Color.Lerp(consoleTextColor.Value, Color.white, 0.35f) : ExampleColor;
+                else if (Contains(dialogue, center)) tint = consoleTextColor.HasValue ? (Color32)Color.Lerp(consoleTextColor.Value, Color.white, 0.16f) : DialogueColor;
                 else continue;
 
                 for (int j = i; j < i + 4; j++)
@@ -376,6 +404,28 @@ namespace Codetective.Terminal
                 else high = middle - 1;
             }
             return found >= 0 && y >= lines[found].topY - lines[found].height ? found : -1;
+        }
+
+        // Position the caret from the existing glyph advances. It is a graphic,
+        // never an extra character fed into the generator or its wrapping rules.
+        internal Rect CursorRect(int boundary, Rect area, float fontSize)
+        {
+            const float width = 3f;
+            if (lines.Count == 0 || visibleCharacters == 0)
+                return new Rect(area.xMin, area.yMax - fontSize, width, fontSize);
+            boundary = Mathf.Clamp(boundary, 0, visibleCharacters);
+            bool followsGlyph = boundary > 0 && text[boundary - 1] != '\n' && text[boundary - 1] != '\r';
+            int position = followsGlyph ? boundary - 1 : Mathf.Min(boundary, visibleCharacters - 1);
+            int line = 0;
+            while (line + 1 < lines.Count && lines[line + 1].startCharIdx <= (followsGlyph ? position : boundary)) line++;
+            UICharInfo character = characters[position];
+            float x = !followsGlyph && boundary == visibleCharacters ? area.xMin :
+                (character.cursorPos.x + (followsGlyph ? character.charWidth : 0f)) * scale + offset.x;
+            float top = lines[line].topY * scale + offset.y;
+            float lineHeight = lines[line].height * scale;
+            float height = Mathf.Max(1f, lineHeight * 0.72f);
+            x = Mathf.Clamp(x + 1f, area.xMin, Mathf.Max(area.xMin, area.xMax - width));
+            return new Rect(x, top - (lineHeight + height) * 0.5f, width, height);
         }
 
         public IEnumerable<TextRangeBounds> Rects(int start, int end)

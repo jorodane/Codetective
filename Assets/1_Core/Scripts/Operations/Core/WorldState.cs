@@ -151,6 +151,7 @@ namespace Codetective.Operations
             return new KernelSnapshot
             {
                 contentTextVersion = 1,
+                terminalConsole = CaptureConsole(),
                 commandExecutions = commandExecutions.Capture(),
                 activeTerminalConversation = activeTerminalConversation, terminalConversations = terminalConversationProgress.Values.Select(p => p.Copy()).ToArray(),
                 day = Day, minute = Minute, calendarStart = GameDateTime.From(calendarStart), knowledgeOnlyIds = knowledgeOnly.ToArray(), occurredEventIds = occurredEvents.ToArray(), suspicion = Suspicion, exposure = Exposure,
@@ -262,6 +263,7 @@ namespace Codetective.Operations
             RestoreEvidence(snapshot);
             RestoreKnowledge(snapshot);
             RestoreCaseReports(snapshot);
+            RestoreConsole(snapshot);
             RestoreTerminalConversations(snapshot);
             commandExecutions.Restore(snapshot.commandExecutions);
             completedWorldEvents.Clear(); completedWorldEvents.UnionWith(snapshot.completedWorldEvents ?? Array.Empty<string>());

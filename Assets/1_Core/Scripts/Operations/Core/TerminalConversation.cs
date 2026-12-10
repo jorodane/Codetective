@@ -213,7 +213,8 @@ namespace Codetective.Operations
     {
         public string text = "", textKey = "", speaker = "", speakerKey = "", englishCommand = "", koreanCommand = "";
         public string suffix = "";
-        public int visibleElements;
+        public int visibleElements, consoleStartElement;
+        public long consoleOrder;
         public bool complete, authored, commandResult, linkedResult;
         public TerminalConnectionNotice connectionNotice;
         public TerminalConversationLog Copy() => (TerminalConversationLog)MemberwiseClone();
@@ -519,9 +520,10 @@ namespace Codetective.Operations
             }
             return TerminalTranscript.Spoken(content, examples);
         }
-        private int AddConversationLog(TerminalConversationLog entry)
+        private int AddConversationLog(TerminalConversationLog entry) => AddConversationLog(Conversation, entry);
+        private int AddConversationLog(TerminalConversationProgress p, TerminalConversationLog entry)
         {
-            var p = Conversation;
+            entry.consoleOrder = NextConsoleOrder();
             if (p.log.Count >= 128)
             {
                 int removed = p.activeLog == 0 ? 1 : 0; p.log.RemoveAt(removed);
@@ -530,8 +532,12 @@ namespace Codetective.Operations
             p.log.Add(entry); ConversationChanged(false); return p.log.Count - 1;
         }
 
-        private void AddTerminalConnectionNotice(TerminalConnectionNotice notice) =>
-            AddConversationLog(new TerminalConversationLog { connectionNotice = notice, complete = true });
+        private void AddTerminalConnectionNotice(TerminalConnectionNotice notice)
+        {
+            var entry = new TerminalConversationLog { connectionNotice = notice, complete = true };
+            AddConversationLog(entry);
+            RecordGeneral(new TerminalConsoleEntry { order = entry.consoleOrder, conversationId = Conversation.id, notice = notice });
+        }
         private void BeginConversationSpeech(IEnumerable<TerminalDialogueLine> lines, bool reply)
         {
             var p = Conversation;
@@ -763,12 +769,14 @@ namespace Codetective.Operations
         public ObjectReferenceText TerminalConversationContent(bool includeAnswerPrompts = true) =>
             ObjectReferenceText.Join("\n\n", TerminalConversationLines(includeAnswerPrompts, false).Select(line => line.Content));
 
-        public TerminalTranscript TerminalConversationForConsole()
+        public TerminalTranscript TerminalConversationForConsole() => JoinConsoleLines(TerminalConversationLines(false, true));
+
+        private static TerminalTranscript JoinConsoleLines(IEnumerable<TerminalTranscript> lines)
         {
             var parts = new List<TerminalTranscript>();
-            foreach (TerminalTranscript line in TerminalConversationLines(false, true))
+            foreach (TerminalTranscript line in lines)
             {
-                if (line.Text.Length == 0) continue;
+                if (line == null || line.Text.Length == 0 && line.CursorIndex < 0) continue;
                 if (parts.Count > 0) parts.Add(new TerminalTranscript(line.Responses.Count > 0 ? "\n" : "\n\n"));
                 parts.Add(line);
             }
@@ -779,54 +787,53 @@ namespace Codetective.Operations
         {
             var p = Conversation;
             if (p == null) yield break;
-            string contactName = styleForConsole ? ContactForTerminalConversation(p.id).Name : null;
             for (int i = 0; i < p.log.Count; i++)
             {
-                TerminalConversationLog entry = p.log[i];
-                if (entry.connectionNotice != TerminalConnectionNotice.None)
-                {
-                    if (styleForConsole)
-                    {
-                        bool started = entry.connectionNotice == TerminalConnectionNotice.Started;
-                        string notice = DisplayLanguage == "en"
-                            ? (started ? "→ Connection started" : "← Connection ended")
-                            : (started ? "→ 연결 시작" : "← 연결 종료");
-                        yield return new TerminalTranscript(notice + " (" + contactName + ")");
-                    }
-                    continue;
-                }
-                // Earlier saves put runtime notifications directly in the conversation journal.
-                if (!entry.authored && !entry.commandResult && entry.text.StartsWith("[보고] ", StringComparison.Ordinal)) continue;
-                if (!includeAnswerPrompts && entry.textKey == AnswerPromptKey) continue;
-                if (p.disconnected && i == p.activeLog && !entry.complete) continue;
-                if (p.phase == TerminalConversationPhase.Speaking && p.receiving && i == p.activeLog)
-                {
-                    yield return new TerminalTranscript(DisplayLanguage == "en" ? "Receiving.." : "수신중..");
-                    continue;
-                }
-                TerminalTranscript line = ConversationText(entry, p, styleForConsole);
-                if (!entry.complete)
-                {
-                    int[] elements = StringInfo.ParseCombiningCharacters(line.Text);
-                    if (entry.visibleElements < elements.Length) line = line.Slice(0, elements[entry.visibleElements]);
-                }
-                var parts = new List<TerminalTranscript>();
-                if (!string.IsNullOrEmpty(entry.speaker) || !string.IsNullOrEmpty(entry.speakerKey))
-                {
-                    ObjectReferenceText speaker = ObjectReferenceText.Parse(Texts.Resolve(entry.speakerKey, entry.speaker, DisplayLanguage));
-                    if (speaker.Spans.Count != 0 || speaker.Text != contactName)
-                    {
-                        bool prompt = ConversationDefinition.useSpeakerPrompt;
-                        if (!prompt) parts.Add(new TerminalTranscript("["));
-                        parts.Add(new TerminalTranscript(speaker));
-                        parts.Add(new TerminalTranscript(prompt ? "> " : "] "));
-                    }
-                }
-                parts.Add(line);
-                if (!entry.complete) parts.Add(new TerminalTranscript("▌"));
-                TerminalTranscript displayed = parts.Count == 1 ? line : TerminalTranscript.Join("", parts);
-                yield return entry.commandResult && styleForConsole ? TerminalTranscript.Response(displayed.Content) : displayed;
+                TerminalTranscript line = FormatConversationEntry(p, i, includeAnswerPrompts, styleForConsole, sessionView: false);
+                if (line != null) yield return line;
             }
+        }
+
+        private TerminalTranscript FormatConversationEntry(TerminalConversationProgress p, int index, bool includeAnswerPrompts, bool styleForConsole, bool sessionView)
+        {
+            TerminalConversationLog entry = p.log[index];
+            if (entry.connectionNotice != TerminalConnectionNotice.None)
+                return styleForConsole ? ConnectionNotice(p.id, entry.connectionNotice) : null;
+            // Earlier saves put runtime notifications directly in the conversation journal.
+            if (!entry.authored && !entry.commandResult && entry.text.StartsWith("[보고] ", StringComparison.Ordinal)) return null;
+            if (!includeAnswerPrompts && entry.textKey == AnswerPromptKey) return null;
+            if (p.disconnected && index == p.activeLog && !entry.complete) return null;
+            if (p.phase == TerminalConversationPhase.Speaking && p.receiving && index == p.activeLog)
+                return new TerminalTranscript(DisplayLanguage == "en" ? "Receiving.." : "수신중..");
+            TerminalTranscript line = ConversationText(entry, p, styleForConsole);
+            int first = 0;
+            if (!entry.complete || sessionView && entry.consoleStartElement > 0)
+            {
+                int[] elements = StringInfo.ParseCombiningCharacters(line.Text);
+                int end = entry.complete || entry.visibleElements >= elements.Length ? line.Text.Length : elements[entry.visibleElements];
+                if (sessionView && entry.consoleStartElement > 0)
+                    first = Math.Min(end, entry.consoleStartElement >= elements.Length ? line.Text.Length : elements[entry.consoleStartElement]);
+                line = line.Slice(first, end - first);
+            }
+            var parts = new List<TerminalTranscript>();
+            if (first == 0 && (!string.IsNullOrEmpty(entry.speaker) || !string.IsNullOrEmpty(entry.speakerKey)))
+            {
+                ObjectReferenceText speaker = ObjectReferenceText.Parse(Texts.Resolve(entry.speakerKey, entry.speaker, DisplayLanguage));
+                string contactName = styleForConsole ? ContactForTerminalConversation(p.id).Name : null;
+                if (speaker.Spans.Count != 0 || speaker.Text != contactName)
+                {
+                    bool prompt = terminalConversations[p.id].useSpeakerPrompt;
+                    if (!prompt) parts.Add(new TerminalTranscript("["));
+                    parts.Add(new TerminalTranscript(speaker));
+                    parts.Add(new TerminalTranscript(prompt ? "> " : "] "));
+                }
+            }
+            parts.Add(line);
+            bool typing = !entry.complete && (!sessionView || IsActiveConversation(p) && p.activeLog == index);
+            if (typing && !sessionView) parts.Add(new TerminalTranscript("▌"));
+            TerminalTranscript displayed = parts.Count == 1 ? line : TerminalTranscript.Join("", parts);
+            if (typing && sessionView) displayed = displayed.WithCursor(displayed.Text.Length);
+            return entry.commandResult && styleForConsole ? TerminalTranscript.Response(displayed.Content) : displayed;
         }
         private void RestoreTerminalConversations(KernelSnapshot snapshot)
         {
@@ -881,6 +888,7 @@ namespace Codetective.Operations
             TerminalConversationProgress active = restored.Values.FirstOrDefault(p => terminalConversations.ContainsKey(p.id) && IsActiveConversation(p));
             if (active != null) activeTerminalConversation = active.id;
             else if (Conversation == null) activeTerminalConversation = null;
+            RestoreConsoleOrders(snapshot.terminalConsole == null);
             if (active != null && revisedSteps.Contains(active.id)) BeginConversationSpeech(ConversationStep.lines, false);
             ConversationChanged(false);
         }

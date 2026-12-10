@@ -221,6 +221,7 @@ namespace Codetective.Operations
     {
         public string activeTerminalConversation;
         public TerminalConversationProgress[] terminalConversations;
+        public TerminalConsoleSnapshot terminalConsole;
         public int contentTextVersion;
         public int version = 1;
         public int day;

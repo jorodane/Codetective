@@ -10,14 +10,16 @@ namespace Codetective.Terminal
 {
     public sealed class SystemSaveInfo
     {
-        public bool Available;
+        public bool Available, Occupied, Active;
+        public long Order;
         public int Day;
         public string Id, GameTime, Kind, Situation, SavedAt;
     }
     public sealed class SystemMenuActions
     {
-        public Action Resume, NewGame, Save, Title, Quit;
-        public Action<string> Load;
+        public Action Resume, Save, Title, Quit;
+        public Action<string> NewGame, Load, SaveAs;
+        public Func<string> CurrentSlot;
         public Func<IReadOnlyList<SystemSaveInfo>> ReadSaves;
         public Func<CommandLocale> GetLanguage;
         public Action<CommandLocale> SetLanguage;
@@ -34,7 +36,7 @@ namespace Codetective.Terminal
         private Font font;
         private Text heading, footer, message;
         private string section = "main";
-        private string selectedSaveId;
+        private string selectedSaveId, overwriteFrom;
         private IReadOnlyList<SystemSaveInfo> saveSlots = Array.Empty<SystemSaveInfo>();
         private readonly Dictionary<string, Button> saveButtons = new Dictionary<string, Button>(StringComparer.Ordinal);
         private readonly List<Selectable> menuControls = new List<Selectable>();
@@ -66,7 +68,7 @@ namespace Codetective.Terminal
         }
         public void Show(bool title)
         {
-            IsTitle = title; section = "main"; savesRead = false;
+            IsTitle = title; section = "main"; savesRead = false; selectedSaveId = null;
             host.SetOverlayVisible(this, true); transform.SetAsLastSibling(); gameObject.SetActive(true); Render();
         }
         public void Hide() { gameObject.SetActive(false); if (host != null) host.SetOverlayVisible(this, false); }
@@ -74,6 +76,7 @@ namespace Codetective.Terminal
         // Escape goes back within system screens; only the in-game root may resume gameplay.
         public bool HandleEscape()
         {
+            if (section == "overwrite") { Open(overwriteFrom); return true; }
             if (section != "main") { Open("main"); return true; }
             return IsTitle;
         }
@@ -81,14 +84,20 @@ namespace Codetective.Terminal
         public void RefreshSaveList()
         {
             savesRead = false;
-            if (isActiveAndEnabled && (section == "load" || (IsTitle && section == "main"))) Render();
+            if (isActiveAndEnabled && (IsSlotPicker || (IsTitle && section == "main"))) Render();
         }
-        private void Open(string value) { section = value; Render(); }
+        private bool IsSlotPicker => section == "load" || section == "new-slot" || section == "save-slot";
+        private void Open(string value)
+        {
+            if (value != section && section != "overwrite") selectedSaveId = null;
+            section = value; Render();
+        }
         private bool CanUse => isActiveAndEnabled && host.SystemMenuVisible && host.GetComponent<TerminalController>().InteractionEnabled;
         private void Run(Action action) { if (CanUse) action?.Invoke(); }
         private Button Option(int row, string label, Action action, bool enabled = true)
         {
-            Button button = MonitorWidgets.Button(content, font, new Vector2(268, -row * 76), new Vector2(464, 58), label, () => { if (enabled) Run(action); });
+            bool compact = section == "main" && !IsTitle;
+            Button button = MonitorWidgets.Button(content, font, new Vector2(268, -row * (compact ? 64 : 76)), new Vector2(464, compact ? 54 : 58), label, () => { if (enabled) Run(action); });
             button.interactable = enabled; menuControls.Add(button); return button;
         }
         private void Render()
@@ -98,7 +107,7 @@ namespace Codetective.Terminal
                 GameObject child = content.GetChild(i).gameObject; child.SetActive(false);
                 if (Application.isPlaying) Destroy(child); else DestroyImmediate(child);
             }
-            heading.text = section == "main" ? IsTitle ? "메인 메뉴" : "일시정지됨" : section == "load" ? "불러오기" : section == "guide" ? "가이드" : section == "quit" ? "정말 끝내시겠습니까?" : "설정";
+            heading.text = section == "main" ? IsTitle ? "메인 메뉴" : "일시정지됨" : section == "load" ? "불러오기" : section == "new-slot" ? "새 게임 · 슬롯 선택" : section == "save-slot" ? "다른 슬롯에 저장" : section == "overwrite" ? "기존 진행을 덮어쓸까요?" : section == "guide" ? "가이드" : section == "quit" ? "정말 끝내시겠습니까?" : "설정";
             message.text = "";
             saveButtons.Clear(); menuControls.Clear(); settingsTabs.Clear(); loadButton = null;
             footer.text = section != "main" ? "ESC 돌아가기" : IsTitle ? "CODETECTIVE / KERNEL TERMINAL" : "ESC 계속하기";
@@ -108,27 +117,37 @@ namespace Codetective.Terminal
                     if (IsTitle)
                     {
                         IReadOnlyList<SystemSaveInfo> saves = ReadSaves();
-                        SystemSaveInfo latest = saves.FirstOrDefault(s => s.Available);
+                        SystemSaveInfo latest = Latest(saves);
                         Option(0, "이어하기", () => actions.Load?.Invoke(latest.Id), latest != null && actions.Load != null);
-                        Option(1, "불러오기", () => Open("load"), saves.Count > 0);
-                        Option(2, "처음부터", actions.NewGame);
+                        Option(1, "불러오기", () => Open("load"), saves.Any(s => s.Occupied || s.Available));
+                        Option(2, "처음부터", () => Open("new-slot"), actions.NewGame != null);
                         Option(3, "설정", () => Open("settings"));
                         Option(4, "끝내기", () => Open("quit"));
-                        message.text = saves.Count == 0 ? "저장된 기록이 없습니다." : latest == null ? saves[0].Situation :
-                            "저장 기록 " + saves.Count + " / " + SaveHistory.Capacity;
+                        message.text = latest == null ? saves.FirstOrDefault(s => s.Occupied)?.Situation ?? "저장된 진행이 없습니다." :
+                            "저장 슬롯 " + saves.Count(s => s.Occupied) + " / " + SaveHistory.Capacity;
                     }
                     else
                     {
                         Option(0, "계속하기", actions.Resume);
                         Option(1, "저장하기", actions.Save);
-                        Option(2, "불러오기", () => Open("load"));
-                        Option(3, "가이드", () => Open("guide"));
-                        Option(4, "설정", () => Open("settings"));
-                        Option(5, "타이틀 화면", actions.Title);
+                        Option(2, "다른 슬롯에 저장", () => Open("save-slot"), actions.SaveAs != null);
+                        Option(3, "불러오기", () => Open("load"));
+                        Option(4, "가이드", () => Open("guide"));
+                        Option(5, "설정", () => Open("settings"));
+                        Option(6, "타이틀 화면", actions.Title);
+                        string slot = actions.CurrentSlot?.Invoke();
+                        if (SaveHistory.IsSlotId(slot)) message.text = SlotLabel(slot) + " · 현재 진행";
                     }
                     break;
                 case "load":
+                case "new-slot":
+                case "save-slot":
                     BuildSaveList(); break;
+                case "overwrite":
+                    message.text = SlotLabel(selectedSaveId) + "의 이전 진행은 새 저장으로 대체됩니다.";
+                    Option(1, "취소", () => Open(overwriteFrom));
+                    Option(2, "덮어쓰기", () => RunSlotAction(overwriteFrom, selectedSaveId));
+                    break;
                 case "guide":
                     MonitorWidgets.ScrollText(content, font, Vector2.zero, new Vector2(1000, 344)).text =
                         "화면 이동\n1 터미널 · 2 상담 · 3 프로필 · 4 서랍 · 5 축음기\nESC 물건 내려놓기 → 전체 보기 → 메뉴 · F5 빠른 저장\n입력 중에는 화면 이동과 빠른 저장 단축키가 작동하지 않습니다.\n\n" +
@@ -146,49 +165,86 @@ namespace Codetective.Terminal
             }
             ConfigureNavigation();
         }
+        private static string SlotLabel(string id)
+        {
+            for (int i = 1; i <= SaveHistory.Capacity; i++) if (SaveHistory.SlotId(i) == id) return "슬롯 " + i;
+            return "슬롯";
+        }
+        private static SystemSaveInfo Latest(IEnumerable<SystemSaveInfo> slots) =>
+            slots.Where(s => s.Available).OrderByDescending(s => s.Order).ThenByDescending(s => s.SavedAt, StringComparer.Ordinal).FirstOrDefault();
         private IReadOnlyList<SystemSaveInfo> ReadSaves()
         {
-            if (!savesRead) { saveSlots = actions.ReadSaves?.Invoke() ?? Array.Empty<SystemSaveInfo>(); savesRead = true; }
+            if (!savesRead)
+            {
+                IReadOnlyList<SystemSaveInfo> reported = actions.ReadSaves?.Invoke() ?? Array.Empty<SystemSaveInfo>();
+                string error = reported.FirstOrDefault(item => item.Id == null)?.Situation;
+                saveSlots = Enumerable.Range(1, SaveHistory.Capacity).Select(n =>
+                {
+                    string id = SaveHistory.SlotId(n);
+                    return reported.FirstOrDefault(s => s.Id == id) ?? new SystemSaveInfo { Id = id, Occupied = error != null, Situation = error ?? "비어 있음" };
+                }).ToArray();
+                savesRead = true;
+            }
             return saveSlots;
         }
+        private bool SlotSelectable(SystemSaveInfo slot) => section == "load" ? slot.Available :
+            section == "new-slot" || section == "save-slot" && slot.Id != actions.CurrentSlot?.Invoke();
         private void BuildSaveList()
         {
             saveSlots = ReadSaves();
-            MonitorWidgets.Label(content, font, Vector2.zero, new Vector2(1000, 40), "저장 기록 " + saveSlots.Count + " / " + SaveHistory.Capacity + " · 최신순", 25);
-            RectTransform viewport = MonitorWidgets.Rect("SaveList", content, new Vector2(0, -50), new Vector2(1000, 326));
-            viewport.gameObject.AddComponent<Image>().color = new Color(0.02f, 0.04f, 0.03f);
-            viewport.gameObject.AddComponent<CrtMeshEffect>(); viewport.gameObject.AddComponent<RectMask2D>();
-            RectTransform rows = MonitorWidgets.Rect("SaveSlots", viewport, Vector2.zero, new Vector2(1000, Math.Max(326, saveSlots.Count * 120)));
-            var scroll = viewport.gameObject.AddComponent<CrtScrollRect>(); scroll.content = rows; scroll.viewport = viewport;
-            scroll.horizontal = false; scroll.movementType = ScrollRect.MovementType.Clamped; scroll.scrollSensitivity = 36;
-            if (!saveSlots.Any(s => s.Id == selectedSaveId && s.Available)) selectedSaveId = saveSlots.FirstOrDefault(s => s.Available)?.Id;
+            bool loading = section == "load";
+            string current = actions.CurrentSlot?.Invoke();
+            MonitorWidgets.Label(content, font, Vector2.zero, new Vector2(1000, 38),
+                loading ? "불러올 진행을 선택하세요." : section == "new-slot" ? "새 진행을 저장할 슬롯을 선택하세요." : "현재 진행의 복사본을 저장할 슬롯을 선택하세요.", 24);
+            RectTransform rows = MonitorWidgets.Rect("SaveSlots", content, new Vector2(0, -46), new Vector2(1000, 336));
+            if (!saveSlots.Any(s => s.Id == selectedSaveId && SlotSelectable(s)))
+                selectedSaveId = (loading ? Latest(saveSlots) : saveSlots.FirstOrDefault(s => SlotSelectable(s) && !s.Occupied) ??
+                    saveSlots.FirstOrDefault(SlotSelectable))?.Id;
             for (int i = 0; i < saveSlots.Count; i++)
             {
                 SystemSaveInfo slot = saveSlots[i];
-                RectTransform row = MonitorWidgets.Rect("Save_" + slot.Id, rows, new Vector2(0, -i * 120), new Vector2(1000, 112));
+                RectTransform row = MonitorWidgets.Rect("Save_" + slot.Id, rows, new Vector2(0, -i * 112), new Vector2(1000, 104));
                 Image background = row.gameObject.AddComponent<Image>(); background.color = MonitorWidgets.ButtonColor; row.gameObject.AddComponent<CrtMeshEffect>();
                 SystemSaveRow button = row.gameObject.AddComponent<SystemSaveRow>(); button.targetGraphic = background;
                 button.onClick.AddListener(() => { if (CanUse) SelectSave(slot.Id); });
-                button.Activated = () => { if (CanUse) { SelectSave(slot.Id); LoadSelectedSave(); } };
-                button.Focused = () => { if (CanUse) SelectSave(slot.Id); ScrollToRow(scroll, row); };
-                SaveCell(row, "GameTime", Vector2.zero, new Vector2(177, 112), slot.Day > 0 ? "DAY " + slot.Day + "\n" + slot.GameTime : "기록 없음", 28, TextAnchor.MiddleCenter);
-                SaveCell(row, "Situation", new Vector2(185, 0), new Vector2(815, 64), slot.Situation, 22, TextAnchor.MiddleLeft, 126);
-                SaveCell(row, "SavedAt", new Vector2(185, -68), new Vector2(815, 44), slot.SavedAt, 20, TextAnchor.MiddleLeft);
-                Text kind = MonitorWidgets.Label(row, font, new Vector2(872, -10), new Vector2(116, 44), slot.Kind, 19); kind.alignment = TextAnchor.MiddleRight;
-                button.interactable = slot.Available;
-                menuControls.Add(button);
-                if (slot.Id != null) saveButtons[slot.Id] = button;
+                button.Activated = () => { if (CanUse) { SelectSave(slot.Id); ActivateSelectedSlot(); } };
+                button.Focused = () => { if (CanUse) SelectSave(slot.Id); };
+                SaveCell(row, "Slot", Vector2.zero, new Vector2(132, 104),
+                    SlotLabel(slot.Id) + (!IsTitle && slot.Id == current ? "\n현재 진행" : ""), 20, TextAnchor.MiddleCenter);
+                SaveCell(row, "GameTime", new Vector2(140, 0), new Vector2(156, 104), slot.Available ? "DAY " + slot.Day + "\n" + slot.GameTime : slot.Occupied ? "읽기 실패" : "—", 25, TextAnchor.MiddleCenter);
+                SaveCell(row, "Situation", new Vector2(304, 0), new Vector2(696, 60), slot.Situation ?? (slot.Available ? "" : "비어 있음"), 21, TextAnchor.MiddleLeft, 122);
+                SaveCell(row, "SavedAt", new Vector2(304, -64), new Vector2(696, 40), slot.SavedAt, 19, TextAnchor.MiddleLeft);
+                Text kind = MonitorWidgets.Label(row, font, new Vector2(872, -10), new Vector2(116, 40), slot.Kind ?? "", 19); kind.alignment = TextAnchor.MiddleRight;
+                button.interactable = SlotSelectable(slot); menuControls.Add(button); saveButtons[slot.Id] = button;
             }
-            if (saveSlots.Count == 0) MonitorWidgets.Label(rows, font, new Vector2(20, -20), new Vector2(960, 160), "저장된 기록이 없습니다.", 26);
-            loadButton = MonitorWidgets.Button(content, font, new Vector2(0, -398), new Vector2(650, 52), "이 기록 불러오기", () =>
-            { if (CanUse) LoadSelectedSave(); });
+            string action = loading ? "이 슬롯 불러오기" : section == "new-slot" ? "이 슬롯에서 시작" : "이 슬롯에 저장";
+            loadButton = MonitorWidgets.Button(content, font, new Vector2(0, -398), new Vector2(650, 52), action, () =>
+            { if (CanUse) ActivateSelectedSlot(); });
             menuControls.Add(loadButton);
             menuControls.Add(MonitorWidgets.Button(content, font, new Vector2(674, -398), new Vector2(326, 52), "돌아가기", () => Run(() => Open("main"))));
             SelectSave(selectedSaveId);
-            message.text = "새 저장은 맨 위에 추가됩니다. 10개를 넘으면 가장 오래된 기록부터 삭제됩니다.";
+            message.text = loading ? "각 슬롯은 독립적인 현재 진행을 보관합니다." : section == "new-slot" ?
+                "자동 저장과 빠른 저장은 선택한 진행 슬롯에 기록됩니다." : "복사해도 현재 자동 저장 슬롯은 변경되지 않습니다.";
         }
-        private void LoadSelectedSave()
-        { if (saveSlots.Any(s => s.Id == selectedSaveId && s.Available)) actions.Load?.Invoke(selectedSaveId); }
+        private void ActivateSelectedSlot()
+        {
+            SystemSaveInfo slot = saveSlots.FirstOrDefault(s => s.Id == selectedSaveId && SlotSelectable(s));
+            if (slot == null) return;
+            if (section == "load") { actions.Load?.Invoke(slot.Id); return; }
+            if (slot.Occupied)
+            {
+                overwriteFrom = section;
+                section = "overwrite"; Render(); return;
+            }
+            RunSlotAction(section, slot.Id);
+        }
+        private void RunSlotAction(string mode, string id)
+        {
+            if (!SaveHistory.IsSlotId(id)) return;
+            Open("main");
+            if (mode == "new-slot") actions.NewGame?.Invoke(id);
+            else if (mode == "save-slot") actions.SaveAs?.Invoke(id);
+        }
         private void SaveCell(Transform row, string name, Vector2 position, Vector2 size, string value, int fontSize, TextAnchor alignment, float reservedRight = 0)
         {
             RectTransform cell = MonitorWidgets.Rect(name, row, position, size);
@@ -196,12 +252,6 @@ namespace Codetective.Terminal
             cell.gameObject.AddComponent<CrtMeshEffect>();
             Text label = MonitorWidgets.Label(cell, font, new Vector2(14, -4), size - new Vector2(28 + reservedRight, 8), value ?? "", fontSize);
             label.alignment = alignment;
-        }
-        private static void ScrollToRow(ScrollRect scroll, RectTransform row)
-        {
-            float top = -row.anchoredPosition.y, offset = scroll.content.anchoredPosition.y, height = scroll.viewport.rect.height;
-            if (top < offset) offset = top; else if (top + row.rect.height > offset + height) offset = top + row.rect.height - height;
-            scroll.StopMovement(); scroll.content.anchoredPosition = new Vector2(0, Mathf.Clamp(offset, 0, Mathf.Max(0, scroll.content.rect.height - height)));
         }
         private void ConfigureNavigation()
         {
@@ -219,7 +269,7 @@ namespace Codetective.Terminal
         private Selectable DefaultFocus()
         {
             if (section == "settings" && settingsTabs.Count > settingsCategory) return settingsTabs[settingsCategory];
-            if (section == "load" && selectedSaveId != null && saveButtons.TryGetValue(selectedSaveId, out Button selected) && selected.interactable) return selected;
+            if (IsSlotPicker && selectedSaveId != null && saveButtons.TryGetValue(selectedSaveId, out Button selected) && selected.interactable) return selected;
             return menuControls.FirstOrDefault(control => control != null && control.isActiveAndEnabled && control.interactable);
         }
         private void LateUpdate()
@@ -231,10 +281,10 @@ namespace Codetective.Terminal
         }
         public void SelectSave(string id)
         {
-            if (id != null && !saveSlots.Any(s => s.Id == id && s.Available)) return;
+            if (id != null && !saveSlots.Any(s => s.Id == id && SlotSelectable(s))) return;
             selectedSaveId = id;
             foreach (var pair in saveButtons) pair.Value.image.color = pair.Key == id ? new Color(0.16f, 0.32f, 0.23f) : MonitorWidgets.ButtonColor;
-            if (loadButton != null) loadButton.interactable = id != null && actions.Load != null;
+            if (loadButton != null) loadButton.interactable = id != null && (section == "load" ? actions.Load != null : section == "new-slot" ? actions.NewGame != null : actions.SaveAs != null);
         }
         private void BuildSettings()
         {

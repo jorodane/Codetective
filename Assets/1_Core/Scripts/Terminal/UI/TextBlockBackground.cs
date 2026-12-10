@@ -109,7 +109,7 @@ namespace Codetective.Terminal
             SetVerticesDirty();
         }
 
-        private Rect? VisibleAreaInLabel()
+        internal Rect? VisibleAreaInLabel()
         {
             Rect? visible = null;
             // Clip before CRT tessellation. Off-screen highlights must not leave

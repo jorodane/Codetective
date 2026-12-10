@@ -116,7 +116,7 @@ namespace Codetective.Operations
         private void CheckName(string name)
         {
             if (!CommandParser.IsIdentifier(name)) throw new CommandException("이름은 글자 또는 _로 시작하고 글자·숫자·_만 사용하세요.");
-            if (roots.ContainsKey(name) || protocols.ContainsKey(name) || CommandVocabulary.IsReservedKeyword(name) || CommandParser.IsAllocationKeyword(name))
+            if (roots.ContainsKey(name) || protocols.ContainsKey(name) || CommandVocabulary.IsReservedKeyword(name) || CommandParser.IsAllocationKeyword(name) || IsScreenName(name))
                 throw new CommandException("객체·프로토콜·예약 명령과 다른 데이터 이름을 사용하세요.");
         }
 
@@ -128,24 +128,29 @@ namespace Codetective.Operations
         private ExecutionResult ExecuteCommand(string source, string displayedSource, bool linkObjects, IReadOnlyList<DisplayedObjectReference> displayedReferences)
         {
             if (TerminalInputLocked) return ExecutionResult.Error(Text("terminal.dialogue.receiving", "수신 중입니다. 안내가 끝난 뒤 입력하세요."));
-            bool observed = TerminalConversationActive && terminalCommandTrace == null && !string.IsNullOrWhiteSpace(source);
-            TerminalCommandTrace previous = terminalCommandTrace;
-            if (observed)
+            bool topLevel = terminalCommandTrace == null && !string.IsNullOrWhiteSpace(source);
+            TerminalConversationProgress contact = topLevel && TerminalConversationActive ? Conversation : null;
+            if (topLevel && TryExecuteScreenCommand(source, out ExecutionResult screenResult, out bool cleared))
             {
-                terminalCommandTrace = new TerminalCommandTrace();
-                AddConversationLog(new TerminalConversationLog { text = "> " + displayedSource, complete = true });
+                if (!cleared)
+                {
+                    RecordConsoleCommand(contact, displayedSource);
+                    RecordConsoleCommand(contact, displayedSource, screenResult);
+                    NarrativeUpdated();
+                }
+                return screenResult;
             }
+            TerminalCommandTrace previous = terminalCommandTrace;
+            if (contact != null) terminalCommandTrace = new TerminalCommandTrace();
+            if (topLevel) RecordConsoleCommand(contact, displayedSource);
             try
             {
                 ExecutionResult result = ExecuteTerminalCommand(source, linkObjects, displayedReferences);
-                if (observed)
+                if (topLevel)
                 {
-                    AddConversationLog(new TerminalConversationLog
-                    {
-                        text = result.LinkedContent?.ToSource() ?? (result.Success ? "" : "오류 ") + result.Message,
-                        complete = true, commandResult = true, linkedResult = result.LinkedContent != null
-                    });
-                    ObserveTerminalCommand(terminalCommandTrace, result);
+                    RecordConsoleCommand(contact, displayedSource, result);
+                    if (contact != null && Conversation == contact && TerminalConversationActive) ObserveTerminalCommand(terminalCommandTrace, result);
+                    NarrativeUpdated();
                 }
                 if (result.Success) CheckCaseOutcomes();
                 return result;
@@ -407,7 +412,11 @@ namespace Codetective.Operations
         public IReadOnlyList<Completion> Complete(string source, bool composing = false, bool linkObjects = false,
             IReadOnlyList<DisplayedObjectReference> displayedReferences = null)
         {
+            Completion[] screenCommands = CompleteScreenPath(source, composing);
+            if (screenCommands != null) return screenCommands;
             IReadOnlyList<Completion> candidates = Complete(source, composing, null, linkObjects, displayedReferences);
+            Completion screen = ScreenRoot(source, composing);
+            if (screen != null) candidates = candidates.Append(screen).ToArray();
             if (!commandExecutions.Any || string.IsNullOrEmpty(source) || !source.Contains(".")) return candidates;
             bool insideArguments = source != null && source.LastIndexOf('(') > source.LastIndexOf(')');
             foreach (Completion candidate in candidates)

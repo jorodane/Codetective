@@ -11,10 +11,9 @@ namespace Codetective.Terminal
 {
     public sealed partial class TerminalController
     {
-        private readonly HashSet<string> mergedConversations = new HashSet<string>(StringComparer.Ordinal);
         private long renderedConversationRevision = -1;
         private string renderedConversationLocale;
-        private string renderedConversationId;
+        private string renderedConsolePage;
         private CommandLocale renderedConversationCommandLocale;
         private bool conversationInputLocked;
         private CrtScreen conversationScreen;
@@ -28,35 +27,35 @@ namespace Codetective.Terminal
         private RectTransform answerRow, answerChoices, questionPanel;
         private Text answerOptions, answerQuestion;
         private string[] visibleAnswerKeys = Array.Empty<string>();
-        private float logBottom, scrollbarBottom, completionY;
+        private float logBottom, scrollbarBottom, completionBottom;
+        private bool consoleVerticalInitialized, completionReferenceFrozen;
+        private int laidOutCandidateRows = -1;
+        private bool laidOutAnswer;
 
         private void ResetConversationPresentation()
         {
-            mergedConversations.Clear(); renderedConversationRevision = -1; renderedConversationLocale = null; renderedConversationId = null;
+            renderedConversationRevision = -1; renderedConversationLocale = null; renderedConsolePage = null;
+            completionReferenceFrozen = false;
             contactRevision = -1; conversationInputLocked = false; restoreCommandFocus = false; ClearConversationDisturbance();
         }
         private void ClearConversationDisturbance()
         { if (conversationScreen != null) conversationScreen.SetConversationDisturbance(0); }
-        private void MergeCompletedConversation()
+        private void SyncConsolePage()
         {
-            KernelRuntime runtime = session.Runtime;
-            if (!runtime.TerminalConversationEnded || !mergedConversations.Add(runtime.TerminalConversationId)) return;
-            TerminalTranscript log = runtime.TerminalConversationForConsole();
-            if (!string.IsNullOrWhiteSpace(log.Text)) AppendHistoryTranscript(log);
+            string key = Runtime.TerminalConsolePageKey;
+            if (renderedConsolePage == key) return;
+            renderedConsolePage = key;
+            completionReferenceFrozen = false;
+            SetDisplayedReferences("transcript", Array.Empty<DisplayedObjectReference>());
+            visibility.Edit(); explicitCompletionSelection = false; selectedCompletion = 0;
+            completions = Array.Empty<TerminalCompletion>();
+            completionPanel.SetActive(false);
+            input.SetInlinePreview(null);
+            LayoutConsoleVertical(0);
+            renderedConversationRevision = -1;
+            QueueTranscriptScroll(toLatest: true);
         }
-        private TerminalTranscript ConversationTranscript()
-        {
-            KernelRuntime runtime = session.Runtime;
-            TerminalTranscript content = history.Transcript;
-            if (runtime.TerminalConversationActive || runtime.TerminalConversationSuspended)
-            {
-                TerminalTranscript log = runtime.TerminalConversationForConsole();
-                if (log.Text.Length > 0) content = content.Text.Length > 0 ? TerminalTranscript.Join("\n\n", new[] { content, log }) : log;
-            }
-            // Keep the combined uGUI Text mesh within the same budget as ordinary scrollback.
-            int start = BoundedTranscriptStart(content.Text);
-            return start > 0 ? content.Slice(start, content.Text.Length - start) : content;
-        }
+        private TerminalTranscript ConversationTranscript() => Runtime.TerminalConsoleTranscript();
         private static int BoundedTranscriptStart(string text)
         {
             int start = Math.Max(0, text.Length - TranscriptCharacterLimit);
@@ -66,12 +65,12 @@ namespace Codetective.Terminal
         {
             if (transcriptLinks == null)
                 transcriptLinks = ObjectReferenceTextView.Attach(transcript, (id, label) => TryInsertObjectReference(id, label));
+            transcriptLinks.SetConsoleTextColor(customForeground);
             TerminalTranscript rendered = FormatTranscript(content);
             int start = BoundedTranscriptStart(rendered.Text);
             if (start > 0) rendered = rendered.Slice(start, rendered.Text.Length - start);
             if (rendered.Text != transcript.text) QueueTranscriptScroll();
             transcriptLinks.ShowTranscript(rendered, Runtime.CanLinkObject);
-            SetDisplayedReferences("transcript", transcriptLinks.DisplayedReferences);
             renderedTranscriptWidth = transcript.rectTransform.rect.width;
         }
 
@@ -138,8 +137,7 @@ namespace Codetective.Terminal
             bool visible = pageVisible && interactionEnabled && isActiveAndEnabled && Time.timeScale > 0;
             runtime.AdvanceTerminalConversation(Time.deltaTime, visible);
             RefreshConnectionPresentation();
-            if (runtime.TerminalConversationActive && renderedConversationId != runtime.TerminalConversationId)
-            { renderedConversationId = runtime.TerminalConversationId; QueueTranscriptScroll(toLatest: true); }
+            SyncConsolePage();
             if (conversationInputLocked != CommandInputBlocked)
             {
                 if (visible && !CommandInputBlocked && runtime.TerminalConversationActive)
@@ -148,7 +146,6 @@ namespace Codetective.Terminal
             }
             if (conversationScreen == null) conversationScreen = GetComponent<CrtScreen>();
             if (conversationScreen != null) conversationScreen.SetConversationDisturbance(visible ? (float)runtime.TerminalDisturbance : 0);
-            MergeCompletedConversation();
             if (renderedConversationRevision == runtime.TerminalConversationRevision && renderedConversationLocale == runtime.DisplayLanguage && renderedConversationCommandLocale == runtime.Language) return;
             renderedConversationRevision = runtime.TerminalConversationRevision; renderedConversationLocale = runtime.DisplayLanguage; renderedConversationCommandLocale = runtime.Language;
             RefreshAnswerPrompt();
@@ -180,18 +177,8 @@ namespace Codetective.Terminal
             }
             if (answerRow.gameObject.activeSelf != waiting)
             {
-                QueueTranscriptScroll();
                 answerRow.gameObject.SetActive(waiting);
-                float inset = waiting ? AnswerInset : 0;
-                RectTransform viewport = TranscriptViewport;
-                viewport.offsetMin = new Vector2(viewport.offsetMin.x, logBottom + inset);
-                if (transcriptScroll.verticalScrollbar != null)
-                {
-                    var scrollbar = (RectTransform)transcriptScroll.verticalScrollbar.transform;
-                    scrollbar.offsetMin = new Vector2(scrollbar.offsetMin.x, scrollbarBottom + inset);
-                }
-                var candidates = (RectTransform)completionPanel.transform;
-                candidates.anchoredPosition = new Vector2(candidates.anchoredPosition.x, completionY + inset);
+                LayoutConsoleVertical(completionPanel.activeSelf ? Math.Min(MaxVisibleCompletionRows, completions.Count) : 0);
             }
             if (waiting)
             {
@@ -199,6 +186,52 @@ namespace Codetective.Terminal
                 RefreshAnswerChoices(runtime.TerminalAnswerKeys.ToArray());
                 LayoutQuestion(runtime.TerminalQuestion);
             }
+        }
+
+        private void EnsureConsoleVerticalLayout()
+        {
+            if (consoleVerticalInitialized) return;
+            consoleVerticalInitialized = true;
+            logBottom = TranscriptViewport.offsetMin.y;
+            if (transcriptScroll.verticalScrollbar != null)
+                scrollbarBottom = ((RectTransform)transcriptScroll.verticalScrollbar.transform).offsetMin.y;
+            RectTransform panel = (RectTransform)completionPanel.transform;
+            completionBottom = panel.anchoredPosition.y - panel.rect.height;
+        }
+
+        private void LayoutConsoleVertical(int rows)
+        {
+            EnsureConsoleVerticalLayout();
+            bool answer = answerRow != null && answerRow.gameObject.activeSelf;
+            if (rows == laidOutCandidateRows && answer == laidOutAnswer) return;
+            QueueTranscriptScroll();
+            laidOutCandidateRows = rows; laidOutAnswer = answer;
+            float height = 0;
+            if (rows > 0)
+            {
+                RectTransform last = (RectTransform)completionButtons[rows - 1].transform;
+                height = -last.anchoredPosition.y + last.rect.height + 6f;
+            }
+            float answerInset = answer ? AnswerInset : 0f;
+            float inset = answerInset + height;
+            RectTransform viewport = TranscriptViewport;
+            viewport.offsetMin = new Vector2(viewport.offsetMin.x, logBottom + inset);
+            if (transcriptScroll.verticalScrollbar != null)
+            {
+                var scrollbar = (RectTransform)transcriptScroll.verticalScrollbar.transform;
+                scrollbar.offsetMin = new Vector2(scrollbar.offsetMin.x, scrollbarBottom + inset);
+            }
+            RectTransform panel = (RectTransform)completionPanel.transform;
+            panel.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
+            panel.anchoredPosition = new Vector2(panel.anchoredPosition.x, completionBottom + height + answerInset);
+        }
+
+        private void PublishVisibleTranscriptReferences()
+        {
+            // The completion list changes the viewport height. Keep its vocabulary
+            // from the uncompressed page until this draft is sent or dismissed.
+            if (completionReferenceFrozen || transcriptLinks == null || !pageVisible) return;
+            SetDisplayedReferences("transcript", transcriptLinks.VisibleDisplayedReferences);
         }
 
         private void RefreshAnswerChoices(string[] keys)
@@ -246,10 +279,7 @@ namespace Codetective.Terminal
 
         private void BuildAnswerPrompt()
         {
-            logBottom = TranscriptViewport.offsetMin.y;
-            if (transcriptScroll.verticalScrollbar != null)
-                scrollbarBottom = ((RectTransform)transcriptScroll.verticalScrollbar.transform).offsetMin.y;
-            completionY = ((RectTransform)completionPanel.transform).anchoredPosition.y;
+            EnsureConsoleVerticalLayout();
             RectTransform field = (RectTransform)input.transform;
             field.SetAsLastSibling();
             Font font = input.textComponent.font;

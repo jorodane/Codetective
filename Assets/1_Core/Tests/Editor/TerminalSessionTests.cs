@@ -91,7 +91,7 @@ namespace Codetective.Terminal.Tests
         public void CommandCompletionAddsSpaceForTheArgument()
         {
             var session = new TerminalSession();
-            Assert.That(session.Complete("").Select(item => item.DisplayText), Is.EqualTo(new[] { "free", "help" }));
+            Assert.That(session.Complete("").Select(item => item.DisplayText), Is.EqualTo(new[] { "free", "help", "screen : Screen settings" }));
             Assert.That(session.Complete("co"), Is.Empty);
             Assert.That(session.Complete("fr").Single().ReplacementText, Is.EqualTo("free "));
             Assert.That(session.Complete("he").Single().ReplacementText, Is.EqualTo("help"));
@@ -293,7 +293,7 @@ namespace Codetective.Terminal.Tests
                 }
             });
             var session = new TerminalSession(runtime);
-            Assert.That(session.Complete("").Select(c => c.DisplayText), Is.EqualTo(new[] { "help" }));
+            Assert.That(session.Complete("").Select(c => c.DisplayText), Is.EqualTo(new[] { "help", "screen : Screen settings" }));
             Assert.That(session.Execute("var early").Success, Is.False);
             Assert.That(session.Execute("code early = hq").Success, Is.False);
             Assert.That(session.Count, Is.Zero);

@@ -189,7 +189,7 @@ namespace Codetective.Terminal.Tests.UI
         public void TitleLocksNavigationAndKeepsTheCommandDraftOutsidePageHistory()
         {
             host.ShowPage("kernel"); input.SetTextWithoutNotify("save 작성중"); bool back = host.CanGoBack; int starts = 0;
-            var menu = SystemMenu(new SystemMenuActions { NewGame = () => starts++, ReadSaves = () => Array.Empty<SystemSaveInfo>() });
+            var menu = SystemMenu(new SystemMenuActions { NewGame = _ => starts++, ReadSaves = () => Array.Empty<SystemSaveInfo>() });
             menu.Show(true);
             Assert.That(menu.GetComponentsInChildren<Button>().Select(b => b.GetComponentInChildren<Text>().text), Is.EqualTo(new[] { "이어하기", "불러오기", "처음부터", "설정", "끝내기" }));
             Assert.That(menu.GetComponentInParent<Canvas>(), Is.SameAs(canvas.GetComponent<Canvas>()));
@@ -197,7 +197,9 @@ namespace Codetective.Terminal.Tests.UI
             host.GoBack(); Assert.That(host.CurrentPage.Id, Is.EqualTo("kernel")); Assert.That(host.CanGoBack, Is.EqualTo(back));
             Assert.That(MenuButton(menu, "불러오기").interactable, Is.False);
             Assert.That(MenuButton(menu, "이어하기").interactable, Is.False); MenuButton(menu, "이어하기").onClick.Invoke(); Assert.That(MenuButton(menu, "처음부터"), Is.Not.Null);
-            MenuButton(menu, "처음부터").onClick.Invoke(); Assert.That(starts, Is.EqualTo(1));
+            MenuButton(menu, "처음부터").onClick.Invoke(); Assert.That(starts, Is.Zero);
+            Assert.That(menu.GetComponentsInChildren<SystemSaveRow>().Length, Is.EqualTo(3));
+            MenuButton(menu, "이 슬롯에서 시작").onClick.Invoke(); Assert.That(starts, Is.EqualTo(1));
             MenuButton(menu, "설정").onClick.Invoke(); Assert.That(menu.HandleEscape(), Is.True); Assert.That(menu.HandleEscape(), Is.True);
             menu.Hide(); Assert.That(host.CurrentPage.Id, Is.EqualTo("kernel")); Assert.That(terminal.PageVisible, Is.True);
             Assert.That(input.text, Is.EqualTo("save 작성중")); Assert.That(input.isFocused, Is.False);
@@ -207,55 +209,76 @@ namespace Codetective.Terminal.Tests.UI
         {
             string loaded = null; int saves = 0, resumes = 0, titles = 0;
             var menu = SystemMenu(new SystemMenuActions { Load = id => loaded = id, Save = () => saves++, Resume = () => resumes++, Title = () => titles++,
-                ReadSaves = () => new[] { new SystemSaveInfo { Id = "latest", Available = true, Day = 3, GameTime = "10:00", Kind = "Auto", Situation = "상담 중", SavedAt = "2026-11-18 10:00:00" },
-                    new SystemSaveInfo { Id = "earlier", Available = true, Day = 2, GameTime = "09:00", Kind = "수동 저장", Situation = "상담 대기", SavedAt = "2026-11-17 09:00:00" } } });
+                ReadSaves = () => new[] { new SystemSaveInfo { Id = "slot-1", Available = true, Occupied = true, Day = 3, GameTime = "10:00", Kind = "Auto", Situation = "상담 중", SavedAt = "2026-11-18 10:00:00" },
+                    new SystemSaveInfo { Id = "slot-2", Available = true, Occupied = true, Day = 2, GameTime = "09:00", Kind = "수동 저장", Situation = "상담 대기", SavedAt = "2026-11-17 09:00:00" } } });
             menu.Show(false);
             Assert.That(menu.GetComponentsInChildren<Button>().Select(b => b.GetComponentInChildren<Text>().text),
-                Is.EqualTo(new[] { "계속하기", "저장하기", "불러오기", "가이드", "설정", "타이틀 화면" }));
+                Is.EqualTo(new[] { "계속하기", "저장하기", "다른 슬롯에 저장", "불러오기", "가이드", "설정", "타이틀 화면" }));
             MenuButton(menu, "저장하기").onClick.Invoke(); Assert.That(saves, Is.EqualTo(1));
             MenuButton(menu, "불러오기").onClick.Invoke(); Assert.That(menu.GetComponentsInChildren<Text>().Any(t => t.text == "DAY 3\n10:00"), Is.True);
-            menu.SelectSave("earlier"); MenuButton(menu, "이 기록 불러오기").onClick.Invoke(); Assert.That(loaded, Is.EqualTo("earlier")); Assert.That(menu.HandleEscape(), Is.True);
+            menu.SelectSave("slot-2"); MenuButton(menu, "이 슬롯 불러오기").onClick.Invoke(); Assert.That(loaded, Is.EqualTo("slot-2")); Assert.That(menu.HandleEscape(), Is.True);
             MenuButton(menu, "가이드").onClick.Invoke(); Assert.That(menu.GetComponentsInChildren<Text>().Any(t => t.text.Contains("ESC 물건 내려놓기 → 전체 보기 → 메뉴")), Is.True);
             Assert.That(menu.HandleEscape(), Is.True); Assert.That(menu.HandleEscape(), Is.False);
             MenuButton(menu, "계속하기").onClick.Invoke(); Assert.That(resumes, Is.EqualTo(1));
             Button title = MenuButton(menu, "타이틀 화면"); menu.Hide(); title.onClick.Invoke(); Assert.That(titles, Is.Zero);
         }
         [Test]
-        public void TitleContinueLoadsTheNewestAvailableSaveAndIgnoresTheSelectedSlot()
+        public void TitleContinueLoadsTheNewestAvailableSlotAndIgnoresTheSelectedSlot()
         {
             string loaded = null;
-            var slots = new[] { new SystemSaveInfo { Id = "unavailable" },
-                new SystemSaveInfo { Id = "latest", Available = true }, new SystemSaveInfo { Id = "earlier", Available = true } };
+            var slots = new[] { new SystemSaveInfo { Id = "slot-1", Occupied = true, Order = 9 },
+                new SystemSaveInfo { Id = "slot-2", Available = true, Occupied = true, Order = 8 },
+                new SystemSaveInfo { Id = "slot-3", Available = true, Occupied = true, Order = 7 } };
             var menu = SystemMenu(new SystemMenuActions { Load = id => loaded = id, ReadSaves = () => slots });
             menu.Show(true);
             MenuButton(menu, "불러오기").onClick.Invoke();
-            menu.SelectSave("earlier");
-            Assert.That(menu.HandleEscape(), Is.True);
-            Assert.That(loaded, Is.Null);
+            menu.SelectSave("slot-3");
+            Assert.That(menu.HandleEscape(), Is.True); Assert.That(loaded, Is.Null);
             MenuButton(menu, "이어하기").onClick.Invoke();
-            Assert.That(loaded, Is.EqualTo("latest"));
+            Assert.That(loaded, Is.EqualTo("slot-2"));
             Assert.That(menu.GetComponentInChildren<SystemSaveRow>(), Is.Null);
 
-            slots = new[] { new SystemSaveInfo { Id = "newest", Available = true } }.Concat(slots).ToArray();
-            menu.RefreshSaveList();
-            MenuButton(menu, "이어하기").onClick.Invoke();
-            Assert.That(loaded, Is.EqualTo("newest"));
+            slots[0] = new SystemSaveInfo { Id = "slot-1", Available = true, Occupied = true, Order = 10 };
+            menu.RefreshSaveList(); MenuButton(menu, "이어하기").onClick.Invoke();
+            Assert.That(loaded, Is.EqualTo("slot-1"));
         }
         [Test]
-        public void TitleLoadOpensTenScrollableRecordsAndOnlyLoadsTheChosenAvailableId()
+        public void TitleLoadShowsAllThreeFixedSlotsWithoutScrollingAndOnlyLoadsAvailableProgress()
         {
             string loaded = null;
-            var slots = Enumerable.Range(0, 10).Select(i => new SystemSaveInfo { Id = "save" + i, Available = i != 2,
-                Day = 10 - i, GameTime = "09:00", Kind = i % 2 == 0 ? "Auto" : "수동 저장", Situation = "상담 중", SavedAt = "실제 시각 " + i }).ToArray();
+            var slots = new[] { new SystemSaveInfo { Id = "slot-1", Available = true, Occupied = true, Day = 1, Order = 1 },
+                new SystemSaveInfo { Id = "slot-2", Available = true, Occupied = true, Day = 2, Order = 2 },
+                new SystemSaveInfo { Id = "slot-3", Situation = "비어 있음" } };
             var menu = SystemMenu(new SystemMenuActions { Load = id => loaded = id, ReadSaves = () => slots }); menu.Show(true);
             MenuButton(menu, "불러오기").onClick.Invoke(); Assert.That(loaded, Is.Null);
-            ScrollRect scroll = menu.GetComponentInChildren<CrtScrollRect>();
-            Assert.That(scroll.vertical, Is.True); Assert.That(scroll.content.rect.height, Is.GreaterThan(scroll.viewport.rect.height));
-            Assert.That(scroll.content.GetComponentsInChildren<Button>().Length, Is.EqualTo(10));
-            slots = new[] { new SystemSaveInfo { Id = "quick", Available = true, Day = 11, GameTime = "09:00", Kind = "빠른 저장", Situation = "새 기록", SavedAt = "방금" } }.Concat(slots.Take(9)).ToArray();
-            menu.RefreshSaveList(); Assert.That(menu.GetComponentsInChildren<Text>().Any(t => t.text.Contains("빠른 저장")), Is.True);
-            menu.SelectSave("save8"); menu.SelectSave("save2"); MenuButton(menu, "이 기록 불러오기").onClick.Invoke();
-            Assert.That(loaded, Is.EqualTo("save8")); Assert.That(menu.HandleEscape(), Is.True); Assert.That(menu.IsTitle, Is.True);
+            Assert.That(menu.GetComponentInChildren<CrtScrollRect>(), Is.Null);
+            var rows = menu.GetComponentsInChildren<SystemSaveRow>();
+            Assert.That(rows.Length, Is.EqualTo(3)); Assert.That(rows[2].interactable, Is.False);
+            slots[1].Kind = "빠른 저장"; menu.RefreshSaveList();
+            Assert.That(menu.GetComponentsInChildren<Text>().Any(text => text.text == "빠른 저장"), Is.True);
+            menu.SelectSave("slot-1"); menu.SelectSave("slot-3"); MenuButton(menu, "이 슬롯 불러오기").onClick.Invoke();
+            Assert.That(loaded, Is.EqualTo("slot-1")); Assert.That(menu.HandleEscape(), Is.True); Assert.That(menu.IsTitle, Is.True);
+        }
+        [Test]
+        public void NewAndSaveCopyChooseAFixedSlotAndRequireConfirmationForExistingProgress()
+        {
+            string started = null, copied = null;
+            var slots = new[] { new SystemSaveInfo { Id = "slot-1", Available = true, Occupied = true },
+                new SystemSaveInfo { Id = "slot-2", Available = true, Occupied = true },
+                new SystemSaveInfo { Id = "slot-3" } };
+            var menu = SystemMenu(new SystemMenuActions { NewGame = id => started = id, SaveAs = id => copied = id,
+                CurrentSlot = () => "slot-1", ReadSaves = () => slots });
+            menu.Show(true); MenuButton(menu, "처음부터").onClick.Invoke();
+            menu.SelectSave("slot-2"); MenuButton(menu, "이 슬롯에서 시작").onClick.Invoke();
+            Assert.That(started, Is.Null); MenuButton(menu, "취소").onClick.Invoke(); Assert.That(started, Is.Null);
+            MenuButton(menu, "이 슬롯에서 시작").onClick.Invoke(); MenuButton(menu, "덮어쓰기").onClick.Invoke();
+            Assert.That(started, Is.EqualTo("slot-2"));
+            menu.Show(false); MenuButton(menu, "다른 슬롯에 저장").onClick.Invoke();
+            Assert.That(menu.GetComponentsInChildren<SystemSaveRow>()[0].interactable, Is.False);
+            MenuButton(menu, "이 슬롯에 저장").onClick.Invoke(); Assert.That(copied, Is.EqualTo("slot-3"));
+            copied = null; MenuButton(menu, "다른 슬롯에 저장").onClick.Invoke(); menu.SelectSave("slot-2");
+            MenuButton(menu, "이 슬롯에 저장").onClick.Invoke(); Assert.That(copied, Is.Null);
+            MenuButton(menu, "덮어쓰기").onClick.Invoke(); Assert.That(copied, Is.EqualTo("slot-2"));
         }
         [Test]
         public void QuitRequiresConfirmationAndEscapeOrNoReturnsToTheTitle()
@@ -306,7 +329,7 @@ namespace Codetective.Terminal.Tests.UI
         {
             int reads = 0;
             var menu = SystemMenu(new SystemMenuActions { ReadSaves = () =>
-            { reads++; return new[] { new SystemSaveInfo { Id = "latest", Available = true, Day = 1, GameTime = "09:00", Situation = "상담 중", SavedAt = "2026-11-20 10:00:00", Kind = "Auto" } }; } });
+            { reads++; return new[] { new SystemSaveInfo { Id = "slot-1", Available = true, Occupied = true, Day = 1, GameTime = "09:00", Situation = "상담 중", SavedAt = "2026-11-20 10:00:00", Kind = "Auto" } }; } });
             menu.Show(true); Assert.That(reads, Is.EqualTo(1));
             for (int i = 0; i < 3; i++)
             { MenuButton(menu, "불러오기").onClick.Invoke(); MenuButton(menu, "돌아가기").onClick.Invoke(); }
@@ -318,8 +341,8 @@ namespace Codetective.Terminal.Tests.UI
         {
             string loaded = null;
             var menu = SystemMenu(new SystemMenuActions { Load = id => loaded = id, ReadSaves = () => new[] {
-                new SystemSaveInfo { Id = "latest", Available = true, Day = 1, GameTime = "09:00", Kind = "Auto", Situation = "상담 대기", SavedAt = "2026-11-20 10:00:00" },
-                new SystemSaveInfo { Id = "older", Available = true, Day = 1, GameTime = "08:00", Kind = "수동 저장", Situation = "이전 상황", SavedAt = "2026-11-19 10:00:00" } } });
+                new SystemSaveInfo { Id = "slot-1", Available = true, Occupied = true, Day = 1, GameTime = "09:00", Kind = "Auto", Situation = "상담 대기", SavedAt = "2026-11-20 10:00:00" },
+                new SystemSaveInfo { Id = "slot-2", Available = true, Occupied = true, Day = 1, GameTime = "08:00", Kind = "수동 저장", Situation = "이전 상황", SavedAt = "2026-11-19 10:00:00" } } });
             menu.Show(true); MenuButton(menu, "불러오기").onClick.Invoke();
             SystemSaveRow[] rows = menu.GetComponentsInChildren<SystemSaveRow>(); SystemSaveRow row = rows[0];
             Assert.That(row.transform.Find("GameTime").GetComponentInChildren<Text>().text, Is.EqualTo("DAY 1\n09:00"));
@@ -327,8 +350,8 @@ namespace Codetective.Terminal.Tests.UI
             Assert.That(row.transform.Find("SavedAt").GetComponentInChildren<Text>().text, Is.EqualTo("2026-11-20 10:00:00"));
             Assert.That(row.transform.Find("SavedAt").GetComponent<RectTransform>().rect.height, Is.LessThan(row.transform.Find("Situation").GetComponent<RectTransform>().rect.height));
             row.OnPointerClick(new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Left, clickCount = 1 }); Assert.That(loaded, Is.Null);
-            row.OnPointerClick(new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Left, clickCount = 2 }); Assert.That(loaded, Is.EqualTo("latest"));
-            rows[1].OnSubmit(new BaseEventData(EventSystem.current)); Assert.That(loaded, Is.EqualTo("older"));
+            row.OnPointerClick(new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Left, clickCount = 2 }); Assert.That(loaded, Is.EqualTo("slot-1"));
+            rows[1].OnSubmit(new BaseEventData(EventSystem.current)); Assert.That(loaded, Is.EqualTo("slot-2"));
         }
         [Test]
         public void MenuArrowNavigationIsScopedSkipsDisabledOptionsAndKeepsSaveRowsVisible()
@@ -337,15 +360,15 @@ namespace Codetective.Terminal.Tests.UI
             try
             {
                 EventSystem.current = events.GetComponent<EventSystem>();
-                var slots = Enumerable.Range(0, 10).Select(i => new SystemSaveInfo { Id = "save" + i, Available = i != 1, Day = 10 - i, GameTime = "09:00" }).ToArray();
+                var slots = Enumerable.Range(1, 3).Select(i => new SystemSaveInfo { Id = SaveHistory.SlotId(i), Available = i != 2, Occupied = true, Day = 4 - i, Order = 4 - i, GameTime = "09:00" }).ToArray();
                 var menu = SystemMenu(new SystemMenuActions { Load = _ => { }, ReadSaves = () => slots }); menu.Show(true);
                 Button start = MenuButton(menu, "이어하기"); Assert.That(EventSystem.current.currentSelectedGameObject, Is.SameAs(start.gameObject));
                 start.OnMove(new AxisEventData(EventSystem.current) { moveDir = MoveDirection.Down });
                 Assert.That(EventSystem.current.currentSelectedGameObject, Is.SameAs(MenuButton(menu, "불러오기").gameObject));
                 MenuButton(menu, "불러오기").onClick.Invoke(); SystemSaveRow[] rows = menu.GetComponentsInChildren<SystemSaveRow>();
                 Assert.That(rows[0].navigation.selectOnDown, Is.SameAs(rows[2]));
-                rows[9].Select(); Assert.That(menu.GetComponentInChildren<ScrollRect>().content.anchoredPosition.y, Is.GreaterThan(0));
-                Assert.That(rows[9].navigation.mode, Is.EqualTo(Navigation.Mode.Explicit));
+                rows[2].Select(); Assert.That(menu.GetComponentInChildren<ScrollRect>(), Is.Null);
+                Assert.That(rows[2].navigation.mode, Is.EqualTo(Navigation.Mode.Explicit));
                 EventSystem.current.SetSelectedGameObject(null);
                 typeof(SystemMenuMonitorView).GetMethod("LateUpdate", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(menu, null);
                 Assert.That(EventSystem.current.currentSelectedGameObject, Is.Not.Null);
@@ -361,11 +384,15 @@ namespace Codetective.Terminal.Tests.UI
                 var history = new SaveHistory(directory, record => JsonUtility.ToJson(record), json => JsonUtility.FromJson<GameSaveRecord>(json));
                 runtime.Store("record", Datum.Ref(DataKind.Document, "case_record", "사건 기록", "인용: \"단서\"\n두 번째 줄"));
                 runtime.CollectEvidence(runtime.Data["record"].value, "현장 확보");
-                GameSaveSlot older = history.Save(JsonUtility.ToJson(runtime.Capture()), GameSaveKind.Manual, runtime.Day, runtime.Minute, "상담 중");
-                runtime.Free("record"); history.Save(JsonUtility.ToJson(runtime.Capture()), GameSaveKind.Quick, runtime.Day, runtime.Minute, "정리 중");
+                runtime.Execute("screen.fontSize(32)"); runtime.Execute("screen.textColor(amber)");
+                string console = runtime.TerminalConsoleTranscript().Text;
+                GameSaveSlot older = history.Save(SaveHistory.SlotId(1), JsonUtility.ToJson(runtime.Capture()), GameSaveKind.Manual, runtime.Day, runtime.Minute, "상담 중");
+                runtime.Free("record"); history.Save(SaveHistory.SlotId(2), JsonUtility.ToJson(runtime.Capture()), GameSaveKind.Quick, runtime.Day, runtime.Minute, "정리 중");
                 var restored = ClinicScenario.Create(); restored.Restore(JsonUtility.FromJson<KernelSnapshot>(history.Read(older.Id).snapshot));
                 Assert.That(restored.Data["record"].value.id, Is.EqualTo("case_record")); Assert.That(restored.Evidence.Single().Description, Does.Contain("\"단서\"\n두 번째 줄"));
-                Assert.That(history.Slots.Count, Is.EqualTo(2)); Assert.That(history.Slots[0].Record.kind, Is.EqualTo(GameSaveKind.Quick));
+                Assert.That(history.Slots.Count(s => s.Available), Is.EqualTo(2)); Assert.That(history.Slots[1].Record.kind, Is.EqualTo(GameSaveKind.Quick));
+                Assert.That(restored.TerminalConsoleTranscript().Text, Is.EqualTo(console));
+                Assert.That(restored.ConsoleSettings.fontSize, Is.EqualTo(32)); Assert.That(restored.ConsoleSettings.textColor, Is.EqualTo("#FFB65A"));
             }
             finally { if (System.IO.Directory.Exists(directory)) System.IO.Directory.Delete(directory, true); }
         }
@@ -751,7 +778,7 @@ namespace Codetective.Terminal.Tests.UI
             });
         }
         [Test]
-        public void HiddenConsoleReceivesReportsAndRejectsPendingSubmissions()
+        public void HiddenConsoleKeepsReportsOutOfItsJournalAndRejectsPendingSubmissions()
         {
             Invoke(terminal, "Start");
             host.ShowPage("kernel"); input.SetTextWithoutNotify("save draft");
@@ -764,21 +791,21 @@ namespace Codetective.Terminal.Tests.UI
             Assert.That(runtime.Data.ContainsKey("must_not_run"), Is.False);
             host.ShowPage("kernel"); Invoke(terminal, "LateUpdate");
             Text transcript = Field<Text>(terminal, "transcript");
-            Assert.That(transcript.text, Does.Contain("페이지 전환 중에도 수신되는 보고"));
+            Assert.That(transcript.text, Does.Not.Contain("페이지 전환 중에도 수신되는 보고"));
             Assert.That(input.text, Is.EqualTo("save draft"));
         }
         [Test]
-        public void BackgroundReportsPreserveAnOlderScrollPositionWhenReturningToTheConsole()
+        public void NewJournalEntriesPreserveAnOlderScrollPositionWhenReturningToTheConsole()
         {
             Invoke(terminal, "Start"); host.ShowPage("kernel");
-            for (int i = 0; i < 45; i++) runtime.Report("보고 " + i + " / 이전 기록을 읽는 동안 새 보고가 도착합니다.");
+            for (int i = 0; i < 45; i++) runtime.Execute("note = \"이전 명령 기록 " + i + "\"");
             Invoke(terminal, "LateUpdate"); Canvas.ForceUpdateCanvases();
             ScrollRect scroll = Field<ScrollRect>(terminal, "transcriptScroll");
             Assert.That(scroll.content.rect.height, Is.GreaterThan(scroll.viewport.rect.height));
             scroll.verticalNormalizedPosition = 1;
             Vector2 readingPosition = scroll.content.anchoredPosition;
             host.ShowPage("clinic");
-            runtime.Report("다른 페이지를 보는 중 수신한 새 보고"); Invoke(terminal, "LateUpdate");
+            runtime.Execute("note = \"다른 페이지를 보는 중 추가된 기록\""); Invoke(terminal, "LateUpdate");
             host.ShowPage("kernel"); Invoke(terminal, "LateUpdate");
             Assert.That(scroll.content.anchoredPosition.y, Is.EqualTo(readingPosition.y).Within(1));
         }
@@ -895,6 +922,100 @@ namespace Codetective.Terminal.Tests.UI
             input.AcceptCompletion(completion); Invoke(input, "LateUpdate");
             Invoke(terminal, "Submit", input.text);
             Assert.That(runtime.Data["other"].value.id, Is.EqualTo("hq"));
+        }
+
+
+        [Test]
+        public void TheKernelSwitchesBetweenItsMainPageAndThePreviouslyConnectedPersonsJournal()
+        {
+            runtime.RegisterTerminalConversation(new TerminalConversationDefinition
+            {
+                id = "person-call", contactId = "client", speaker = "Witness", connectionMode = TerminalConnectionMode.Outgoing,
+                steps = new[] { new TerminalConversationStep { id = "question", lines = new[] { new TerminalDialogueLine { text = "A private clue", charactersPerSecond = 1000 } },
+                    goal = new TerminalCommandGoal { kind = TerminalGoalKind.Help } } }
+            });
+            terminal.SetInteractionEnabled(true); host.ShowPage("kernel"); Invoke(terminal, "Start");
+            Assert.That(runtime.Execute("mainNote = 1").Success, Is.True);
+            Invoke(terminal, "LateUpdate");
+            Text transcript = Field<Text>(terminal, "transcript");
+            Assert.That(transcript.text, Does.Contain("mainNote"));
+            Assert.That(runtime.TryPlaceTerminalCall("person-call"), Is.True);
+            runtime.AdvanceTerminalConversation(1000); Invoke(terminal, "LateUpdate");
+            Assert.That(transcript.text, Does.Contain("A private clue").And.Not.Contain("mainNote"));
+            Assert.That(runtime.DisconnectTerminalConversation("person-call"), Is.True); Invoke(terminal, "LateUpdate");
+            Assert.That(transcript.text, Does.Contain("mainNote").And.Contain("연결 종료").And.Not.Contain("A private clue"));
+            Assert.That(runtime.ResumeTerminalConnection("person-call"), Is.True); Invoke(terminal, "LateUpdate");
+            Assert.That(transcript.text, Does.Contain("A private clue").And.Contain("연결 종료").And.Not.Contain("mainNote"));
+        }
+
+        [Test]
+        public void ScreenSettingsApplyToTheConsoleAndClearDoesNotDeleteAStoredCipher()
+        {
+            terminal.SetInteractionEnabled(true); host.ShowPage("kernel"); Invoke(terminal, "Start");
+            Text transcript = Field<Text>(terminal, "transcript");
+            int originalSize = transcript.fontSize;
+            void Send(string command) { input.SetTextWithoutNotify(command); Invoke(terminal, "Submit", command); }
+            Send("note = 42"); Send("화면.글자크기(32)"); Send("화면.글자색상(흰색)"); Send("화면.배경색상(검정)");
+            Assert.That(transcript.fontSize, Is.EqualTo(32)); Assert.That(input.textComponent.fontSize, Is.EqualTo(32));
+            Assert.That(transcript.color, Is.EqualTo(Color.white));
+            Image background = input.transform.parent.Find("ConsoleBackground").GetComponent<Image>();
+            Assert.That(background.gameObject.activeSelf, Is.True); Assert.That(background.color, Is.EqualTo(Color.black));
+            Send("화면.글자크기(26)"); Send("화면.글자색상(기본)"); Send("화면.배경색상(기본)");
+            Assert.That(transcript.fontSize, Is.EqualTo(originalSize)); Assert.That(background.gameObject.activeSelf, Is.False);
+            Send("화면.클리어()");
+            Assert.That(transcript.text, Is.Empty); Assert.That(runtime.Data["note"].value.number, Is.EqualTo(42));
+        }
+
+        [Test]
+        public void TwoCompletionRowsReserveSpaceAndKeepTheReferencesFromBeforeTheListOpened()
+        {
+            terminal.SetInteractionEnabled(true); host.ShowPage("kernel"); Invoke(terminal, "Start");
+            ScrollRect scroll = Field<ScrollRect>(terminal, "transcriptScroll");
+            Text transcript = Field<Text>(terminal, "transcript");
+            string line = "[[hq|Office clue]]\n" + string.Join("\n", Enumerable.Repeat("A long readable console line", 40));
+            Invoke(terminal, "DrawTranscript", new TerminalTranscript(ObjectReferenceText.Parse(line)));
+            Canvas.ForceUpdateCanvases(); scroll.StopMovement(); scroll.verticalNormalizedPosition = 1;
+            Invoke(terminal, "PublishVisibleTranscriptReferences");
+            var session = Field<TerminalSession>(terminal, "session");
+            Assert.That(session.DisplayedReferences.Any(reference => reference.Label == "Office clue"), Is.True);
+            float originalHeight = scroll.viewport.rect.height;
+            var options = new[] { "one", "two", "three", "four" }.Select(name => new TerminalCompletion(name, name)).ToArray();
+            SetField(terminal, "completions", options);
+            Invoke(terminal, "DrawCompletions"); Canvas.ForceUpdateCanvases();
+            Button[] buttons = Field<Button[]>(terminal, "completionButtons");
+            Assert.That(buttons.Count(button => button.gameObject.activeSelf), Is.EqualTo(2));
+            Assert.That(scroll.viewport.rect.height, Is.LessThan(originalHeight));
+            // Even if reserving list space or scrolling takes a clue out of view,
+            // the same draft must still be allowed to reference it.
+            scroll.verticalNormalizedPosition = 0; Canvas.ForceUpdateCanvases();
+            ObjectReferenceTextView links = transcript.GetComponent<ObjectReferenceTextView>();
+            Assert.That(links.VisibleDisplayedReferences.Any(reference => reference.Label == "Office clue"), Is.False);
+            Invoke(terminal, "PublishVisibleTranscriptReferences");
+            Assert.That(session.DisplayedReferences.Any(reference => reference.Label == "Office clue"), Is.True);
+            Assert.That(session.ExecuteLinkedInput("office = Office clue", "office = Office clue").Success, Is.True);
+            SetField(terminal, "selectedCompletion", 3); Invoke(terminal, "DrawCompletions");
+            Assert.That(buttons.Count(button => button.gameObject.activeSelf), Is.EqualTo(2));
+            Assert.That(Field<Text[]>(terminal, "completionLabels")[1].text, Is.EqualTo("four"));
+            Invoke(terminal, "DismissCompletions"); Canvas.ForceUpdateCanvases();
+            Assert.That(scroll.viewport.rect.height, Is.EqualTo(originalHeight).Within(0.1f));
+        }
+
+        [Test]
+        public void TypewriterCaretIsASeparateGraphicAndNeverChangesTheWrappedLineHeight()
+        {
+            terminal.SetInteractionEnabled(true); host.ShowPage("kernel"); Invoke(terminal, "Start");
+            Text transcript = Field<Text>(terminal, "transcript");
+            const string words = "대상 뒤에 마침표를 입력하면 권한 목록이 나옵니다. 목록에서 작업을 선택한 뒤 Send를 눌러 명령을 보내십시오.";
+            Invoke(terminal, "DrawTranscript", new TerminalTranscript(words).WithCursor(words.Length));
+            Canvas.ForceUpdateCanvases();
+            float height = transcript.rectTransform.rect.height;
+            Assert.That(transcript.text, Is.EqualTo(words));
+            Transform block = transcript.transform.parent.Find("TextBlockBackground");
+            Assert.That(block, Is.Not.Null); Assert.That(block.gameObject.activeSelf, Is.True);
+            Invoke(terminal, "DrawTranscript", new TerminalTranscript(words)); Canvas.ForceUpdateCanvases();
+            Assert.That(transcript.text, Is.EqualTo(words));
+            Assert.That(transcript.rectTransform.rect.height, Is.EqualTo(height).Within(0.01f));
+            Assert.That(block.gameObject.activeSelf, Is.False);
         }
 
         private static Color32 ReadTextBlock(Graphic block, out Vector2 center)
