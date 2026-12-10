@@ -35,6 +35,9 @@ namespace Codetective.Terminal
         private string measuredText;
         private TextGenerator layoutGenerator;
 
+        public IReadOnlyList<DisplayedObjectReference> DisplayedReferences => clicked == null || label == null ?
+            Array.Empty<DisplayedObjectReference>() : DisplayedObjectReference.FromText(new ObjectReferenceText(label.text, spans));
+
         public static ObjectReferenceTextView Attach(Text label, Action<string, string> onClick = null)
         {
             var view = label.GetComponent<ObjectReferenceTextView>() ?? label.gameObject.AddComponent<ObjectReferenceTextView>();

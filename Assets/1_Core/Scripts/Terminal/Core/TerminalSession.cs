@@ -40,12 +40,15 @@ namespace Codetective.Terminal
         public string DisplayText { get; }
         public string ReplacementText { get; }
         public bool PreviouslyCompleted { get; }
+        public DisplayedObjectReference? DisplayedReference { get; }
 
-        public TerminalCompletion(string displayText, string replacementText, bool previouslyCompleted = false)
+        public TerminalCompletion(string displayText, string replacementText, bool previouslyCompleted = false,
+            DisplayedObjectReference? displayedReference = null)
         {
             DisplayText = displayText;
             ReplacementText = replacementText;
             PreviouslyCompleted = previouslyCompleted;
+            DisplayedReference = displayedReference;
         }
     }
 
@@ -55,8 +58,26 @@ namespace Codetective.Terminal
         private static readonly string[] Commands = { "free", "help", "answer" };
         public const string HelpText = KernelRuntime.Help;
         private readonly Dictionary<int, MemorySlot> wrappers = new Dictionary<int, MemorySlot>();
+        private readonly Dictionary<string, DisplayedObjectReference[]> referenceSources = new Dictionary<string, DisplayedObjectReference[]>(StringComparer.Ordinal);
+        private DisplayedObjectReference[] displayedReferences = Array.Empty<DisplayedObjectReference>();
+        public IReadOnlyList<DisplayedObjectReference> DisplayedReferences => displayedReferences;
+        public int DisplayedReferenceRevision { get; private set; }
         public KernelRuntime Runtime { get; }
         public TerminalSession(KernelRuntime runtime = null) { Runtime = runtime ?? new KernelRuntime(); }
+
+        // UI sources are deliberately session-local: only actually shown links
+        // enter this vocabulary, never a scan of future case/world data.
+        public void SetDisplayedReferences(string source, IEnumerable<DisplayedObjectReference> references)
+        {
+            var next = (references ?? Enumerable.Empty<DisplayedObjectReference>()).Where(reference =>
+                !string.IsNullOrEmpty(reference.Id) && ObjectReferenceText.IsReferenceLabel(reference.Label)).Distinct().ToArray();
+            if (referenceSources.TryGetValue(source, out DisplayedObjectReference[] previous) && previous.SequenceEqual(next)) return;
+            if (next.Length == 0) referenceSources.Remove(source);
+            else referenceSources[source] = next;
+            var merged = referenceSources.Values.SelectMany(items => items).Distinct().ToArray();
+            if (displayedReferences.SequenceEqual(merged)) return;
+            displayedReferences = merged; DisplayedReferenceRevision++;
+        }
 
         public int Count => Runtime.Data.Count;
         public IReadOnlyList<MemorySlot> Memory => Runtime.Data.Values.OrderBy(slot => slot.id).Select(Wrap).ToArray();
@@ -75,9 +96,15 @@ namespace Codetective.Terminal
 
         public CommandResult ExecuteLinkedInput(string source, string displayedSource)
         {
-            ExecutionResult result = Runtime.ExecuteLinkedInput(source, displayedSource);
+            ExecutionResult result = Runtime.ExecuteLinkedInput(source, displayedSource, displayedReferences);
             return new CommandResult(result.Success, result.Message, result.LinkedContent);
         }
+
+        public bool IsCompletedLinkedCommand(string source) => Runtime.IsCompletedCommand(source, true, displayedReferences);
+
+        private IEnumerable<TerminalCompletion> CompleteValues(string line, bool isComposing, bool linkObjects) =>
+            Runtime.Complete(line, isComposing, linkObjects, displayedReferences)
+                .Select(c => new TerminalCompletion(c.Label, c.Replacement, c.PreviouslyCompleted, c.DisplayedReference));
 
         public IReadOnlyList<TerminalCompletion> Complete(string line, bool isComposing = false, bool linkObjects = false)
         {
@@ -105,7 +132,7 @@ namespace Codetective.Terminal
                     .Select(command => new { Code = command, Name = CommandVocabulary.Match(CommandVocabulary.KeywordName(command, Runtime.Language),
                         CommandVocabulary.KeywordNames(command), line, isComposing) }).Where(c => c.Name != null)
                     .Select(command => new TerminalCompletion(command.Name, command.Code == "help" ? command.Name : command.Name + " "))
-                    .Concat(Runtime.Complete(line, isComposing, linkObjects).Select(c => new TerminalCompletion(c.Label, c.Replacement, c.PreviouslyCompleted))).ToArray();
+                    .Concat(CompleteValues(line, isComposing, linkObjects)).ToArray();
             }
 
             string enteredCommand = line.Substring(0, separator);
@@ -125,7 +152,7 @@ namespace Codetective.Terminal
                     .Select(key => new TerminalCompletion("[" + key + "]", enteredCommand + " " + key)).ToArray();
             }
             if (canonicalCommand != "free")
-                return Runtime.Complete(line, isComposing, linkObjects).Select(c => new TerminalCompletion(c.Label, c.Replacement, c.PreviouslyCompleted)).ToArray();
+                return CompleteValues(line, isComposing, linkObjects).ToArray();
 
             if (prefix.Any(char.IsWhiteSpace))
                 return Array.Empty<TerminalCompletion>();

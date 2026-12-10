@@ -229,14 +229,14 @@ namespace Codetective.Tests.Operations
             KernelRuntime restored = World(definition, false);
             restored.Restore(runtime.Capture());
 
-            Assert.That(restored.ContinueTerminalLine(), Is.True);
-            Assert.That(restored.ContinueTerminalLine(), Is.True);
+            Assert.That(restored.TerminalLineUsesEnter, Is.False);
             Listen(restored);
-            Assert.That(restored.TerminalConversationTranscript(), Does.Contain("Second message").And.Not.Contain("Done."));
-            Assert.That(restored.ContinueTerminalLine(), Is.True);
-            Listen(restored);
+            // The instruction already has its command; remaining dialogue
+            // is revealed without asking the player to acknowledge it again.
+            Assert.That(restored.TerminalConversationTranscript(), Does.Contain("Second message"));
             Assert.That(restored.TerminalConversationTranscript(), Does.Contain("Done."));
             Assert.That(restored.GetTrigger("tutorial.complete"), Is.True);
+            Assert.That(restored.ContinueTerminalLine(), Is.False);
         }
 
         private static TerminalConversationDefinition QuestionDefinition()

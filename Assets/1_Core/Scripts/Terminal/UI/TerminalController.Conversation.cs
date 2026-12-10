@@ -71,6 +71,7 @@ namespace Codetective.Terminal
             if (start > 0) rendered = rendered.Slice(start, rendered.Text.Length - start);
             if (rendered.Text != transcript.text) QueueTranscriptScroll();
             transcriptLinks.ShowTranscript(rendered, Runtime.CanLinkObject);
+            SetDisplayedReferences("transcript", transcriptLinks.DisplayedReferences);
             renderedTranscriptWidth = transcript.rectTransform.rect.width;
         }
 
@@ -89,6 +90,16 @@ namespace Codetective.Terminal
             foreach ((int start, int length) in transcriptContent.Responses)
             {
                 if (start > offset) parts.Add(transcriptContent.Slice(offset, start - offset));
+                TerminalTranscript linked = transcriptContent.Slice(start, length);
+                if (linked.Content.Spans.Count > 0)
+                {
+                    // Keep linked captions intact; the normal text generator
+                    // can wrap them without splitting away their object IDs.
+                    parts.Add(new TerminalTranscript(ResponseIndent));
+                    parts.Add(linked);
+                    offset = start + length;
+                    continue;
+                }
                 string response = transcriptContent.Text.Substring(start, length);
                 if (!responseLayouts.TryGetValue(response, out string formatted))
                     responseLayouts.Add(response, formatted = WrapResponse(response, width));

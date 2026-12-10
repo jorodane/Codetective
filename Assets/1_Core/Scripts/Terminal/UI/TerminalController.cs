@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -123,12 +124,15 @@ namespace Codetective.Terminal
         private static readonly Color NormalColor = new Color(0.055f, 0.10f, 0.09f, 1f);
         private TerminalSession session = new TerminalSession();
         private int runtimeRevision = -1;
+        private int referenceRevision = -1;
+        public void SetDisplayedReferences(string source, IReadOnlyList<DisplayedObjectReference> references) => session.SetDisplayedReferences(source, references);
         public void AttachRuntime(KernelRuntime runtime)
         {
             session = new TerminalSession(runtime);
             if (input != null) input.ClearDraft();
             ResetConversationPresentation();
-            runtimeRevision = -1;
+            runtimeRevision = referenceRevision = -1;
+            explicitCompletionSelection = false;
             GetComponent<MonitorPageHost>()?.AttachRuntime(runtime);
         }
         private readonly TerminalHistory history = new TerminalHistory();
@@ -144,6 +148,7 @@ namespace Codetective.Terminal
         private int lastAnchor = -1;
         private bool lastFocus;
         private bool lastComposing;
+        private bool explicitCompletionSelection;
 
         private void OnEnable()
         {
@@ -206,13 +211,14 @@ namespace Codetective.Terminal
             RefreshCommandAction(current);
             bool textChanged = current.Text != lastText || current.IsComposing != lastComposing;
             if (textChanged || current.Caret != lastCaret || current.Anchor != lastAnchor ||
-                input.isFocused != lastFocus)
+                input.isFocused != lastFocus || referenceRevision != session.DisplayedReferenceRevision)
             {
                 // IME changes do not raise onValueChanged until the syllable is committed.
                 if (textChanged)
                 {
                     visibility.Edit();
                     selectedCompletion = 0;
+                    explicitCompletionSelection = false;
                 }
                 RefreshCompletions(current);
             }
@@ -317,6 +323,7 @@ namespace Codetective.Terminal
             ApplyInputInteraction();
             RestoreCommandFocus();
             visibility.Edit();
+            explicitCompletionSelection = false;
             RefreshCompletions();
         }
 
@@ -366,6 +373,7 @@ namespace Codetective.Terminal
             RefreshCommandAction(input.CompletionInput);
             visibility.Edit();
             selectedCompletion = 0;
+            explicitCompletionSelection = false;
             RefreshCompletions();
         }
 
@@ -377,12 +385,14 @@ namespace Codetective.Terminal
         private void RefreshCompletions(TerminalCompletionInput current, bool showEmpty = false)
         {
             if (showEmpty) visibility.Open();
-            string previousSelection = selectedCompletion >= 0 && selectedCompletion < completions.Count ? completions[selectedCompletion].ReplacementText : null;
+            TerminalCompletion? previousSelection = explicitCompletionSelection && selectedCompletion >= 0 && selectedCompletion < completions.Count
+                ? completions[selectedCompletion] : (TerminalCompletion?)null;
             lastText = current.Text;
             lastCaret = current.Caret;
             lastAnchor = current.Anchor;
             lastFocus = input.isFocused;
             lastComposing = current.IsComposing;
+            referenceRevision = session.DisplayedReferenceRevision;
 
             // Pointer-down selects the candidate button before its click is delivered.
             // Keep the candidates alive until pointer-up can apply that choice.
@@ -398,16 +408,24 @@ namespace Codetective.Terminal
 
             string command = input.EncodeReferences(current.Text);
             if (draftCheck != null)
-                draftCheck.gameObject.SetActive(AcceptsInput && !current.IsComposing && Runtime.IsCompletedCommand(command, linkObjects: true));
+                draftCheck.gameObject.SetActive(AcceptsInput && !current.IsComposing && session.IsCompletedLinkedCommand(command));
             completions = visibility.ShouldShow(current, lastFocus, AcceptsInput)
                 ? session.Complete(command, current.IsComposing, linkObjects: true)
                 : Array.Empty<TerminalCompletion>();
-            // A fully typed word is already committed; keep longer names from taking it over.
-            foreach (TerminalCompletion candidate in completions)
-                if (candidate.ReplacementText == command) { completions = Array.Empty<TerminalCompletion>(); break; }
-            if (previousSelection != null)
+            // A fully typed substitution still wins, but must not hide the
+            // explicit object alternative bearing exactly the same caption.
+            if (completions.Any(candidate => candidate.ReplacementText == command))
+            {
+                var alternatives = completions.Where(candidate => candidate.DisplayedReference.HasValue &&
+                    (DisplayCompletion(candidate).Text == current.Text || DisplayCompletion(candidate).Text == current.Text + ".")).ToArray();
+                completions = alternatives.Length == 0 ? Array.Empty<TerminalCompletion>() :
+                    completions.Where(candidate => candidate.ReplacementText == command).Concat(alternatives).ToArray();
+            }
+            selectedCompletion = 0;
+            if (previousSelection.HasValue)
                 for (int i = 0; i < completions.Count; i++)
-                    if (completions[i].ReplacementText == previousSelection) { selectedCompletion = i; break; }
+                    if (completions[i].ReplacementText == previousSelection.Value.ReplacementText &&
+                        Nullable.Equals(completions[i].DisplayedReference, previousSelection.Value.DisplayedReference)) { selectedCompletion = i; break; }
             selectedCompletion = Mathf.Clamp(selectedCompletion, 0, Mathf.Max(0, completions.Count - 1));
             DrawCompletions();
         }
@@ -453,6 +471,7 @@ namespace Codetective.Terminal
                 return;
             }
             selectedCompletion = (selectedCompletion + direction + completions.Count) % completions.Count;
+            explicitCompletionSelection = true;
             DrawCompletions();
         }
 
@@ -462,21 +481,26 @@ namespace Codetective.Terminal
             {
                 visibility.Edit();
                 selectedCompletion = 0;
+                explicitCompletionSelection = false;
             }
             RefreshCompletions(current);
             if (completions.Count == 0) return null;
-            return DisplayCompletion(completions[selectedCompletion]);
+            TerminalCompletion selected = completions[selectedCompletion];
+            InlineCompletion completion = DisplayCompletion(selected);
+            return !explicitCompletionSelection && selected.DisplayedReference.HasValue ? completion.PreferExactSubmission() : completion;
         }
 
         private InlineCompletion DisplayCompletion(TerminalCompletion completion) => input.DecodeCompletion(completion.ReplacementText,
-            id => Runtime.CanLinkObject(id) ? Runtime.ObjectName(id) : null);
+            id => Runtime.CanLinkObject(id) ? completion.DisplayedReference is DisplayedObjectReference reference && reference.Id == id
+                ? reference.Label : Runtime.ObjectName(id) : null);
 
-        private void RequestCompletions() { visibility.Open(); RefreshCompletions(); }
+        private void RequestCompletions() { explicitCompletionSelection = true; visibility.Open(); RefreshCompletions(); }
 
         private void CompletionApplied()
         {
             visibility.Edit();
             selectedCompletion = 0;
+            explicitCompletionSelection = false;
             RefreshCompletions();
         }
 
@@ -491,6 +515,7 @@ namespace Codetective.Terminal
 
         private void DismissCompletions()
         {
+            explicitCompletionSelection = false;
             visibility.Dismiss();
             RefreshCompletions();
         }

@@ -866,6 +866,37 @@ namespace Codetective.Terminal.Tests.UI
             Assert.That(runtime.Data["office"].value.id, Is.EqualTo("hq"));
         }
 
+        [Test]
+        public void OpeningAMailExposesItsCaptionToTypedCommandsAndAnExplicitSuggestionKeepsItsIdentity()
+        {
+            runtime.RegisterMail(new StoryMail { id = "typed-caption", mailbox = Mailbox.Kernel, body = "[[hq|Operations HQ]]" });
+            runtime.RegisterMail(new StoryMail { id = "not-opened", mailbox = Mailbox.Kernel, body = "[[archive|Unopened archive]]" });
+            terminal.SetInteractionEnabled(true);
+            var session = Field<TerminalSession>(terminal, "session");
+            Assert.That(session.DisplayedReferences, Is.Empty);
+            var mail = host.FindPage("mail").GetComponent<MailMonitorPage>(); mail.ShowMessage("typed-caption");
+            host.ShowPage("mail");
+            host.ShowPage("kernel");
+            Assert.That(session.DisplayedReferences.Single().Label, Is.EqualTo("Operations HQ"));
+            Assert.That(runtime.IsMailRead("not-opened"), Is.False);
+            Assert.That(session.Complete("office = Unopened", linkObjects: true).Any(option => option.DisplayedReference.HasValue), Is.False);
+            input.SetTextWithoutNotify("office = Operations HQ");
+            Invoke(terminal, "Submit", input.text);
+            Assert.That(runtime.Data["office"].value.id, Is.EqualTo("hq"));
+
+            // An explicit candidate uses the exact mail caption (including
+            // spaces), rather than the object's internal command spelling.
+            TerminalCompletion option = session.Complete("other = Operations", linkObjects: true).Single(c => c.DisplayedReference.HasValue);
+            input.SetTextWithoutNotify("other = Operations");
+            var completion = (InlineCompletion)typeof(TerminalController).GetMethod("DisplayCompletion", BindingFlags.Instance | BindingFlags.NonPublic)
+                .Invoke(terminal, new object[] { option });
+            Assert.That(completion.Text, Is.EqualTo("other = Operations HQ"));
+            Assert.That(completion.References.Spans.Single().Id, Is.EqualTo("hq"));
+            input.AcceptCompletion(completion); Invoke(input, "LateUpdate");
+            Invoke(terminal, "Submit", input.text);
+            Assert.That(runtime.Data["other"].value.id, Is.EqualTo("hq"));
+        }
+
         private static Color32 ReadTextBlock(Graphic block, out Vector2 center)
         {
             using (var fill = new VertexHelper())

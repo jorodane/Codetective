@@ -282,9 +282,12 @@ namespace Codetective.Operations
                 if (!TerminalCanContinueLine) return false;
                 TerminalConversationProgress progress = Conversation;
                 if (progress.receiving) return false;
+                // Once the goal has been met, finish the authored instructions
+                // at their normal pace without requiring another acknowledgement.
+                if (progress.goalMetWhileSpeaking) return false;
                 if (progress.pendingIndex + 1 < progress.pending.Count) return true;
                 TerminalConversationStep step = ConversationStep;
-                if (progress.reply || IsUnanswered(step) || (!progress.goalMetWhileSpeaking && GoalRequiresInput(step.goal))) return false;
+                if (progress.reply || IsUnanswered(step) || GoalRequiresInput(step.goal)) return false;
                 TerminalConversationDefinition definition = ConversationDefinition;
                 for (TerminalConversationStep next = definition.NextStep(step, progress.answerKey); next != null; next = definition.NextStep(next))
                 {

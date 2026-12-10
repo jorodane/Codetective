@@ -309,7 +309,11 @@ namespace Codetective.Gameplay
             return top;
         }
 
-        private void OnDisable() { if (bubble != null) bubble.gameObject.SetActive(false); }
+        private void OnDisable()
+        {
+            if (bubble != null) bubble.gameObject.SetActive(false);
+            if (game != null) game.SetConsultationReferences(Array.Empty<DisplayedObjectReference>());
+        }
         private static void Place(Button button, Vector2 position, Vector2 size)
         {
             RectTransform rect = (RectTransform)button.transform; rect.anchoredPosition = position; rect.sizeDelta = size;
@@ -322,7 +326,8 @@ namespace Codetective.Gameplay
             bool sequence = game.Runtime.IsClinicTransitioning;
             bool visible = (line != null || sequence) && !game.IsDateTransitioning && !inspection.PresentingOnTerminal && inspection.Mode != InspectionMode.Menu &&
                 !inspection.ModalInputBlocked && (game.Carry == null || game.Carry.HeldItem == null);
-            bubble.gameObject.SetActive(visible); if (!visible) return;
+            bubble.gameObject.SetActive(visible);
+            if (!visible) { game.SetConsultationReferences(Array.Empty<DisplayedObjectReference>()); return; }
             bool hasClue = !sequence && !string.IsNullOrWhiteSpace(line.keyword);
             int choices = sequence ? 0 : line.ResponseCount;
             bool showChoices = choices > 0 && game.CurrentView == "counsel";
@@ -340,6 +345,7 @@ namespace Codetective.Gameplay
                 showingSequence = true;
                 speaker.text = visit.phase == VisitPhase.Closing ? "Kernel" : visit.patientName;
                 sentenceLinks.Show(new ObjectReferenceText(game.Runtime.VisitPresentationText), game.Runtime.CanLinkObject);
+                game.SetConsultationReferences(sentenceLinks.DisplayedReferences);
                 Position(false, false, false, false, 0, resetScroll);
                 main.interactable = false;
                 feedback.text = visit.phase == VisitPhase.Arriving ? "입실 중" : visit.phase == VisitPhase.Departing ? "퇴실 중" : "상담 마무리";
@@ -348,6 +354,7 @@ namespace Codetective.Gameplay
             if (showingSequence) { showingSequence = false; feedback.text = "말풍선을 눌러 응답"; }
             speaker.text = visit?.patientName ?? line.speaker;
             sentenceLinks.Show(ObjectReferenceText.Parse(line.sentence), game.Runtime.CanLinkObject);
+            game.SetConsultationReferences(sentenceLinks.DisplayedReferences);
             if (hasClue) clue.GetComponentInChildren<Text>().text = "● " + line.keyword + (game.Runtime.RecordedClues.Contains(line.fact) ? "  [기록됨]" : "");
             bool scrollable = Position(showChoices, focusPrompt, hasClue, acknowledgements, choices, resetScroll);
             bool ready = CanReply;

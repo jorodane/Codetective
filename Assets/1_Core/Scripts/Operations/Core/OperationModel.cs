@@ -165,9 +165,11 @@ namespace Codetective.Operations
     {
         public string Label;
         public string Replacement;
+        public DisplayedObjectReference? DisplayedReference { get; }
         public bool PreviouslyCompleted => ExecutionRecord?.completed == true;
         internal CommandExecutionRecord ExecutionRecord { get; set; }
-        public Completion(string label, string replacement) { Label = label; Replacement = replacement; }
+        public Completion(string label, string replacement, DisplayedObjectReference? displayedReference = null)
+        { Label = label; Replacement = replacement; DisplayedReference = displayedReference; }
     }
 
     public sealed class ExecutionResult

@@ -268,6 +268,8 @@ namespace Codetective.Gameplay
             TerminalController terminal = Monitor != null ? Monitor.GetComponent<TerminalController>() : null;
             if (terminal != null && terminal.TryInsertObjectReference(id, label) && !terminal.InteractionEnabled) ShowMonitor();
         }
+        public void SetConsultationReferences(IReadOnlyList<DisplayedObjectReference> references) =>
+            Monitor?.GetComponent<TerminalController>()?.SetDisplayedReferences("consultation", references);
         private void PickedUpItem(HoldableItem item)
         {
             if (item.Use == HeldItemUse.Newspaper) newspaper.Read(Runtime, item);

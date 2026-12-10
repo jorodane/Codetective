@@ -102,6 +102,35 @@ namespace Codetective.Tests.Operations
             Assert.That(restored.Execute("practice = hq").Success, Is.True);
             Assert.That(restored.ConversationProgress("kernel-onboarding").stepId, Is.EqualTo("invoke"));
         }
+
+        [TestCase(1)]
+        [TestCase(2)]
+        public void TypingTheDisplayedHeadquartersAndSendingTheCommsCommandDuringTheInstructionsNeedsNoExtraEnter(int acknowledgedLines)
+        {
+            KernelRuntime runtime = World(); ReadBriefing(runtime);
+            Assert.That(runtime.Execute("도움말").Success, Is.True); ReadBriefing(runtime);
+            DisplayedObjectReference[] displayed = DisplayedObjectReference.FromText(runtime.TerminalConversationContent());
+            Assert.That(runtime.Complete("연습 = 지", linkObjects: true, displayedReferences: displayed).Single().Replacement,
+                Is.EqualTo("연습 = " + CommandObjectReference.Write("hq")));
+            Assert.That(runtime.ExecuteLinkedInput("연습 = 지휘소", "연습 = 지휘소", displayed).Success, Is.True);
+            Assert.That(runtime.ConversationProgress("kernel-onboarding").stepId, Is.EqualTo("invoke"));
+
+            // Send the correct command either at the dot help or the final
+            // example. Neither should keep a second Enter gate after success.
+            for (int i = 0; i < acknowledgedLines; i++)
+            {
+                runtime.AdvanceTerminalConversation(1000); Assert.That(runtime.ContinueTerminalLine(), Is.True);
+            }
+            Assert.That(runtime.TerminalLineInProgress, Is.True);
+            ExecutionResult result = runtime.ExecuteLinkedInput("연습.통신확인()", "연습.통신확인()", displayed);
+            Assert.That(result.Success, Is.True);
+            Assert.That(result.Message, Does.Contain("Ready"));
+            runtime.AdvanceTerminalConversation(1000);
+            Assert.That(runtime.ConversationProgress("kernel-onboarding").stepId, Is.EqualTo("release"));
+            Assert.That(runtime.TerminalExpectedGoal, Is.EqualTo(TerminalGoalKind.Free));
+            Assert.That(runtime.TerminalExpectedCommand, Is.EqualTo("삭제 연습"));
+            Assert.That(runtime.ContinueTerminalLine(), Is.False);
+        }
         [Test] public void ThirdSuccessfulDetourUsesTheAuthoredAngryReplyAndRecoversToTheSameLesson()
         {
             KernelRuntime r = World(); ReadBriefing(r);

@@ -31,7 +31,7 @@ namespace Codetective.Operations
         public event Action DayEnded;
 
         public const string Help = "<name> = <target> : register or update a substitution\n" +
-            "Click an object reference in a message to insert it.\nfree <name> : discard a substitution\n" +
+            "Click an object reference, type its displayed name, or select it from the permissions list.\nfree <name> : discard a substitution\n" +
             "answer <choice> : respond to the current question (or enter just the choice)\nhelp : list commands\n\n" +
             "Assign references to existing objects; new/malloc are unavailable.\n" +
             "object. lists currently available commands.\nname = target\nname = object.command(input)\n" +
@@ -120,11 +120,12 @@ namespace Codetective.Operations
                 throw new CommandException("객체·프로토콜·예약 명령과 다른 데이터 이름을 사용하세요.");
         }
 
-        public ExecutionResult Execute(string source) => ExecuteCommand(source, source, false);
+        public ExecutionResult Execute(string source) => ExecuteCommand(source, source, false, null);
 
-        public ExecutionResult ExecuteLinkedInput(string source, string displayedSource) => ExecuteCommand(source, displayedSource, true);
+        public ExecutionResult ExecuteLinkedInput(string source, string displayedSource, IReadOnlyList<DisplayedObjectReference> displayedReferences = null) =>
+            ExecuteCommand(source, displayedSource, true, displayedReferences);
 
-        private ExecutionResult ExecuteCommand(string source, string displayedSource, bool linkObjects)
+        private ExecutionResult ExecuteCommand(string source, string displayedSource, bool linkObjects, IReadOnlyList<DisplayedObjectReference> displayedReferences)
         {
             if (TerminalInputLocked) return ExecutionResult.Error(Text("terminal.dialogue.receiving", "수신 중입니다. 안내가 끝난 뒤 입력하세요."));
             bool observed = TerminalConversationActive && terminalCommandTrace == null && !string.IsNullOrWhiteSpace(source);
@@ -136,7 +137,7 @@ namespace Codetective.Operations
             }
             try
             {
-                ExecutionResult result = ExecuteTerminalCommand(source, linkObjects);
+                ExecutionResult result = ExecuteTerminalCommand(source, linkObjects, displayedReferences);
                 if (observed)
                 {
                     AddConversationLog(new TerminalConversationLog
@@ -151,7 +152,7 @@ namespace Codetective.Operations
             }
             finally { terminalCommandTrace = previous; }
         }
-        private ExecutionResult ExecuteTerminalCommand(string source, bool linkObjects)
+        private ExecutionResult ExecuteTerminalCommand(string source, bool linkObjects, IReadOnlyList<DisplayedObjectReference> displayedReferences)
         {
             if (string.IsNullOrWhiteSpace(source)) return ExecutionResult.Error("");
             if (source.IndexOfAny(new[] { '\r', '\n' }) >= 0) return ExecutionResult.Error("한 번에 한 줄만 입력하세요. 여러 줄은 프로토콜 편집창에서 작성하세요.");
@@ -176,6 +177,7 @@ namespace Codetective.Operations
                         ExecutionResult.Error($"'{words[1]}'에 할당된 데이터가 없습니다.");
                 }
                 budget = 1024; depth = 0;
+                if (linkObjects) source = EncodeDisplayedReferences(source, displayedReferences);
                 Statement statement = new CommandParser(source).ReadSingle();
                 if (linkObjects)
                 {
@@ -203,7 +205,7 @@ namespace Codetective.Operations
         private void RequireLinkedObject(string name)
         {
             if (!data.ContainsKey(name) && (roots.ContainsKey(name) || IsDiscovered(name) && Entity(name) != null))
-                throw new CommandException(Language == CommandLocale.Korean ? "표시된 객체 참조를 눌러 입력하세요." : "Click the displayed object reference to insert it.");
+                throw new CommandException(Language == CommandLocale.Korean ? "화면에 표시된 이름을 입력하거나 객체 참조를 선택하세요." : "Type a displayed name or select its object reference.");
         }
 
         public ExecutionResult SaveProtocol(string source)
@@ -335,8 +337,7 @@ namespace Codetective.Operations
             if (CommandObjectReference.TryRead(path[0], out string id)) entity = Entity(id);
             else if (locals != null && locals.TryGetValue(path[0], out Datum local)) entity = ReferenceTarget(local);
             else if ((locals == null || !locals.ContainsKey(FrozenCipherScope)) && data.TryGetValue(path[0], out DataSlot slot)) entity = ReferenceTarget(slot.value);
-            else roots.TryGetValue(path[0], out entity);
-            if (entity == null && IsDiscovered(path[0])) entity = Entity(path[0]);
+            else if (!roots.TryGetValue(path[0], out entity) && IsDiscovered(path[0])) entity = Entity(path[0]);
             if (entity == null) throw new CommandException("알 수 없거나 비어 있는 대상입니다: " + (id ?? path[0]));
             CheckEntityAccess(entity, locals);
             for (int i = 1; i < path.Length; i++)
@@ -403,31 +404,48 @@ namespace Codetective.Operations
             return Math.Max(0, ResolveOperation(target, e.Path.Last(), arguments, locals).Minutes);
         }
 
-        public IReadOnlyList<Completion> Complete(string source, bool composing = false, bool linkObjects = false)
+        public IReadOnlyList<Completion> Complete(string source, bool composing = false, bool linkObjects = false,
+            IReadOnlyList<DisplayedObjectReference> displayedReferences = null)
         {
-            IReadOnlyList<Completion> candidates = Complete(source, composing, null, linkObjects);
+            IReadOnlyList<Completion> candidates = Complete(source, composing, null, linkObjects, displayedReferences);
             if (!commandExecutions.Any || string.IsNullOrEmpty(source) || !source.Contains(".")) return candidates;
             bool insideArguments = source != null && source.LastIndexOf('(') > source.LastIndexOf(')');
             foreach (Completion candidate in candidates)
             {
                 if (candidate.Replacement.EndsWith("(", StringComparison.Ordinal) || candidate.Replacement.EndsWith(".", StringComparison.Ordinal)) continue;
                 string proposed = insideArguments ? candidate.Replacement + ")" : candidate.Replacement;
-                candidate.ExecutionRecord = FindCommandExecution(proposed, linkObjects);
+                candidate.ExecutionRecord = FindCommandExecution(proposed, linkObjects, displayedReferences);
             }
             return candidates;
         }
 
-        private IReadOnlyList<Completion> Complete(string source, bool composing, Dictionary<string, Datum> locals, bool linkObjects = false)
+        private IReadOnlyList<Completion> Complete(string source, bool composing, Dictionary<string, Datum> locals, bool linkObjects = false,
+            IReadOnlyList<DisplayedObjectReference> displayedReferences = null)
         {
             source = source ?? "";
+            if (!linkObjects) displayedReferences = null;
             int equal = source.LastIndexOf('=');
             string leading = equal >= 0 ? source.Substring(0, equal + 1) : "";
             string input = source.Substring(equal + 1).TrimStart();
             leading += source.Substring(equal + 1, source.Substring(equal + 1).Length - input.Length);
             var tutorial = locals == null ? TutorialGoals() : null;
             bool canBind = HasTutorialPermission(tutorial, TerminalGoalKind.BindReference);
-            if (tutorial != null && equal >= 0 && (!canBind || input.IndexOfAny(new[] { '.', '(' }) >= 0))
+            bool dottedCaption = canBind && input.Contains(".") && UsableDisplayedReferences(displayedReferences).Any(r => Prefix(r.Label, input, composing));
+            if (tutorial != null && equal >= 0 && (!canBind || input.Contains("(") || input.Contains(".") && !dottedCaption))
                 return Array.Empty<Completion>();
+
+            Completion[] CompleteNames(bool displayedOnly = false)
+            {
+                if (!canBind) return Array.Empty<Completion>();
+                return AvailableValues(locals, input, composing, includeObjects: !linkObjects || tutorial == null, displayedReferences: displayedReferences).Where(v =>
+                    (!displayedOnly || v.Displayed.HasValue) && Prefix(v.Name, input, composing) && (tutorial == null || v.Value.kind != DataKind.Protocol))
+                    .OrderByDescending(v => v.Name == input).Select(v =>
+                    {
+                        Entity target = equal < 0 ? ReferenceTarget(v.Value) : null;
+                        bool memberAccess = target != null && (tutorial == null || tutorial.Any(goal => goal.kind == TerminalGoalKind.Invoke && goal.targetId == target.Id));
+                        return ValueCompletion(v, leading, memberAccess ? "." : "", linkObjects);
+                    }).ToArray();
+            }
             int open = input.LastIndexOf('(');
             if (open >= 0 && input.LastIndexOf(')') < open)
             {
@@ -440,7 +458,9 @@ namespace Codetective.Operations
                 HashSet<string> boundArguments = null;
                 try
                 {
-                    string[] call = input.Substring(0, open).Trim().Split('.');
+                    string callText = input.Substring(0, open).Trim();
+                    if (linkObjects) callText = EncodeDisplayedReferences(callText, displayedReferences, locals, statement: false);
+                    string[] call = callText.Split('.').Select(part => part.Trim()).ToArray();
                     int argumentIndex = input.Substring(open + 1).Count(c => c == ',');
                     if (call.Length == 1 && protocols.TryGetValue(call[0], out Protocol p) && argumentIndex < p.Parameters.Length) expected = new[] { p.Parameters[argumentIndex] };
                     else if (call.Length > 1)
@@ -455,7 +475,9 @@ namespace Codetective.Operations
                             expected = options;
                             boundArguments = new HashSet<string>(StringComparer.Ordinal);
                             string earlier = start == open + 1 ? "" : input.Substring(open + 1, start - open - 2);
-                            Expression priorCall = new CommandParser("arguments(" + earlier + ")").ReadSingle().Value;
+                            string prior = "arguments(" + earlier + ")";
+                            if (linkObjects) prior = EncodeDisplayedReferences(prior, displayedReferences, locals);
+                            Expression priorCall = new CommandParser(prior).ReadSingle().Value;
                             string[] previousIds = priorCall.Arguments.Select(argument => Evaluate(argument, locals, executingAgent, inspectOnly: true).id).ToArray();
                             foreach (Operation action in permitted.Where(o => o.CaseBindings != null))
                                 foreach (ActionResponseDefinition binding in ActiveCaseBindings(action))
@@ -466,22 +488,26 @@ namespace Codetective.Operations
                     }
                 }
                 catch (CommandException) { }
-                if (boundArguments == null && prefix.Contains("."))
-                    return Complete(prefix, composing, locals, linkObjects).Select(c => new Completion(c.Label, before + c.Replacement)).ToArray();
-                return AvailableValues(locals, prefix, composing, boundObjects: boundArguments).Where(v =>
-                        (boundArguments?.Contains(v.Value.id) == true || expected.Any(p => Accepts(p, v.Value))) && Prefix(v.Key, prefix, composing))
-                    .Select(v => new Completion(v.Key + " : " + KindName(v.Value.kind), before + CompletionSpelling(v, linkObjects))).ToArray();
+                if (boundArguments == null && prefix.Contains(".") && !UsableDisplayedReferences(displayedReferences).Any(r => Prefix(r.Label, prefix, composing)))
+                    return Complete(prefix, composing, locals, linkObjects, displayedReferences)
+                        .Select(c => new Completion(c.Label, before + c.Replacement, c.DisplayedReference)).ToArray();
+                return AvailableValues(locals, prefix, composing, boundObjects: boundArguments, displayedReferences: displayedReferences).Where(v =>
+                        (boundArguments?.Contains(v.Value.id) == true || expected.Any(p => Accepts(p, v.Value))) && Prefix(v.Name, prefix, composing))
+                    .OrderByDescending(v => v.Name == prefix)
+                    .Select(v => ValueCompletion(v, before, "", linkObjects)).ToArray();
             }
             int dot = input.LastIndexOf('.');
             if (dot >= 0)
             {
                 string objectPath = input.Substring(0, dot);
-                if (tutorial != null && (objectPath.Contains(".") || !HasTutorialPermission(tutorial, TerminalGoalKind.Invoke)))
-                    return Array.Empty<Completion>();
+                if (tutorial != null && (equal >= 0 || !HasTutorialPermission(tutorial, TerminalGoalKind.Invoke)))
+                    return dottedCaption ? CompleteNames(true) : Array.Empty<Completion>();
                 string prefix = input.Substring(dot + 1);
                 try
                 {
-                    string[] path = objectPath.Split('.');
+                    string resolvedPath = linkObjects ? EncodeDisplayedReferences(objectPath, displayedReferences, locals, statement: false) : objectPath;
+                    string[] path = resolvedPath.Split('.').Select(part => part.Trim()).ToArray();
+                    if (tutorial != null && path.Length > 1) return dottedCaption ? CompleteNames(true) : Array.Empty<Completion>();
                     if (linkObjects) RequireLinkedObject(path[0]);
                     Entity entity = ResolveCompletionEntity(path, locals);
                     var output = new List<Completion>();
@@ -507,40 +533,60 @@ namespace Codetective.Operations
                             output.Add(new Completion(op.SignatureFor(Language, name) + " · " + op.LabelFor(Language),
                                 leading + objectPath + "." + name + (op.Property ? "" : op.Parameters.Length == 0 && !op.Variadic ? "()" : "(")));
                     }
-                    return output;
+                    return dottedCaption ? output.Concat(CompleteNames(true)).ToArray() : output;
                 }
-                catch (CommandException) { return Array.Empty<Completion>(); }
+                catch (CommandException)
+                {
+                    // A caption may itself contain a dot (e.g. Dr. Hale).
+                    // In that case the unfinished caption is still a name.
+                    return dottedCaption ? CompleteNames(true) : Array.Empty<Completion>();
+                }
             }
-            if (!canBind) return Array.Empty<Completion>();
-            return AvailableValues(locals, input, composing, includeObjects: !linkObjects || tutorial == null).Where(v => Prefix(v.Key, input, composing) &&
-                (tutorial == null || v.Value.kind != DataKind.Protocol)).Select(v =>
-            {
-                Entity target = equal < 0 ? ReferenceTarget(v.Value) : null;
-                bool memberAccess = target != null && (tutorial == null || tutorial.Any(goal => goal.kind == TerminalGoalKind.Invoke && goal.targetId == target.Id));
-                return new Completion(v.Key + " : " + KindName(v.Value.kind), leading + CompletionSpelling(v, linkObjects) + (memberAccess ? "." : ""));
-            }).ToArray();
+            return CompleteNames();
         }
 
-        private string CompletionSpelling(KeyValuePair<string, Datum> candidate, bool linkObjects) =>
-            linkObjects && candidate.Value.CanReferenceEntity && !data.ContainsKey(candidate.Key)
-                ? CommandObjectReference.Write(candidate.Value.id) : candidate.Key;
-
-        private IEnumerable<KeyValuePair<string, Datum>> AvailableValues(Dictionary<string, Datum> locals, string prefix, bool composing,
-            bool includeObjects = true, ISet<string> boundObjects = null)
+        private readonly struct CompletionValue
         {
-            if (locals != null) foreach (var local in locals) if (!local.Key.StartsWith("\u0001", StringComparison.Ordinal) && PlayerValueVisible(local.Value, locals)) yield return local;
-            foreach (var slot in data) if ((locals == null || !locals.ContainsKey(slot.Key)) && PlayerValueVisible(slot.Value.value, locals)) yield return new KeyValuePair<string, Datum>(slot.Key, slot.Value.value);
+            public readonly string Name;
+            public readonly Datum Value;
+            public readonly bool IsObject;
+            public readonly DisplayedObjectReference? Displayed;
+            public CompletionValue(string name, Datum value, bool isObject = false, DisplayedObjectReference? displayed = null)
+            { Name = name; Value = value; IsObject = isObject; Displayed = displayed; }
+        }
+
+        private Completion ValueCompletion(CompletionValue candidate, string before, string after, bool linkObjects)
+        {
+            string label = candidate.Name + " : " + KindName(candidate.Value.kind);
+            if (candidate.Displayed.HasValue) label += Language == CommandLocale.Korean ? " · 화면 단서" : " · Displayed clue";
+            else if (linkObjects && candidate.IsObject && data.ContainsKey(candidate.Name)) label += Language == CommandLocale.Korean ? " · 객체" : " · Object";
+            // Using key existence to decide whether to emit a token would
+            // silently turn a selected object into a same-named substitution.
+            string spelling = linkObjects && candidate.IsObject ? CommandObjectReference.Write(candidate.Value.id) : candidate.Name;
+            return new Completion(label, before + spelling + after, candidate.Displayed);
+        }
+
+        private IEnumerable<CompletionValue> AvailableValues(Dictionary<string, Datum> locals, string prefix, bool composing,
+            bool includeObjects = true, ISet<string> boundObjects = null, IReadOnlyList<DisplayedObjectReference> displayedReferences = null)
+        {
+            if (locals != null) foreach (var local in locals) if (!local.Key.StartsWith("\u0001", StringComparison.Ordinal) && PlayerValueVisible(local.Value, locals)) yield return new CompletionValue(local.Key, local.Value);
+            foreach (var slot in data)
+                if ((locals == null || !locals.ContainsKey(slot.Key)) && PlayerValueVisible(slot.Value.value, locals)) yield return new CompletionValue(slot.Key, slot.Value.value);
+            DisplayedObjectReference[] displayed = UsableDisplayedReferences(displayedReferences).Where(reference => Prefix(reference.Label, prefix, composing)).ToArray();
+            foreach (DisplayedObjectReference reference in displayed)
+                yield return new CompletionValue(reference.Label, Reference(Entity(reference.Id)), true, reference);
             if (includeObjects) foreach (var root in roots.Concat(entities.Where(e => IsDiscovered(e.Key) && !roots.ContainsKey(e.Key) &&
                 (boundObjects?.Contains(e.Key) == true || discoveries[e.Key].source != "초기 작전망") &&
                 !data.Values.Any(s => s.value.CanReferenceEntity && s.value.id == e.Key))))
                 if (root.Key == root.Value.Id && EntityDenial(root.Value) == null)
                 {
                     string name = CommandVocabulary.Match(root.Value.NameFor(Language), root.Value.AllNames.Concat(roots.Where(r => r.Value == root.Value).Select(r => r.Key)), prefix, composing);
-                    if (name != null && (locals == null || !locals.ContainsKey(name)))
-                        yield return new KeyValuePair<string, Datum>(name, Reference(root.Value));
+                    if (name != null && (locals == null || !locals.ContainsKey(name)) &&
+                        !displayed.Any(reference => reference.Id == root.Value.Id && reference.Label == name))
+                        yield return new CompletionValue(name, Reference(root.Value), true);
                 }
             foreach (var protocol in protocols)
-                yield return new KeyValuePair<string, Datum>(protocol.Key, Datum.Ref(DataKind.Protocol, protocol.Key, protocol.Key));
+                yield return new CompletionValue(protocol.Key, Datum.Ref(DataKind.Protocol, protocol.Key, protocol.Key));
         }
 
         internal static bool Prefix(string candidate, string prefix, bool composing) =>

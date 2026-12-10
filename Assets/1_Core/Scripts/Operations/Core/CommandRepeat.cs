@@ -196,16 +196,18 @@ namespace Codetective.Operations
             }
         }
 
-        public bool IsCompletedCommand(string source, bool linkObjects = false) =>
-            FindCommandExecution(source, linkObjects)?.completed == true;
+        public bool IsCompletedCommand(string source, bool linkObjects = false, IReadOnlyList<DisplayedObjectReference> displayedReferences = null) =>
+            FindCommandExecution(source, linkObjects, displayedReferences)?.completed == true;
 
-        private CommandExecutionRecord FindCommandExecution(string source, bool linkObjects)
+        private CommandExecutionRecord FindCommandExecution(string source, bool linkObjects, IReadOnlyList<DisplayedObjectReference> displayedReferences = null)
         {
             if (!commandExecutions.Any || TerminalInputLocked || string.IsNullOrWhiteSpace(source) ||
                 !source.Contains(".") || source.IndexOfAny(new[] { '\r', '\n' }) >= 0) return null;
             try
             {
-                Statement statement = new CommandParser(Normalize(source.Trim()).TrimEnd(';').TrimEnd()).ReadSingle();
+                string command = Normalize(source.Trim()).TrimEnd(';').TrimEnd();
+                if (linkObjects) command = EncodeDisplayedReferences(command, displayedReferences);
+                Statement statement = new CommandParser(command).ReadSingle();
                 Expression action = statement.Value;
                 if (action.Path == null || action.Path.Length < 2) return null;
                 if (linkObjects)

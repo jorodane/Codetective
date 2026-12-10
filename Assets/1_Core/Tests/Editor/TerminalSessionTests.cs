@@ -145,6 +145,137 @@ namespace Codetective.Terminal.Tests
             Assert.That(session.Complete(name.Substring(0, 1)).Single().DisplayText, Is.EqualTo(name + " : " + category));
         }
 
+        [TestCase(CommandLocale.Korean, "지휘소", "통신확인")]
+        [TestCase(CommandLocale.English, "headquarters", "checkComms")]
+        public void DisplayedCaptionsCompleteAndExecuteLikeLinksWithoutExposingUnshownNames(CommandLocale language, string name, string action)
+        {
+            var runtime = ClinicScenario.Create(); runtime.Language = language;
+            var session = new TerminalSession(runtime);
+            string assignment = "practice = " + name;
+            Assert.That(session.ExecuteLinkedInput(assignment, assignment).Success, Is.False);
+            session.SetDisplayedReferences("transcript", new[] { new DisplayedObjectReference("hq", name) });
+            TerminalCompletion candidate = session.Complete("practice = " + name.Substring(0, 1), linkObjects: true)
+                .Single(completion => completion.DisplayedReference.HasValue);
+            Assert.That(candidate.ReplacementText, Is.EqualTo("practice = " + CommandObjectReference.Write("hq")));
+            Assert.That(candidate.DisplayedReference.Value.Label, Is.EqualTo(name));
+            Assert.That(session.ExecuteLinkedInput(assignment, assignment).Success, Is.True);
+            Assert.That(runtime.Data["practice"].value.id, Is.EqualTo("hq"));
+            string command = name + "." + action + "()";
+            Assert.That(session.Complete(name + "." + action.Substring(0, 1), linkObjects: true).Any(c => c.ReplacementText == command), Is.True);
+            Assert.That(session.ExecuteLinkedInput(command, command).Success, Is.True);
+            Assert.That(session.IsCompletedLinkedCommand(command), Is.True);
+            session.SetDisplayedReferences("transcript", null);
+            Assert.That(session.ExecuteLinkedInput(command, command).Success, Is.False);
+            Assert.That(session.ExecuteLinkedInput("practice." + action + "()", "practice." + action + "()").Success, Is.True);
+        }
+
+        [Test]
+        public void APlayerCipherShadowsTheSameCaptionButChoosingTheDisplayedCandidateBindsTheOtherObject()
+        {
+            var runtime = ClinicScenario.Create();
+            runtime.Store("Maggie", runtime.Reference(runtime.Entity("archive")));
+            var session = new TerminalSession(runtime);
+            session.SetDisplayedReferences("mail", new[] { new DisplayedObjectReference("hq", "Maggie") });
+            const string command = "copy = Maggie";
+            TerminalCompletion[] candidates = session.Complete(command, linkObjects: true).ToArray();
+            Assert.That(candidates.First().ReplacementText, Is.EqualTo(command));
+            TerminalCompletion explicitLink = candidates.Single(candidate => candidate.DisplayedReference.HasValue);
+            Assert.That(explicitLink.ReplacementText, Is.EqualTo("copy = " + CommandObjectReference.Write("hq")));
+            Assert.That(session.ExecuteLinkedInput(command, command).Success, Is.True);
+            Assert.That(runtime.Data["copy"].value.id, Is.EqualTo("archive"));
+            var draft = new TerminalReferenceDraft(); draft.Update(command);
+            InlineCompletion chosen = draft.DecodeCompletion(explicitLink.ReplacementText, _ => explicitLink.DisplayedReference.Value.Label);
+            Assert.That(chosen.Text, Is.EqualTo(command)); Assert.That(chosen.References.Spans.Single().Id, Is.EqualTo("hq"));
+            draft.Set(chosen.References);
+            Assert.That(session.ExecuteLinkedInput(draft.Encode(draft.Content.Text), draft.Content.Text).Success, Is.True);
+            Assert.That(runtime.Data["copy"].value.id, Is.EqualTo("hq"));
+            Assert.That(session.Complete("Maggie.checkC", linkObjects: true), Is.Empty);
+            Assert.That(session.Complete(CommandObjectReference.Write("hq") + ".checkC", linkObjects: true)
+                .Any(candidate => candidate.ReplacementText.EndsWith(".checkComms()")), Is.True);
+            Assert.That(session.ExecuteLinkedInput("Maggie = 7", "Maggie = 7").Success, Is.True);
+            Assert.That(runtime.Data["Maggie"].value.number, Is.EqualTo(7));
+        }
+
+        [Test]
+        public void ExactDisplayedNameComesBeforeLongerCipherPrefixesAndDottedCaptionsDoNotShadowCipherPaths()
+        {
+            var runtime = ClinicScenario.Create(); runtime.Language = CommandLocale.English;
+            runtime.Store("NameLong", runtime.Reference(runtime.Entity("archive")));
+            runtime.Store("alias", runtime.Reference(runtime.Entity("hq")));
+            runtime.Entity("hq").Operations.Add(new Operation { Code = "status", Property = true,
+                ReturnKind = DataKind.Text, Invoke = invocation => Datum.Text("connected") });
+            var session = new TerminalSession(runtime);
+            session.SetDisplayedReferences("mail", new[] { new DisplayedObjectReference("hq", "Name"),
+                new DisplayedObjectReference("archive", "alias.status"), new DisplayedObjectReference("archive", "Dr. O'Neil") });
+            Assert.That(session.Complete("copy = Name", linkObjects: true).First().ReplacementText, Is.EqualTo("copy = " + CommandObjectReference.Write("hq")));
+            var candidates = session.Complete("copy = alias.status", linkObjects: true);
+            Assert.That(candidates.First().ReplacementText, Is.EqualTo("copy = alias.status"));
+            Assert.That(candidates.Single(c => c.DisplayedReference.HasValue).ReplacementText, Is.EqualTo("copy = " + CommandObjectReference.Write("archive")));
+            Assert.That(session.ExecuteLinkedInput("copy = alias.status", "copy = alias.status").Success, Is.True);
+            Assert.That(runtime.Data["copy"].value.text, Is.EqualTo("connected"));
+            Assert.That(session.ExecuteLinkedInput("copy = " + CommandObjectReference.Write("archive"), "copy = alias.status").Success, Is.True);
+            Assert.That(runtime.Data["copy"].value.id, Is.EqualTo("archive"));
+            Assert.That(session.Complete("other = Dr. O'", linkObjects: true).Single(c => c.DisplayedReference.HasValue).ReplacementText,
+                Is.EqualTo("other = " + CommandObjectReference.Write("archive")));
+            Assert.That(session.ExecuteLinkedInput("other = Dr. O'Neil", "other = Dr. O'Neil").Success, Is.True);
+            Assert.That(runtime.Data["other"].value.id, Is.EqualTo("archive"));
+        }
+
+        [Test]
+        public void MultiwordCaptionsWorkInAssignmentsMemberAccessAndTypedArgumentsButNotInsideStrings()
+        {
+            var runtime = ClinicScenario.Create();
+            Entity person = runtime.CreateInstance("Person", "victimId", "Victim", exposeRoot: false);
+            runtime.Discover(person.Id);
+            runtime.Entity("hq").Operations.Add(new Operation { Code = "identify", Parameters = new[] { new Parameter("person", DataKind.Person) },
+                ReturnKind = DataKind.Person, Invoke = invocation => invocation.Arguments[0] });
+            var session = new TerminalSession(runtime);
+            session.SetDisplayedReferences("mail", new[] { new DisplayedObjectReference("hq", "Operations HQ"), new DisplayedObjectReference(person.Id, "Victor Hale") });
+            Assert.That(session.Complete("witness = Victor H", linkObjects: true).Single(c => c.DisplayedReference.HasValue).ReplacementText,
+                Is.EqualTo("witness = " + CommandObjectReference.Write(person.Id)));
+            Assert.That(session.ExecuteLinkedInput("witness = Victor Hale", "witness = Victor Hale").Success, Is.True);
+            Assert.That(runtime.Data["witness"].value.id, Is.EqualTo(person.Id));
+            Assert.That(session.Complete("Operations HQ.iden", linkObjects: true).Any(c => c.ReplacementText == "Operations HQ.identify("), Is.True);
+            Assert.That(session.Complete("Operations HQ.identify(Victor H", linkObjects: true).Single(c => c.DisplayedReference.HasValue).ReplacementText,
+                Is.EqualTo("Operations HQ.identify(" + CommandObjectReference.Write(person.Id)));
+            Assert.That(session.ExecuteLinkedInput("found = Operations HQ.identify(Victor Hale)", "found = Operations HQ.identify(Victor Hale)").Success, Is.True);
+            Assert.That(runtime.Data["found"].value.id, Is.EqualTo(person.Id));
+            Assert.That(session.ExecuteLinkedInput("note = \"Victor Hale\"", "note = \"Victor Hale\"").Success, Is.True);
+            Assert.That(runtime.Data["note"].value.text, Is.EqualTo("Victor Hale"));
+        }
+
+        [Test]
+        public void AmbiguousOrCurrentlyUnavailableDisplayedNamesNeverSelectAnArbitraryObject()
+        {
+            var runtime = ClinicScenario.Create();
+            Entity unseen = runtime.CreateInstance("Person", "unseen", "Secret", exposeRoot: false);
+            var session = new TerminalSession(runtime);
+            session.SetDisplayedReferences("mail", new[] { new DisplayedObjectReference("hq", "Shared"),
+                new DisplayedObjectReference("archive", "Shared"), new DisplayedObjectReference(unseen.Id, "Unseen") });
+            Assert.That(session.Complete("copy = Shared", linkObjects: true).Count(c => c.DisplayedReference.HasValue), Is.EqualTo(2));
+            Assert.That(session.ExecuteLinkedInput("copy = Shared", "copy = Shared").Success, Is.False);
+            Assert.That(runtime.Data.ContainsKey("copy"), Is.False);
+            Assert.That(session.Complete("copy = Unseen", linkObjects: true), Is.Empty);
+            Assert.That(session.ExecuteLinkedInput("copy = Unseen", "copy = Unseen").Success, Is.False);
+            Assert.That(session.ExecuteLinkedInput("copy = " + CommandObjectReference.Write("archive"), "copy = Shared").Success, Is.True);
+            Assert.That(runtime.Data["copy"].value.id, Is.EqualTo("archive"));
+        }
+
+        [Test]
+        public void AScalarCipherCannotFallThroughToAnEntityWithTheSameId()
+        {
+            var runtime = ClinicScenario.Create();
+            Entity site = runtime.CreateInstance("Place", "shared", "Shared", exposeRoot: false); runtime.Discover(site.Id);
+            runtime.Store("shared", Datum.Number(42));
+            var session = new TerminalSession(runtime);
+            session.SetDisplayedReferences("transcript", new[] { new DisplayedObjectReference(site.Id, "shared") });
+            Assert.That(session.ExecuteLinkedInput("number = shared", "number = shared").Success, Is.True);
+            Assert.That(runtime.Data["number"].value.number, Is.EqualTo(42));
+            Assert.That(session.Complete("shared.", linkObjects: true), Is.Empty);
+            Assert.That(session.ExecuteLinkedInput("site = " + CommandObjectReference.Write(site.Id), "site = shared").Success, Is.True);
+            Assert.That(runtime.Data["site"].value.id, Is.EqualTo(site.Id));
+        }
+
         [Test]
         public void TutorialPermissionsUnlockInOrderForHelpCompletionAndExecution()
         {

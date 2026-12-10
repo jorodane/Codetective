@@ -151,6 +151,11 @@ namespace Codetective.Terminal
                     (english ? "Investigation complete" : "조사 완료 · 제출 결과") : (english ? "Submit investigation report" : "결과물 제출");
             }
             bodyLinks.Show(ObjectReferenceText.Parse(RefreshChoices(selected, body, hasReport)), runtime.CanLinkObject);
+            // Retain the last actually opened mail while switching to Kernel to
+            // enter its references; background inbox refreshes must not reveal names.
+            if (Interactive)
+                GetComponentInParent<TerminalController>()?.SetDisplayedReferences("mail", selected != null && runtime.IsMailRead(selected.id)
+                    ? bodyLinks.DisplayedReferences : Array.Empty<DisplayedObjectReference>());
             if (displayedId != selectedId)
             {
                 displayedId = selectedId;

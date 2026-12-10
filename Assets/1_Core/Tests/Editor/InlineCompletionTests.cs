@@ -135,6 +135,18 @@ namespace Codetective.Terminal.Tests
         }
 
         [Test]
+        public void ExactDisplayedNamesSubmitWithEnterAndSpaceCanTypeAMultiwordCaption()
+        {
+            ObjectReferenceText linked = ObjectReferenceText.Parse("target = [[victim|Victor Hale]]");
+            var explicitChoice = new InlineCompletion(linked, linked.Text.Length, true);
+            var implicitChoice = explicitChoice.PreferExactSubmission();
+            Assert.That(InlineCompletion.Resolve(CompletionKey.Enter, Input(linked.Text), implicitChoice, true), Is.EqualTo(CompletionKeyAction.Submit));
+            Assert.That(InlineCompletion.Resolve(CompletionKey.Tab, Input(linked.Text), implicitChoice, true), Is.EqualTo(CompletionKeyAction.Accept));
+            Assert.That(InlineCompletion.Resolve(CompletionKey.Enter, Input(linked.Text), explicitChoice, true), Is.EqualTo(CompletionKeyAction.Accept));
+            Assert.That(InlineCompletion.Resolve(CompletionKey.Space, Input("target = Victor"), implicitChoice, true), Is.EqualTo(CompletionKeyAction.TypeCharacter));
+        }
+
+        [Test]
         public void ProtocolCompletionKeepsTheSourceSuffixAndNextEnterCreatesANewline()
         {
             KernelRuntime runtime = ClinicScenario.Create();

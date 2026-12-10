@@ -37,8 +37,8 @@ namespace Codetective.Gameplay
                     goal = new TerminalCommandGoal { kind = TerminalGoalKind.Help } },
                 new TerminalConversationStep { id = "reference", previousIds = new[] { "allocate" }, lines = new[] {
                     Line("permissions", "잘하셨습니다. 권한 목록은 현재 사용할 수 있는 정보와 행동을 보여줍니다.", "Good. The permissions list shows the information and actions currently available to you."),
-                    Line("reference", "{slot} = 까지 입력한 뒤 색으로 표시된 [[hq|지휘소]]를 눌러 넣으십시오. Send를 누르면 {slot}으로 그 대상을 부를 수 있습니다.",
-                        "Type {slot} =, then click [[hq|headquarters]] to insert it. Select Send to register {slot} as its name.") },
+                    Line("reference", "{slot} = 까지 입력한 뒤 색으로 표시된 [[hq|지휘소]]를 눌러 넣거나 같은 이름을 직접 입력하십시오. 권한 목록에서도 선택할 수 있습니다. Send를 누르면 {slot}으로 그 대상을 부를 수 있습니다.",
+                        "Type {slot} =, then click [[hq|headquarters]], enter its displayed name, or select it from the permissions list. Select Send to register {slot} as its name.") },
                     goal = new TerminalCommandGoal { kind = TerminalGoalKind.BindReference, targetId = "hq" } },
                 new TerminalConversationStep { id = "invoke", lines = new[] {
                     Line("substitution", "이제 지휘소를 가리키는 이름은 {slot}입니다.", "Now you can use {slot} to refer to headquarters."),
@@ -73,8 +73,8 @@ namespace Codetective.Gameplay
                 },
                 new TerminalConversationStep { id = "finish", lines = new[] {
                     Line("world", "치환문을 폐기해도 실제 지휘소는 사라지지 않습니다. 대상을 부르는 규칙만 정리한 것입니다.", "Discarding a substitution does not remove headquarters. You have only removed a rule for referring to it."),
-                    Line("coffee", "[[hq|지휘소]]를 눌러 넣고 마침표를 입력하면 권한 목록에서 커피 요청도 찾을 수 있습니다.",
-                        "Click [[hq|headquarters]] and type a dot to find the coffee request in its permissions."),
+                    Line("coffee", "[[hq|지휘소]]를 직접 입력하거나 눌러 넣고 마침표를 입력하면 권한 목록에서 커피 요청도 찾을 수 있습니다.",
+                        "Type or click [[hq|headquarters]], then add a dot to find the coffee request in its permissions."),
                     OfficeLine("finish", "곧 아홉 시 예약 손님이 들어옵니다. 말풍선을 눌러 적당히 맞장구만 치시면 됩니다. 상담을 마치고 잠시 쉬시면 첫 임무를 메일로 보내겠습니다.", "Your nine o'clock client is about to arrive. Click the speech bubble to chime in now and then. Take a short break after the session and we will send your first assignment by mail.") } }
             };
             var asset = ScriptableObject.CreateInstance<TerminalConversationAsset>(); asset.name = "KernelOnboarding";
