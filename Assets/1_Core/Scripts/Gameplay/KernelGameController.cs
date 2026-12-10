@@ -163,7 +163,7 @@ namespace Codetective.Gameplay
             if (Runtime.Facts.Contains("turnOffLights")) SetLightsOff();
             visits = GetComponent<ClinicVisitPresentation>();
             if (visits == null) visits = gameObject.AddComponent<ClinicVisitPresentation>();
-            visits.Configure(scenario != null ? scenario.profiles : null, Transitions);
+            visits.Configure(scenario != null ? scenario.profiles : null, Transitions, dialoguePresentation);
             visits.Initialize(Runtime);
             if (Runtime.CurrentAppointment != null) SelectedProfileId = Runtime.CurrentAppointment.profileId;
             if (views.ActiveAngle == null && views.AngleSet != null) views.TryGoToIndex(views.AngleSet.InitialIndex, true);
@@ -196,6 +196,7 @@ namespace Codetective.Gameplay
                 return;
             }
             if (!IsDateTransitioning) Runtime.Tick(Time.deltaTime / Mathf.Max(0.1f, scenario != null ? scenario.secondsPerGameMinute : 2f));
+            if (!IsDateTransitioning) visits?.SyncMotion(Runtime, Time.deltaTime);
             if (!IsDateTransitioning && Runtime.IsClinicTransitioning && !IsVisitPresenting) StartCoroutine(PresentVisits());
             if (Runtime.IsDayEnded && !Runtime.IsClinicTransitioning && !IsDateTransitioning && !IsVisitPresenting && summaryShownDay != Runtime.Day &&
                 !ui.IsCompositionProtected && !(terminalRoot?.GetComponentInChildren<TerminalController>(true)?.IsCompositionProtected ?? false))

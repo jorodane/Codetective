@@ -64,6 +64,7 @@ namespace Codetective.CaseEditor
 
         private void ValidateConsultationDraft()
         {
+            ValidateConsultationMotions();
             if (consultationAsset is ConsultationPoolAsset pool)
             {
                 if (!CommandParser.IsIdentifier(pool.poolId)) throw new CommandException("상담 모음의 ID를 지정하세요.");
@@ -163,6 +164,7 @@ namespace Codetective.CaseEditor
             if (lines.arraySize == 0) AppendLine(lines);
             DrawLinkedText(lines.GetArrayElementAtIndex(0).FindPropertyRelative("text"), 85);
             SerializedProperty data = field.FindPropertyRelative("consultationLine");
+            DrawConsultationMotion(data.FindPropertyRelative("motionId"));
             if (!IsConsultationPool)
             {
                 EditorGUILayout.Space(6);

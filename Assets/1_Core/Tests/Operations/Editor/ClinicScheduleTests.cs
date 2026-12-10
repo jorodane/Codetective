@@ -144,6 +144,31 @@ namespace Codetective.Tests.Operations
         }
 
         [Test]
+        public void RestoredConsultationChoosesTheMotionOfTheActualDialogueBranch()
+        {
+            KernelRuntime Open()
+            {
+                KernelRuntime r = ClinicScenario.Create();
+                r.RegisterConsultationPool("motionPool", new[] { new ConsultationEpisode { id = "story", entryLineId = "question",
+                    lines = new[] {
+                        new ConsultationLine { id = "question", sentence = "질문", motionId = "nod", responses = new[] { "1", "2" },
+                            responseRoutes = new[] { new ConsultationResponseRoute { nextLineId = "first" }, new ConsultationResponseRoute { nextLineId = "second" } } },
+                        new ConsultationLine { id = "first", sentence = "첫 대사", motionId = "look" },
+                        new ConsultationLine { id = "second", sentence = "두 번째 대사", motionId = "seat_adjust" }
+                    } } });
+                r.RegisterClinicDay(new ClinicDayPlan { appointments = new[] { new PatientAppointment
+                    { id = "motionVisit", episodePoolId = "motionPool" } } });
+                return r;
+            }
+            KernelRuntime runtime = Open(); runtime.Tick(1); Advance(runtime);
+            Assert.That(runtime.CurrentConsultation.motionId, Is.EqualTo("nod"));
+            runtime.ReplyToConsultationChoice(1);
+            Assert.That(runtime.CurrentConsultation.motionId, Is.EqualTo("seat_adjust"));
+            KernelRuntime loaded = Open(); loaded.Restore(runtime.Capture());
+            Assert.That(loaded.CurrentConsultation.motionId, Is.EqualTo("seat_adjust"));
+        }
+
+        [Test]
         public void OldSequentialSavesStillKeepTheirEarlierHeardDialogueWhenResuming()
         {
             KernelRuntime r = World();

@@ -39,7 +39,7 @@ namespace Codetective.CaseEditor
         private static bool IsBody(CardField field) => CodeCaseCardContent.IsLinkedText(field);
         private static bool IsTextField(CardField field) =>
             field != CardField.None && field != CardField.Recipient && field != CardField.Contact &&
-            field != CardField.ResponseValue && field != CardField.ConsultationChoiceOverflow;
+            field != CardField.ResponseValue && field != CardField.ConsultationChoiceOverflow && field != CardField.ConsultationMotion;
         private static CardField BodyField(CaseNode node) => node.kind == CaseNodeKind.Mail ? CardField.MailBody :
             node.kind == CaseNodeKind.Dialogue ? CardField.Dialogue :
             node.kind == CaseNodeKind.Response && node.response?.result?.kind == DataKind.Text ? CardField.ResponseText : CardField.None;
@@ -93,6 +93,7 @@ namespace Codetective.CaseEditor
                 case CaseNodeKind.Dialogue:
                     if (node.consultationNode)
                     {
+                        Row(CardField.ConsultationMotion, "모션");
                         int total = node.consultationLine?.ResponseCount ?? 0;
                         int capacity = Mathf.Max(0, Mathf.FloorToInt((bottom - y - 5 * zoom -
                             CodeCaseGraphLayout.ConsultationSpeechMinHeight * zoom + 0.01f) / row));
@@ -170,12 +171,13 @@ namespace Codetective.CaseEditor
             {
                 if (!string.IsNullOrEmpty(field.Caption))
                     GUI.Label(field.Label, field.Caption, cardCaption);
-                bool editable = IsTextField(field.Field) || field.Field == CardField.Contact;
+                bool dropdown = field.Field == CardField.Contact || field.Field == CardField.ConsultationMotion;
+                bool editable = IsTextField(field.Field) || dropdown;
                 Color fill = field.Field == CardField.Choice ? new Color(0.22f, 0.34f, 0.29f) :
                     editable ? new Color(0.11f, 0.15f, 0.18f) : new Color(0.15f, 0.19f, 0.22f);
                 EditorGUI.DrawRect(field.Value, fill);
                 if (editable)
-                    EditorGUIUtility.AddCursorRect(field.Value, field.Field == CardField.Contact ? MouseCursor.Link : MouseCursor.Text);
+                    EditorGUIUtility.AddCursorRect(field.Value, dropdown ? MouseCursor.Link : MouseCursor.Text);
                 bool editing = inlineNodeId == node.id && inlineField == field.Field && inlineChoiceIndex == field.Index;
                 if (!editing)
                 {
@@ -185,7 +187,7 @@ namespace Codetective.CaseEditor
                     GUIStyle style = IsBody(field.Field) || field.Field == CardField.ResponseValue ? cardBody :
                         field.Field == CardField.Choice ? cardButton : cardValue;
                     Rect valueRect = field.Value;
-                    if (field.Field == CardField.Contact)
+                    if (dropdown)
                     {
                         valueRect.width -= 22 * zoom;
                         GUI.Label(new Rect(valueRect.xMax, valueRect.y, 22 * zoom, valueRect.height), "▾", cardButton);
@@ -227,6 +229,7 @@ namespace Codetective.CaseEditor
             switch (field)
             {
                 case CardField.Recipient: return "Kernel";
+                case CardField.ConsultationMotion: return ConsultationMotionLabel(node.consultationLine?.motionId);
                 case CardField.ConsultationChoiceOverflow: return "+ " + index + "개 응답 · 인스펙터에서 편집";
                 case CardField.Day:
                     int day = node.mail?.day ?? 1;
@@ -452,6 +455,12 @@ namespace Codetective.CaseEditor
             }
 
             CardFieldRect field = CardFields(hit, area).FirstOrDefault(item => item.Value.Contains(input.mousePosition));
+            if (field.Field == CardField.ConsultationMotion)
+            {
+                SelectNode(hit);
+                ShowConsultationMotionMenu(hit, field.Value);
+                input.Use(); return true;
+            }
             if (field.Field == CardField.Contact)
             {
                 SelectNode(hit);

@@ -125,5 +125,29 @@ namespace Codetective.Tests
             Assert.That(question.dialogueStep.answers[count - 1].nextStepId, Is.EqualTo(reply.id));
             Assert.That(question.consultationLine.responses, Is.EqualTo(steps[1].consultationLine.responses));
         }
+
+        [Test]
+        public void MotionIdsAreEditableAndSurviveCompilationAndGraphClipboard()
+        {
+            ConsultationEpisode episode = LegacyEpisode();
+            episode.lines[1].motionId = "seat_adjust";
+            CodeCaseDocument source = CodeCaseConsultationGraph.CreateDraft(new[] { episode }, "Source");
+            CaseNode root = source.nodes.Single(node => node.kind == CaseNodeKind.Conversation);
+            CaseNode[] steps = CodeCaseConversationGraph.Members(source, root.id);
+            Assert.That(CodeCaseCardContent.Read(steps[1], CaseCardField.ConsultationMotion), Is.EqualTo("seat_adjust"));
+            Assert.That(CodeCaseCardContent.Write(steps[1], CaseCardField.ConsultationMotion, "look_around"), Is.True);
+            Assert.That(CodeCaseConsultationGraph.BuildPool(source).Single().lines[1].motionId, Is.EqualTo("look_around"));
+            CodeCaseDocument destination = CodeCaseConsultationGraph.CreateDraft(new[] { LegacyEpisode() }, "Destination");
+            destination.id = "destination";
+            CaseNode target = destination.nodes.Single(node => node.kind == CaseNodeKind.Conversation);
+            CaseGraphPaste paste = CodeCaseGraphClipboard.PreparePaste(destination,
+                CodeCaseGraphClipboard.Copy(source, steps.Skip(1).Select(node => node.id)), 100, 200, conversationOwnerId: target.id);
+            Assert.That(paste.Nodes.Single(node => node.consultationLine.ResponseCount > 0).consultationLine.motionId, Is.EqualTo("look_around"));
+            Assert.That(episode.lines[1].motionId, Is.EqualTo("seat_adjust"));
+            var appointment = new PatientAppointment { id = "appt", dialogue = episode.lines };
+            CodeCaseDocument scheduled = CodeCaseConsultationGraph.CreateDraft(new[] { appointment }, "Appointment");
+            Assert.That(CodeCaseConsultationGraph.BuildAppointments(scheduled, new[] { appointment }).Single().dialogue[1].motionId,
+                Is.EqualTo("seat_adjust"));
+        }
     }
 }

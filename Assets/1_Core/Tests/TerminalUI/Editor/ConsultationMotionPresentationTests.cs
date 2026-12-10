@@ -1,0 +1,253 @@
+#if UNITY_EDITOR
+using System;
+using System.Linq;
+using System.Reflection;
+using Codetective.Gameplay;
+using Codetective.Operations;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+using Object = UnityEngine.Object;
+
+namespace Codetective.Terminal.Tests.UI
+{
+    public sealed class ConsultationMotionPresentationTests
+    {
+        private static Type FindType(string name) => AppDomain.CurrentDomain.GetAssemblies().Select(assembly => assembly.GetType(name)).First(type => type != null);
+        private static object Call(object target, string method, params object[] args) => target.GetType().GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
+            .Single(candidate => candidate.Name == method && candidate.GetParameters().Length == args.Length).Invoke(target, args);
+        private static void Set(object target, string field, object value) => target.GetType().GetField(field, BindingFlags.Instance | BindingFlags.NonPublic).SetValue(target, value);
+        private static Transform Child(Transform parent, string name)
+        { var child = new GameObject(name).transform; child.SetParent(parent, false); return child; }
+        private static ConsultationMotionCurve Track(string path, ConsultationMotionChannel channel, float from, float to) =>
+            new ConsultationMotionCurve { path = path, channel = channel, curve = AnimationCurve.Linear(0, from, 1, to) };
+        private static ConsultationMotionAsset Motion(string id, params ConsultationMotionCurve[] curves)
+        {
+            var motion = ScriptableObject.CreateInstance<ConsultationMotionAsset>();
+            motion.motionId = id; motion.clip = new AnimationClip(); motion.duration = 1; motion.curves = curves;
+            return motion;
+        }
+        private static void DisposeMotion(ConsultationMotionAsset motion)
+        { Object.DestroyImmediate(motion.clip); Object.DestroyImmediate(motion); }
+
+        [Test]
+        public void AWholeRoomMotionSamplesTheVisitorAndPropTogetherAndRestoresOnlyItsOwnChannels()
+        {
+            var room = new GameObject("ConsultationStage");
+            Transform rig = Child(room.transform, "VisitorRig"), prop = Child(room.transform, "Chair");
+            Transform head = Child(Child(Child(rig, "Root"), "Hips"), "Head");
+            prop.localPosition = new Vector3(3, 2, 1);
+            var motion = Motion("gesture", Track("VisitorRig/Root/Hips/Head", ConsultationMotionChannel.EulerX, 0, 40),
+                Track("VisitorRig", ConsultationMotionChannel.PositionZ, 0, 2), Track("Chair", ConsultationMotionChannel.PositionX, 3, 5));
+            try
+            {
+                object player = Activator.CreateInstance(FindType("Codetective.Gameplay.ConsultationRoomMotionPlayer"), room.transform);
+                Assert.That(Call(player, "TryPlay", motion, null), Is.True);
+                Call(player, "Tick", 0.5f);
+                Assert.That(rig.localPosition.z, Is.EqualTo(1).Within(0.001f));
+                Assert.That(prop.localPosition.x, Is.EqualTo(4).Within(0.001f));
+                Assert.That(Quaternion.Angle(head.localRotation, Quaternion.Euler(20, 0, 0)), Is.LessThan(0.01f));
+                prop.localPosition = new Vector3(4, 9, 1); // an unrelated gameplay channel
+                Call(player, "Tick", 0.5f);
+                Assert.That(prop.localPosition.y, Is.EqualTo(9));
+                Call(player, "Stop");
+                Assert.That(prop.localPosition, Is.EqualTo(new Vector3(3, 9, 1)));
+                Assert.That(rig.localPosition, Is.EqualTo(Vector3.zero));
+                Assert.That(Quaternion.Angle(head.localRotation, Quaternion.identity), Is.LessThan(0.01f));
+                Child(room.transform, "Chair"); // ambiguous authoring path
+                Assert.That(Call(player, "TryPlay", motion, null), Is.False);
+                Assert.That(prop.localPosition, Is.EqualTo(new Vector3(3, 9, 1)));
+            }
+            finally { DisposeMotion(motion); Object.DestroyImmediate(room); }
+        }
+
+        [TestCase(ConsultationMotionPlayback.Loop, 0.25f)]
+        [TestCase(ConsultationMotionPlayback.HoldLastPose, 1f)]
+        [TestCase(ConsultationMotionPlayback.ReturnToIdle, 0f)]
+        public void AFinishedMotionLoopsHoldsOrReturnsToTheRecordedPose(ConsultationMotionPlayback playback, float expected)
+        {
+            var room = new GameObject("Room"); Transform rig = Child(room.transform, "VisitorRig");
+            var motion = Motion("pose", Track("VisitorRig", ConsultationMotionChannel.PositionX, 0, 1)); motion.playback = playback;
+            try
+            {
+                object player = Activator.CreateInstance(FindType("Codetective.Gameplay.ConsultationRoomMotionPlayer"), room.transform);
+                Assert.That(Call(player, "TryPlay", motion, null), Is.True);
+                Call(player, "Tick", 1.25f);
+                Assert.That(rig.localPosition.x, Is.EqualTo(expected).Within(0.001f));
+                Call(player, "Stop"); Assert.That(rig.localPosition.x, Is.EqualTo(0));
+            }
+            finally { DisposeMotion(motion); Object.DestroyImmediate(room); }
+        }
+
+        [Test]
+        public void MovingAPropToThePlayersHandReleasesItsMotionBinding()
+        {
+            var room = new GameObject("Room"); Transform cup = Child(room.transform, "Cup");
+            var hand = new GameObject("Hand");
+            var motion = Motion("cup", Track("Cup", ConsultationMotionChannel.PositionX, 0, 1));
+            try
+            {
+                object player = Activator.CreateInstance(FindType("Codetective.Gameplay.ConsultationRoomMotionPlayer"), room.transform);
+                Assert.That(Call(player, "TryPlay", motion, null), Is.True);
+                cup.SetParent(hand.transform, false); cup.localPosition = new Vector3(5, 4, 3);
+                Call(player, "Tick", 0.5f); Call(player, "Stop");
+                Assert.That(cup.localPosition, Is.EqualTo(new Vector3(5, 4, 3)));
+            }
+            finally { DisposeMotion(motion); Object.DestroyImmediate(room); Object.DestroyImmediate(hand); }
+        }
+
+        private static SkinnedMeshRenderer Skin(Transform parent, string name, Transform root, Transform bone)
+        {
+            var skin = Child(parent, name).gameObject.AddComponent<SkinnedMeshRenderer>();
+            var mesh = new Mesh { vertices = new[] { Vector3.zero, Vector3.right, Vector3.up }, triangles = new[] { 0, 1, 2 },
+                bindposes = new[] { bone.worldToLocalMatrix * skin.transform.localToWorldMatrix },
+                boneWeights = Enumerable.Repeat(new BoneWeight { boneIndex0 = 0, weight0 = 1 }, 3).ToArray() };
+            mesh.AddBlendShapeFrame("Customization", 100, new Vector3[3], new Vector3[3], new Vector3[3]);
+            skin.sharedMesh = mesh; skin.rootBone = root; skin.bones = new[] { bone }; skin.SetBlendShapeWeight(0, 53); return skin;
+        }
+
+        [Test]
+        public void CompatibleBodyAndModularHairUseTheSameBonesAndKeepCustomization()
+        {
+            var room = new GameObject("Room"); Transform shared = Child(room.transform, "Root"), sharedHead = Child(Child(shared, "Hips"), "Head");
+            var model = new GameObject("Appearance"); Transform modelRoot = Child(model.transform, "Root"), modelHead = Child(Child(modelRoot, "Hips"), "Head");
+            Transform hairRoot = Child(Child(modelHead, "Hair"), "Root"), hairHead = Child(Child(hairRoot, "Hips"), "Head");
+            SkinnedMeshRenderer body = Skin(model.transform, "Body", modelRoot, modelHead), hair = Skin(modelHead, "HairSkin", hairRoot, hairHead);
+            Mesh bodyMesh = body.sharedMesh, hairMesh = hair.sharedMesh;
+            try
+            {
+                MethodInfo bind = FindType("Codetective.Gameplay.ConsultationVisitorRig").GetMethod("TryBind", BindingFlags.Public | BindingFlags.Static);
+                object[] arguments = { model, shared, null, null };
+                Assert.That(bind.Invoke(null, arguments), Is.True, arguments[3] as string);
+                Assert.That(body.bones.Single(), Is.SameAs(sharedHead)); Assert.That(hair.bones.Single(), Is.SameAs(sharedHead));
+                Assert.That(body.rootBone, Is.SameAs(shared)); Assert.That(hair.rootBone, Is.SameAs(shared));
+                Assert.That(body.sharedMesh, Is.SameAs(bodyMesh)); Assert.That(hair.sharedMesh, Is.SameAs(hairMesh));
+                Assert.That(body.GetBlendShapeWeight(0), Is.EqualTo(53)); Assert.That(hair.GetBlendShapeWeight(0), Is.EqualTo(53));
+                sharedHead.localRotation = Quaternion.Euler(30, 10, 0);
+                Call(arguments[2], "SynchronizeAttachments");
+                Assert.That(Quaternion.Angle(modelHead.rotation, sharedHead.rotation), Is.LessThan(0.01f));
+            }
+            finally { Object.DestroyImmediate(room); Object.DestroyImmediate(model); Object.DestroyImmediate(bodyMesh); Object.DestroyImmediate(hairMesh); }
+        }
+
+        [Test]
+        public void TheExistingPatientPrefabsAllBindToTheReferenceCharacterSkeleton()
+        {
+            GameObject reference = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/npc_casual_set_00/Prefabs/npc_csl_00_character_02m_01.prefab"));
+            ProfileCatalog profiles = AssetDatabase.LoadAssetAtPath<ProfileCatalog>("Assets/1_Core/Presentation/Profiles/MainProfiles.asset");
+            try
+            {
+                Transform shared = reference.transform.Find("Root"); Assert.That(shared, Is.Not.Null);
+                MethodInfo bind = FindType("Codetective.Gameplay.ConsultationVisitorRig").GetMethod("TryBind", BindingFlags.Public | BindingFlags.Static);
+                foreach (CharacterProfileAsset profile in profiles.characters.Where(profile => profile != null && profile.modelPrefab != null))
+                {
+                    GameObject model = Object.Instantiate(profile.modelPrefab);
+                    try
+                    {
+                        object[] arguments = { model, shared, null, null };
+                        Assert.That(bind.Invoke(null, arguments), Is.True, profile.Id + ": " + arguments[3]);
+                        foreach (SkinnedMeshRenderer skin in model.GetComponentsInChildren<SkinnedMeshRenderer>(true).Where(skin => skin.sharedMesh != null && skin.bones.Length > 0))
+                            Assert.That(skin.bones.All(bone => bone == shared || bone.IsChildOf(shared)), Is.True, profile.Id + " / " + skin.name);
+                    }
+                    finally { Object.DestroyImmediate(model); }
+                }
+            }
+            finally { Object.DestroyImmediate(reference); }
+        }
+
+        [Test]
+        public void DialogueLineChangesRestartTheMotionWithoutAccumulatingProfileOffsets()
+        {
+            var room = new GameObject("Room"); room.SetActive(false);
+            Transform rig = Child(room.transform, "VisitorRig"), sharedRoot = Child(rig, "Root"), hips = Child(sharedRoot, "Hips"); hips.localPosition = Vector3.up;
+            Transform arm = Child(hips, "Arm"); arm.localPosition = Vector3.right * 0.5f;
+            var basis = new GameObject("RigBasis"); Transform basisHip = Child(Child(basis.transform, "Root"), "Hips"); basisHip.localPosition = Vector3.up;
+            Child(basisHip, "Arm").localPosition = Vector3.right * 0.5f;
+            Transform prop = Child(room.transform, "Chair");
+            var source = new GameObject("Appearance"); Transform sourceRoot = Child(source.transform, "Root"), sourceHip = Child(sourceRoot, "Hips");
+            sourceHip.localPosition = Vector3.up; Child(sourceHip, "Arm").localPosition = Vector3.right * 0.4f;
+            Mesh mesh = Skin(source.transform, "Body", sourceRoot, sourceHip).sharedMesh;
+            var profile = ScriptableObject.CreateInstance<CharacterProfileAsset>(); profile.worldId = "client"; profile.modelPrefab = source;
+            profile.seatOffset = new Vector3(0.2f, 0, 0); profile.modelScale = Vector3.one * 1.2f;
+            var profiles = ScriptableObject.CreateInstance<ProfileCatalog>(); profiles.characters = new[] { profile };
+            var presentation = ScriptableObject.CreateInstance<DialoguePresentationDefinition>();
+            var motion = Motion("move", Track("VisitorRig", ConsultationMotionChannel.PositionX, 0, 1), Track("Chair", ConsultationMotionChannel.PositionZ, 0, 1),
+                Track("VisitorRig/Root/Hips/Arm", ConsultationMotionChannel.PositionX, 0.5f, 0.7f));
+            presentation.motions = new[] { motion };
+            var system = new GameObject("Visit"); system.SetActive(false);
+            try
+            {
+                var stage = room.AddComponent(FindType("Codetective.Gameplay.ConsultationMotionStage")); Set(stage, "visitorRig", rig); Set(stage, "skeletonRoot", sharedRoot);
+                Set(stage, "rigBasisPrefab", basis);
+                var visits = system.AddComponent(FindType("Codetective.Gameplay.ClinicVisitPresentation")); Set(visits, "motionStage", stage); Set(visits, "seatPoseReference", rig);
+                Call(visits, "Configure", profiles, null, presentation);
+                KernelRuntime runtime = ClinicScenario.Create(); runtime.RegisterClinicDay(new ClinicDayPlan { appointments = new[] { new PatientAppointment
+                { id = "visit", dialogue = new[] { new ConsultationLine { sentence = "첫 대사", motionId = "move" },
+                    new ConsultationLine { sentence = "둘째 대사", motionId = "move" }, new ConsultationLine { sentence = "기본 자세" } } } } });
+                runtime.Tick(1); runtime.AdvanceVisitPresentation(runtime.CurrentAppointment.id, VisitPhase.Arriving);
+                Call(visits, "Initialize", runtime);
+                Call(visits, "SyncMotion", runtime, 0.5f);
+                Assert.That(hips.position.x, Is.EqualTo(0.7f).Within(0.001f));
+                Assert.That(hips.position.y, Is.EqualTo(1f).Within(0.001f));
+                Assert.That(prop.localPosition.z, Is.EqualTo(0.5f).Within(0.001f));
+                Assert.That(arm.localPosition.x, Is.EqualTo(0.5f).Within(0.001f)); // authored 0.6, narrower profile -0.1
+                runtime.Reply(); Call(visits, "SyncMotion", runtime, 0f);
+                Assert.That(hips.position.x, Is.EqualTo(0.2f).Within(0.001f)); Assert.That(prop.localPosition.z, Is.EqualTo(0));
+                Assert.That(arm.localPosition.x, Is.EqualTo(0.4f).Within(0.001f));
+                Call(visits, "SyncMotion", runtime, 0.75f);
+                Assert.That(hips.position.x, Is.EqualTo(0.95f).Within(0.001f));
+                runtime.Reply(); Call(visits, "SyncMotion", runtime, 0f);
+                Assert.That(hips.position.x, Is.EqualTo(0.2f).Within(0.001f)); Assert.That(rig.localScale.x, Is.EqualTo(1.2f).Within(0.001f));
+                Assert.That(prop.localPosition.z, Is.EqualTo(0));
+                Assert.That(arm.localPosition.x, Is.EqualTo(0.4f).Within(0.001f));
+                Call(visits, "Hide"); Assert.That(rig.localPosition, Is.EqualTo(Vector3.zero)); Assert.That(rig.localScale, Is.EqualTo(Vector3.one));
+                Assert.That(arm.localPosition.x, Is.EqualTo(0.5f).Within(0.001f));
+            }
+            finally
+            {
+                Object.DestroyImmediate(system); Object.DestroyImmediate(room); Object.DestroyImmediate(basis); Object.DestroyImmediate(source); Object.DestroyImmediate(mesh);
+                Object.DestroyImmediate(profile); Object.DestroyImmediate(profiles); Object.DestroyImmediate(presentation); DisposeMotion(motion);
+            }
+        }
+
+        [Test]
+        public void TheNativeClipExportsItsTransformKeysAndRejectsNonTransformBindings()
+        {
+            var motion = Motion("authoring");
+            try
+            {
+                MethodInfo refresh = FindType("Codetective.CaseEditor.ConsultationMotionAuthoring").GetMethod("Refresh", BindingFlags.Static | BindingFlags.NonPublic);
+                EditorCurveBinding binding = EditorCurveBinding.FloatCurve("VisitorRig", typeof(Transform), "m_LocalPosition.x");
+                AnimationUtility.SetEditorCurve(motion.clip, binding, AnimationCurve.Linear(0, 0, 1, 2));
+                refresh.Invoke(null, new object[] { motion, false });
+                Assert.That(motion.IsReady, Is.True, motion.bindingError);
+                Assert.That(motion.curves.Single(curve => curve.channel == ConsultationMotionChannel.PositionX).curve.Evaluate(1), Is.EqualTo(2));
+                AnimationUtility.SetEditorCurve(motion.clip, binding, AnimationCurve.Linear(0, 0, 1, 3));
+                refresh.Invoke(null, new object[] { motion, false });
+                Assert.That(motion.curves.Single(curve => curve.channel == ConsultationMotionChannel.PositionX).curve.Evaluate(1), Is.EqualTo(3));
+                AnimationUtility.SetEditorCurve(motion.clip, EditorCurveBinding.FloatCurve("Lamp", typeof(Light), "m_Intensity"), AnimationCurve.Linear(0, 1, 1, 0));
+                refresh.Invoke(null, new object[] { motion, false }); Assert.That(motion.IsReady, Is.False); Assert.That(motion.curves, Is.Empty);
+            }
+            finally { DisposeMotion(motion); }
+        }
+
+        [Test]
+        public void TheShippedMotionIsRegisteredAndCanBeRebuiltFromTheNativeRoomClip()
+        {
+            DialoguePresentationDefinition library = AssetDatabase.LoadAssetAtPath<DialoguePresentationDefinition>("Assets/1_Core/Story/DialoguePresentation.asset");
+            ConsultationMotionAsset registered = library.Motion("adjust_seat"); Assert.That(registered, Is.Not.Null);
+            ConsultationMotionAsset copy = Object.Instantiate(registered);
+            try
+            {
+                MethodInfo refresh = FindType("Codetective.CaseEditor.ConsultationMotionAuthoring").GetMethod("Refresh", BindingFlags.Static | BindingFlags.NonPublic);
+                refresh.Invoke(null, new object[] { copy, false });
+                Assert.That(copy.IsReady, Is.True, copy.bindingError);
+                Assert.That(copy.curves.Select(curve => curve.path).Distinct().OrderBy(path => path).ToArray(),
+                    Is.EqualTo(new[] { "Counsel_Sofa", "VisitorRig" }));
+            }
+            finally { Object.DestroyImmediate(copy); }
+        }
+    }
+}
+#endif

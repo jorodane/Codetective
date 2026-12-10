@@ -6,7 +6,7 @@ namespace Codetective.Gameplay
     public enum CaseCardField
     {
         None, Sender, Recipient, Subject, Day, MailBody, Speaker, Dialogue, Choice, Contact, ResponseText, ResponseValue,
-        ConsultationChoice, ConsultationChoiceOverflow
+        ConsultationChoice, ConsultationChoiceOverflow, ConsultationMotion
     }
 
     /// <summary>Card text is a direct view of the same authored fields compiled
@@ -28,6 +28,7 @@ namespace Codetective.Gameplay
                 case CaseCardField.Dialogue: return CodeCaseConversationGraph.PrimaryLine(node)?.text ?? "";
                 case CaseCardField.Choice: return node.title ?? "";
                 case CaseCardField.ResponseText: return node.response?.result?.text ?? "";
+                case CaseCardField.ConsultationMotion: return node.consultationLine?.motionId ?? "";
                 case CaseCardField.ConsultationChoice:
                     return index >= 0 && index < (node.consultationLine?.ResponseCount ?? 0) ? node.consultationLine.responses[index] : "";
                 default: return "";
@@ -48,6 +49,7 @@ namespace Codetective.Gameplay
                 case CaseCardField.Dialogue: return node.kind == CaseNodeKind.Dialogue;
                 case CaseCardField.Choice: return node.kind == CaseNodeKind.MailChoice;
                 case CaseCardField.ResponseText: return node.kind == CaseNodeKind.Response && node.response?.result?.kind == DataKind.Text;
+                case CaseCardField.ConsultationMotion: return node.consultationNode && node.kind == CaseNodeKind.Dialogue;
                 case CaseCardField.ConsultationChoice:
                     return node.consultationNode && node.kind == CaseNodeKind.Dialogue && index >= 0 &&
                         index < (node.consultationLine?.ResponseCount ?? 0);
@@ -68,6 +70,7 @@ namespace Codetective.Gameplay
                 case CaseCardField.Dialogue: CodeCaseConversationGraph.EditPrimaryLine(node).text = source; break;
                 case CaseCardField.Choice: node.title = source; break;
                 case CaseCardField.ResponseText: node.response.result.text = node.response.result.label = source; break;
+                case CaseCardField.ConsultationMotion: (node.consultationLine ??= new ConsultationLine()).motionId = source; break;
                 case CaseCardField.ConsultationChoice:
                     node.consultationLine.responses[index] = source; break;
             }

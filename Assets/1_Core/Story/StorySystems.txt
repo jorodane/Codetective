@@ -75,6 +75,20 @@ ClinicScenario.asset / Clinic Days 배열에 등록한다. Day 1 이상은 해�
 빈 그래프 공간을 더블클릭하면 한 단계 위로 돌아간다. 상단 경로에서도 원하는 상위 그래프를 선택할 수 있다.
 상담 화면은 응답 문구와 너비에 따라 여러 열 또는 세로 목록으로 배치하고, 높이가 부족하면 세로로 스크롤한다.
 Dialogue Presentation / Response Arrangement에서 자동 배치, 목록, 그리드를 선택할 수 있다.
+상담 모션 제작: MainScene의 ConsultationStage를 선택하고 Unity Animation 창(Window > Animation > Animation)을 연다.
+VisitorRig는 편집 중 사용하는 공용 캐릭터이며 기존 앉은 자세를 기준으로 한다. VisitorRig 전체의 위치/회전,
+VisitorRig/Root 아래의 뼈대, ConsultationStage 아래의 의자·책상·주변 소품을 같은 .anim에 기록할 수 있다.
+공용 리그의 이름과 Transform 경로는 모션을 만든 뒤 유지한다. 연출용 Transform 위치/회전/스케일 트랙을 사용하며,
+시계처럼 다른 게임 스크립트가 계속 갱신하는 Transform은 직접 키프레임하지 않는다. 카메라·게임 상태·컴포넌트 속성은 제외한다.
+클립을 선택해 Assets > Codetective > Register Consultation Motion을 실행하면 모션 에셋을 만들고 DialoguePresentation에 등록한다.
+모션 에셋은 이름, 원본 클립, 재생 속도, 마지막 자세 유지(Hold Last Pose) / 반복(Loop) / 기본 자세 복귀(Return To Idle)를 설정한다.
+클립 수정 시 런타임 Transform 트랙도 자동 갱신된다. 상담 대사 카드 및 인스펙터의 모션에서 등록한 동작을 선택한다.
+해당 대사에 진입할 때 한 번 시작하고, 다음 대사 또는 상담 종료 시 이전 모션이 제어한 채널을 원래 상태로 되돌린다.
+모션을 지정하지 않으면 기본 자세이며, 저장을 다시 불러올 때 현재 대사의 모션을 처음부터 재생한다.
+실제 방문자의 CharacterProfile.modelPrefab에서 몸·옷·머리·재질·BlendShape를 유지하고 호환되는 스킨 메시의 bones를
+공용 뼈대로 다시 연결한다. 기준 리그와 방문자 리그의 기본 뼈대 위치/스케일 차이(예: 어깨 너비),
+profile의 seatOffset/modelScale도 모션 위에 적용한다. 호환되지 않는 리그는 기존 모델 배치를 사용하며 경고한다.
+Animations/Consultation/AdjustSeat는 손님과 소파의 움직임을 하나의 클립으로 편집한 예제다.
 기존 예약 시각, 예약 조건과 효과는 유지되며 상담 대사·입퇴실 인사와 카드 배치를 에셋에 저장한다.
 일지는 실제로 진행한 분기의 대사만 기록한다. 이전의 순차 상담 에셋과 저장 위치는 그대로 지원한다.
 Subtitle은 하루 시작의 큰 DAY 표시 아래에 나온다. 새 게임과 새 날짜에 표시하고 중간 불러오기에는 반복하지 않는다.

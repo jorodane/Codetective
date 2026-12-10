@@ -194,6 +194,9 @@ namespace Codetective.Operations
         public string profileId = "client";
         public string speaker = "상담 손님";
         public string sentence;
+        // Presentation-only. The graph, authored episodes and saved route keep a
+        // stable motion ID, not a reference to a particular visitor prefab.
+        public string motionId = "";
         public string keyword;
         public string fact;
         public string dataName;

@@ -21,7 +21,7 @@ namespace Codetective.Gameplay
         public const float CompactWidth = 224, CompactHeight = 72;
         public const float MaximumWidth = 1200, MaximumHeight = 1800;
         public const float ConsultationChoiceRowHeight = 25, ConsultationSpeechMinHeight = 64;
-        private const float ConsultationVerticalPadding = 73;
+        private const float ConsultationVerticalPadding = 73 + ConsultationChoiceRowHeight; // includes the motion selector
 
         private static bool IsEntry(CaseNode node, string ownerId) => node.kind == CaseNodeKind.Conversation &&
             !string.IsNullOrEmpty(ownerId) && node.id == ownerId;

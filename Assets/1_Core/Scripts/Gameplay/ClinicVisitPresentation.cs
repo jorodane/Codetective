@@ -12,26 +12,33 @@ namespace Codetective.Gameplay
         [SerializeField] private Transform seatAnchor;
         [Tooltip("The hidden, posed scene character used to seat each visitor.")]
         [SerializeField] private Transform seatPoseReference;
+        [SerializeField] private ConsultationMotionStage motionStage;
         [SerializeField, Min(0.1f)] private float closingSeconds = 2.4f;
         private GameObject actor;
         private Material standInMaterial;
         private ProfileCatalog profiles;
+        private DialoguePresentationDefinition dialoguePresentation;
         private SceneTransitionController transitions;
         private string shownProfile;
+        private string motionVisitId;
+        private ConsultationLine motionLine;
         public bool IsRunning { get; private set; }
         public string ShownProfileId => shownProfile;
         private Vector3 Seat => seatPoseReference != null ? seatPoseReference.position : seatAnchor != null ? seatAnchor.position : new Vector3(-0.35f, 0.1f, 0.13f);
-        public void Configure(ProfileCatalog catalog, SceneTransitionController presentation) { profiles = catalog; transitions = presentation; }
+        public void Configure(ProfileCatalog catalog, SceneTransitionController presentation, DialoguePresentationDefinition dialogue = null)
+        { profiles = catalog; transitions = presentation; dialoguePresentation = dialogue; }
         public void Initialize(KernelRuntime runtime)
         {
-            if (seatPoseReference != null) seatPoseReference.gameObject.SetActive(false);
+            if (motionStage != null) motionStage.Initialize();
+            else if (seatPoseReference != null) seatPoseReference.gameObject.SetActive(false);
             AppointmentProgress visit = runtime.CurrentAppointment;
             if (visit != null && visit.phase != VisitPhase.Arriving && visit.phase != VisitPhase.Departing) Show(visit.profileId);
+            SyncMotion(runtime, 0);
         }
         private void Show(string id)
         {
             if (actor != null && shownProfile == id) { actor.SetActive(true); return; }
-            if (actor != null) { actor.SetActive(false); ProfileModelUtility.Dispose(actor); }
+            Hide();
             CharacterProfileAsset profile = profiles != null ? profiles.Character(id) : null;
             GameObject prefab = profile != null && profile.modelPrefab != null ? profile.modelPrefab : patientPrefab;
             if (prefab != null) actor = Instantiate(prefab, transform);
@@ -43,15 +50,45 @@ namespace Codetective.Gameplay
                 Part("Head", PrimitiveType.Sphere, new Vector3(0, 1.17f, 0), new Vector3(0.24f, 0.28f, 0.24f));
             }
             shownProfile = id; actor.name = "Patient_" + id;
+            ProfileModelUtility.Prepare(actor);
+            if (motionStage != null && prefab != null && (profile == null || profile.applySeatedPose))
+            {
+                if (motionStage.TryAttach(actor, profile, out string error)) { actor.SetActive(true); return; }
+                Debug.LogWarning("상담 인물 " + id + " · " + error + " (기존 모델 배치 사용)", this);
+            }
             Vector3 offset = profile != null ? profile.seatOffset : Vector3.zero;
             Vector3 seat = Seat + offset;
             Quaternion rotation = seatPoseReference != null ? seatPoseReference.rotation : Quaternion.Euler(profile != null ? profile.modelEuler : new Vector3(0, 180, 0));
             actor.transform.SetPositionAndRotation(seat, rotation);
             if (profile != null) actor.transform.localScale = Vector3.Scale(actor.transform.localScale, profile.modelScale);
-            ProfileModelUtility.Prepare(actor);
             if ((profile == null || profile.applySeatedPose) && !ProfileModelUtility.CopySeatPose(actor, seatPoseReference, offset))
                 ProfileModelUtility.Seat(actor, profile, seat);
+            if (motionStage != null) motionStage.AttachFallback(actor);
             actor.SetActive(true);
+        }
+
+        private void Hide()
+        {
+            if (motionStage != null) motionStage.ClearAppearance();
+            motionLine = null; motionVisitId = null;
+            if (actor != null) { actor.SetActive(false); ProfileModelUtility.Dispose(actor); }
+            actor = null; shownProfile = null;
+        }
+
+        public void SyncMotion(KernelRuntime runtime, float deltaTime)
+        {
+            if (motionStage == null) return;
+            AppointmentProgress visit = runtime.CurrentAppointment;
+            ConsultationLine line = visit?.phase == VisitPhase.Talking ? runtime.CurrentConsultation : null;
+            if (motionVisitId == visit?.id && ReferenceEquals(motionLine, line))
+            { if (line != null) motionStage.Tick(deltaTime); return; }
+
+            motionStage.StopMotion();
+            motionVisitId = visit?.id; motionLine = line;
+            if (line == null || actor == null || string.IsNullOrWhiteSpace(line.motionId)) return;
+            ConsultationMotionAsset motion = dialoguePresentation != null ? dialoguePresentation.Motion(line.motionId) : null;
+            if (motion == null) Debug.LogWarning("등록되지 않은 상담 모션: " + line.motionId, this);
+            else if (!motionStage.TryPlay(motion, out string error)) Debug.LogWarning(error, this);
         }
         private void Part(string name, PrimitiveType type, Vector3 position, Vector3 scale)
         {
@@ -64,17 +101,19 @@ namespace Codetective.Gameplay
             IsRunning = true;
             try
             {
+                motionStage?.StopMotion();
                 if (visit.phase == VisitPhase.Closing)
                     yield return SceneTransitionController.Hold(closingSeconds);
                 else if (transitions != null)
                     yield return transitions.Play(transitions.Settings?.visit, TransitionStyle.TerminalFade, () =>
-                    { if (visit.phase == VisitPhase.Arriving) Show(visit.profileId); else if (actor != null) actor.SetActive(false); });
+                    { if (visit.phase == VisitPhase.Arriving) Show(visit.profileId); else Hide(); });
                 else if (visit.phase == VisitPhase.Arriving) Show(visit.profileId);
-                else if (actor != null) actor.SetActive(false);
+                else Hide();
                 runtime.AdvanceVisitPresentation(visit.id, visit.phase);
+                SyncMotion(runtime, 0);
             }
             finally { IsRunning = false; }
         }
-        private void OnDestroy() { ProfileModelUtility.Dispose(actor); ProfileModelUtility.Dispose(standInMaterial); }
+        private void OnDestroy() { Hide(); ProfileModelUtility.Dispose(standInMaterial); }
     }
 }

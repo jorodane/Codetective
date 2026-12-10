@@ -41,6 +41,7 @@ MonoBehaviour:
   - id: empty_chair
     lines:
     - sentence: 어제 혼자 밥을 먹는데 맞은편 빈 의자가 자꾸 눈에 들어오더군요.
+      motionId: adjust_seat
     - sentence: 상대가 안 오면 기다리는 걸까요, 아니면 그냥 그쪽을 보고 앉아 있는 걸까요?
       responses:
       - 기다리는 것 같네요.

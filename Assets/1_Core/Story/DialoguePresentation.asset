@@ -52,3 +52,5 @@ MonoBehaviour:
       x: 532
       y: 206
   responseArrangement: 0
+  motions:
+  - {fileID: 11400000, guid: 14163aa5588446dfb9b01fecd4549bbf, type: 2}
