@@ -128,6 +128,7 @@ namespace Codetective.Gameplay
                 case CaseNodeKind.MailChoice: return (248, 88);
                 case CaseNodeKind.Conversation: return (310, 132);
                 case CaseNodeKind.Response: return (320, 164);
+                case CaseNodeKind.Report: return (286, 78);
                 default: return (CompactWidth, CompactHeight);
             }
         }

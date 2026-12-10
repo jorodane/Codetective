@@ -1080,8 +1080,9 @@ namespace Codetective.Terminal.Tests.UI
             Assert.That(runtime.SelectedMailChoice("choice"), Is.Null.Or.Empty);
             host.ShowPage("mail"); Invoke(mail, "Choose", "answer"); Assert.That(runtime.SelectedMailChoice("choice"), Is.EqualTo("answer"));
         }
-        [Test]
-        public void ReportSubmissionAppearsAfterAnInvestigationStartsAndOnlyShowsTheCurrentPage()
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ReportSubmissionAppearsAfterAnInvestigationStartsAndOnlyShowsTheCurrentPage(bool waitForCheckpoint)
         {
             const string messageId = "ui-report-mail";
             const string caseId = "uiReport";
@@ -1092,14 +1093,16 @@ namespace Codetective.Terminal.Tests.UI
                 id = messageId, mailbox = Mailbox.Kernel, subject = "Report test", body = "An investigation request",
                 readDiscoveries = new[] { evidence.Id }, choices = new[] { new MailChoice { id = "begin", label = "착수" } }
             });
+            CaseReportPage nextPage = Page("second", "Hidden follow-up question", "secondSlot");
+            if (waitForCheckpoint)
+                nextPage.start = new StoryCondition { triggersOn = new[] { "ui-report.next-checkpoint" } };
             runtime.RegisterCaseReport(new CaseReportDefinition
             {
                 caseId = caseId, mailId = messageId, title = "Case report",
                 start = new StoryCondition { checks = new[] { new CaseCheck { kind = CaseCheckKind.MailChoice, subject = messageId, field = "begin" } } },
                 pages = new[]
                 {
-                    Page("first", "First public question", "firstSlot"),
-                    Page("second", "Hidden follow-up question", "secondSlot")
+                    Page("first", "First public question", "firstSlot"), nextPage
                 }
             });
             terminal.SetInteractionEnabled(true);
@@ -1122,6 +1125,15 @@ namespace Codetective.Terminal.Tests.UI
             runtime.Observe(new ObservationDefinition { subjectId = evidence.Id, field = "description", useCurrentField = true });
             SubmitButton("이 페이지 제출").onClick.Invoke();
             Assert.That(runtime.GetCaseReport(caseId).pageNumber, Is.EqualTo(2));
+            if (waitForCheckpoint)
+            {
+                Assert.That(runtime.GetCaseReport(caseId).waiting, Is.True);
+                Assert.That(overlay.GetComponentsInChildren<Text>().Any(text => text.text.Contains("Hidden follow-up question")), Is.False);
+                Assert.That(overlay.GetComponentsInChildren<Text>().Any(text => text.text.Contains("다음 답안 대기")), Is.True);
+                Assert.That(overlay.GetComponentsInChildren<Button>().Any(button => button.GetComponentInChildren<Text>().text == "최종 제출"), Is.False);
+                runtime.SetTrigger("ui-report.next-checkpoint", true);
+                Invoke(mail, "Refresh", false);
+            }
             Assert.That(overlay.GetComponentsInChildren<Text>().Any(text => text.text.Contains("Hidden follow-up question")), Is.True);
             Assert.That(overlay.GetComponentsInChildren<Text>().Any(text => text.text.Contains("First public question")), Is.False);
             MaterialButton().onClick.Invoke();

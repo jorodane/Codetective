@@ -52,7 +52,7 @@ namespace Codetective.Operations
         public string entityId = "";
         public CaseReportField[] fields = Array.Empty<CaseReportField>();
         public CaseReportAnswer Copy() => new CaseReportAnswer
-        { entityId = entityId, fields = fields.Select(field => field.Copy()).ToArray() };
+        { entityId = entityId, fields = fields?.Select(field => field?.Copy()).ToArray() };
     }
 
     [Serializable] public sealed class CaseReportSlot
@@ -60,7 +60,7 @@ namespace Codetective.Operations
         public string id = "", label = "", labelKey = "";
         public CaseReportAnswer[] alternatives = Array.Empty<CaseReportAnswer>();
         public CaseReportSlot Copy() => new CaseReportSlot
-        { id = id, label = label, labelKey = labelKey, alternatives = alternatives.Select(answer => answer.Copy()).ToArray() };
+        { id = id, label = label, labelKey = labelKey, alternatives = alternatives?.Select(answer => answer?.Copy()).ToArray() };
     }
 
     [Serializable] public sealed class CaseReportQuestion
@@ -68,15 +68,24 @@ namespace Codetective.Operations
         public string id = "", prompt = "", promptKey = "";
         public CaseReportSlot[] slots = Array.Empty<CaseReportSlot>();
         public CaseReportQuestion Copy() => new CaseReportQuestion
-        { id = id, prompt = prompt, promptKey = promptKey, slots = slots.Select(slot => slot.Copy()).ToArray() };
+        { id = id, prompt = prompt, promptKey = promptKey, slots = slots?.Select(slot => slot?.Copy()).ToArray() };
     }
 
     [Serializable] public sealed class CaseReportPage
     {
         public string id = "", title = "", titleKey = "";
         public CaseReportQuestion[] questions = Array.Empty<CaseReportQuestion>();
+        // Compiled from the checkpoint's incoming and outgoing graph wires.
+        // Legacy pages have no extra condition or delivery.
+        public StoryCondition start = new StoryCondition();
+        public string[] discoveries = Array.Empty<string>();
+        public ObservationDefinition[] reports = Array.Empty<ObservationDefinition>();
         public CaseReportPage Copy() => new CaseReportPage
-        { id = id, title = title, titleKey = titleKey, questions = questions.Select(question => question.Copy()).ToArray() };
+        {
+            id = id, title = title, titleKey = titleKey, questions = questions?.Select(question => question?.Copy()).ToArray(),
+            start = start?.Copy() ?? new StoryCondition(), discoveries = (discoveries ?? Array.Empty<string>()).ToArray(),
+            reports = (reports ?? Array.Empty<ObservationDefinition>()).Select(report => report?.Copy()).ToArray()
+        };
         internal IEnumerable<CaseReportSlot> Slots => questions.SelectMany(question => question.slots);
     }
 
@@ -136,7 +145,7 @@ namespace Codetective.Operations
     {
         public string caseId, title, pageId, pageTitle;
         public int pageNumber, pageCount;
-        public bool completed;
+        public bool completed, waiting;
         public CaseReportQuestionView[] questions = Array.Empty<CaseReportQuestionView>();
     }
 
@@ -174,6 +183,14 @@ namespace Codetective.Operations
                 if (page == null || !CommandParser.IsIdentifier(page.id) || !pageIds.Add(page.id) ||
                     page.questions == null || page.questions.Length == 0)
                     throw new CommandException("보고서 페이지에는 고유 ID와 질문이 필요합니다.");
+                (page.start ??= new StoryCondition()).ValidateChecks();
+                foreach (string id in page.discoveries ?? Array.Empty<string>())
+                    if (Entity(id) == null) throw new CommandException("보고서 승인 후 제공할 자료가 없습니다: " + id);
+                foreach (ObservationDefinition report in page.reports ?? Array.Empty<ObservationDefinition>())
+                    if (report == null || Entity(report.subjectId) == null ||
+                        report.useCurrentField && Entity(report.subjectId).GetVariableDefinition(report.field) == null ||
+                        !report.useCurrentField && (report.value == null || !ReportValueReferencesExist(report.value)))
+                        throw new CommandException("보고서 승인 후 제공할 관측 정보가 유효하지 않습니다.");
                 foreach (CaseReportQuestion question in page.questions)
                 {
                     if (question == null || !CommandParser.IsIdentifier(question.id) || !questionIds.Add(question.id) ||
@@ -206,6 +223,13 @@ namespace Codetective.Operations
             }
             caseReports.Add(definition.caseId, definition.Copy());
         }
+
+        // Derive this condition from sealed receipts, never an independently
+        // mutable trigger that could become stale when loading an edited case.
+        public bool IsCaseReportPageSubmitted(string caseId, string pageId) =>
+            !string.IsNullOrEmpty(caseId) && !string.IsNullOrEmpty(pageId) &&
+            caseReportProgress.TryGetValue(caseId, out CaseReportProgress progress) &&
+            progress.submitted.Any(receipt => receipt.pageId == pageId);
 
         private bool ReportAvailable(CaseReportDefinition definition) => caseReportProgress.ContainsKey(definition.caseId) ||
             (IsMailRead(definition.mailId) && definition.start.Matches(this));
@@ -247,6 +271,11 @@ namespace Codetective.Operations
             if (view.completed) return view;
 
             CaseReportPage page = definition.pages[index];
+            if (!page.start.Matches(this))
+            {
+                view.waiting = true;
+                return view; // Do not expose this checkpoint's questions or title yet.
+            }
             view.pageId = page.id;
             view.pageTitle = Text(page.titleKey, page.title);
             CaseReportSelection[] draft = progress?.draft ?? Array.Empty<CaseReportSelection>();
@@ -265,7 +294,7 @@ namespace Codetective.Operations
         public CaseReportData[] CaseReportDataOptions(string caseId)
         {
             CaseReportView view = GetCaseReport(caseId);
-            if (view == null || view.completed) return Array.Empty<CaseReportData>();
+            if (view == null || view.completed || view.waiting) return Array.Empty<CaseReportData>();
             return discoveries.Keys.Where(CanLinkObject).Select(id =>
             {
                 Entity entity = Entity(id);
@@ -280,7 +309,7 @@ namespace Codetective.Operations
         public bool SetCaseReportAnswer(string caseId, string pageId, string slotId, string entityId)
         {
             CaseReportView view = GetCaseReport(caseId);
-            if (view == null || view.completed || view.pageId != pageId ||
+            if (view == null || view.completed || view.waiting || view.pageId != pageId ||
                 !view.questions.SelectMany(question => question.slots).Any(slot => slot.id == slotId) ||
                 (!string.IsNullOrEmpty(entityId) && (!IsDiscovered(entityId) || !CanLinkObject(entityId)))) return false;
             CaseReportProgress progress = StartReport(caseReports[caseId]);
@@ -297,7 +326,7 @@ namespace Codetective.Operations
         public CaseReportSubmission SubmitCaseReportPage(string caseId, string pageId)
         {
             CaseReportView view = GetCaseReport(caseId);
-            if (view == null || view.completed || view.pageId != pageId)
+            if (view == null || view.completed || view.waiting || view.pageId != pageId)
                 return new CaseReportSubmission();
             CaseReportDefinition definition = caseReports[caseId];
             CaseReportProgress progress = StartReport(definition);
@@ -318,13 +347,16 @@ namespace Codetective.Operations
             progress.draft = Array.Empty<CaseReportSelection>();
             bool completed = progress.submitted.Length == definition.pages.Length;
             progress.draftPageId = completed ? "" : definition.pages[progress.submitted.Length].id;
+            string source = "보고서 / " + Text(page.titleKey, page.title);
+            foreach (string id in page.discoveries) Discover(id, source);
+            foreach (ObservationDefinition report in page.reports) Observe(report);
             if (completed)
             {
                 ApplyStoryEffects(definition.onComplete);
                 ResolveCaseOutcome(caseId);
                 SetTrigger("case." + caseId + ".resolved", true);
-                CheckCaseOutcomes();
             }
+            CheckCaseOutcomes();
             Revision++; NarrativeUpdated();
             return new CaseReportSubmission { accepted = true, completed = completed };
         }

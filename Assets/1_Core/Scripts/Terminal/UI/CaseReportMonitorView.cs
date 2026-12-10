@@ -20,6 +20,7 @@ namespace Codetective.Terminal
         private KernelRuntime runtime;
         private string caseId, pageId, selectedSlot, lastLanguage;
         private int lastRevision = -1;
+        private bool lastWaiting;
         private (string Id, string Name, string Type)[] lastOptions = Array.Empty<(string, string, string)>();
         private (string Id, string Answer)[] lastAnswers = Array.Empty<(string, string)>();
 
@@ -62,6 +63,7 @@ namespace Codetective.Terminal
             pageId = null;
             selectedSlot = null;
             lastRevision = -1;
+            lastWaiting = false;
             rejected.Clear();
             feedback.text = "";
             root.SetAsLastSibling();
@@ -90,6 +92,8 @@ namespace Codetective.Terminal
                 UpdateButtons(view);
                 return;
             }
+            bool wasWaiting = lastWaiting;
+            lastWaiting = view.waiting;
             lastRevision = runtime.Revision;
             lastLanguage = runtime.DisplayLanguage;
             if (newPage)
@@ -105,12 +109,13 @@ namespace Codetective.Terminal
             materialHeading.text = T("확보한 자료", "ACQUIRED DATA");
             ButtonText(clear, T("선택 해제", "Clear"));
             ButtonText(submit, view.pageNumber == view.pageCount ? T("최종 제출", "Submit report") : T("이 페이지 제출", "Submit page"));
-            questions.parent.gameObject.SetActive(!view.completed);
-            materials.parent.gameObject.SetActive(!view.completed);
-            questionHeading.gameObject.SetActive(!view.completed);
-            materialHeading.gameObject.SetActive(!view.completed);
-            clear.gameObject.SetActive(!view.completed);
-            submit.gameObject.SetActive(!view.completed);
+            bool ready = !view.completed && !view.waiting;
+            questions.parent.gameObject.SetActive(ready);
+            materials.parent.gameObject.SetActive(ready);
+            questionHeading.gameObject.SetActive(ready);
+            materialHeading.gameObject.SetActive(ready);
+            clear.gameObject.SetActive(ready);
+            submit.gameObject.SetActive(ready);
             if (view.completed)
             {
                 pageHeading.text = T("조사 완료 · 모든 페이지가 승인되었습니다.", "CASE CLOSED · All report pages accepted.");
@@ -118,6 +123,19 @@ namespace Codetective.Terminal
                 return;
             }
 
+            if (view.waiting)
+            {
+                // Remove the previous page's actual rows as well as hiding the
+                // lists. Future question data is not requested from the runtime.
+                MonitorWidgets.ClearRows(questions);
+                MonitorWidgets.ClearRows(materials);
+                lastOptions = Array.Empty<(string, string, string)>();
+                lastAnswers = Array.Empty<(string, string)>();
+                pageHeading.text = view.pageNumber + " / " + view.pageCount + "   " + T("다음 답안 대기", "Awaiting next checkpoint");
+                feedback.text = T("조사를 계속하면 다음 답안이 공개됩니다.", "Continue the investigation to unlock the next page.");
+                return;
+            }
+            if (wasWaiting) feedback.text = "";
             pageHeading.text = view.pageNumber + " / " + view.pageCount + (string.IsNullOrWhiteSpace(view.pageTitle) ? "" : "   " + view.pageTitle);
             CaseReportData[] data = runtime.CaseReportDataOptions(caseId);
             CaseReportSlotView[] slots = view.questions.SelectMany(question => question.slots).ToArray();
@@ -192,7 +210,7 @@ namespace Codetective.Terminal
 
         private void UpdateButtons(CaseReportView view)
         {
-            if (view.completed) return;
+            if (view.completed || view.waiting) return;
             CaseReportSlotView[] slots = view.questions.SelectMany(question => question.slots).ToArray();
             clear.interactable = interactive() && slots.Any(slot => slot.id == selectedSlot && !string.IsNullOrEmpty(slot.selectedEntityId));
             submit.interactable = interactive() && slots.All(slot => !string.IsNullOrEmpty(slot.selectedEntityId));

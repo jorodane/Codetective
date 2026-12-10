@@ -123,6 +123,18 @@ namespace Codetective.Gameplay
                 }
                 if (node.kind == CaseNodeKind.Response && !document.UsesActionFlow)
                     result.UnionWith(node.response?.argumentIds ?? Array.Empty<string>());
+                if (node.kind == CaseNodeKind.Report)
+                {
+                    // A successfully submitted page proves the submitted answer
+                    // was known; previous checkpoints are implicit prerequisites.
+                    foreach (CaseReportAnswer answer in (node.reportPage?.questions ?? Array.Empty<CaseReportQuestion>())
+                        .Where(question => question != null).SelectMany(question => question.slots ?? Array.Empty<CaseReportSlot>())
+                        .Where(slot => slot != null).SelectMany(slot => slot.alternatives ?? Array.Empty<CaseReportAnswer>()).Where(answer => answer != null))
+                        result.Add(answer.entityId);
+                    foreach (CaseNode previous in CodeCaseReportGraph.OrderedNodes(document).Where(item => item.reportOrder < node.reportOrder))
+                        pending.Push(previous);
+                    if (document.EntryMail != null) pending.Push(document.EntryMail);
+                }
                 foreach (CaseNode parent in inputs[node.id]) pending.Push(parent);
             }
             return result.Where(id => id != null && objects.ContainsKey(id)).Select(Object).OrderBy(value => value.label, StringComparer.Ordinal);
@@ -195,11 +207,11 @@ namespace Codetective.Gameplay
         }
 
         public bool CanOfferCommands(CaseNode source) => source != null && (source.kind == CaseNodeKind.Information ||
-            source.kind == CaseNodeKind.All || (UnlockObjects(source)?.Length ?? 0) > 0);
+            source.kind == CaseNodeKind.Report || source.kind == CaseNodeKind.All || (UnlockObjects(source)?.Length ?? 0) > 0);
 
         private string[] UnlockObjects(CaseNode source)
         {
-            if (source == null || source.kind == CaseNodeKind.All) return null;
+            if (source == null || source.kind == CaseNodeKind.All || source.kind == CaseNodeKind.Report) return null;
             IEnumerable<string> ids = source.kind == CaseNodeKind.Information ? InformationObjects(source) : MentionedObjects(source);
             return ids.Where(id => id != null && objects.ContainsKey(id)).Distinct(StringComparer.Ordinal).ToArray();
         }
@@ -266,7 +278,7 @@ namespace Codetective.Gameplay
         // Use the same discovery projection for the full editor graph and for
         // each mutually exclusive starting-mail choice in the report verifier.
         private void ProjectDiscoveries(HashSet<string> reachable, HashSet<string> discovered, string mailChoice,
-            IReadOnlyDictionary<string, string> dialoguePath = null)
+            IReadOnlyDictionary<string, string> dialoguePath = null, bool includeUnsubmittedReports = true)
         {
             bool changed;
             do
@@ -274,6 +286,7 @@ namespace Codetective.Gameplay
                 changed = false;
                 foreach (CaseNode node in nodes.Values)
                 {
+                    if (!includeUnsubmittedReports && node.kind == CaseNodeKind.Report) continue;
                     if (mailChoice != null && node.kind == CaseNodeKind.MailChoice && node.id != mailChoice) continue;
                     if (dialoguePath != null && node.kind == CaseNodeKind.Dialogue && !dialoguePath.ContainsKey(node.id)) continue;
                     if (reachable.Contains(node.id) || !CanReach(node, reachable, discovered)) continue;
@@ -294,10 +307,20 @@ namespace Codetective.Gameplay
                 case CaseNodeKind.Information:
                     return discovered.Contains(node.informationId) && (!document.UsesActionFlow || parents.Any(parent => reachable.Contains(parent.id)));
                 case CaseNodeKind.Condition:
+                    if (node.condition?.kind == CaseCheckKind.ReportPageSubmitted && node.condition.subject == document.id)
+                    {
+                        CaseNode checkpoint = CodeCaseReportGraph.OrderedNodes(document).FirstOrDefault(item => item.reportPage?.id == node.condition.field);
+                        return checkpoint != null && (node.condition.negate != reachable.Contains(checkpoint.id));
+                    }
                     return node.condition != null && (node.condition.negate || node.condition.kind != CaseCheckKind.Discovered ||
                         discovered.Contains(node.condition.subject));
                 case CaseNodeKind.Dialogue:
                 case CaseNodeKind.Any: return parents.Any(parent => reachable.Contains(parent.id));
+                case CaseNodeKind.Report:
+                    return document.EntryMail != null && reachable.Contains(document.EntryMail.id) &&
+                        parents.All(parent => reachable.Contains(parent.id)) &&
+                        CodeCaseReportGraph.OrderedNodes(document).Where(previous => previous.reportOrder < node.reportOrder)
+                            .All(previous => reachable.Contains(previous.id));
                 case CaseNodeKind.Command:
                     return all && node.command != null && discovered.Contains(node.command.targetId) && Template(node) is Operation template &&
                         (!document.UsesActionFlow || BindingKnown(template, node.command.argumentIds, discovered));
@@ -317,7 +340,8 @@ namespace Codetective.Gameplay
         private IEnumerable<string> DiscoveriesFrom(CaseNode node, IReadOnlyDictionary<string, string> dialoguePath = null)
         {
             if (node.kind != CaseNodeKind.Mail && node.kind != CaseNodeKind.Response &&
-                node.kind != CaseNodeKind.MailChoice && node.kind != CaseNodeKind.Dialogue && node.kind != CaseNodeKind.Conversation) yield break;
+                node.kind != CaseNodeKind.MailChoice && node.kind != CaseNodeKind.Dialogue && node.kind != CaseNodeKind.Conversation &&
+                node.kind != CaseNodeKind.Report) yield break;
             foreach (string id in MentionedObjects(node)) yield return id;
             if (node.kind == CaseNodeKind.Dialogue)
             {

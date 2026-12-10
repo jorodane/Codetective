@@ -194,7 +194,7 @@ namespace Codetective.CaseEditor
 
         private void DrawReportTest()
         {
-            if (document.report?.Enabled != true) return;
+            if (!document.HasReport) return;
             EditorGUILayout.Space(8);
             EditorGUILayout.LabelField("조사 보고서", EditorStyles.boldLabel);
             CaseReportView report = preview.GetCaseReport(document.id);
@@ -206,6 +206,11 @@ namespace Codetective.CaseEditor
             if (report.completed)
             {
                 EditorGUILayout.HelpBox("모든 보고서 페이지 승인 · 조사 완료", MessageType.Info);
+                return;
+            }
+            if (report.waiting)
+            {
+                EditorGUILayout.HelpBox(report.pageNumber + " / " + report.pageCount + " · 다음 답안의 조사 조건을 충족할 때까지 대기", MessageType.Info);
                 return;
             }
             EditorGUILayout.LabelField(report.pageNumber + " / " + report.pageCount + " · " + report.pageTitle, EditorStyles.boldLabel);

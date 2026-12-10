@@ -14,7 +14,7 @@ namespace Codetective.CaseEditor
         private int branchPage;
 
         private static bool CanOutputInformation(CaseNode node) => node.kind == CaseNodeKind.Mail || node.kind == CaseNodeKind.Response ||
-            node.kind == CaseNodeKind.MailChoice || node.kind == CaseNodeKind.Dialogue || node.kind == CaseNodeKind.Conversation;
+            node.kind == CaseNodeKind.MailChoice || node.kind == CaseNodeKind.Dialogue || node.kind == CaseNodeKind.Conversation || node.kind == CaseNodeKind.Report;
         private static bool CanGrantAt(CaseNode node) => node.kind != CaseNodeKind.Command && node.kind != CaseNodeKind.Outcome;
 
         private void DrawEntryMail(SerializedProperty field, CaseNode node)

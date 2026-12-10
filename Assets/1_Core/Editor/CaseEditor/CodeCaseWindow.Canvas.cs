@@ -258,6 +258,7 @@ namespace Codetective.CaseEditor
                 case CaseNodeKind.Command when UsesActionFlow: return CallCaption(node, node.command.argumentIds);
                 case CaseNodeKind.Information: return BranchPlan.Label(node.informationId);
                 case CaseNodeKind.MailChoice: return BranchPlan.Text(node.titleKey, node.DisplayName);
+                case CaseNodeKind.Report: return node.reportOrder + " · " + BranchPlan.Text(node.reportPage?.titleKey, node.DisplayName);
                 default: return node.DisplayName;
             }
         }
@@ -274,6 +275,11 @@ namespace Codetective.CaseEditor
             }
             if (node.kind == CaseNodeKind.Mail) return "시작 · " + node.mail.subject;
             if (node.kind == CaseNodeKind.MailChoice) return "메일 버튼";
+            if (node.kind == CaseNodeKind.Report)
+            {
+                CaseReportQuestion[] questions = node.reportPage?.questions ?? Array.Empty<CaseReportQuestion>();
+                return "답안 제출 · 질문 " + questions.Length + " · 제출칸 " + questions.Sum(question => question?.slots?.Length ?? 0);
+            }
             if (node.kind == CaseNodeKind.Conversation && IsConsultationAsset)
                 return string.IsNullOrEmpty(node.consultationPoolId) ? "상담 시작" : "무작위 상담 · " + node.consultationPoolId;
             if (node.kind == CaseNodeKind.Conversation) return "대화 시작 · " +
@@ -653,6 +659,8 @@ namespace Codetective.CaseEditor
                 CaseNodeKind kind = UsesActionFlow ? CaseNodeKind.Mail : CaseNodeKind.Command;
                 menu.AddItem(new GUIContent(KindName(kind) + " 추가"), false, () => AddNode(kind, at));
             }
+            if (source == null && !InsideConversation && !IsStandaloneGraph && UsesActionFlow)
+                menu.AddItem(new GUIContent("답안 제출 추가"), false, () => AddNode(CaseNodeKind.Report, at));
             if (!fromPort) AddGraphClipboardItems(menu, at);
             if (menu.GetItemCount() > 0) menu.ShowAsContext();
             else if (fromPort) SetStatus("이 포트에서 만들 수 있는 노드가 없습니다.");
@@ -707,6 +715,9 @@ namespace Codetective.CaseEditor
                     menu.AddItem(new GUIContent(label), false, () => CreateCall(source, arguments, at));
                 }
             }
+            if (!IsStandaloneGraph && UsesActionFlow && !InsideConversation &&
+                source.kind != CaseNodeKind.Command && source.kind != CaseNodeKind.Outcome)
+                Add(CaseNodeKind.Report);
             if (source.kind == CaseNodeKind.Command && (!UsesMailGraph || UsesActionFlow)) Add(CaseNodeKind.Response);
             if (!UsesMailGraph && source.kind == CaseNodeKind.Response) Add(CaseNodeKind.Command);
             if (!IsStandaloneGraph && UsesMailGraph && CanOutputInformation(source)) AddInformationMenuItems(menu, source, at);
@@ -734,6 +745,11 @@ namespace Codetective.CaseEditor
             if (node.consultationNode) node.title = "상담 대사";
             CodeCaseConversationGraph.SetScope(node, owner);
             if (kind == CaseNodeKind.Dialogue) node.dialogueStep = CodeCaseConversationGraph.Step(node);
+            if (kind == CaseNodeKind.Report)
+            {
+                node.reportOrder = CodeCaseReportGraph.OrderedNodes(document).Length + 1;
+                node.reportPage = NewReportPage();
+            }
             if (kind == CaseNodeKind.Mail) node.mail.subject = document.title;
             if (kind == CaseNodeKind.Command)
             {
@@ -809,6 +825,7 @@ namespace Codetective.CaseEditor
             Change("Delete case nodes", () =>
             {
                 document.nodes.RemoveAll(node => node != null && deleting.Contains(node.id));
+                CodeCaseReportGraph.NormalizeOrder(document);
                 document.links.RemoveAll(link => link != null && (deleting.Contains(link.from) || deleting.Contains(link.to)));
                 foreach (CaseNode node in document.nodes.Where(node => node != null && deleting.Contains(node.parentExitFrom)))
                     node.parentExitFrom = "";
@@ -844,6 +861,7 @@ namespace Codetective.CaseEditor
                 case CaseNodeKind.MailChoice: return "메일 선택지";
                 case CaseNodeKind.Conversation: return "대화 블럭";
                 case CaseNodeKind.Dialogue: return "대사";
+                case CaseNodeKind.Report: return "답안 제출";
                 default: return kind.ToString();
             }
         }
@@ -862,6 +880,7 @@ namespace Codetective.CaseEditor
                 case CaseNodeKind.Conversation:
                 case CaseNodeKind.Dialogue: return new Color(0.49f, 0.70f, 0.93f);
                 case CaseNodeKind.Information: return new Color(0.56f, 0.74f, 0.47f);
+                case CaseNodeKind.Report: return new Color(0.88f, 0.71f, 0.48f);
                 default: return new Color(0.56f, 0.66f, 0.71f);
             }
         }

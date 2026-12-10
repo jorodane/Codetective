@@ -52,12 +52,12 @@ namespace Codetective.CaseEditor
                 if (!string.IsNullOrEmpty(document.previewWorldGuid)) Edited();
             }
             sharedWorld = null;
-            if (document != null && (CodeCaseGraphLayout.Upgrade(document) | CodeCaseConversationGraph.Upgrade(document)))
+            if (document != null && (CodeCaseGraphLayout.Upgrade(document) | CodeCaseConversationGraph.Upgrade(document) | CodeCaseReportGraph.UpgradeLegacy(document)))
             {
                 hasUnsavedChanges = true;
                 branchPlan = null;
                 graphOwners = null;
-                SetStatus("대화 블럭과 카드 구조를 새 형식으로 정리했습니다. 저장하면 반영됩니다.");
+                SetStatus("대화 블럭·카드·답안 구조를 새 형식으로 정리했습니다. 저장하면 반영됩니다.");
             }
         }
 
@@ -249,7 +249,7 @@ namespace Codetective.CaseEditor
             openConversationId = ""; graphOwners = null;
             document = next;
             graphClipboardFocus = true;
-            bool upgraded = CodeCaseGraphLayout.Upgrade(next) | CodeCaseConversationGraph.Upgrade(next);
+            bool upgraded = CodeCaseGraphLayout.Upgrade(next) | CodeCaseConversationGraph.Upgrade(next) | CodeCaseReportGraph.UpgradeLegacy(next);
             assetGuid = AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(asset));
             savedSource = asset.Source;
             ClearSelection();
@@ -265,7 +265,7 @@ namespace Codetective.CaseEditor
             focusEntry = UsesActionFlow;
             frameGraph = !focusEntry;
             branchPlan = null;
-            status = upgraded ? "대화 블럭/카드 구조를 새 형식으로 정리했습니다. 저장하면 반영됩니다." : "";
+            status = upgraded ? "대화 블럭/카드/답안 구조를 새 형식으로 정리했습니다. 저장하면 반영됩니다." : "";
             statusType = MessageType.Info;
             Repaint();
         }

@@ -286,5 +286,197 @@ namespace Codetective.Tests
             Assert.That(Field("value", Datum.Text("", "confirmation")).Accepts(Datum.Text("", "denial")), Is.False);
             Assert.That(Field("value", Datum.Text("", "confirmation")).Accepts(Datum.Text("Confirmed", "confirmation")), Is.True);
         }
+
+        private static CodeCaseDocument CheckpointDraft()
+        {
+            CodeCaseDocument document = Draft();
+            Assert.That(CodeCaseReportGraph.UpgradeLegacy(document), Is.True);
+            CaseNode[] pages = CodeCaseReportGraph.OrderedNodes(document);
+            CaseNode first = pages[0], second = pages[1];
+            first.reportPage.title = "사건 정보 확인";
+            first.reportPage.questions[0].slots = new[] { first.reportPage.questions[0].slots[0] };
+            second.reportPage.title = "정황 파악";
+            Wire(document, "witnessAge", first.id);
+            Wire(document, first.id, "inspect");
+            Wire(document, first.id, second.id);
+            Wire(document, "inspected", second.id);
+            document.objects.Add(new CaseObject { id = "handoff", schema = "Document", label = "추가 조사 안내",
+                fields = new[] { new CaseField { code = "description", value = Datum.Text("Next task") } } });
+            Reveal(document, "handoffInfo", first.id, "handoff", "description");
+            return document;
+        }
+
+        [Test]
+        public void ApprovedCheckpointsUnlockCommandsAndInformationButTheNextPageWaitsForItsOwnPrerequisites()
+        {
+            CodeCaseDocument document = CheckpointDraft();
+            var runtime = Play(document);
+            Start(runtime);
+            CaseReportView firstView = runtime.GetCaseReport(CaseId);
+            Assert.That(firstView.pageId, Is.EqualTo("pageOne"));
+            Assert.That(firstView.pageTitle, Is.EqualTo("사건 정보 확인"));
+            Assert.That(runtime.Execute("interviewee.look()").Success, Is.False);
+            Assert.That(runtime.IsDiscovered("handoff"), Is.False);
+
+            Set(runtime, "pageOne", "witnessSlot", "interviewee");
+            CaseReportSubmission first = runtime.SubmitCaseReportPage(CaseId, "pageOne");
+            Assert.That(first.accepted, Is.True); Assert.That(first.completed, Is.False);
+            Assert.That(runtime.IsCaseReportPageSubmitted(CaseId, "pageOne"), Is.True);
+            Assert.That(runtime.IsCaseReportPageSubmitted(CaseId, "pageTwo"), Is.False);
+            Assert.That(runtime.IsDiscovered("handoff"), Is.True);
+            Assert.That(runtime.LastKnownValue("handoff", "description").text, Is.EqualTo("Next task"));
+            Assert.That(runtime.GetTrigger("case." + CaseId + ".resolved"), Is.False);
+            Assert.That(runtime.GetTrigger("next.case.ready"), Is.False);
+            CaseReportView pending = runtime.GetCaseReport(CaseId);
+            Assert.That(pending.pageNumber, Is.EqualTo(2)); Assert.That(pending.waiting, Is.True);
+            Assert.That(pending.pageId, Is.Null.Or.Empty); Assert.That(pending.pageTitle, Is.Null.Or.Empty);
+            Assert.That(pending.questions, Is.Empty); Assert.That(runtime.CaseReportDataOptions(CaseId), Is.Empty);
+            Assert.That(runtime.SetCaseReportAnswer(CaseId, "pageTwo", "finalSlot", "sealedObject"), Is.False);
+            Assert.That(runtime.SubmitCaseReportPage(CaseId, "pageTwo").accepted, Is.False);
+
+            // A saved checkpoint receipt is also the command's permission condition.
+            KernelSnapshot saved = JsonUtility.FromJson<KernelSnapshot>(JsonUtility.ToJson(runtime.Capture()));
+            runtime = Play(document); runtime.Restore(saved);
+            Assert.That(runtime.GetCaseReport(CaseId).waiting, Is.True);
+            Assert.That(runtime.IsCaseReportPageSubmitted(CaseId, "pageOne"), Is.True);
+            Assert.That(runtime.Execute("interviewee.look()").Success, Is.True);
+            runtime.Tick(1);
+            Assert.That(runtime.GetCaseReport(CaseId).waiting, Is.False);
+            Assert.That(runtime.GetCaseReport(CaseId).pageTitle, Is.EqualTo("정황 파악"));
+            Set(runtime, "pageTwo", "finalSlot", "sealedObject");
+            Assert.That(runtime.SubmitCaseReportPage(CaseId, "pageTwo").completed, Is.True);
+            Assert.That(runtime.IsCaseReportPageSubmitted(CaseId, "pageTwo"), Is.True);
+            Assert.That(runtime.GetTrigger("next.case.ready"), Is.True);
+            Assert.That(runtime.GetTrigger("case." + CaseId + ".resolved"), Is.True);
+        }
+
+        [Test]
+        public void EachCheckpointsProvidersExcludeItsOwnAndLaterUnlocks()
+        {
+            CodeCaseDocument document = CheckpointDraft();
+            CaseNode[] pages = CodeCaseReportGraph.OrderedNodes(document);
+            var plan = new CodeCaseBranchPlan(document, new KernelRuntime());
+            Assert.That(plan.ReportWarnings(), Is.Empty);
+            Assert.That(plan.ReportSources(pages[0], "interviewee", Field("age")), Is.Not.Empty);
+            Assert.That(plan.ReportSources(pages[0], "handoff", Field("description")), Is.Empty);
+            Assert.That(plan.ReportSources(pages[0], "sealedObject"), Is.Empty);
+            Assert.That(plan.ReportSources(pages[1], "handoff", Field("description")).Select(source => source.nodeId), Does.Contain("handoffInfo"));
+            Assert.That(plan.ReportSources(pages[1], "sealedObject", Field("description")).Select(source => source.nodeId), Does.Contain("finalInformation"));
+
+            pages[0].reportPage.questions[0].slots = pages[0].reportPage.questions[0].slots
+                .Append(Slot("selfDependency", Answer("handoff", Field("description")))).ToArray();
+            plan = new CodeCaseBranchPlan(document, new KernelRuntime());
+            Assert.That(plan.ReportWarnings().Any(warning => warning.Contains("답안 1") && warning.Contains("이 답안 제출 전에")), Is.True);
+            Assert.That(plan.ReportWarnings().Any(warning => warning.Contains("답안 2") && warning.Contains("이전 답안")), Is.True);
+            Assert.That(plan.ReportSources(pages[1], "sealedObject"), Is.Empty);
+        }
+
+        [Test]
+        public void ReorderingAReportIsIndependentFromItsPositionAndRestoringDoesNotSkipTheNewFirstPage()
+        {
+            CodeCaseDocument document = CheckpointDraft();
+            CaseNode[] pages = CodeCaseReportGraph.OrderedNodes(document);
+            string firstId = pages[0].reportPage.id;
+            pages[0].x = 5000; pages[1].x = -5000;
+            Assert.That(CodeCaseReportGraph.OrderedNodes(document)[0].reportPage.id, Is.EqualTo(firstId));
+            var runtime = Play(document); Start(runtime);
+            Set(runtime, "pageOne", "witnessSlot", "interviewee");
+            Assert.That(runtime.SubmitCaseReportPage(CaseId, "pageOne").accepted, Is.True);
+            KernelSnapshot saved = runtime.Capture();
+
+            Assert.That(CodeCaseReportGraph.Move(document, pages[1].id, 1), Is.True);
+            Assert.That(CodeCaseReportGraph.OrderedNodes(document).Select(node => node.reportPage.id), Is.EqualTo(new[] { "pageTwo", "pageOne" }));
+            // The new first page depends on the second: report verification detects
+            // the impossible sequence instead of treating that later page as approved.
+            Assert.That(new CodeCaseBranchPlan(document, new KernelRuntime()).ReportWarnings().Any(w => w.Contains("답안 1")), Is.True);
+            runtime = Play(document); runtime.Restore(saved);
+            Assert.That(runtime.IsCaseReportPageSubmitted(CaseId, "pageOne"), Is.False);
+            Assert.That(runtime.GetCaseReport(CaseId).pageNumber, Is.EqualTo(1));
+            Assert.That(runtime.GetCaseReport(CaseId).waiting, Is.True);
+            Assert.That(runtime.Execute("interviewee.look()").Success, Is.False);
+        }
+
+        [Test]
+        public void ChangingTheOrderOfIndependentReportCardsChangesTheActualSubmissionSequence()
+        {
+            CodeCaseDocument document = Draft();
+            CodeCaseReportGraph.UpgradeLegacy(document);
+            CaseNode[] nodes = CodeCaseReportGraph.OrderedNodes(document);
+            Assert.That(CodeCaseReportGraph.Move(document, nodes[1].id, 1), Is.True);
+            var runtime = Play(document); Start(runtime);
+            Assert.That(runtime.GetCaseReport(CaseId).pageId, Is.EqualTo("pageTwo"));
+            Assert.That(runtime.SetCaseReportAnswer(CaseId, "pageOne", "witnessSlot", "interviewee"), Is.False);
+            Assert.That(runtime.Execute("interviewee.look()").Success, Is.True); runtime.Tick(1);
+            Set(runtime, "pageTwo", "finalSlot", "sealedObject");
+            Assert.That(runtime.SubmitCaseReportPage(CaseId, "pageTwo").accepted, Is.True);
+            Assert.That(runtime.GetCaseReport(CaseId).pageId, Is.EqualTo("pageOne"));
+            Set(runtime, "pageOne", "witnessSlot", "interviewee"); Set(runtime, "pageOne", "recordSlot", "recordA");
+            Assert.That(runtime.SubmitCaseReportPage(CaseId, "pageOne").completed, Is.True);
+        }
+
+        [Test]
+        public void StageVerificationDoesNotMixAnswersFromIncompatibleMailChoices()
+        {
+            CodeCaseDocument document = CheckpointDraft();
+            CaseNode[] checkpoints = CodeCaseReportGraph.OrderedNodes(document);
+            document.report.startNodeId = "";
+            document.links.RemoveAll(link => link.to == "finalInformation");
+            Wire(document, "decline", "finalInformation");
+            var plan = new CodeCaseBranchPlan(document, new KernelRuntime());
+            Assert.That(plan.ReportAnswerCovered(checkpoints[0], Answer("interviewee", Field("age"))), Is.True);
+            Assert.That(plan.ReportAnswerCovered(checkpoints[1], Answer("sealedObject", Field("description"))), Is.False);
+            Assert.That(plan.ReportWarnings().Any(warning => warning.Contains("답안 2") && warning.Contains("제공하는 경로")), Is.True);
+        }
+
+        [Test]
+        public void LegacyFormsConvertToGraphNodesWithoutChangingTheAcceptedPageAndQuestionIds()
+        {
+            CodeCaseDocument document = Draft();
+            var runtime = Play(document); Start(runtime);
+            Assert.That(runtime.Execute("interviewee.look()").Success, Is.True); runtime.Tick(1);
+            Set(runtime, "pageOne", "witnessSlot", "interviewee"); Set(runtime, "pageOne", "recordSlot", "recordA");
+            Assert.That(runtime.SubmitCaseReportPage(CaseId, "pageOne").accepted, Is.True);
+            KernelSnapshot saved = runtime.Capture();
+            Assert.That(CodeCaseReportGraph.UpgradeLegacy(document), Is.True);
+            Assert.That(CodeCaseReportGraph.UpgradeLegacy(document), Is.False);
+            Assert.That(document.report.pages, Is.Empty);
+            Assert.That(document.report.startNodeId, Is.EqualTo("proceed"));
+            document = CodeCaseAsset.Read(JsonUtility.ToJson(document));
+            Assert.That(CodeCaseReportGraph.OrderedNodes(document).Select(node => node.reportPage.id), Is.EqualTo(new[] { "pageOne", "pageTwo" }));
+            runtime = Play(document); runtime.Restore(saved);
+            Assert.That(runtime.IsCaseReportPageSubmitted(CaseId, "pageOne"), Is.True);
+            Assert.That(runtime.GetCaseReport(CaseId).pageId, Is.EqualTo("pageTwo"));
+            Set(runtime, "pageTwo", "finalSlot", "sealedObject");
+            Assert.That(runtime.SubmitCaseReportPage(CaseId, "pageTwo").completed, Is.True);
+        }
+
+        [Test]
+        public void CopyingCheckpointCardsPreservesRelativeOrderAndRemapsAnswersAndReceiptIds()
+        {
+            CodeCaseDocument source = CheckpointDraft();
+            CaseNode[] original = CodeCaseReportGraph.OrderedNodes(source);
+            string clipboard = CodeCaseGraphClipboard.Copy(source, original.Select(node => node.id));
+            var destination = new CodeCaseDocument { id = "otherCase", title = "Other case" };
+            Node(destination, "mail", CaseNodeKind.Mail);
+            CaseGraphPaste paste = CodeCaseGraphClipboard.PreparePaste(destination, clipboard, 100, 300);
+            Assert.That(paste.Nodes.Length, Is.EqualTo(2));
+            Assert.That(paste.Objects.Select(item => item.label), Does.Contain("Witness").And.Contain("Unseen"));
+            paste.Apply(destination);
+            CaseNode[] copied = CodeCaseReportGraph.OrderedNodes(destination);
+            Assert.That(copied.Select(node => node.reportOrder), Is.EqualTo(new[] { 1, 2 }));
+            Assert.That(copied.Select(node => node.reportPage.title), Is.EqualTo(original.Select(node => node.reportPage.title)));
+            Assert.That(copied.Select(node => node.reportPage.id), Is.Not.EqualTo(original.Select(node => node.reportPage.id)));
+            for (int i = 0; i < copied.Length; i++)
+            {
+                CaseReportQuestion question = copied[i].reportPage.questions[0];
+                Assert.That(question.id, Is.Not.EqualTo(original[i].reportPage.questions[0].id));
+                Assert.That(question.slots[0].id, Is.Not.EqualTo(original[i].reportPage.questions[0].slots[0].id));
+                Assert.That(destination.objects.Any(item => item.id == question.slots[0].alternatives[0].entityId), Is.True);
+            }
+            var duplicate = CodeCaseGraphClipboard.PreparePaste(destination, CodeCaseGraphClipboard.Copy(destination, copied.Select(node => node.id)), 900, 300);
+            duplicate.Apply(destination);
+            Assert.That(CodeCaseReportGraph.OrderedNodes(destination).Select(node => node.reportOrder), Is.EqualTo(new[] { 1, 2, 3, 4 }));
+            Assert.That(CodeCaseReportGraph.OrderedNodes(destination).Select(node => node.reportPage.id).Distinct().Count(), Is.EqualTo(4));
+        }
     }
 }

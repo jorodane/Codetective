@@ -84,7 +84,7 @@ namespace Codetective.CaseEditor
             EditorGUILayout.LabelField(IsConsultationAsset ? node.kind == CaseNodeKind.Conversation ? "상담 시작" : "상담 대사" :
                 UsesMailGraph && !UsesActionFlow && node.kind == CaseNodeKind.Command ? "권한 해금" : KindName(node.kind), EditorStyles.boldLabel);
             SerializedProperty field = content.FindPropertyRelative("nodes").GetArrayElementAtIndex(index);
-            if (!IsConsultationAsset && node.kind != CaseNodeKind.Information && (!UsesActionFlow || node.kind != CaseNodeKind.Command))
+            if (!IsConsultationAsset && node.kind != CaseNodeKind.Information && node.kind != CaseNodeKind.Report && (!UsesActionFlow || node.kind != CaseNodeKind.Command))
                 Property(field, "title", node.kind == CaseNodeKind.MailChoice ? "기본 버튼 문구" : "이름");
             switch (node.kind)
             {
@@ -98,6 +98,10 @@ namespace Codetective.CaseEditor
                 case CaseNodeKind.Dialogue: DrawDialogue(field, node); break;
                 case CaseNodeKind.Information:
                     DrawInformationInspector(node);
+                    break;
+                case CaseNodeKind.Report:
+                    DrawReportNode(node);
+                    DrawInformationButton(node);
                     break;
                 case CaseNodeKind.Command: DrawCommand(field, node); break;
                 case CaseNodeKind.Response: DrawResponse(field, node); break;

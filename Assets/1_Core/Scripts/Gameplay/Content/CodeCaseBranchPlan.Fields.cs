@@ -113,7 +113,7 @@ namespace Codetective.Gameplay
             var fields = new HashSet<(string Id, string Field)>();
             if (node.kind == CaseNodeKind.Information) AddInformation(node);
             else if (node.kind == CaseNodeKind.Mail || node.kind == CaseNodeKind.MailChoice ||
-                node.kind == CaseNodeKind.Dialogue || node.kind == CaseNodeKind.Response || node.kind == CaseNodeKind.Conversation)
+                node.kind == CaseNodeKind.Dialogue || node.kind == CaseNodeKind.Response || node.kind == CaseNodeKind.Conversation || node.kind == CaseNodeKind.Report)
                 foreach (CaseNode child in outputs[node.id].Where(child => child.kind == CaseNodeKind.Information))
                     AddInformation(child);
 
@@ -169,6 +169,8 @@ namespace Codetective.Gameplay
                     var after = afterFields[node.id];
                     int previousBefore = before.Count, previousAfter = after.Count;
                     IEnumerable<CaseNode> parents = inputs[node.id];
+                    if (node.kind == CaseNodeKind.Report)
+                        parents = parents.Concat(CodeCaseReportGraph.OrderedNodes(document).Where(previous => previous.reportOrder < node.reportOrder));
                     bool information = node.kind == CaseNodeKind.Information;
                     bool alternatives = information || node.kind == CaseNodeKind.Any || node.kind == CaseNodeKind.Dialogue;
                     // An information node delivers with its producer, so its own delivery is not prior knowledge.

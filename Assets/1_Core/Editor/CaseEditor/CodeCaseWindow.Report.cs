@@ -20,6 +20,7 @@ namespace Codetective.CaseEditor
 
         private void ShowReport()
         {
+            if (InsideConversation) LeaveConversation(selectBlock: false);
             ClearSelection();
             editingReport = true;
             connecting = "";
@@ -38,7 +39,44 @@ namespace Codetective.CaseEditor
                     Change("Create investigation report", () => document.report = new CaseReportForm());
                 return;
             }
+            DrawReportStart(form);
+            if (UsesActionFlow)
+            {
+                EditorGUILayout.LabelField("답안 제출 순서", EditorStyles.miniBoldLabel);
+                CaseNode[] checkpoints = CodeCaseReportGraph.OrderedNodes(document);
+                for (int i = 0; i < checkpoints.Length; i++)
+                {
+                    CaseNode node = checkpoints[i];
+                    using (new EditorGUILayout.HorizontalScope())
+                    {
+                        if (GUILayout.Button((i + 1) + " · " + node.DisplayName, WrappedButton, GUILayout.MinWidth(0), GUILayout.ExpandWidth(true)))
+                        { SelectNode(node); GUIUtility.ExitGUI(); }
+                        int order = i + 1;
+                        using (new EditorGUI.DisabledScope(i == 0))
+                            if (GUILayout.Button("↑", EditorStyles.miniButton, GUILayout.Width(24)))
+                            { Change("Reorder report checkpoints", () => CodeCaseReportGraph.Move(document, node.id, order - 1)); GUIUtility.ExitGUI(); }
+                        using (new EditorGUI.DisabledScope(i == checkpoints.Length - 1))
+                            if (GUILayout.Button("↓", EditorStyles.miniButton, GUILayout.Width(24)))
+                            { Change("Reorder report checkpoints", () => CodeCaseReportGraph.Move(document, node.id, order + 1)); GUIUtility.ExitGUI(); }
+                    }
+                }
+                if (GUILayout.Button("답안 노드 추가"))
+                { AddNode(CaseNodeKind.Report, GraphPoint(canvasSize * 0.45f)); GUIUtility.ExitGUI(); }
+                EditorGUILayout.HelpBox("노드의 제출 순서는 배치와 별개입니다. 앞 단계의 승인과 입력 연결이 충족되면 다음 답안이 열리고, 승인된 답안의 출력 연결이 해금됩니다.", MessageType.Info);
+            }
+            else
+            {
+                CaseReportPage page = DrawReportArray("페이지", form.pages, ref reportPage,
+                    item => string.IsNullOrWhiteSpace(item.title) ? item.titleKey : item.title,
+                    NewReportPage, items => Change("Edit report pages", () => form.pages = items));
+                if (page != null) DrawReportPage(page, null);
+            }
+            DrawFinalReportEffects();
+            if (GUILayout.Button("답안 제공 경로 검사")) CheckReportPaths();
+        }
 
+        private void DrawReportStart(CaseReportForm form)
+        {
             CaseNode[] starts = document.nodes.Where(CodeCaseCompiler.CanStartReport).ToArray();
             string[] startIds = new[] { "" }.Concat(starts.Select(node => node.id)).ToArray();
             string[] startLabels = new[] { "자동 · 메일 확인/선택" }.Concat(starts.Select(NodeCaption)).ToArray();
@@ -50,27 +88,10 @@ namespace Codetective.CaseEditor
             int start = Mathf.Max(0, Array.IndexOf(startIds, form.startNodeId ?? ""));
             int next = EditorGUILayout.Popup("조사 착수", start, startLabels);
             if (next != start) Change("Set report availability", () => form.startNodeId = startIds[next]);
+        }
 
-            EditorGUILayout.LabelField("한 페이지를 제출하면 다음 질문이 공개됩니다.", EditorStyles.wordWrappedLabel);
-            CaseReportPage page = DrawReportArray("페이지", form.pages, ref reportPage,
-                item => string.IsNullOrWhiteSpace(item.title) ? item.titleKey : item.title,
-                () => new CaseReportPage { id = NewId("page"), title = "조사 내용", questions = new[] { NewReportQuestion() } },
-                items => Change("Edit report pages", () => form.pages = items));
-            if (page == null)
-            {
-                EditorGUILayout.HelpBox("페이지를 추가하면 이 케이스는 보고서 제출로 완료됩니다.", MessageType.Info);
-                return;
-            }
-            using (new GUILayout.VerticalScope(GUI.skin.box))
-            {
-                ReportText("제목", page.title, value => page.title = value);
-                ReportText("제목 번역 키", page.titleKey, value => page.titleKey = value);
-                CaseReportQuestion question = DrawReportArray("질문", page.questions, ref reportQuestion,
-                    item => string.IsNullOrWhiteSpace(item.prompt) ? item.promptKey : item.prompt,
-                    NewReportQuestion, items => Change("Edit report questions", () => page.questions = items));
-                if (question != null) DrawReportQuestion(question);
-            }
-
+        private void DrawFinalReportEffects()
+        {
             GUILayout.Space(6);
             using (var serialized = new SerializedObject(this))
             {
@@ -78,11 +99,49 @@ namespace Codetective.CaseEditor
                 Property(settings, "onComplete", "최종 제출 시 상태 변경");
                 if (serialized.ApplyModifiedProperties()) Edited();
             }
-            if (GUILayout.Button("보고서 제공 경로 검사"))
+        }
+
+        private void CheckReportPaths()
+        {
+            var warnings = BranchPlan.ReportWarnings();
+            SetStatus(warnings.Count == 0 ? "답안 · 모든 단계에 제출 전 제공 경로가 있습니다." :
+                string.Join(" · ", warnings), warnings.Count == 0 ? MessageType.Info : MessageType.Warning);
+        }
+
+        private CaseReportPage NewReportPage() => new CaseReportPage
+        { id = NewId("page"), title = "조사 내용", questions = new[] { NewReportQuestion() } };
+
+        private void DrawReportNode(CaseNode node)
+        {
+            CaseNode[] checkpoints = CodeCaseReportGraph.OrderedNodes(document);
+            int order = Array.IndexOf(checkpoints, node);
+            int selected = EditorGUILayout.Popup("제출 순서", Mathf.Max(0, order),
+                Enumerable.Range(1, checkpoints.Length).Select(number => number + " / " + checkpoints.Length).ToArray());
+            if (selected != order)
             {
-                var warnings = BranchPlan.ReportWarnings();
-                SetStatus(warnings.Count == 0 ? "보고서 · 모든 제출칸에 제공 경로가 있습니다." :
-                    string.Join(" · ", warnings), warnings.Count == 0 ? MessageType.Info : MessageType.Warning);
+                Change("Reorder report checkpoint", () => CodeCaseReportGraph.Move(document, node.id, selected + 1));
+                GUIUtility.ExitGUI();
+            }
+            if (node.reportPage == null)
+            {
+                if (GUILayout.Button("답안 페이지 만들기")) Change("Create report page", () => node.reportPage = NewReportPage());
+                return;
+            }
+            EditorGUILayout.LabelField("입력 연결 충족 → 답안 승인 → 출력 경로 해금", EditorStyles.wordWrappedLabel);
+            DrawReportPage(node.reportPage, node);
+            if (GUILayout.Button("답안 제공 경로 검사")) CheckReportPaths();
+        }
+
+        private void DrawReportPage(CaseReportPage page, CaseNode checkpoint)
+        {
+            using (new GUILayout.VerticalScope(GUI.skin.box))
+            {
+                ReportText("제목", page.title, value => page.title = value);
+                ReportText("제목 번역 키", page.titleKey, value => page.titleKey = value);
+                CaseReportQuestion question = DrawReportArray("질문", page.questions, ref reportQuestion,
+                    item => string.IsNullOrWhiteSpace(item.prompt) ? item.promptKey : item.prompt,
+                    NewReportQuestion, items => Change("Edit report questions", () => page.questions = items));
+                if (question != null) DrawReportQuestion(question, checkpoint);
             }
         }
 
@@ -93,7 +152,7 @@ namespace Codetective.CaseEditor
 
         private CaseReportSlot NewReportSlot() => new CaseReportSlot { id = NewId("slot") };
 
-        private void DrawReportQuestion(CaseReportQuestion question)
+        private void DrawReportQuestion(CaseReportQuestion question, CaseNode checkpoint)
         {
             GUILayout.Space(4);
             EditorGUILayout.LabelField("질문 문구", EditorStyles.miniBoldLabel);
@@ -119,15 +178,15 @@ namespace Codetective.CaseEditor
                     alternative.entityId = value?.id ?? "";
                     alternative.fields = Array.Empty<CaseReportField>();
                 }), allowEmpty: true, fieldLabel: "인정 자료");
-            if (!string.IsNullOrEmpty(alternative.entityId)) DrawReportFields(slot, alternative);
+            if (!string.IsNullOrEmpty(alternative.entityId)) DrawReportFields(slot, alternative, checkpoint);
 
-            int covered = (slot.alternatives ?? Array.Empty<CaseReportAnswer>()).Count(BranchPlan.ReportAnswerCovered);
+            int covered = (slot.alternatives ?? Array.Empty<CaseReportAnswer>()).Count(answer => BranchPlan.ReportAnswerCovered(checkpoint, answer));
             EditorGUILayout.LabelField("제공 경로가 있는 인정 자료: " + covered + " / " + (slot.alternatives?.Length ?? 0), EditorStyles.wordWrappedLabel);
         }
 
-        private void DrawReportFields(CaseReportSlot slot, CaseReportAnswer answer)
+        private void DrawReportFields(CaseReportSlot slot, CaseReportAnswer answer, CaseNode checkpoint)
         {
-            DrawReportSourceRow("자료 발견", BranchPlan.ReportSources(answer.entityId));
+            DrawReportSourceRow("자료 발견", BranchPlan.ReportSources(checkpoint, answer.entityId));
             EditorGUILayout.Space(3);
             EditorGUILayout.LabelField("필수 관측 속성", EditorStyles.miniBoldLabel);
             foreach (VariableDefinition field in BranchPlan.InformationFields(answer.entityId))
@@ -147,7 +206,7 @@ namespace Codetective.CaseEditor
                         });
                         GUIUtility.ExitGUI();
                     }
-                    if (requirement != null) DrawReportSources(BranchPlan.ReportSources(answer.entityId, requirement));
+                    if (requirement != null) DrawReportSources(BranchPlan.ReportSources(checkpoint, answer.entityId, requirement));
                 }
                 if (requirement == null) continue;
 

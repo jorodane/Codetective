@@ -148,7 +148,8 @@ namespace Codetective.Terminal
             {
                 reportButton.interactable = Interactive;
                 reportButton.GetComponentInChildren<Text>(true).text = report.completed ?
-                    (english ? "Investigation complete" : "조사 완료 · 제출 결과") : (english ? "Submit investigation report" : "결과물 제출");
+                    (english ? "Investigation complete" : "조사 완료 · 제출 결과") : report.waiting ?
+                    (english ? "Report · Waiting for next stage" : "보고서 · 다음 단계 대기") : (english ? "Submit investigation report" : "결과물 제출");
             }
             bodyLinks.Show(ObjectReferenceText.Parse(RefreshChoices(selected, body, hasReport)), runtime.CanLinkObject);
             // Retain the last actually opened mail while switching to Kernel to

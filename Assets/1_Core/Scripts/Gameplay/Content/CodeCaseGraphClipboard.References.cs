@@ -94,6 +94,30 @@ namespace Codetective.Gameplay
                 case CaseNodeKind.Information:
                     Reference(ref node.informationId, objectId);
                     break;
+                case CaseNodeKind.Report:
+                    if (node.reportPage != null)
+                    {
+                        CaseReportPage page = node.reportPage;
+                        Markup(ref page.title); Reference(ref page.titleKey, textKey);
+                        foreach (CaseReportQuestion question in page.questions ?? Array.Empty<CaseReportQuestion>())
+                        {
+                            if (question == null) continue;
+                            Markup(ref question.prompt); Reference(ref question.promptKey, textKey);
+                            foreach (CaseReportSlot slot in question.slots ?? Array.Empty<CaseReportSlot>())
+                            {
+                                if (slot == null) continue;
+                                Markup(ref slot.label); Reference(ref slot.labelKey, textKey);
+                                foreach (CaseReportAnswer answer in slot.alternatives ?? Array.Empty<CaseReportAnswer>())
+                                {
+                                    if (answer == null) continue;
+                                    Reference(ref answer.entityId, objectId);
+                                    foreach (CaseReportField field in answer.fields ?? Array.Empty<CaseReportField>())
+                                        if (field != null) Visit(field.expected);
+                                }
+                            }
+                        }
+                    }
+                    break;
                 case CaseNodeKind.Command:
                     if (node.command != null)
                     {

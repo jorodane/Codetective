@@ -5,7 +5,7 @@ using Codetective.Operations;
 
 namespace Codetective.Gameplay
 {
-    public enum CaseNodeKind { Command, Response, Condition, All, Any, Outcome, Mail, Information, MailChoice, Conversation, Dialogue }
+    public enum CaseNodeKind { Command, Response, Condition, All, Any, Outcome, Mail, Information, MailChoice, Conversation, Dialogue, Report }
 
     [Serializable]
     public sealed class CodeCaseDocument
@@ -26,6 +26,7 @@ namespace Codetective.Gameplay
         public TextTranslation[] translations = Array.Empty<TextTranslation>();
         public CaseNode EntryMail => nodes.FirstOrDefault(node => node?.kind == CaseNodeKind.Mail);
         public bool UsesActionFlow => version >= 2;
+        public bool HasReport => nodes.Any(node => node?.kind == CaseNodeKind.Report) || report?.Enabled == true;
     }
 
     [Serializable]
@@ -66,6 +67,10 @@ namespace Codetective.Gameplay
         // The entry card has an independent position inside its conversation.
         public float entryOffsetX, entryOffsetY;
         public int priority;
+        // Report nodes own one checkpoint page. Order is independent from
+        // their position and the investigation dependency wires.
+        public int reportOrder;
+        public CaseReportPage reportPage;
         public CaseCommand command = new CaseCommand();
         public CaseResponse response = new CaseResponse();
         public CaseCheck condition = new CaseCheck();
@@ -94,7 +99,9 @@ namespace Codetective.Gameplay
         // Legacy single-line case files are upgraded without changing their IDs.
         public TerminalDialogueLine dialogue = new TerminalDialogueLine();
 
-        public string DisplayName => !string.IsNullOrWhiteSpace(title) ? title : string.IsNullOrWhiteSpace(titleKey) ? id : titleKey;
+        public string DisplayName => kind == CaseNodeKind.Report && reportPage != null ?
+            (!string.IsNullOrWhiteSpace(reportPage.title) ? reportPage.title : !string.IsNullOrWhiteSpace(reportPage.titleKey) ? reportPage.titleKey : "답안 제출") :
+            !string.IsNullOrWhiteSpace(title) ? title : string.IsNullOrWhiteSpace(titleKey) ? id : titleKey;
     }
 
     [Serializable]

@@ -47,7 +47,8 @@ namespace Codetective.Operations
                     throw new CommandException("케이스 조건이 유효하지 않습니다.");
                 bool group = check.kind == CaseCheckKind.All || check.kind == CaseCheckKind.Any;
                 if (group ? check.inputs == null || check.inputs.Length == 0 || check.inputs.Any(index => index < 0 || index >= i) :
-                    string.IsNullOrWhiteSpace(check.subject) || check.kind == CaseCheckKind.WorldField && string.IsNullOrWhiteSpace(check.field))
+                    string.IsNullOrWhiteSpace(check.subject) ||
+                    (check.kind == CaseCheckKind.WorldField || check.kind == CaseCheckKind.ReportPageSubmitted) && string.IsNullOrWhiteSpace(check.field))
                     throw new CommandException("케이스 조건의 입력이 유효하지 않습니다: " + check.Description);
             }
         }

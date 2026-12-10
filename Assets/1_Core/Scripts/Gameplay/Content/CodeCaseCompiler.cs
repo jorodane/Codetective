@@ -12,6 +12,7 @@ namespace Codetective.Gameplay
         private readonly Dictionary<string, CaseNode> nodes;
         private readonly ILookup<string, CaseNode> inputs, outputs;
         private readonly CaseNode entryMail;
+        private readonly CaseNode[] reportNodes;
         private CodeCaseBranchPlan fieldPlan;
         private bool Flow => document.UsesActionFlow;
 
@@ -23,6 +24,15 @@ namespace Codetective.Gameplay
             UniqueIds(document.objects.Select(item => item?.id), "자료");
             UniqueIds(document.nodes.Select(node => node?.id), "노드");
             entryMail = document.EntryMail;
+            reportNodes = CodeCaseReportGraph.OrderedNodes(document);
+            if (reportNodes.Length > 0)
+            {
+                if (document.report?.Enabled == true)
+                    throw new CommandException("기존 보고서 페이지와 답안 노드를 함께 사용할 수 없습니다. 케이스 편집기에서 이전 페이지를 노드로 변환하세요.");
+                if (!reportNodes.Select(node => node.reportOrder).SequenceEqual(Enumerable.Range(1, reportNodes.Length)))
+                    throw new CommandException("답안 노드의 제출 순서는 1번부터 중복 없이 지정하세요.");
+                UniqueIds(reportNodes.Select(node => node.reportPage?.id), "답안 페이지");
+            }
             if (document.nodes.Count(node => node.kind == CaseNodeKind.Mail) > 1)
                 throw new CommandException("시작 메일은 하나만 둘 수 있습니다.");
             if (Flow && entryMail == null) throw new CommandException("시작 메일 노드를 지정하세요.");
@@ -53,8 +63,10 @@ namespace Codetective.Gameplay
             if (to.kind == CaseNodeKind.Conversation) return from.kind == CaseNodeKind.MailChoice;
             if (to.kind == CaseNodeKind.Dialogue) return from.kind == CaseNodeKind.Conversation || from.kind == CaseNodeKind.Dialogue;
             if (to.kind == CaseNodeKind.Information) return from.kind == CaseNodeKind.Mail || from.kind == CaseNodeKind.Response ||
-                from.kind == CaseNodeKind.MailChoice || from.kind == CaseNodeKind.Dialogue || from.kind == CaseNodeKind.Conversation;
+                from.kind == CaseNodeKind.MailChoice || from.kind == CaseNodeKind.Dialogue || from.kind == CaseNodeKind.Conversation ||
+                from.kind == CaseNodeKind.Report;
             if (from.kind == CaseNodeKind.Command) return to.kind == CaseNodeKind.Response;
+            if (to.kind == CaseNodeKind.Report) return true;
             return to.kind == CaseNodeKind.Command || to.kind == CaseNodeKind.Response ||
                 to.kind == CaseNodeKind.All || to.kind == CaseNodeKind.Any || to.kind == CaseNodeKind.Outcome;
         }
@@ -66,7 +78,9 @@ namespace Codetective.Gameplay
         public static string ReportFlag(string caseId, string responseId) => "case." + caseId + ".response." + responseId;
         private string DialogueFlag(CaseNode node) => "case." + document.id + ".dialogue." + node.id;
 
-        public StoryCondition Conditions(CaseNode node)
+        public StoryCondition Conditions(CaseNode node) => Conditions(node, false);
+
+        private StoryCondition Conditions(CaseNode node, bool prerequisitesOnly)
         {
             var checks = new List<CaseCheck>();
             var indices = new Dictionary<string, int>(StringComparer.Ordinal);
@@ -87,6 +101,9 @@ namespace Codetective.Gameplay
                     check = new CaseCheck { kind = CaseCheckKind.Flag, subject = ConversationCompletedFlag(document.id, source.id), label = source.DisplayName + " 완료" };
                 else if (source.kind == CaseNodeKind.Dialogue)
                     check = new CaseCheck { kind = CaseCheckKind.Flag, subject = DialogueFlag(source), label = source.DisplayName + " 수신" };
+                else if (source.kind == CaseNodeKind.Report)
+                    check = new CaseCheck { kind = CaseCheckKind.ReportPageSubmitted, subject = document.id, field = source.reportPage.id,
+                        label = source.DisplayName + " 답안 승인" };
                 else if (source.kind == CaseNodeKind.Information)
                 {
                     check = new CaseCheck { kind = CaseCheckKind.Discovered, subject = source.informationId, label = source.DisplayName + " 획득" };
@@ -112,7 +129,7 @@ namespace Codetective.Gameplay
             }
 
             int Append(CaseCheck check) { checks.Add(check); return checks.Count - 1; }
-            if (node.kind == CaseNodeKind.Command || node.kind == CaseNodeKind.Outcome || node.kind == CaseNodeKind.Response)
+            if (prerequisitesOnly || node.kind == CaseNodeKind.Command || node.kind == CaseNodeKind.Outcome || node.kind == CaseNodeKind.Response)
             {
                 IEnumerable<CaseNode> sources = inputs[node.id].Where(parent => parent.kind != CaseNodeKind.Command);
                 if (Flow && node.kind == CaseNodeKind.Response)
@@ -167,6 +184,9 @@ namespace Codetective.Gameplay
                     throw new CommandException("대화 블럭에 메일 선택지를 연결하세요. " + node.DisplayName);
                 CodeCaseConversationGraph.BuildDefinition(document, node);
             }
+            if (node.kind == CaseNodeKind.Report && (!string.IsNullOrEmpty(node.conversationId) ||
+                node.reportPage == null || !CommandParser.IsIdentifier(node.reportPage.id)))
+                throw new CommandException("답안 노드는 상위 케이스 그래프에 페이지를 지정해야 합니다. " + node.DisplayName);
             if (node.kind == CaseNodeKind.Dialogue && string.IsNullOrEmpty(CodeCaseConversationGraph.OwnerId(document, node)))
                 throw new CommandException("대사는 대화 블럭 안에 배치하세요. " + node.DisplayName);
             if (node.kind == CaseNodeKind.Condition && (node.condition == null ||
@@ -211,6 +231,9 @@ namespace Codetective.Gameplay
                 {
                     bool available = node.kind == CaseNodeKind.Any || node.kind == CaseNodeKind.Information || node.kind == CaseNodeKind.Dialogue ? inputs[node.id].Any(parent => reachable.Contains(parent.id)) :
                         inputs[node.id].All(parent => reachable.Contains(parent.id));
+                    if (node.kind == CaseNodeKind.Report)
+                        available &= entryMail != null && reachable.Contains(entryMail.id) && reportNodes
+                            .Where(previous => previous.reportOrder < node.reportOrder).All(previous => reachable.Contains(previous.id));
                     if (available && reachable.Add(node.id)) changed = true;
                 }
             } while (changed);
@@ -318,15 +341,25 @@ namespace Codetective.Gameplay
                     choices = outputs[entryMail.id].Where(node => node.kind == CaseNodeKind.MailChoice).Select(BuildMailChoice).ToArray()
                 });
             }
-            if (document.report?.Enabled == true)
+            if (document.HasReport)
             {
                 if (entryMail == null) throw new CommandException("조사 보고서는 시작 메일이 필요합니다.");
                 runtime.RegisterCaseReport(new CaseReportDefinition
                 {
                     caseId = document.id, mailId = MailId(document.id), title = document.title,
-                    start = ReportStart(), pages = document.report.pages, onComplete = document.report.onComplete ?? new StoryEffects()
+                    start = ReportStart(), pages = reportNodes.Length == 0 ? document.report.pages : reportNodes.Select(BuildReportPage).ToArray(),
+                    onComplete = document.report?.onComplete ?? new StoryEffects()
                 });
             }
+        }
+
+        private CaseReportPage BuildReportPage(CaseNode node)
+        {
+            CaseReportPage page = node.reportPage.Copy();
+            page.start = Conditions(node, prerequisitesOnly: true);
+            page.discoveries = InformationOutputs(node);
+            page.reports = InformationReports(node, "보고서 / " + page.title, sourceKey: page.titleKey);
+            return page;
         }
 
         public static bool CanStartReport(CaseNode node) => node != null &&
@@ -335,7 +368,7 @@ namespace Codetective.Gameplay
 
         private StoryCondition ReportStart()
         {
-            string id = document.report.startNodeId;
+            string id = document.report?.startNodeId;
             if (!string.IsNullOrEmpty(id))
             {
                 if (!nodes.TryGetValue(id, out CaseNode node) || !CanStartReport(node))

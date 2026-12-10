@@ -53,6 +53,7 @@ namespace Codetective.Gameplay
             document.translations = (document.translations ?? Array.Empty<TextTranslation>()).Concat(Translations).ToArray();
             document.nodes.AddRange(Nodes);
             document.links.AddRange(Links);
+            CodeCaseReportGraph.NormalizeOrder(document);
         }
     }
 
@@ -126,6 +127,7 @@ namespace Codetective.Gameplay
                     throw new CommandException("메일 선택지와 대화는 새 케이스 형식이 필요합니다.");
                 Normalize(node);
             }
+            RequireUnique(fragment.nodes.Where(node => node.kind == CaseNodeKind.Report).Select(node => node.reportPage?.id), "답안 페이지");
             var nodes = fragment.nodes.ToDictionary(node => node.id, StringComparer.Ordinal);
             var links = new HashSet<(string, string)>();
             foreach (CaseLink link in fragment.links)
@@ -248,6 +250,32 @@ namespace Codetective.Gameplay
             foreach (string key in newText.Select(row => row.key).Distinct(StringComparer.Ordinal))
                 textMap[key] = sameCase ? key : FreshKey("case." + destination.id + ".copy." + key, reservedKeys);
 
+            CaseNode[] reportCopies = newNodes.Where(node => node.kind == CaseNodeKind.Report).OrderBy(node => node.reportOrder).ToArray();
+            if (reportCopies.Length > 0 && destination.report?.Enabled == true)
+                throw new CommandException("기존 보고서 페이지를 답안 노드로 변환한 뒤 붙여넣으세요.");
+            CaseNode[] existingReports = CodeCaseReportGraph.OrderedNodes(destination);
+            CaseReportPage[] allPages = existingReports.Concat(reportCopies).Select(node => node.reportPage).Where(page => page != null).ToArray();
+            var reservedPages = new HashSet<string>(allPages.Select(page => page.id), StringComparer.Ordinal);
+            var reservedQuestions = new HashSet<string>(allPages.SelectMany(page => page.questions ?? Array.Empty<CaseReportQuestion>()).Where(q => q != null).Select(q => q.id), StringComparer.Ordinal);
+            var reservedSlots = new HashSet<string>(allPages.SelectMany(page => page.questions ?? Array.Empty<CaseReportQuestion>())
+                .Where(q => q != null).SelectMany(q => q.slots ?? Array.Empty<CaseReportSlot>()).Where(slot => slot != null).Select(slot => slot.id), StringComparer.Ordinal);
+            var reportPageMap = reportCopies.ToDictionary(node => node.reportPage.id, node => FreshId("page", reservedPages), StringComparer.Ordinal);
+            int nextOrder = existingReports.Select(node => node.reportOrder).DefaultIfEmpty(0).Max();
+            foreach (CaseNode report in reportCopies)
+            {
+                report.reportOrder = ++nextOrder;
+                report.reportPage.id = reportPageMap[report.reportPage.id];
+                foreach (CaseReportQuestion question in report.reportPage.questions)
+                {
+                    question.id = FreshId("question", reservedQuestions);
+                    foreach (CaseReportSlot slot in question.slots) slot.id = FreshId("slot", reservedSlots);
+                }
+                // These fields are derived from the pasted graph's wires.
+                report.reportPage.start = new StoryCondition();
+                report.reportPage.discoveries = Array.Empty<string>();
+                report.reportPage.reports = Array.Empty<ObservationDefinition>();
+            }
+
             var signalMap = new Dictionary<string, string>(StringComparer.Ordinal);
             bool includesRoot = fragment.nodes.Any(node => node.kind == CaseNodeKind.Mail);
             foreach (CaseNode node in fragment.nodes)
@@ -265,6 +293,11 @@ namespace Codetective.Gameplay
             var visitor = new CaseGraphReferences(ObjectId, key => Remap(textMap, key), true,
                 signal => Remap(signalMap, signal), check =>
                 {
+                    if (check.kind == CaseCheckKind.ReportPageSubmitted && check.subject == fragment.sourceCaseId &&
+                        reportPageMap.TryGetValue(check.field ?? "", out string mappedPage))
+                    {
+                        check.subject = destination.id; check.field = mappedPage; return;
+                    }
                     if (check.subject != CodeCaseCompiler.MailId(fragment.sourceCaseId)) return;
                     if (check.kind == CaseCheckKind.MailChoice && nodeMap.TryGetValue(check.field ?? "", out string mappedChoice))
                     {
@@ -411,6 +444,28 @@ namespace Codetective.Gameplay
             node.response.onExecute ??= new StoryEffects(); node.response.onReport ??= new StoryEffects();
             node.condition ??= new CaseCheck(); node.condition.expected ??= Datum.Empty; node.condition.inputs ??= Array.Empty<int>();
             node.outcome ??= new StoryEffects();
+            if (node.kind == CaseNodeKind.Report)
+            {
+                if (node.reportPage == null || !CommandParser.IsIdentifier(node.reportPage.id))
+                    throw new CommandException("복사된 답안 페이지가 유효하지 않습니다.");
+                node.reportPage.questions ??= Array.Empty<CaseReportQuestion>();
+                foreach (CaseReportQuestion question in node.reportPage.questions)
+                {
+                    if (question == null) throw new CommandException("복사된 답안 질문이 비어 있습니다.");
+                    question.slots ??= Array.Empty<CaseReportSlot>();
+                    foreach (CaseReportSlot slot in question.slots)
+                    {
+                        if (slot == null) throw new CommandException("복사된 답안 제출칸이 비어 있습니다.");
+                        slot.alternatives ??= Array.Empty<CaseReportAnswer>();
+                        foreach (CaseReportAnswer answer in slot.alternatives)
+                        {
+                            if (answer == null) throw new CommandException("복사된 인정 자료가 비어 있습니다.");
+                            answer.fields ??= Array.Empty<CaseReportField>();
+                            if (answer.fields.Any(field => field == null)) throw new CommandException("복사된 답안 속성이 비어 있습니다.");
+                        }
+                    }
+                }
+            }
             if (node.kind == CaseNodeKind.Command && (node.command.names.Any(name => name == null) ||
                 node.command.parameters.Any(parameter => parameter == null)) ||
                 node.kind == CaseNodeKind.Response && (node.response.reports.Any(report => report?.value == null) ||

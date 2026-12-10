@@ -19,14 +19,17 @@ namespace Codetective.Gameplay
         }
 
         private List<Dictionary<(string Id, string Field), List<ReportDelivery>>> reportRoutes;
+        private readonly Dictionary<string, List<Dictionary<(string Id, string Field), List<ReportDelivery>>>> checkpointRoutes =
+            new Dictionary<string, List<Dictionary<(string Id, string Field), List<ReportDelivery>>>>(StringComparer.Ordinal);
         private bool truncatedDialoguePaths;
 
         /// <summary>Potential providers in reachable authored investigation routes. World
         /// data alone is not a provider. Submission checks actual player observations.</summary>
-        public CaseReportSource[] ReportSources(string id, CaseReportField requirement = null)
+        public CaseReportSource[] ReportSources(string id, CaseReportField requirement = null) => ReportSources(null, id, requirement);
+
+        public CaseReportSource[] ReportSources(CaseNode checkpoint, string id, CaseReportField requirement = null)
         {
-            EnsureReportRoutes();
-            return reportRoutes.SelectMany(route => Sources(route, id, requirement))
+            return Routes(checkpoint).SelectMany(route => Sources(route, id, requirement))
                 .GroupBy(source => source.nodeId ?? "", StringComparer.Ordinal).Select(group => group.First()).ToArray();
         }
 
@@ -40,11 +43,23 @@ namespace Codetective.Gameplay
             return deliveries.Where(delivery => requirement == null || Matches(requirement, delivery.value)).Select(delivery => delivery.source);
         }
 
-        public bool ReportAnswerCovered(CaseReportAnswer answer)
+        public bool ReportAnswerCovered(CaseReportAnswer answer) => ReportAnswerCovered(null, answer);
+
+        public bool ReportAnswerCovered(CaseNode checkpoint, CaseReportAnswer answer) =>
+            Routes(checkpoint).Any(route => AnswerCoveredIn(route, answer));
+
+        private IEnumerable<Dictionary<(string Id, string Field), List<ReportDelivery>>> Routes(CaseNode checkpoint)
         {
             EnsureReportRoutes();
-            return reportRoutes.Any(route => AnswerCoveredIn(route, answer));
+            if (checkpoint == null) return reportRoutes;
+            return checkpointRoutes.TryGetValue(checkpoint.id, out var routes) ? routes :
+                Enumerable.Empty<Dictionary<(string Id, string Field), List<ReportDelivery>>>();
         }
+
+        private bool PageCoveredIn(Dictionary<(string Id, string Field), List<ReportDelivery>> route, CaseReportPage page) =>
+            page?.questions != null && page.questions.Length > 0 &&
+            page.questions.All(question => question?.slots != null && question.slots.Length > 0 &&
+                question.slots.All(slot => slot != null && (slot.alternatives ?? Array.Empty<CaseReportAnswer>()).Any(answer => AnswerCoveredIn(route, answer))));
 
         private bool AnswerCoveredIn(Dictionary<(string Id, string Field), List<ReportDelivery>> route, CaseReportAnswer answer) =>
             answer != null && Sources(route, answer.entityId, null).Any() &&
@@ -58,14 +73,35 @@ namespace Codetective.Gameplay
             string[] choices = mail == null ? Array.Empty<string>() : outputs[mail.id]
                 .Where(node => node.kind == CaseNodeKind.MailChoice).Select(node => node.id).ToArray();
             string start = document.report?.startNodeId;
+            CaseNode[] checkpoints = CodeCaseReportGraph.OrderedNodes(document);
+            foreach (CaseNode checkpoint in checkpoints)
+                checkpointRoutes[checkpoint.id] = new List<Dictionary<(string Id, string Field), List<ReportDelivery>>>();
             foreach (string choice in choices.Length == 0 ? new string[] { null } : choices)
                 foreach (IReadOnlyDictionary<string, string> path in ReportDialoguePaths(choice))
                 {
                     var route = new HashSet<string>(StringComparer.Ordinal);
                     var discovered = new HashSet<string>(initial, StringComparer.Ordinal);
-                    ProjectDiscoveries(route, discovered, choice, path);
-                    if (!string.IsNullOrEmpty(start) && !route.Contains(start)) continue;
-                    reportRoutes.Add(ProjectReportDeliveries(route, path));
+                    if (checkpoints.Length == 0)
+                    {
+                        ProjectDiscoveries(route, discovered, choice, path);
+                        if (!string.IsNullOrEmpty(start) && !route.Contains(start)) continue;
+                        reportRoutes.Add(ProjectReportDeliveries(route, path));
+                        continue;
+                    }
+                    // Explore each stage using only prior approved pages. A clue
+                    // delivered by this page (or a later page) cannot justify
+                    // its own submission, even if it is reachable in the full graph.
+                    foreach (CaseNode checkpoint in checkpoints)
+                    {
+                        ProjectDiscoveries(route, discovered, choice, path, includeUnsubmittedReports: false);
+                        if ((!string.IsNullOrEmpty(start) && !route.Contains(start)) || !CanReach(checkpoint, route, discovered)) break;
+                        var deliveries = ProjectReportDeliveries(route, path);
+                        checkpointRoutes[checkpoint.id].Add(deliveries);
+                        reportRoutes.Add(deliveries);
+                        if (!PageCoveredIn(deliveries, checkpoint.reportPage)) break;
+                        route.Add(checkpoint.id);
+                        discovered.UnionWith(DiscoveriesFrom(checkpoint, path).Where(id => id != null && objects.ContainsKey(id)));
+                    }
                 }
         }
 
@@ -102,8 +138,10 @@ namespace Codetective.Gameplay
         public IReadOnlyList<string> ReportWarnings()
         {
             var warnings = new List<string>();
-            if (document.report?.Enabled != true) return warnings;
+            if (!document.HasReport) return warnings;
             EnsureReportRoutes();
+            CaseNode[] checkpoints = CodeCaseReportGraph.OrderedNodes(document);
+            if (checkpoints.Length > 0) return CheckpointWarnings(checkpoints);
             if (document.EntryMail == null) warnings.Add("보고서 · 시작 메일이 필요합니다.");
             if (reportRoutes.Count == 0) warnings.Add("보고서 · 조사 착수 지점에 도달할 수 없습니다.");
             if (truncatedDialoguePaths) warnings.Add("보고서 · 대화 분기가 많아 처음 256개 경로만 검사했습니다.");
@@ -136,6 +174,40 @@ namespace Codetective.Gameplay
             if (warnings.Count == 0 && !reportRoutes.Any(route => slots.All(slot =>
                 (slot.alternatives ?? Array.Empty<CaseReportAnswer>()).Any(answer => AnswerCoveredIn(route, answer)))))
                 warnings.Add("보고서 · 서로 다른 메일 선택지 또는 대화 분기에서만 확보되는 자료가 섞여 한 조사 경로에서 모든 제출칸을 채울 수 없습니다.");
+            return warnings;
+        }
+
+        private IReadOnlyList<string> CheckpointWarnings(CaseNode[] checkpoints)
+        {
+            var warnings = new List<string>();
+            if (document.EntryMail == null) warnings.Add("답안 노드 · 시작 메일이 필요합니다.");
+            if (truncatedDialoguePaths) warnings.Add("답안 노드 · 대화 분기가 많아 처음 256개 경로만 검사했습니다.");
+            foreach (CaseNode checkpoint in checkpoints)
+            {
+                string label = "답안 " + checkpoint.reportOrder + " · " + checkpoint.DisplayName;
+                var routes = Routes(checkpoint).ToArray();
+                if (routes.Length == 0)
+                {
+                    warnings.Add(label + " · 이전 답안 또는 연결된 조건을 충족하는 경로가 없습니다.");
+                    continue;
+                }
+                if (routes.Any(route => PageCoveredIn(route, checkpoint.reportPage))) continue;
+                CaseReportQuestion[] questions = checkpoint.reportPage?.questions ?? Array.Empty<CaseReportQuestion>();
+                if (questions.Length == 0 || questions.Any(question => question?.slots == null || question.slots.Length == 0))
+                {
+                    warnings.Add(label + " · 질문과 제출칸을 지정하세요.");
+                    continue;
+                }
+                var missing = questions.SelectMany(question => question.slots.Select(slot => (Question: question, Slot: slot)))
+                    .Where(item => item.Slot == null || !(item.Slot.alternatives ?? Array.Empty<CaseReportAnswer>()).Any(answer => ReportAnswerCovered(checkpoint, answer))).ToArray();
+                if (missing.Length == 0)
+                    warnings.Add(label + " · 한 조사 경로에서 모든 제출칸을 채울 수 없습니다.");
+                else
+                    foreach (var item in missing)
+                        warnings.Add(label + " · " + Text(item.Question.promptKey, item.Question.prompt) +
+                            (string.IsNullOrEmpty(item.Slot?.label) ? "" : " / " + Text(item.Slot.labelKey, item.Slot.label)) +
+                            " · 이 답안 제출 전에 자료와 필수 속성을 제공하는 경로가 없습니다.");
+            }
             return warnings;
         }
 
