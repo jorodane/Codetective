@@ -135,6 +135,26 @@ namespace Codetective.Operations
             if (!slot.Available) throw new CommandException(slot.Error);
             return slot.Record;
         }
+
+        /// <summary>Remove only the published generations of the selected slot.
+        /// Retire older generations first so a failed delete cannot resurrect one.</summary>
+        public bool Delete(string id)
+        {
+            string folder = SlotDirectory(id);
+            SaveFile[] files = Files(folder);
+            if (files.Length == 0) return false;
+
+            // Even if a previous migration was interrupted, a deliberately
+            // deleted slot must not be filled again from its legacy backup.
+            File.WriteAllText(Path.Combine(folder, "slot-deleted"), "1");
+            foreach (SaveFile file in files.Reverse())
+            {
+                File.Delete(file.Path);
+                foreach (string suffix in new[] { ".info", ".info.tmp" })
+                    try { File.Delete(file.Path + suffix); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+            }
+            return true;
+        }
         public GameSaveSlot Save(string slotId, string snapshot, GameSaveKind kind, int day, double minute, string situation, DateTimeOffset? savedAt = null)
         {
             string folder = SlotDirectory(slotId);
@@ -187,10 +207,11 @@ namespace Codetective.Operations
             for (int i = 0; i < old.Length; i++)
             {
                 string slot = SlotId(i + 1);
-                if (LatestFile(slot) != null) continue;
+                if (LatestFile(slot) != null || File.Exists(Path.Combine(SlotDirectory(slot), "slot-deleted"))) continue;
                 Publish(SlotDirectory(slot), old[i]); imported = true;
             }
-            if (old.Length == 0 && !Slots.Any(slot => slot.Occupied) && !File.Exists(Path.Combine(directory, "legacy-imported")) && File.Exists(path))
+            if (old.Length == 0 && !Slots.Any(slot => slot.Occupied) && !File.Exists(Path.Combine(directory, "legacy-imported")) &&
+                !File.Exists(Path.Combine(SlotDirectory(SlotId(1)), "slot-deleted")) && File.Exists(path))
             {
                 string snapshot = File.ReadAllText(path); LegacySaveDescription info = describe(snapshot);
                 Save(SlotId(1), snapshot, GameSaveKind.Auto, info.Day, info.Minute, info.Situation, new DateTimeOffset(File.GetLastWriteTimeUtc(path)));

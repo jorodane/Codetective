@@ -93,6 +93,23 @@ namespace Codetective.Gameplay
             inspection.GetComponent<PauseMenuView>().ShowFeedback(Feedback);
             ui?.ShowSaveStatus(saved ? "저장되었습니다." : "저장 실패", 2f);
         }
+        private string DeleteSaveSlot(string slot)
+        {
+            if (!SaveHistory.IsSlotId(slot)) return "선택한 저장 슬롯이 유효하지 않습니다.";
+            if (!initialized || changingScene || quickSaving) return "현재 저장 작업이 끝난 뒤 삭제하세요.";
+            if (IsSessionActive && slot == ActiveSaveSlot) return "현재 진행 슬롯은 타이틀 화면에서 삭제할 수 있습니다.";
+            try
+            {
+                EnsureSaveHistory();
+                return Feedback = History.Delete(slot) ? "저장 슬롯을 삭제했습니다." : "이미 비어 있는 저장 슬롯입니다.";
+            }
+            catch (Exception error)
+            {
+                Feedback = "삭제 실패: " + error.Message;
+                Debug.LogWarning(Feedback, this);
+                return Feedback;
+            }
+        }
         public void QuickSave()
         {
             if (!presentationInitialized || !IsSessionActive || changingScene || quickSaving || IsDateTransitioning || IsVisitPresenting ||

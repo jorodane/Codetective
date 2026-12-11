@@ -193,6 +193,11 @@ namespace Codetective.Tests.Operations
             Save(1);
             Assert.That(paths.Select(File.ReadAllText), Is.EqualTo(originals));
             Assert.That(history.Slots[1].Record.day, Is.EqualTo(8));
+            Assert.That(history.Delete(Slot(1)), Is.True);
+            File.Delete(Path.Combine(directory, "slots-imported"));
+            Assert.That(history.ImportLegacy(Path.Combine(directory, "missing.json"), _ => null), Is.False);
+            Assert.That(history.Slots[0].Occupied, Is.False);
+            Assert.That(paths.Select(File.ReadAllText), Is.EqualTo(originals));
         }
 
         [Test]
@@ -219,6 +224,73 @@ namespace Codetective.Tests.Operations
             Assert.That(() => history.ImportLegacy(legacy, _ => throw new CommandException("invalid")), Throws.TypeOf<CommandException>());
             Assert.That(history.Slots.All(s => !s.Occupied), Is.True); Assert.That(File.ReadAllText(legacy), Is.EqualTo("invalid"));
             Assert.That(File.Exists(Path.Combine(directory, "slots-imported")), Is.False);
+        }
+
+        [Test]
+        public void DeletingASlotClearsAllOfItsGenerationsWithoutChangingAnyOtherProgress()
+        {
+            GameSaveSlot old = Save(1);
+            string oldPath = Payloads().Single(path => path.Contains(old.Record.id));
+            string oldContents = File.ReadAllText(oldPath);
+            string oldIndex = File.ReadAllText(oldPath + ".info");
+            Save(2, slot: 2); Save(3, slot: 3); Save(4);
+
+            // Model an older generation left behind by interrupted pruning.
+            File.WriteAllText(oldPath, oldContents); File.WriteAllText(oldPath + ".info", oldIndex);
+            string unrelated = Path.Combine(directory, Slot(1), "notes.txt");
+            File.WriteAllText(unrelated, "keep");
+            Assert.That(history.Delete(Slot(1)), Is.True);
+            var reopened = new SaveHistory(directory, Encode, Decode);
+            Assert.That(reopened.Slots[0].Occupied, Is.False);
+            Assert.That(() => reopened.Read(Slot(1)), Throws.TypeOf<CommandException>());
+            Assert.That(Directory.GetFiles(Path.Combine(directory, Slot(1)), "*.info"), Is.Empty);
+            Assert.That(File.ReadAllText(unrelated), Is.EqualTo("keep"));
+            Assert.That(reopened.Read(Slot(2)).snapshot, Is.EqualTo("snapshot-2"));
+            Assert.That(reopened.Read(Slot(3)).snapshot, Is.EqualTo("snapshot-3"));
+            Assert.That(reopened.LatestAvailable.Id, Is.EqualTo(Slot(3)));
+            Assert.That(reopened.Delete(Slot(1)), Is.False);
+            Save(5);
+            Assert.That(history.Read(Slot(1)).snapshot, Is.EqualTo("snapshot-5"));
+        }
+
+        [Test]
+        public void DeletingAnUnreadableSlotDoesNotRequireDeserializingIt()
+        {
+            GameSaveSlot saved = Save(1);
+            string path = Payloads().Single(file => file.Contains(saved.Record.id));
+            File.WriteAllText(path, "corrupt save");
+            Assert.That(history.Slots[0].Occupied, Is.True);
+            Assert.That(history.Slots[0].Available, Is.False);
+            var unreadable = new SaveHistory(directory, Encode, _ => throw new IOException("cannot decode"));
+            Assert.That(unreadable.Delete(Slot(1)), Is.True);
+            Assert.That(history.Slots[0].Occupied, Is.False);
+            Assert.That(File.Exists(path + ".info"), Is.False);
+        }
+
+        [Test]
+        public void DeletedSlotsAreNotReimportedFromLegacyBackupsEvenIfMigrationWasInterrupted()
+        {
+            Directory.CreateDirectory(directory);
+            string legacy = Path.Combine(directory, "daily-autosave.json");
+            File.WriteAllText(legacy, "old snapshot");
+            LegacySaveDescription Describe(string _) => new LegacySaveDescription { Day = 1, Minute = 540, Situation = "이전 진행" };
+            Assert.That(history.ImportLegacy(legacy, Describe), Is.True);
+            Assert.That(history.Delete(Slot(1)), Is.True);
+            // An interrupted migration must not refill an explicitly emptied slot.
+            File.Delete(Path.Combine(directory, "slots-imported"));
+            var reopened = new SaveHistory(directory, Encode, Decode);
+            Assert.That(reopened.ImportLegacy(legacy, Describe), Is.False);
+            Assert.That(reopened.Slots.All(slot => !slot.Occupied), Is.True);
+            Assert.That(File.ReadAllText(legacy), Is.EqualTo("old snapshot"));
+        }
+
+        [Test]
+        public void InvalidSlotIdentifiersCannotDeleteOtherFiles()
+        {
+            GameSaveSlot saved = Save(1);
+            Assert.That(() => history.Delete("../" + Slot(1)), Throws.TypeOf<CommandException>());
+            Assert.That(() => history.Delete("slot-4"), Throws.TypeOf<CommandException>());
+            Assert.That(history.Read(saved.Id).snapshot, Is.EqualTo("snapshot-1"));
         }
 
         [TestCase(0, 540)] [TestCase(1, -1)] [TestCase(1, 1441)]

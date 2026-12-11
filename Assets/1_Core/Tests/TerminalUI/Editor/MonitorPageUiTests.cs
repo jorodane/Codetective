@@ -281,6 +281,71 @@ namespace Codetective.Terminal.Tests.UI
             MenuButton(menu, "덮어쓰기").onClick.Invoke(); Assert.That(copied, Is.EqualTo("slot-2"));
         }
         [Test]
+        public void DeletingASaveRequiresConfirmationAndRefreshesTheContinueTarget()
+        {
+            string deleted = null, loaded = null;
+            int calls = 0;
+            var slots = new[] { new SystemSaveInfo { Id = "slot-1", Available = true, Occupied = true, Order = 1 },
+                new SystemSaveInfo { Id = "slot-2", Available = true, Occupied = true, Order = 2 },
+                new SystemSaveInfo { Id = "slot-3" } };
+            var menu = SystemMenu(new SystemMenuActions
+            {
+                Load = id => loaded = id, ReadSaves = () => slots,
+                DeleteSave = id =>
+                {
+                    calls++; deleted = id;
+                    int index = Array.FindIndex(slots, slot => slot.Id == id);
+                    slots[index] = new SystemSaveInfo { Id = id };
+                    return "저장 슬롯을 삭제했습니다.";
+                }
+            });
+            menu.Show(true); MenuButton(menu, "불러오기").onClick.Invoke(); menu.SelectSave("slot-2");
+            MenuButton(menu, "슬롯 삭제").onClick.Invoke();
+            Assert.That(calls, Is.Zero); Assert.That(menu.GetComponentsInChildren<Text>().Any(t => t.text.Contains("슬롯 2의 진행을 삭제")), Is.True);
+            MenuButton(menu, "취소").onClick.Invoke(); Assert.That(calls, Is.Zero);
+            MenuButton(menu, "슬롯 삭제").onClick.Invoke(); Assert.That(menu.HandleEscape(), Is.True); Assert.That(calls, Is.Zero);
+            MenuButton(menu, "슬롯 삭제").onClick.Invoke(); MenuButton(menu, "삭제하기").onClick.Invoke();
+            Assert.That(calls, Is.EqualTo(1)); Assert.That(deleted, Is.EqualTo("slot-2"));
+            Assert.That(menu.GetComponentsInChildren<SystemSaveRow>().Length, Is.EqualTo(3));
+            Assert.That(menu.GetComponentsInChildren<SystemSaveRow>()[1].interactable, Is.False);
+            MenuButton(menu, "돌아가기").onClick.Invoke(); MenuButton(menu, "이어하기").onClick.Invoke();
+            Assert.That(loaded, Is.EqualTo("slot-1"));
+        }
+
+        [Test]
+        public void DamagedSlotsCanBeDeletedButTheActiveProgressCannotBeDeletedWhilePlaying()
+        {
+            string deleted = null, loaded = null;
+            var slots = new[] { new SystemSaveInfo { Id = "slot-1", Available = true, Occupied = true, Active = true },
+                new SystemSaveInfo { Id = "slot-2", Occupied = true, Situation = "읽기 실패" },
+                new SystemSaveInfo { Id = "slot-3" } };
+            var menu = SystemMenu(new SystemMenuActions
+            {
+                Load = id => loaded = id, CurrentSlot = () => "slot-1", ReadSaves = () => slots,
+                DeleteSave = id =>
+                {
+                    deleted = id;
+                    slots[Array.FindIndex(slots, slot => slot.Id == id)] = new SystemSaveInfo { Id = id };
+                    return "삭제되었습니다.";
+                }
+            });
+            menu.Show(false); MenuButton(menu, "불러오기").onClick.Invoke(); menu.SelectSave("slot-1");
+            Button delete = MenuButton(menu, "슬롯 삭제");
+            Assert.That(delete.interactable, Is.False);
+            delete.onClick.Invoke(); Assert.That(deleted, Is.Null);
+            menu.SelectSave("slot-2");
+            Assert.That(delete.interactable, Is.True);
+            Assert.That(MenuButton(menu, "이 슬롯 불러오기").interactable, Is.False);
+            menu.GetComponentsInChildren<SystemSaveRow>()[1].OnSubmit(new BaseEventData(EventSystem.current));
+            Assert.That(loaded, Is.Null);
+            delete.onClick.Invoke(); MenuButton(menu, "삭제하기").onClick.Invoke();
+            Assert.That(deleted, Is.EqualTo("slot-2"));
+
+            menu.Show(true); MenuButton(menu, "불러오기").onClick.Invoke(); menu.SelectSave("slot-1");
+            Assert.That(MenuButton(menu, "슬롯 삭제").interactable, Is.True);
+        }
+
+        [Test]
         public void QuitRequiresConfirmationAndEscapeOrNoReturnsToTheTitle()
         {
             int quits = 0; var menu = SystemMenu(new SystemMenuActions { Quit = () => quits++ }); menu.Show(true);

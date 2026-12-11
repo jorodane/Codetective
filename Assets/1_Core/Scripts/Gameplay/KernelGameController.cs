@@ -173,7 +173,7 @@ namespace Codetective.Gameplay
             presentationInitialized = true; RefreshRoomTime();
             inspection.GetComponent<PauseMenuView>().Configure(new SystemMenuActions {
                 NewGame = slot => RestartScene(SessionStart.NewGame, slot), Load = LoadGame, Save = SaveNow,
-                SaveAs = SaveToSlot, CurrentSlot = () => ActiveSaveSlot,
+                SaveAs = SaveToSlot, DeleteSave = DeleteSaveSlot, CurrentSlot = () => ActiveSaveSlot,
                 Title = ReturnToTitle, Quit = QuitGame, ReadSaves = ReadSaveInfos,
                 GetLanguage = () => Runtime.Language, SetLanguage = SetCommandLanguage });
             if (!IsSessionActive) inspection.ShowTitleMenu();
