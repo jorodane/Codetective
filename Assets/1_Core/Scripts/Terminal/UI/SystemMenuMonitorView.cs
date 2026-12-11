@@ -37,7 +37,7 @@ namespace Codetective.Terminal
         private Font font;
         private Text heading, footer, message;
         private string section = "main";
-        private string selectedSaveId, overwriteFrom;
+        private string selectedSaveId, slotConfirmationFrom;
         private IReadOnlyList<SystemSaveInfo> saveSlots = Array.Empty<SystemSaveInfo>();
         private readonly Dictionary<string, Button> saveButtons = new Dictionary<string, Button>(StringComparer.Ordinal);
         private readonly List<Selectable> menuControls = new List<Selectable>();
@@ -84,8 +84,7 @@ namespace Codetective.Terminal
         // Escape goes back within system screens; only the in-game root may resume gameplay.
         public bool HandleEscape()
         {
-            if (section == "overwrite") { Open(overwriteFrom); return true; }
-            if (section == "delete-confirm") { Open("load"); return true; }
+            if (IsSlotConfirmation) { Open(slotConfirmationFrom); return true; }
             if (section != "main") { Open("main"); return true; }
             return IsTitle;
         }
@@ -96,9 +95,10 @@ namespace Codetective.Terminal
             if (isActiveAndEnabled && (IsSlotPicker || (IsTitle && section == "main"))) Render();
         }
         private bool IsSlotPicker => section == "load" || section == "new-slot" || section == "save-slot";
+        private bool IsSlotConfirmation => section == "overwrite" || section == "delete-confirm";
         private void Open(string value)
         {
-            if (value != section && section != "overwrite" && section != "delete-confirm") selectedSaveId = null;
+            if (value != section && !IsSlotConfirmation) selectedSaveId = null;
             section = value; Render();
         }
         private bool CanUse => isActiveAndEnabled && host.SystemMenuVisible && host.GetComponent<TerminalController>().InteractionEnabled;
@@ -154,12 +154,12 @@ namespace Codetective.Terminal
                     BuildSaveList(); break;
                 case "overwrite":
                     message.text = SlotLabel(selectedSaveId) + "의 이전 진행은 새 저장으로 대체됩니다.";
-                    Option(1, "취소", () => Open(overwriteFrom));
-                    Option(2, "덮어쓰기", () => RunSlotAction(overwriteFrom, selectedSaveId));
+                    Option(1, "취소", () => Open(slotConfirmationFrom));
+                    Option(2, "덮어쓰기", () => RunSlotAction(slotConfirmationFrom, selectedSaveId));
                     break;
                 case "delete-confirm":
                     message.text = SlotLabel(selectedSaveId) + "의 진행을 삭제합니다. 삭제한 진행은 불러올 수 없습니다.";
-                    Option(1, "취소", () => Open("load"));
+                    Option(1, "취소", () => Open(slotConfirmationFrom));
                     Option(2, "삭제하기", ConfirmDeleteSlot, CanDeleteSlot(SelectedSlot)).image.color = new Color(0.27f, 0.105f, 0.085f);
                     break;
                 case "guide":
@@ -207,15 +207,19 @@ namespace Codetective.Terminal
         private bool CanDeleteSlot(SystemSaveInfo slot) => slot != null && slot.Occupied &&
             actions.DeleteSave != null && !IsCurrentSlot(slot);
         private bool SlotSelectable(SystemSaveInfo slot) => section == "load" ? slot.Available || CanDeleteSlot(slot) :
-            section == "new-slot" || section == "save-slot" && slot.Id != actions.CurrentSlot?.Invoke();
+            section == "new-slot" || section == "save-slot" && !IsCurrentSlot(slot);
+        private string SlotPickerMessage => section == "load" ? "각 슬롯은 독립적인 현재 진행을 보관합니다." :
+            section == "new-slot" ? "자동 저장과 빠른 저장은 선택한 진행 슬롯에 기록됩니다." :
+            "복사해도 현재 자동 저장 슬롯은 변경되지 않습니다.";
         private void BuildSaveList()
         {
             saveSlots = ReadSaves();
             bool loading = section == "load";
-            string current = actions.CurrentSlot?.Invoke();
+            bool showDelete = actions.DeleteSave != null;
             MonitorWidgets.Label(content, font, Vector2.zero, new Vector2(1000, 38),
-                loading ? (actions.DeleteSave != null ? "불러오거나 삭제할 슬롯을 선택하세요." : "불러올 진행을 선택하세요.") :
-                section == "new-slot" ? "새 진행을 저장할 슬롯을 선택하세요." : "현재 진행의 복사본을 저장할 슬롯을 선택하세요.", 24);
+                loading ? (showDelete ? "불러오거나 삭제할 슬롯을 선택하세요." : "불러올 진행을 선택하세요.") :
+                section == "new-slot" ? (showDelete ? "시작하거나 삭제할 슬롯을 선택하세요." : "새 진행을 저장할 슬롯을 선택하세요.") :
+                showDelete ? "저장하거나 삭제할 슬롯을 선택하세요." : "현재 진행의 복사본을 저장할 슬롯을 선택하세요.", 24);
             RectTransform rows = MonitorWidgets.Rect("SaveSlots", content, new Vector2(0, -46), new Vector2(1000, 336));
             if (!saveSlots.Any(s => s.Id == selectedSaveId && SlotSelectable(s)))
                 selectedSaveId = (loading ? Latest(saveSlots) ?? saveSlots.FirstOrDefault(SlotSelectable) : saveSlots.FirstOrDefault(s => SlotSelectable(s) && !s.Occupied) ??
@@ -230,7 +234,7 @@ namespace Codetective.Terminal
                 button.Activated = () => { if (CanUse) { SelectSave(slot.Id); ActivateSelectedSlot(); } };
                 button.Focused = () => { if (CanUse) SelectSave(slot.Id); };
                 SaveCell(row, "Slot", Vector2.zero, new Vector2(132, 104),
-                    SlotLabel(slot.Id) + (!IsTitle && slot.Id == current ? "\n현재 진행" : ""), 20, TextAnchor.MiddleCenter);
+                    SlotLabel(slot.Id) + (IsCurrentSlot(slot) ? "\n현재 진행" : ""), 20, TextAnchor.MiddleCenter);
                 SaveCell(row, "GameTime", new Vector2(140, 0), new Vector2(156, 104), slot.Available ? "DAY " + slot.Day + "\n" + slot.GameTime : slot.Occupied ? "읽기 실패" : "—", 25, TextAnchor.MiddleCenter);
                 SaveCell(row, "Situation", new Vector2(304, 0), new Vector2(696, 60), slot.Situation ?? (slot.Available ? "" : "비어 있음"), 21, TextAnchor.MiddleLeft, 122);
                 SaveCell(row, "SavedAt", new Vector2(304, -64), new Vector2(696, 40), slot.SavedAt, 19, TextAnchor.MiddleLeft);
@@ -238,7 +242,6 @@ namespace Codetective.Terminal
                 button.interactable = SlotSelectable(slot); menuControls.Add(button); saveButtons[slot.Id] = button;
             }
             string action = loading ? "이 슬롯 불러오기" : section == "new-slot" ? "이 슬롯에서 시작" : "이 슬롯에 저장";
-            bool showDelete = loading && actions.DeleteSave != null;
             loadButton = MonitorWidgets.Button(content, font, new Vector2(0, -398), new Vector2(showDelete ? 494 : 650, 52), action, () =>
             { if (CanUse) ActivateSelectedSlot(); });
             menuControls.Add(loadButton);
@@ -249,8 +252,6 @@ namespace Codetective.Terminal
                 menuControls.Add(deleteButton);
             }
             menuControls.Add(MonitorWidgets.Button(content, font, new Vector2(showDelete ? 766 : 674, -398), new Vector2(showDelete ? 234 : 326, 52), "돌아가기", () => Run(() => Open("main"))));
-            message.text = loading ? "각 슬롯은 독립적인 현재 진행을 보관합니다." : section == "new-slot" ?
-                "자동 저장과 빠른 저장은 선택한 진행 슬롯에 기록됩니다." : "복사해도 현재 자동 저장 슬롯은 변경되지 않습니다.";
             SelectSave(selectedSaveId);
         }
         private void ActivateSelectedSlot()
@@ -260,14 +261,15 @@ namespace Codetective.Terminal
             if (section == "load") { if (slot.Available) actions.Load?.Invoke(slot.Id); return; }
             if (slot.Occupied)
             {
-                overwriteFrom = section;
+                slotConfirmationFrom = section;
                 section = "overwrite"; Render(); return;
             }
             RunSlotAction(section, slot.Id);
         }
         private void RequestDeleteSlot()
         {
-            if (section != "load" || !CanDeleteSlot(SelectedSlot)) return;
+            if (!IsSlotPicker || !CanDeleteSlot(SelectedSlot)) return;
+            slotConfirmationFrom = section;
             section = "delete-confirm";
             Render();
         }
@@ -277,7 +279,7 @@ namespace Codetective.Terminal
             if (section != "delete-confirm" || !CanDeleteSlot(slot)) return;
             string feedback = actions.DeleteSave(slot.Id);
             savesRead = false;
-            Open("load");
+            Open(slotConfirmationFrom);
             ShowFeedback(feedback);
         }
         private void RunSlotAction(string mode, string id)
@@ -331,12 +333,13 @@ namespace Codetective.Terminal
                 loadButton.interactable = slot != null && (section == "load" ? slot.Available && actions.Load != null :
                     section == "new-slot" ? actions.NewGame != null : actions.SaveAs != null);
             if (deleteButton != null)
-            {
                 deleteButton.interactable = CanDeleteSlot(slot);
-                message.text = IsCurrentSlot(slot) ? "현재 진행 슬롯은 타이틀 화면에서 삭제할 수 있습니다." :
-                    "각 슬롯은 독립적인 현재 진행을 보관합니다.";
+            if (IsSlotPicker)
+            {
+                message.text = deleteButton != null && IsCurrentSlot(slot) ? "현재 진행 슬롯은 타이틀 화면에서 삭제할 수 있습니다." :
+                    SlotPickerMessage;
+                ConfigureNavigation(focus: false);
             }
-            if (IsSlotPicker) ConfigureNavigation(focus: false);
         }
         private void BuildSettings()
         {

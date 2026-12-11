@@ -430,6 +430,76 @@ namespace Codetective.Terminal.Tests.UI
             Assert.That(loaded, Is.EqualTo("slot-1"));
         }
 
+        [TestCase(true)]
+        [TestCase(false)]
+        public void NewAndCopySlotPickersCanDeleteAndReuseAnInactiveSlotWithoutLeavingThePicker(bool title)
+        {
+            string picker = title ? "처음부터" : "다른 슬롯에 저장";
+            string section = title ? "new-slot" : "save-slot";
+            string primary = title ? "이 슬롯에서 시작" : "이 슬롯에 저장";
+            string help = title ? "자동 저장과 빠른 저장은 선택한 진행 슬롯에 기록됩니다." : "복사해도 현재 자동 저장 슬롯은 변경되지 않습니다.";
+            string used = null, deleted = null;
+            int calls = 0;
+            bool fail = true;
+            var slots = new[] { new SystemSaveInfo { Id = "slot-1", Available = true, Occupied = true, Active = true },
+                new SystemSaveInfo { Id = "slot-2", Available = true, Occupied = true },
+                new SystemSaveInfo { Id = "slot-3" } };
+            var menu = SystemMenu(new SystemMenuActions
+            {
+                NewGame = id => used = id, SaveAs = id => used = id, CurrentSlot = () => "slot-1", ReadSaves = () => slots,
+                DeleteSave = id =>
+                {
+                    calls++;
+                    if (fail) return "삭제 실패";
+                    deleted = id;
+                    slots[Array.FindIndex(slots, slot => slot.Id == id)] = new SystemSaveInfo { Id = id };
+                    return "저장 슬롯을 삭제했습니다.";
+                }
+            });
+            menu.Show(title); MenuButton(menu, picker).onClick.Invoke();
+            Assert.That(Field<string>(menu, "selectedSaveId"), Is.EqualTo("slot-3"));
+            Assert.That(MenuButton(menu, "슬롯 삭제").interactable, Is.False);
+            Assert.That(Field<Text>(menu, "message").text, Is.EqualTo(help));
+            menu.SelectSave("slot-1");
+            Assert.That(MenuButton(menu, "슬롯 삭제").interactable, Is.EqualTo(title));
+            if (!title)
+            {
+                Assert.That(menu.GetComponentsInChildren<SystemSaveRow>()[0].interactable, Is.False);
+                MenuButton(menu, "슬롯 삭제").onClick.Invoke();
+                Assert.That(calls, Is.Zero);
+            }
+            menu.SelectSave("slot-2");
+            Assert.That(MenuButton(menu, "슬롯 삭제").interactable, Is.True);
+            MenuButton(menu, "슬롯 삭제").onClick.Invoke();
+            Assert.That(Field<Text>(menu, "message").text, Does.Contain("슬롯 2의 진행을 삭제"));
+            MenuButton(menu, "취소").onClick.Invoke();
+            Assert.That(Field<string>(menu, "section"), Is.EqualTo(section));
+            Assert.That(Field<string>(menu, "selectedSaveId"), Is.EqualTo("slot-2"));
+            MenuButton(menu, "슬롯 삭제").onClick.Invoke();
+            Assert.That(menu.HandleEscape(), Is.True);
+            Assert.That(Field<string>(menu, "section"), Is.EqualTo(section));
+            Assert.That(Field<string>(menu, "selectedSaveId"), Is.EqualTo("slot-2"));
+            Assert.That(calls, Is.Zero);
+
+            MenuButton(menu, "슬롯 삭제").onClick.Invoke(); MenuButton(menu, "삭제하기").onClick.Invoke();
+            Assert.That(Field<string>(menu, "section"), Is.EqualTo(section));
+            Assert.That(Field<Text>(menu, "message").text, Is.EqualTo("삭제 실패"));
+            Assert.That(MenuButton(menu, "슬롯 삭제").interactable, Is.True);
+            Assert.That(slots[1].Occupied, Is.True);
+            fail = false;
+            MenuButton(menu, "슬롯 삭제").onClick.Invoke(); MenuButton(menu, "삭제하기").onClick.Invoke();
+            Assert.That(calls, Is.EqualTo(2));
+            Assert.That(deleted, Is.EqualTo("slot-2"));
+            Assert.That(Field<string>(menu, "section"), Is.EqualTo(section));
+            Assert.That(Field<string>(menu, "selectedSaveId"), Is.EqualTo("slot-2"));
+            Assert.That(Field<Text>(menu, "message").text, Is.EqualTo("저장 슬롯을 삭제했습니다."));
+            Assert.That(MenuButton(menu, "슬롯 삭제").interactable, Is.False);
+            Assert.That(MenuButton(menu, primary).interactable, Is.True);
+            Assert.That(slots[0].Occupied, Is.True);
+            MenuButton(menu, primary).onClick.Invoke();
+            Assert.That(used, Is.EqualTo("slot-2"), "A deleted slot can be reused immediately without a second overwrite confirmation.");
+        }
+
         [Test]
         public void DamagedSlotsCanBeDeletedButTheActiveProgressCannotBeDeletedWhilePlaying()
         {
