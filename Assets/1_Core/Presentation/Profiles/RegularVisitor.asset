@@ -11,11 +11,17 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 60b0de0a06074ad8a719050f29166eb8, type: 3}
   m_Name: RegularVisitor
-  m_EditorClassIdentifier: ''
+  m_EditorClassIdentifier: 
   worldId: regularVisitor
   entity: {fileID: 11400000, guid: db40ad8f124448d6b5e899b1440ceab5, type: 2}
   modelPrefab: {fileID: 5726847344798059793, guid: 7ff7e096ac295fb4b84d7d2a573bd046, type: 3}
-  photo: {fileID: 0}
+  photo: {fileID: 21300000, guid: 0d41d5e7ca786894d8c27209adf1f62e, type: 3}
+  description: 
+  availability:
+    triggersOn: []
+    triggersOff: []
+    quests: []
+    checks: []
   captureMissingPhoto: 1
   modelScale: {x: 1, y: 1, z: 1}
   modelEuler: {x: 0, y: 180, z: 0}
