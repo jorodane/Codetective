@@ -175,7 +175,7 @@ namespace Codetective.Terminal
         public override void OnUpdateSelected(BaseEventData eventData)
         {
             if (!isFocused) return;
-            while (Event.PopEvent(keyEvent))
+            while (isFocused && Event.PopEvent(keyEvent))
             {
                 if (keyEvent.rawType == EventType.KeyDown)
                     ProcessKeyDown(keyEvent);

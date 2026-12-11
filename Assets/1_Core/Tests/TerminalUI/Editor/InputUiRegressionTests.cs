@@ -822,6 +822,60 @@ namespace Codetective.Terminal.Tests.UI
         }
 
         [Test]
+        public void UpReturnsToAnswersAndDownRestoresTheDraftCaret()
+        {
+            KernelRuntime runtime = QuestionDialogue();
+            runtime.AdvanceTerminalConversation(1000);
+            TerminalController controller = Controller(runtime, out _);
+            Invoke(typeof(TerminalController), controller, "LateUpdate");
+            Button yes = field.transform.Find("TerminalAnswerOptions/AnswerChoices/[y]").GetComponent<Button>();
+            var down = new AxisEventData(events) { moveDir = MoveDirection.Down };
+            yes.OnMove(down);
+            Invoke(typeof(CompletingInputField), field, "LateUpdate");
+            field.SetTextWithoutNotify("unfinished draft");
+            field.caretPosition = 3;
+
+            PumpInput(new Event { type = EventType.KeyDown, keyCode = KeyCode.UpArrow });
+            Assert.That(events.currentSelectedGameObject, Is.SameAs(yes.gameObject));
+            Assert.That(field.text, Is.EqualTo("unfinished draft"));
+            Assert.That(runtime.TerminalAwaitingAnswer, Is.True);
+
+            yes.OnMove(down);
+            Invoke(typeof(CompletingInputField), field, "LateUpdate");
+            Assert.That(events.currentSelectedGameObject, Is.SameAs(field.gameObject));
+            Assert.That(field.caretPosition, Is.EqualTo(3));
+            Assert.That(field.selectionAnchorPosition, Is.EqualTo(3));
+
+            Compose("답");
+            PumpInput(new Event { type = EventType.KeyDown, keyCode = KeyCode.UpArrow });
+            Assert.That(events.currentSelectedGameObject, Is.SameAs(field.gameObject));
+            Assert.That(field.IsCompositionProtected, Is.True);
+        }
+
+        [Test]
+        public void WithTheCandidateListOpenArrowsBrowseAnswersWithoutLeavingTheField()
+        {
+            KernelRuntime runtime = QuestionDialogue();
+            runtime.AdvanceTerminalConversation(1000);
+            TerminalController controller = Controller(runtime, out GameObject panel);
+            Invoke(typeof(TerminalController), controller, "LateUpdate");
+            Assert.That(controller.TryFocusCommandInput(), Is.True);
+            Invoke(typeof(CompletingInputField), field, "LateUpdate");
+            Assert.That(panel.activeSelf, Is.False);
+
+            PumpInput(new Event { type = EventType.KeyDown, keyCode = KeyCode.DownArrow });
+            Assert.That(panel.activeSelf, Is.True);
+            PumpInput(new Event { type = EventType.KeyDown, keyCode = KeyCode.UpArrow });
+            Assert.That(events.currentSelectedGameObject, Is.SameAs(field.gameObject));
+
+            PumpInput(new Event { type = EventType.KeyDown, keyCode = KeyCode.DownArrow },
+                new Event { type = EventType.KeyDown, keyCode = KeyCode.DownArrow });
+            PumpInput(new Event { type = EventType.KeyDown, keyCode = KeyCode.Tab });
+            Assert.That(field.text, Is.EqualTo("n"));
+            Assert.That(runtime.TerminalAwaitingAnswer, Is.True);
+        }
+
+        [Test]
         public void ExplicitlyFocusingTheCommandFieldLetsThePlayerTypeAnAnswer()
         {
             KernelRuntime runtime = QuestionDialogue();

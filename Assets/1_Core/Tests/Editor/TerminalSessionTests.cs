@@ -99,6 +99,38 @@ namespace Codetective.Terminal.Tests
         }
 
         [Test]
+        public void WaitingAnswersAreCompletionCandidatesUntilAnExactAnswerIsEntered()
+        {
+            var runtime = new KernelRuntime();
+            runtime.RegisterTerminalConversation(new TerminalConversationDefinition
+            {
+                id = "answer-completion",
+                steps = new[] { new TerminalConversationStep
+                {
+                    id = "question",
+                    lines = new[] { new TerminalDialogueLine { text = "Select an answer." } },
+                    answers = new[] { "y", "n", "confirm", "동의" }.Select(key => new TerminalAnswer { key = key }).ToArray()
+                } }
+            });
+            var session = new TerminalSession(runtime);
+            runtime.EnterTerminalPage("kernel");
+            Assert.That(session.Complete("conf"), Is.Empty);
+
+            runtime.AdvanceTerminalConversation(1000);
+            Assert.That(session.Complete("").Take(4).Select(candidate => candidate.DisplayText),
+                Is.EqualTo(new[] { "[y]", "[n]", "[confirm]", "[동의]" }));
+            Assert.That(session.Complete("CONF").Single().ReplacementText, Is.EqualTo("confirm"));
+            Assert.That(session.Complete("도", isComposing: true).First().ReplacementText, Is.EqualTo("동의"));
+            Assert.That(session.Complete("answer conf").Single().ReplacementText, Is.EqualTo("answer confirm"));
+            Assert.That(session.Complete("answer "), Is.Empty);
+            Assert.That(session.Complete("confirm"), Is.Empty);
+            Assert.That(runtime.TerminalAwaitingAnswer, Is.True);
+
+            Assert.That(session.Execute("n").Success, Is.True);
+            Assert.That(session.Complete("conf"), Is.Empty);
+        }
+
+        [Test]
         public void DeleteCompletionUsesLiveMemoryAndFiltersAndSortsNames()
         {
             var session = new TerminalSession();

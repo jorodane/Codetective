@@ -184,11 +184,18 @@ namespace Codetective.Terminal
                 }
                 return;
             }
-            if (answerFocused || answerButtons.Length == 0 || input.IsCompositionProtected ||
-                input.CompletionInput.Text.Length > 0) return;
+            if (!answerFocused && input.CompletionInput.Text.Length == 0) TryFocusAnswerChoice();
+        }
 
+        private bool TryFocusAnswerChoice()
+        {
+            if (!AcceptsInput || !isActiveAndEnabled || Time.timeScale <= 0f || !Runtime.TerminalAwaitingAnswer ||
+                input.IsCompositionProtected || EventSystem.current == null || answerButtons.Length == 0) return false;
+            Button first = answerButtons[0];
+            if (!first.isActiveAndEnabled || !first.IsInteractable()) return false;
             restoreCommandFocus = false;
-            answerButtons[0].Select();
+            first.Select();
+            return true;
         }
 
         public bool TryContinueConversation()

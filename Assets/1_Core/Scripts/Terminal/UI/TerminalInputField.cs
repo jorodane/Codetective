@@ -26,6 +26,12 @@ namespace Codetective.Terminal
         private CrtScreen CurvedScreen => crtScreen != null ? crtScreen :
             crtScreen = GetComponentInParent<CrtScreen>();
 
+        public override void OnSelect(BaseEventData eventData)
+        {
+            base.OnSelect(eventData);
+            if (eventData is AxisEventData) FocusDraft();
+        }
+
         public override void OnPointerDown(PointerEventData eventData)
         {
             bool entering = !isFocused && IsActive() && IsInteractable() && eventData.button == PointerEventData.InputButton.Left;

@@ -471,10 +471,10 @@ namespace Codetective.Terminal
 
         private void MoveCompletion(int direction)
         {
-            if (completions.Count == 0)
+            if (completions.Count == 0 || !completionPanel.activeInHierarchy)
             {
-                visibility.Open();
-                RefreshCompletions(true);
+                if (direction < 0 && TryFocusAnswerChoice()) return;
+                RefreshCompletions(showEmpty: true);
                 return;
             }
             selectedCompletion = (selectedCompletion + direction + completions.Count) % completions.Count;

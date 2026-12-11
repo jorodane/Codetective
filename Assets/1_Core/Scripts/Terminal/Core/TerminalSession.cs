@@ -106,6 +106,14 @@ namespace Codetective.Terminal
             Runtime.Complete(line, isComposing, linkObjects, displayedReferences)
                 .Select(c => new TerminalCompletion(c.Label, c.Replacement, c.PreviouslyCompleted, c.DisplayedReference));
 
+        private IEnumerable<TerminalCompletion> CompleteAnswers(string prefix, bool isComposing, string command = "")
+        {
+            string comparison = ComparisonForm(prefix, isComposing);
+            return Runtime.TerminalAnswerKeys
+                .Where(key => ComparisonForm(key, isComposing).StartsWith(comparison, StringComparison.OrdinalIgnoreCase))
+                .Select(key => new TerminalCompletion("[" + key + "]", command + key));
+        }
+
         public IReadOnlyList<TerminalCompletion> Complete(string line, bool isComposing = false, bool linkObjects = false)
         {
             line = (line ?? string.Empty).Normalize(NormalizationForm.FormC).TrimStart();
@@ -128,11 +136,11 @@ namespace Codetective.Terminal
 
             if (separator < 0)
             {
-                return Commands.Where(Runtime.CanUseTerminalKeyword)
+                var commands = Commands.Where(Runtime.CanUseTerminalKeyword)
                     .Select(command => new { Code = command, Name = CommandVocabulary.Match(CommandVocabulary.KeywordName(command, Runtime.Language),
                         CommandVocabulary.KeywordNames(command), line, isComposing) }).Where(c => c.Name != null)
-                    .Select(command => new TerminalCompletion(command.Name, command.Code == "help" ? command.Name : command.Name + " "))
-                    .Concat(CompleteValues(line, isComposing, linkObjects)).ToArray();
+                    .Select(command => new TerminalCompletion(command.Name, command.Code == "help" ? command.Name : command.Name + " "));
+                return CompleteAnswers(line, isComposing).Concat(commands).Concat(CompleteValues(line, isComposing, linkObjects)).ToArray();
             }
 
             string enteredCommand = line.Substring(0, separator);
@@ -145,11 +153,10 @@ namespace Codetective.Terminal
             if (canonicalCommand == "help") return Array.Empty<TerminalCompletion>();
             if (canonicalCommand == "answer")
             {
-                // The question lists all options. An empty argument must not select one by default.
+                // Typing the explicit command alone leaves the argument for the player.
                 if (prefix.Length == 0 || Runtime.IsTerminalAnswerKey(prefix))
                     return Array.Empty<TerminalCompletion>();
-                return Runtime.TerminalAnswerKeys.Where(key => key.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
-                    .Select(key => new TerminalCompletion("[" + key + "]", enteredCommand + " " + key)).ToArray();
+                return CompleteAnswers(prefix, isComposing, enteredCommand + " ").ToArray();
             }
             if (canonicalCommand != "free")
                 return CompleteValues(line, isComposing, linkObjects).ToArray();
