@@ -161,6 +161,124 @@ namespace Codetective.Terminal.Tests.UI
             Assert.That(day.gameObject.activeSelf, Is.True); day.Hide();
             Assert.That(host.CurrentPage.Id, Is.EqualTo("kernel")); Assert.That(terminal.PageVisible, Is.True); Assert.That(input.text, Is.EqualTo("save draft"));
         }
+        [TestCase("menu")]
+        [TestCase("day")]
+        [TestCase("mail")]
+        public void DestroyingTheMonitorWithAnOpenOverlayDoesNotShowTheUnderlyingPage(string kind)
+        {
+            host.ShowPage("kernel");
+            int shows = 0;
+            Field<UnityEngine.Events.UnityEvent>(host.CurrentPage, "shown").AddListener(() => shows++);
+            ShowOverlay(kind);
+
+            Object.DestroyImmediate(canvas);
+
+            Assert.That(canvas == null, Is.True);
+            Assert.That(shows, Is.Zero, "Destroying an overlay must not reactivate another object in its dying hierarchy.");
+        }
+        [TestCase("menu")]
+        [TestCase("day")]
+        [TestCase("mail")]
+        public void DestroyingOnlyAnOverlayRestoresThePageOnTheSurvivingHostsNextUpdate(string kind)
+        {
+            host.ShowPage("kernel"); input.SetTextWithoutNotify("save draft");
+            MonitorPage page = host.CurrentPage;
+            int shows = 0;
+            Field<UnityEngine.Events.UnityEvent>(page, "shown").AddListener(() => shows++);
+            MonoBehaviour overlay = ShowOverlay(kind);
+            DestroyOverlay(overlay);
+
+            Assert.That(host.HasOtherOverlay(new object()), Is.False);
+            Assert.That(host.SystemMenuVisible, Is.True);
+            Assert.That(page.gameObject.activeSelf, Is.False);
+            Assert.That(terminal.PageVisible, Is.False);
+            Assert.That(shows, Is.Zero);
+            if (kind == "mail") Assert.That(Field<RectTransform>(host, "navigationRoot").gameObject.activeSelf, Is.False);
+
+            Invoke(host, "LateUpdate");
+
+            Assert.That(host.SystemMenuVisible, Is.False);
+            Assert.That(page.gameObject.activeSelf, Is.True);
+            Assert.That(terminal.PageVisible, Is.True);
+            Assert.That(shows, Is.EqualTo(1));
+            Assert.That(input.text, Is.EqualTo("save draft"));
+            Assert.That(Field<RectTransform>(host, "navigationRoot").gameObject.activeSelf, Is.True);
+            Assert.That(Field<Text>(host, "heading").enabled, Is.True);
+            Assert.That(Field<Graphic>(host, "headerRule").enabled, Is.True);
+        }
+        [Test]
+        public void DeferredOverlayCleanupDoesNotUncoverAnotherOpenOverlay()
+        {
+            host.ShowPage("kernel");
+            MonitorPage page = host.CurrentPage;
+            int shows = 0;
+            Field<UnityEngine.Events.UnityEvent>(page, "shown").AddListener(() => shows++);
+            MonoBehaviour notice = ShowOverlay("mail");
+            var menu = (SystemMenuMonitorView)ShowOverlay("menu");
+            DestroyOverlay(notice);
+            Invoke(host, "LateUpdate");
+            Assert.That(host.SystemMenuVisible, Is.True);
+            Assert.That(page.gameObject.activeSelf, Is.False);
+            Assert.That(Field<RectTransform>(host, "navigationRoot").gameObject.activeSelf, Is.True);
+
+            DestroyOverlay(menu);
+            var replacement = (SystemMenuMonitorView)ShowOverlay("menu");
+            Invoke(host, "LateUpdate");
+            Assert.That(host.SystemMenuVisible, Is.True);
+            Assert.That(page.gameObject.activeSelf, Is.False);
+            Assert.That(shows, Is.Zero);
+
+            replacement.Hide();
+            Assert.That(host.SystemMenuVisible, Is.False);
+            Assert.That(page.gameObject.activeSelf, Is.True);
+            Assert.That(terminal.PageVisible, Is.True);
+            Assert.That(shows, Is.EqualTo(1));
+        }
+        [TestCase("menu")]
+        [TestCase("mail")]
+        public void LifecycleHideDefersRestoringThePageInsteadOfReactivatingItDuringDisable(string kind)
+        {
+            host.ShowPage("kernel");
+            MonoBehaviour overlay = ShowOverlay(kind);
+            if (overlay is SystemMenuMonitorView menu) menu.HideDeferred();
+            else ((TerminalMailNotice)overlay).HideDeferred();
+
+            Assert.That(overlay.gameObject.activeSelf, Is.False);
+            Assert.That(host.CurrentPage.gameObject.activeSelf, Is.False);
+            Assert.That(host.SystemMenuVisible, Is.True);
+            Invoke(host, "LateUpdate");
+            Assert.That(host.SystemMenuVisible, Is.False);
+            Assert.That(host.CurrentPage.gameObject.activeSelf, Is.True);
+        }
+        private MonoBehaviour ShowOverlay(string kind)
+        {
+            if (kind == "menu")
+            {
+                var menu = SystemMenu(new SystemMenuActions());
+                menu.Show(false);
+                return menu;
+            }
+            var overlay = new GameObject("TestOverlay", typeof(RectTransform));
+            overlay.transform.SetParent(root.transform, false);
+            if (kind == "day")
+            {
+                var day = overlay.AddComponent<TerminalDayView>();
+                day.Initialize(host, () => { }, () => { });
+                day.ShowIntro("DAY 1", "업무 시작");
+                return day;
+            }
+            var notice = overlay.AddComponent<TerminalMailNotice>();
+            notice.Initialize(host, 0.55f);
+            Assert.That(notice.Show(1), Is.True);
+            return notice;
+        }
+        private static void DestroyOverlay(MonoBehaviour overlay)
+        {
+            // Invoke the lifecycle message explicitly so this also covers edit-mode
+            // destruction without relying on play-mode MonoBehaviour callbacks.
+            Invoke(overlay, "OnDestroy");
+            Object.DestroyImmediate(overlay.gameObject);
+        }
         [Test]
         public void ProfileAndEvidencePhotosRespectKnowledgeAndDynamicAccess()
         {

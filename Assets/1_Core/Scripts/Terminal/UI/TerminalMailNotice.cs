@@ -67,11 +67,14 @@ namespace Codetective.Terminal
             display.color = bright ? Color.white : DimTint;
         }
 
-        public void Hide()
+        public void Hide() => Hide(false);
+        public void HideDeferred() => Hide(true);
+        private void Hide(bool deferRestore)
         {
             gameObject.SetActive(false);
-            if (host != null) host.SetOverlayVisible(this, false);
+            if (host == null) return;
+            if (deferRestore) host.ReleaseOverlay(this); else host.SetOverlayVisible(this, false);
         }
-        private void OnDestroy() { if (host != null) host.SetOverlayVisible(this, false); }
+        private void OnDestroy() { if (host != null) host.ReleaseOverlay(this); }
     }
 }

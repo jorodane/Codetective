@@ -69,7 +69,7 @@ namespace Codetective.Gameplay
             if (notice.Show(arrivals.PendingCount)) PlaySignal();
         }
         private void PlaySignal() { if (arrivals.TakeSignal() && sound != null) speaker.PlayOneShot(sound); }
-        private void OnDisable() { if (notice != null) notice.Hide(); if (speaker != null) speaker.Stop(); }
+        private void OnDisable() { if (notice != null) notice.HideDeferred(); if (speaker != null) speaker.Stop(); }
         private void OnDestroy()
         {
             if (runtime != null) runtime.NarrativeChanged -= Observe;

@@ -72,8 +72,15 @@ namespace Codetective.Terminal
             IsTitle = title; section = "main"; savesRead = false; selectedSaveId = null;
             host.SetOverlayVisible(this, true); transform.SetAsLastSibling(); gameObject.SetActive(true); Render();
         }
-        public void Hide() { gameObject.SetActive(false); if (host != null) host.SetOverlayVisible(this, false); }
-        private void OnDestroy() { if (host != null) host.SetOverlayVisible(this, false); }
+        public void Hide() => Hide(false);
+        public void HideDeferred() => Hide(true);
+        private void Hide(bool deferRestore)
+        {
+            gameObject.SetActive(false);
+            if (host == null) return;
+            if (deferRestore) host.ReleaseOverlay(this); else host.SetOverlayVisible(this, false);
+        }
+        private void OnDestroy() { if (host != null) host.ReleaseOverlay(this); }
         // Escape goes back within system screens; only the in-game root may resume gameplay.
         public bool HandleEscape()
         {

@@ -48,6 +48,7 @@ namespace Codetective.Terminal
         private float connectionBlinkStarted;
         private readonly HashSet<object> overlays = new HashSet<object>();
         private readonly object legacyOverlay = new object();
+        private bool overlayPresentationPending;
         public MonitorPage CurrentPage { get; private set; }
         public IReadOnlyList<MonitorPage> NavigationPages => navigationPages;
         public string CurrentMenuId => CurrentPage != null ? CurrentPage.NavigationPageId : null;
@@ -117,6 +118,7 @@ namespace Codetective.Terminal
         private void LateUpdate()
         {
             if (!initialized) return;
+            if (overlayPresentationPending) RefreshOverlayPresentation();
             if (Time.unscaledTime >= nextMailRefresh)
             {
                 nextMailRefresh = Time.unscaledTime + 0.2f;
@@ -186,14 +188,23 @@ namespace Codetective.Terminal
         public void SetOverlayVisible(object owner, bool visible)
         {
             bool changed = visible ? overlays.Add(owner) : overlays.Remove(owner);
-            if (!changed) return;
-            if (owner is TerminalMailNotice)
-            {
-                bool showHeader = !overlays.Any(overlay => overlay is TerminalMailNotice);
-                if (heading != null) heading.enabled = showHeader;
-                if (headerRule != null) headerRule.enabled = showHeader;
-                if (navigationRoot != null) navigationRoot.gameObject.SetActive(showHeader);
-            }
+            if (changed) RefreshOverlayPresentation();
+        }
+        // Lifecycle cleanup must not activate sibling GameObjects: they may be
+        // getting destroyed along with the overlay. Only a surviving host can
+        // restore the underlying page on its next LateUpdate.
+        public void ReleaseOverlay(object owner)
+        {
+            if (overlays.Remove(owner)) overlayPresentationPending = true;
+        }
+        private void RefreshOverlayPresentation()
+        {
+            overlayPresentationPending = false;
+            bool showHeader = !overlays.Any(overlay => overlay is TerminalMailNotice);
+            if (heading != null) heading.enabled = showHeader;
+            if (headerRule != null) headerRule.enabled = showHeader;
+            if (navigationRoot != null && navigationRoot.gameObject.activeSelf != showHeader)
+                navigationRoot.gameObject.SetActive(showHeader);
             bool suspended = overlays.Count > 0;
             if (SystemMenuVisible == suspended) return;
             TextInputFocus.ReleaseAll();

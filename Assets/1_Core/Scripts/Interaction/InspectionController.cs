@@ -128,7 +128,7 @@ namespace Codetective.Interaction
             if (menu != null)
             {
                 menu.ResumeRequested -= Resume;
-                menu.Hide();
+                menu.HideDeferred();
             }
             RestorePause();
             if (Transitions != null) { Transitions.SetTerminalFocus("menu", false); Transitions.SetTerminalFocus("day", false); }

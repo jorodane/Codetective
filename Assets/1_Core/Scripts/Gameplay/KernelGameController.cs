@@ -356,10 +356,11 @@ namespace Codetective.Gameplay
             {
                 yield return ui.PlayTerminalIntroduction(Runtime.TerminalIntroductionTitle, Runtime.TerminalIntroductionSubtitle);
                 Runtime.CompleteTerminalIntroduction(conversationId);
+                if (host != null) host.SetOverlayVisible(this, false);
             }
             finally
             {
-                if (host != null) host.SetOverlayVisible(this, false);
+                if (host != null) host.ReleaseOverlay(this);
                 if (inspection != null) inspection.NavigationBlocked = previousNavigation;
                 terminalIntroductionPlaying = false;
             }
@@ -584,7 +585,7 @@ namespace Codetective.Gameplay
         {
             if (initialized && (narrativeDirty || quickSaving)) TrySave(GameSaveKind.Auto);
             StopAllCoroutines();
-            if (terminalIntroductionPlaying && monitor != null) monitor.SetOverlayVisible(this, false);
+            if (terminalIntroductionPlaying && monitor != null) monitor.ReleaseOverlay(this);
             if (profilePaper != null) profilePaper.CancelSwap();
             if (sceneLights != null && initialLights != null) for (int i = 0; i < Math.Min(sceneLights.Length, initialLights.Length); i++) if (sceneLights[i] != null) sceneLights[i].enabled = initialLights[i];
             if (sceneBasisCaptured && curtainCloth != null) curtainCloth.localScale = foldedScale;

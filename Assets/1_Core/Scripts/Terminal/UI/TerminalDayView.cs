@@ -47,6 +47,6 @@ namespace Codetective.Terminal
         }
         private void Show() { host.SetOverlayVisible(this, true); transform.SetAsLastSibling(); gameObject.SetActive(true); }
         public void Hide() { SummaryVisible = false; gameObject.SetActive(false); if (host != null) host.SetOverlayVisible(this, false); }
-        private void OnDestroy() { if (host != null) host.SetOverlayVisible(this, false); }
+        private void OnDestroy() { if (host != null) host.ReleaseOverlay(this); }
     }
 }
