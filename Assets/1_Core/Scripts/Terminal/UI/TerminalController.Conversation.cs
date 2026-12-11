@@ -27,6 +27,8 @@ namespace Codetective.Terminal
         private RectTransform answerRow, answerChoices, questionPanel;
         private Text answerOptions, answerQuestion;
         private string[] visibleAnswerKeys = Array.Empty<string>();
+        private Button[] answerButtons = Array.Empty<Button>();
+        private (string conversationId, string stepId) handledInputPrompt;
         private float logBottom, scrollbarBottom, completionBottom;
         private bool consoleVerticalInitialized, completionReferenceFrozen;
         private int laidOutCandidateRows = -1;
@@ -36,6 +38,7 @@ namespace Codetective.Terminal
         {
             renderedConversationRevision = -1; renderedConversationLocale = null; renderedConsolePage = null;
             completionReferenceFrozen = false;
+            handledInputPrompt = default;
             contactRevision = -1; conversationInputLocked = false; restoreCommandFocus = false; ClearConversationDisturbance();
         }
         private void ClearConversationDisturbance()
@@ -154,6 +157,40 @@ namespace Codetective.Terminal
 
         private bool CanContinueConversation() => AcceptsInput && isActiveAndEnabled && Time.timeScale > 0f && Runtime.TerminalCanContinueLine;
 
+        private void FocusConversationPrompt()
+        {
+            string stepId = Runtime.TerminalInputPromptStepId;
+            if (stepId == null)
+            {
+                handledInputPrompt = default;
+                return;
+            }
+            var prompt = (Runtime.TerminalConversationId, stepId);
+            EventSystem events = EventSystem.current;
+            if (handledInputPrompt == prompt || !AcceptsInput || !isActiveAndEnabled || Time.timeScale <= 0f ||
+                !input.isActiveAndEnabled || !input.IsInteractable() || events == null) return;
+
+            // Offer focus once per prompt so clicking elsewhere does not pull it back.
+            handledInputPrompt = prompt;
+            GameObject selected = events.currentSelectedGameObject;
+            bool answerFocused = IsAnswerChoice(selected);
+            if (selected != null && selected.activeInHierarchy && selected != input.gameObject && !answerFocused) return;
+            if (!Runtime.TerminalAwaitingAnswer)
+            {
+                if (!input.isFocused && selected != input.gameObject)
+                {
+                    restoreCommandFocus = false;
+                    input.FocusDraft();
+                }
+                return;
+            }
+            if (answerFocused || answerButtons.Length == 0 || input.IsCompositionProtected ||
+                input.CompletionInput.Text.Length > 0) return;
+
+            restoreCommandFocus = false;
+            answerButtons[0].Select();
+        }
+
         public bool TryContinueConversation()
         {
             if (!CanContinueConversation() || input.IsCompositionProtected || input.CompletionInput.Text.Length != 0 ||
@@ -177,6 +214,7 @@ namespace Codetective.Terminal
             }
             if (answerRow.gameObject.activeSelf != waiting)
             {
+                if (!waiting) ClearAnswerChoiceFocus();
                 answerRow.gameObject.SetActive(waiting);
                 LayoutConsoleVertical(completionPanel.activeSelf ? Math.Min(MaxVisibleCompletionRows, completions.Count) : 0);
             }
@@ -238,20 +276,50 @@ namespace Codetective.Terminal
         {
             if (visibleAnswerKeys.SequenceEqual(keys)) return;
             visibleAnswerKeys = keys;
+            ClearAnswerChoiceFocus();
             MonitorWidgets.ClearRows(answerChoices);
+            answerButtons = new Button[keys.Length];
             float maxWidth = answerChoices.rect.width / keys.Length;
             float offset = 0f;
-            foreach (string key in keys)
+            for (int i = 0; i < keys.Length; i++)
             {
+                string key = keys[i];
                 float width = Mathf.Min(maxWidth, Mathf.Max(48f, 28f + key.Length * 11f));
                 Button choice = MonitorWidgets.Button(answerChoices, answerOptions.font, new Vector2(offset, 0),
                     new Vector2(width - 4f, 30f), "[" + key + "]", () => PickAnswer(key));
+                answerButtons[i] = choice;
+                ColorBlock colors = choice.colors;
+                colors.normalColor = colors.disabledColor = MonitorWidgets.ButtonColor;
+                colors.selectedColor = colors.pressedColor = MonitorWidgets.SelectedButtonColor;
+                colors.highlightedColor = Color.Lerp(colors.normalColor, colors.selectedColor, 0.5f);
+                choice.image.color = Color.white;
+                choice.colors = colors;
                 Text label = choice.GetComponentInChildren<Text>();
                 label.resizeTextForBestFit = true;
                 label.resizeTextMinSize = 12;
                 label.resizeTextMaxSize = label.fontSize;
                 offset += width;
             }
+            for (int i = 0; i < answerButtons.Length; i++)
+            {
+                answerButtons[i].navigation = new Navigation
+                {
+                    mode = Navigation.Mode.Explicit,
+                    selectOnLeft = i > 0 ? answerButtons[i - 1] : null,
+                    selectOnRight = i + 1 < answerButtons.Length ? answerButtons[i + 1] : null,
+                    selectOnDown = input
+                };
+            }
+        }
+
+        private bool IsAnswerChoice(GameObject selected) =>
+            selected != null && answerChoices != null && selected.transform.parent == answerChoices;
+
+        private void ClearAnswerChoiceFocus()
+        {
+            EventSystem events = EventSystem.current;
+            if (events != null && IsAnswerChoice(events.currentSelectedGameObject))
+                events.SetSelectedGameObject(null);
         }
 
         private void PickAnswer(string key)

@@ -527,6 +527,65 @@ namespace Codetective.Terminal.Tests.UI
             Assert.That(field.isFocused, Is.True);
         }
 
+        [Test]
+        public void EachNewCommandPromptFocusesTheDraftOnceWhenItsInstructionsFinish()
+        {
+            var runtime = new KernelRuntime();
+            runtime.RegisterTerminalConversation(new TerminalConversationDefinition
+            {
+                id = "commands",
+                steps = new[] {
+                    new TerminalConversationStep
+                    {
+                        id = "first", goal = new TerminalCommandGoal { kind = TerminalGoalKind.Help },
+                        lines = new[] { new TerminalDialogueLine { text = "Enter help.", charactersPerSecond = 1 } }
+                    },
+                    new TerminalConversationStep { id = "second", goal = new TerminalCommandGoal { kind = TerminalGoalKind.Help } }
+                }
+            });
+            TerminalController controller = Controller(runtime, out _);
+            events.SetSelectedGameObject(null);
+            field.SetTextWithoutNotify("unfinished draft");
+            runtime.EnterTerminalPage("kernel");
+            Invoke(typeof(TerminalController), controller, "LateUpdate");
+            Assert.That(events.currentSelectedGameObject, Is.Null);
+
+            runtime.AdvanceTerminalConversation(1000);
+            Invoke(typeof(TerminalController), controller, "LateUpdate");
+            Invoke(typeof(CompletingInputField), field, "LateUpdate");
+            Assert.That(events.currentSelectedGameObject, Is.SameAs(field.gameObject));
+            Assert.That(field.isFocused, Is.True);
+            Assert.That(field.text, Is.EqualTo("unfinished draft"));
+
+            events.SetSelectedGameObject(null);
+            Invoke(typeof(TerminalController), controller, "LateUpdate");
+            Assert.That(events.currentSelectedGameObject, Is.Null);
+            Assert.That(runtime.Execute("help").Success, Is.True);
+            Invoke(typeof(TerminalController), controller, "LateUpdate");
+            Assert.That(events.currentSelectedGameObject, Is.SameAs(field.gameObject));
+        }
+
+        [Test]
+        public void AWaitingCommandLeavesFocusAloneWhenThePageIsHiddenOrAnotherControlIsSelected()
+        {
+            TerminalController controller = Controller(Dialogue(), out _);
+            controller.SetPageVisible(false);
+            Invoke(typeof(TerminalController), controller, "LateUpdate");
+            Assert.That(events.currentSelectedGameObject, Is.Null);
+
+            var other = new GameObject("Other control", typeof(RectTransform), typeof(Button));
+            other.transform.SetParent(root.transform, false);
+            controller.SetPageVisible(true);
+            controller.SetInteractionEnabled(false);
+            Invoke(typeof(TerminalController), controller, "LateUpdate");
+            Assert.That(events.currentSelectedGameObject, Is.Null);
+
+            events.SetSelectedGameObject(other);
+            controller.SetInteractionEnabled(true);
+            Invoke(typeof(TerminalController), controller, "LateUpdate");
+            Assert.That(events.currentSelectedGameObject, Is.SameAs(other));
+        }
+
         [TestCase("")]
         [TestCase("note = 1")]
         [TestCase(" ")]
@@ -658,8 +717,7 @@ namespace Codetective.Terminal.Tests.UI
             Assert.That(field.text, Is.EqualTo("office.checkComms()"));
         }
 
-        [Test]
-        public void ClickingAnAnswerFillsTheOrdinaryTerminalFieldAndEnterSendsIt()
+        private static KernelRuntime QuestionDialogue()
         {
             var runtime = new KernelRuntime { Language = CommandLocale.Korean };
             runtime.RegisterTerminalConversation(new TerminalConversationDefinition
@@ -677,11 +735,26 @@ namespace Codetective.Terminal.Tests.UI
                 } }
             });
             runtime.EnterTerminalPage("kernel");
+            return runtime;
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void AnswerFocusSupportsMouseAndKeyboardSelectionBeforeSending(bool keyboardSelection)
+        {
+            KernelRuntime runtime = QuestionDialogue();
             runtime.AdvanceTerminalConversation(1000);
             TerminalController controller = Controller(runtime, out GameObject completionPanel);
             Invoke(typeof(TerminalController), controller, "LateUpdate");
             Assert.That(placeholder.text, Is.EqualTo("입력 대기중.."));
             Transform options = field.transform.Find("TerminalAnswerOptions");
+            Button yes = options.Find("AnswerChoices/[y]").GetComponent<Button>();
+            Button no = options.Find("AnswerChoices/[n]").GetComponent<Button>();
+            Assert.That(events.currentSelectedGameObject, Is.SameAs(yes.gameObject));
+            Assert.That(yes.colors.selectedColor.grayscale, Is.GreaterThan(yes.colors.normalColor.grayscale));
+            Assert.That(yes.navigation.selectOnDown, Is.SameAs(field));
+            Assert.That(field.text, Is.Empty);
+            Assert.That(runtime.TerminalAwaitingAnswer, Is.True);
             Assert.That(options.GetComponentInChildren<Text>().text, Is.EqualTo("대답>"));
             Assert.That(runtime.Execute("도움말").Success, Is.True);
             Invoke(typeof(TerminalController), controller, "LateUpdate");
@@ -706,7 +779,16 @@ namespace Codetective.Terminal.Tests.UI
             ExecuteEvents.Execute(options.gameObject, pointer, ExecuteEvents.pointerExitHandler);
             Assert.That(tooltip.activeSelf, Is.False);
             field.SetTextWithoutNotify("previous draft");
-            options.Find("AnswerChoices/[n]").GetComponent<Button>().onClick.Invoke();
+            if (keyboardSelection)
+            {
+                yes.OnMove(new AxisEventData(events) { moveDir = MoveDirection.Right });
+                Assert.That(events.currentSelectedGameObject, Is.SameAs(no.gameObject));
+                // The console's global Enter shortcut must leave this submit to the selected control.
+                Assert.That(TextInputFocus.IsActive, Is.True);
+                no.OnSubmit(new BaseEventData(events));
+            }
+            else no.onClick.Invoke();
+            Invoke(typeof(CompletingInputField), field, "LateUpdate");
             Assert.That(field.text, Is.EqualTo("n"));
             Assert.That(runtime.TerminalAwaitingAnswer, Is.True);
             Assert.That(runtime.GetTrigger("declined"), Is.False);
@@ -719,6 +801,38 @@ namespace Codetective.Terminal.Tests.UI
             Assert.That(completionPanel.activeSelf, Is.False);
             Assert.That(field.text, Is.Empty);
             Assert.That(field.isFocused, Is.True);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ANewAnswerPromptPreservesTheDraftOrKoreanCompositionInProgress(bool composing)
+        {
+            KernelRuntime runtime = QuestionDialogue();
+            TerminalController controller = Controller(runtime, out _);
+            Focus();
+            if (composing) Compose("답");
+            else field.SetTextWithoutNotify("draft");
+
+            runtime.AdvanceTerminalConversation(1000);
+            Invoke(typeof(TerminalController), controller, "LateUpdate");
+            Assert.That(runtime.TerminalAwaitingAnswer, Is.True);
+            Assert.That(events.currentSelectedGameObject, Is.SameAs(field.gameObject));
+            Assert.That(field.CompletionInput.Text, Is.EqualTo(composing ? "답" : "draft"));
+            Assert.That(field.IsCompositionProtected, Is.EqualTo(composing));
+        }
+
+        [Test]
+        public void ExplicitlyFocusingTheCommandFieldLetsThePlayerTypeAnAnswer()
+        {
+            KernelRuntime runtime = QuestionDialogue();
+            runtime.AdvanceTerminalConversation(1000);
+            TerminalController controller = Controller(runtime, out _);
+            events.SetSelectedGameObject(null);
+
+            Assert.That(controller.TryFocusCommandInput(), Is.True);
+            Invoke(typeof(TerminalController), controller, "LateUpdate");
+            Assert.That(runtime.TerminalAwaitingAnswer, Is.True);
+            Assert.That(events.currentSelectedGameObject, Is.SameAs(field.gameObject));
         }
 
         [TestCase("page")]

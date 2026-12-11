@@ -39,7 +39,12 @@ namespace Codetective.Terminal
         {
             if (pageVisible == visible) return;
             pageVisible = visible;
-            if (!visible) { restoreCommandFocus = false; ClearConversationDisturbance(); }
+            if (!visible)
+            {
+                restoreCommandFocus = false;
+                handledInputPrompt = default;
+                ClearConversationDisturbance();
+            }
             RefreshConnectionPresentation();
             ApplyInputInteraction();
             RefreshAnswerPrompt();
@@ -48,9 +53,11 @@ namespace Codetective.Terminal
         public void SetInteractionEnabled(bool enabled)
         {
             interactionEnabled = enabled;
-            if (!enabled) { restoreCommandFocus = false; ClearConversationDisturbance(); }
             if (!enabled)
             {
+                restoreCommandFocus = false;
+                handledInputPrompt = default;
+                ClearConversationDisturbance();
                 var selected = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
                 if (selected != null && selected.transform.IsChildOf(transform))
                     EventSystem.current.SetSelectedGameObject(null);
@@ -85,7 +92,11 @@ namespace Codetective.Terminal
             MonitorPageHost host = GetComponent<MonitorPageHost>();
             if (host != null && (host.SystemMenuVisible || (host.CurrentPage?.Id != "kernel" && !host.TryNavigate("kernel")))) return false;
             if (!pageVisible) return false;
-            if (AcceptsInput) input.FocusFromEnter();
+            if (AcceptsInput)
+            {
+                handledInputPrompt = (Runtime.TerminalConversationId, Runtime.TerminalInputPromptStepId);
+                input.FocusFromEnter();
+            }
             else
             {
                 if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
@@ -185,6 +196,8 @@ namespace Codetective.Terminal
         private void OnDisable()
         {
             restoreCommandFocus = false;
+            handledInputPrompt = default;
+            ClearAnswerChoiceFocus();
             ClearConversationDisturbance();
             input.LineSubmitted -= Submit;
             input.CanSubmitEmptyLine = null;
@@ -201,6 +214,7 @@ namespace Codetective.Terminal
         private void LateUpdate()
         {
             UpdateConversationPresentation();
+            FocusConversationPrompt();
             RestoreCommandFocus();
             bool settingsChanged = ApplyConsoleSettings();
             bool runtimeChanged = runtimeRevision != session.Runtime.Revision;

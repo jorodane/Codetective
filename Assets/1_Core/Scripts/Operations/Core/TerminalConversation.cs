@@ -312,6 +312,25 @@ namespace Codetective.Operations
         public bool TerminalUsesGuidedStartup => terminalConversations.Values.Any(d => d.replacesStartupGuide);
         public string TerminalExpectedCommand => ConversationStep == null ? "" : ExpectedCommand(ConversationStep.goal, Conversation, Language);
         public TerminalGoalKind TerminalExpectedGoal => TerminalConversationActive && Conversation.phase == TerminalConversationPhase.AwaitingCommand ? ConversationStep.goal.kind : TerminalGoalKind.None;
+        public string TerminalInputPromptStepId
+        {
+            get
+            {
+                if (!TerminalConversationActive || Conversation.phase != TerminalConversationPhase.AwaitingCommand) return null;
+                TerminalConversationStep step = ConversationStep;
+                if (step.answers.Length > 0) return step.id;
+                switch (step.goal.kind)
+                {
+                    case TerminalGoalKind.Help:
+                    case TerminalGoalKind.BindReference:
+                    case TerminalGoalKind.Invoke:
+                    case TerminalGoalKind.Free:
+                        return step.id;
+                    default:
+                        return null;
+                }
+            }
+        }
         private TerminalAnswer[] WaitingAnswers => TerminalConversationActive && Conversation.phase == TerminalConversationPhase.AwaitingCommand ?
             ConversationStep.answers : Array.Empty<TerminalAnswer>();
         public bool TerminalAwaitingAnswer => WaitingAnswers.Length > 0;
