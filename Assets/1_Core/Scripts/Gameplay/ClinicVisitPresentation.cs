@@ -67,7 +67,7 @@ namespace Codetective.Gameplay
             actor.SetActive(true);
         }
 
-        private void Hide()
+        internal void Hide()
         {
             if (motionStage != null) motionStage.ClearAppearance();
             motionLine = null; motionVisitId = null;

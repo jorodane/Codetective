@@ -155,6 +155,67 @@ namespace Codetective.Terminal.Tests.UI
         }
 
         [Test]
+        public void ReturningToTitleClearsTheVisitorWhileCoveredAndLeavesTheConsultationResumable()
+        {
+            var system = new GameObject("Return to title", typeof(Camera), typeof(CameraAngleController));
+            system.SetActive(false);
+            var patient = new GameObject("Visitor prefab");
+            var settings = ScriptableObject.CreateInstance<Codetective.Gameplay.PresentationSettings>();
+            var effect = ScriptableObject.CreateInstance<TransitionPreset>(); effect.duration = 0; settings.scene = effect;
+            Component transitions = null;
+            try
+            {
+                Component inspection = system.AddComponent(FindType("Codetective.Interaction.InspectionController"));
+                Call(inspection, "Awake");
+                var flow = (InspectionFlow)inspection.GetType().GetField("flow", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(inspection);
+                flow.OpenMenu();
+                transitions = system.AddComponent(FindType("Codetective.Gameplay.SceneTransitionController"));
+                Call(transitions, "Initialize", system.GetComponent<CameraAngleController>(), null, settings);
+                Component visits = system.AddComponent(FindType("Codetective.Gameplay.ClinicVisitPresentation"));
+                Set(visits, "patientPrefab", patient);
+                Component game = system.AddComponent(FindType("Codetective.Gameplay.KernelGameController"));
+                Set(game, "visits", visits);
+                Set(game, "inspection", inspection);
+                Set(game, "ui", system.GetComponent(FindType("Codetective.Gameplay.KernelGameUI")));
+                Set(game, "<Transitions>k__BackingField", transitions);
+                Set(game, "<IsSessionActive>k__BackingField", true);
+                KernelRuntime runtime = ClinicScenario.Create();
+                runtime.RegisterClinicDay(new ClinicDayPlan { appointments = new[] { new PatientAppointment
+                {
+                    id = "visit", dialogue = new[] { new ConsultationLine { sentence = "인사" }, new ConsultationLine { sentence = "진행 중인 대사" } }
+                } } });
+                runtime.Tick(1);
+                runtime.AdvanceVisitPresentation(runtime.CurrentAppointment.id, VisitPhase.Arriving);
+                runtime.Reply();
+                Set(game, "<Runtime>k__BackingField", runtime);
+                Call(visits, "Initialize", runtime);
+                Transform actor = system.transform.Find("Patient_client");
+                Assert.That(actor.gameObject.activeSelf, Is.True);
+
+                IEnumerator exit = (IEnumerator)Call(game, "ShowTitleCovered");
+                Assert.That(exit.MoveNext(), Is.True);
+                Drain((IEnumerator)exit.Current);
+                Assert.That(exit.MoveNext(), Is.True);
+                Assert.That(inspection.GetType().GetProperty("IsTitleMenu").GetValue(inspection), Is.True);
+                Assert.That(actor == null || !actor.gameObject.activeSelf, Is.True);
+                Assert.That(visits.GetType().GetProperty("ShownProfileId").GetValue(visits), Is.Null);
+                Drain((IEnumerator)exit.Current);
+                Drain(exit);
+
+                Assert.That(runtime.CurrentAppointment.phase, Is.EqualTo(VisitPhase.Talking));
+                Assert.That(runtime.CurrentConsultation.sentence, Is.EqualTo("진행 중인 대사"));
+                Call(visits, "Initialize", runtime);
+                Assert.That(system.transform.Find("Patient_client").gameObject.activeSelf, Is.True);
+            }
+            finally
+            {
+                if (transitions != null) Call(transitions, "OnDestroy");
+                Object.DestroyImmediate(system); Object.DestroyImmediate(patient);
+                Object.DestroyImmediate(settings); Object.DestroyImmediate(effect);
+            }
+        }
+
+        [Test]
         public void TitleBrandingUsesTheSpaceBesideTheTerminalAndShowsTheBuildVersionAtBottomLeft()
         {
             var system = new GameObject("Title presentation"); system.SetActive(false);
@@ -808,9 +869,11 @@ namespace Codetective.Terminal.Tests.UI
             finally { Object.DestroyImmediate(system); Object.DestroyImmediate(navigation); Object.DestroyImmediate(canvas); Object.DestroyImmediate(terminal); }
         }
 
-        [TestCase(2, 0, false)]
-        [TestCase(20, 17, true)]
-        public void AChoiceLineOnlyEntersCounselWhenClickedAndKeepsTheChoiceUnansweredUntilPicked(int choiceCount, int pickedIndex, bool scrollable)
+        [TestCase("monitor", 2, 0, false)]
+        [TestCase("monitor", 20, 17, true)]
+        [TestCase("overview", 2, 1, false)]
+        [TestCase("overview", 20, 17, true)]
+        public void ChoicesStayInOverviewButOpenCounselFromTheMonitor(string startView, int choiceCount, int pickedIndex, bool scrollable)
         {
             var system = new GameObject("Consultation choices"); system.SetActive(false);
             var navigation = new GameObject("Navigation", typeof(Camera), typeof(CameraAngleController), FindType("Codetective.Interaction.PauseMenuView"));
@@ -831,7 +894,7 @@ namespace Codetective.Terminal.Tests.UI
                 Set(game, "views", views);
                 inspection.GetType().GetEvent("AngleEntered").AddEventHandler(inspection, Delegate.CreateDelegate(typeof(Action<CameraAnglePreset>),
                     game, game.GetType().GetMethod("EnterView", BindingFlags.Instance | BindingFlags.NonPublic)));
-                Call(inspection, "InspectAngle", presets[1]);
+                Call(inspection, "InspectAngle", presets.Single(angle => angle.Id == startView));
                 KernelRuntime runtime = ClinicScenario.Create();
                 string[] labels = Enumerable.Range(1, choiceCount).Select(index => "응답 " + index).ToArray();
                 runtime.RegisterClinicDay(new ClinicDayPlan { appointments = new[] { new PatientAppointment
@@ -857,22 +920,27 @@ namespace Codetective.Terminal.Tests.UI
                 ScrollRect scroll = canvas.GetComponentInChildren<ScrollRect>(true);
 
                 speech.onClick.Invoke();
-                Assert.That(views.ActiveAngle.Id, Is.EqualTo("monitor"));
+                Assert.That(views.ActiveAngle.Id, Is.EqualTo(startView));
                 Assert.That(runtime.CurrentConsultation.sentence, Is.EqualTo("선택이 필요한 대사"));
                 Set(overlay, "readyAt", 0f);
                 Call(overlay, "Refresh");
-                Assert.That(views.ActiveAngle.Id, Is.EqualTo("monitor"));
-                Assert.That(speech.interactable, Is.True);
-                Assert.That(responses.Any(button => button.gameObject.activeSelf), Is.False);
-                Assert.That(((Text)overlay.GetType().GetField("feedback", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(overlay)).text,
-                    Is.EqualTo("선택지 보기 >"));
+                Assert.That(views.ActiveAngle.Id, Is.EqualTo(startView));
+                if (startView == "monitor")
+                {
+                    Assert.That(speech.interactable, Is.True);
+                    Assert.That(responses.Any(button => button.gameObject.activeSelf), Is.False);
+                    Assert.That(((Text)overlay.GetType().GetField("feedback", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(overlay)).text,
+                        Is.EqualTo("선택지 보기 >"));
 
-                inspection.GetType().GetProperty("NavigationBlocked").SetValue(inspection, true);
+                    inspection.GetType().GetProperty("NavigationBlocked").SetValue(inspection, true);
+                    speech.onClick.Invoke();
+                    Assert.That(views.ActiveAngle.Id, Is.EqualTo("monitor"));
+                    inspection.GetType().GetProperty("NavigationBlocked").SetValue(inspection, false);
+                }
+                else Assert.That(speech.interactable, Is.False);
                 speech.onClick.Invoke();
-                Assert.That(views.ActiveAngle.Id, Is.EqualTo("monitor"));
-                inspection.GetType().GetProperty("NavigationBlocked").SetValue(inspection, false);
-                speech.onClick.Invoke();
-                Assert.That(views.ActiveAngle.Id, Is.EqualTo("counsel"));
+                string replyView = startView == "overview" ? "overview" : "counsel";
+                Assert.That(views.ActiveAngle.Id, Is.EqualTo(replyView));
                 Assert.That(runtime.CurrentConsultation.sentence, Is.EqualTo("선택이 필요한 대사"));
                 Call(overlay, "Refresh");
                 Assert.That(speech.interactable, Is.False);
@@ -888,9 +956,10 @@ namespace Codetective.Terminal.Tests.UI
                     Call(overlay, "Refresh");
                     Assert.That(scroll.verticalNormalizedPosition, Is.EqualTo(0).Within(0.001f));
                 }
+                Assert.That(responses[pickedIndex].interactable, Is.True);
                 responses[pickedIndex].onClick.Invoke();
                 Assert.That(runtime.CurrentConsultation.sentence, Is.EqualTo("응답 이후"));
-                Assert.That(views.ActiveAngle.Id, Is.EqualTo("counsel"));
+                Assert.That(views.ActiveAngle.Id, Is.EqualTo(replyView));
                 Assert.That(responses.Count(button => button.gameObject.activeSelf), Is.EqualTo(2));
                 Assert.That(scroll.enabled, Is.False);
             }

@@ -188,7 +188,9 @@ namespace Codetective.Gameplay
         private IEnumerator ShowTitleCovered()
         {
             yield return Transitions.CoverScene();
-            IsSessionActive = false; ActiveSaveSlot = null; ui.HideContext(); inspection.ShowTitleMenu();
+            IsSessionActive = false; ActiveSaveSlot = null;
+            visits?.Hide();
+            ui.HideContext(); inspection.ShowTitleMenu();
             yield return Transitions.RevealScene();
             changingScene = false;
         }

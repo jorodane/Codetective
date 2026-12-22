@@ -330,7 +330,7 @@ namespace Codetective.Gameplay
             if (!visible) { game.SetConsultationReferences(Array.Empty<DisplayedObjectReference>()); return; }
             bool hasClue = !sequence && !string.IsNullOrWhiteSpace(line.keyword);
             int choices = sequence ? 0 : line.ResponseCount;
-            bool showChoices = choices > 0 && game.CurrentView == "counsel";
+            bool showChoices = choices > 0 && CanChooseInCurrentView;
             bool focusPrompt = choices > 0 && !showChoices;
             bool routine = !string.IsNullOrEmpty(visit?.episodeId);
             bool acknowledgements = !sequence && !routine && choices == 0;
@@ -365,6 +365,7 @@ namespace Codetective.Gameplay
             else if (focusPrompt) feedback.text = "선택지 보기 >";
             else if (routine && ready) feedback.text = "말풍선을 눌러 응답";
         }
+        private bool CanChooseInCurrentView => game.CurrentView == "overview" || game.CurrentView == "counsel";
         private bool CanReply => Time.unscaledTime >= readyAt && !game.IsViewTransitioning && !inspection.ModalInputBlocked &&
             !inspection.NavigationBlocked && !inspection.PresentingOnTerminal && !game.IsDateTransitioning &&
             !game.Runtime.IsClinicTransitioning && inspection.Mode != InspectionMode.Menu && !game.Runtime.IsDayEnded;
@@ -375,7 +376,7 @@ namespace Codetective.Gameplay
             if (!CanReply || line == null) return;
             if (line.ResponseCount > 0)
             {
-                if (game.CurrentView != "counsel") inspection.TryInspectView("counsel");
+                if (!CanChooseInCurrentView) inspection.TryInspectView("counsel");
                 return; // The click changes the view, never answers the question.
             }
             Acknowledge(nextAcknowledgement++ % 2);
@@ -386,7 +387,7 @@ namespace Codetective.Gameplay
             ConsultationLine line = game.Runtime.CurrentConsultation;
             if (!CanReply || line == null) return;
             if (line.ResponseCount == 0) { Acknowledge(index); return; }
-            if (game.CurrentView != "counsel") { ClickSpeech(); return; }
+            if (!CanChooseInCurrentView) { ClickSpeech(); return; }
             if (index < 0 || index >= line.ResponseCount) return;
             readyAt = Time.unscaledTime + 0.25f;
             feedback.text = line.responses[index];
