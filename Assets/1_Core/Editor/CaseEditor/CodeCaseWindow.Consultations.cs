@@ -57,7 +57,8 @@ namespace Codetective.CaseEditor
             document.id = "consultation_" + assetGuid;
             savedSource = JsonUtility.ToJson(asset);
             inlineObjectEditors.Clear(); dictionaryDrafts.Clear(); pendingCaptionPopup = null; ResetBrowser();
-            graphClipboardFocus = true; hasUnsavedChanges = false;
+            graphClipboardFocus = true;
+            RememberCleanDocument();
             pan = new Vector2(36, 36); zoom = 1; focusEntry = false; frameGraph = true;
             SetStatus("상담 그래프 · 상담 시작 노드를 더블클릭하여 대사와 선택지를 편집하세요.");
         }
@@ -130,12 +131,15 @@ namespace Codetective.CaseEditor
             EditorGUILayout.LabelField(IsConsultationPool ? "상담 에피소드" : node.DisplayName, EditorStyles.boldLabel);
             if (IsConsultationPool)
             {
+                EditorGUI.BeginChangeCheck();
                 Property(field, "consultationKey", "에피소드 ID");
-                field.FindPropertyRelative("title").stringValue = field.FindPropertyRelative("consultationKey").stringValue;
+                if (EditorGUI.EndChangeCheck())
+                    field.FindPropertyRelative("title").stringValue = field.FindPropertyRelative("consultationKey").stringValue;
             }
             else
             {
                 EditorGUILayout.LabelField("예약 ID", node.consultationKey);
+                Property(field, "consultationArrivalDelaySeconds", "입실 대기 시간 (초)");
                 Property(field, "consultationGreeting", "입실 인사");
                 Property(field, "consultationFarewell", "마무리 인사");
             }

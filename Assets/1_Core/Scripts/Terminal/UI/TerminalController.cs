@@ -160,6 +160,7 @@ namespace Codetective.Terminal
         private bool lastFocus;
         private bool lastComposing;
         private bool explicitCompletionSelection;
+        private int completionEscapeFrame = -1;
 
         private void OnEnable()
         {
@@ -169,7 +170,7 @@ namespace Codetective.Terminal
             input.CompletionApplied += CompletionApplied;
             input.CompletionListRequested += RequestCompletions;
             input.CompletionSelectionMoved += MoveCompletion;
-            input.CompletionDismissed += DismissCompletions;
+            input.CompletionDismissed += HandleCompletionEscape;
             input.onValueChanged.AddListener(InputChanged);
             for (int i = 0; i < completionButtons.Length; i++)
             {
@@ -205,7 +206,7 @@ namespace Codetective.Terminal
             input.CompletionApplied -= CompletionApplied;
             input.CompletionListRequested -= RequestCompletions;
             input.CompletionSelectionMoved -= MoveCompletion;
-            input.CompletionDismissed -= DismissCompletions;
+            input.CompletionDismissed -= HandleCompletionEscape;
             input.onValueChanged.RemoveListener(InputChanged);
             foreach (var button in completionButtons)
                 button.onClick.RemoveAllListeners();
@@ -296,7 +297,7 @@ namespace Codetective.Terminal
             if (input.placeholder is Text placeholder)
             {
                 bool english = Runtime.DisplayLanguage == "en";
-                placeholder.text = next
+                placeholder.text = shownEndedId != null ? "" : next
                     ? (english ? "Press Enter to continue.." : "Enter를 눌러 다음으로..")
                     : (english ? "Awaiting input.." : "입력 대기중..");
             }
@@ -520,12 +521,27 @@ namespace Codetective.Terminal
             input.AcceptCompletion(DisplayCompletion(completions[index]));
         }
 
+        private void HandleCompletionEscape() => TryDismissCompletions();
+
+        public bool TryDismissCompletions()
+        {
+            // The input module and the camera both receive the same Escape press.
+            if (completionEscapeFrame == Time.frameCount) return true;
+            if (!AcceptsInput || !isActiveAndEnabled || !completionPanel.activeInHierarchy || completions.Count == 0)
+                return false;
+            completionEscapeFrame = Time.frameCount;
+            DismissCompletions();
+            return true;
+        }
+
         private void DismissCompletions()
         {
             explicitCompletionSelection = false;
             completionReferenceFrozen = false;
             visibility.Dismiss();
-            RefreshCompletions();
+            completions = Array.Empty<TerminalCompletion>();
+            DrawCompletions();
+            if (!AcceptsInput && draftCheck != null) draftCheck.gameObject.SetActive(false);
         }
     }
 }

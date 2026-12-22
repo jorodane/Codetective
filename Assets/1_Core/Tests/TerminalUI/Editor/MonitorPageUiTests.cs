@@ -38,6 +38,38 @@ namespace Codetective.Terminal.Tests.UI
         }
         [TearDown] public void Cleanup() { if (canvas != null) Object.DestroyImmediate(canvas); }
         [Test]
+        public void CompletedCallKeepsTheFarewellAndLeaveButtonAcrossTabChanges()
+        {
+            runtime.RegisterTerminalConversation(new TerminalConversationDefinition
+            {
+                id = "farewell", speaker = "현장지원과", keepEndScreen = true,
+                steps = new[] { new TerminalConversationStep { id = "end",
+                    lines = new[] { new TerminalDialogueLine { text = "그럼 행운을 빕니다." } } } }
+            });
+            terminal.SetInteractionEnabled(true);
+            host.ShowPage("kernel");
+            runtime.AdvanceTerminalConversation(1000);
+            Invoke(terminal, "LateUpdate");
+            host.ShowPage("mail");
+            host.ShowPage("kernel");
+            Invoke(terminal, "LateUpdate");
+            Transform panel = host.CurrentPage.transform.Find("TerminalContact");
+            Assert.That(panel.gameObject.activeSelf, Is.True);
+            Assert.That(panel.Find("ContactStatus").GetComponent<Text>().text, Is.EqualTo("연결 종료됨"));
+            Assert.That(Field<Text>(terminal, "transcript").text, Does.Contain("그럼 행운을 빕니다.").And.Contain("← 연결 종료"));
+            Assert.That(input.interactable, Is.False);
+            Assert.That(((Text)input.placeholder).text, Is.Empty);
+            Button leave = panel.Find("ContactAction").GetComponent<Button>();
+            Assert.That(leave.GetComponentInChildren<Text>().text, Is.EqualTo("나가기"));
+            Assert.That(leave.interactable, Is.True);
+            leave.onClick.Invoke();
+            Invoke(terminal, "LateUpdate");
+            Assert.That(panel.gameObject.activeSelf, Is.False);
+            Assert.That(input.interactable, Is.True);
+            Assert.That(Field<Text>(terminal, "transcript").text, Does.Not.Contain("행운").And.Contain("← 연결 종료"));
+        }
+
+        [Test]
         public void TheOpeningRequestAndConnectedCallShareTheSameContactPanel()
         {
             var scenario = AssetDatabase.LoadAssetAtPath<KernelScenarioDefinition>("Assets/1_Core/Operations/ClinicScenario.asset");
@@ -115,7 +147,8 @@ namespace Codetective.Terminal.Tests.UI
             Assert.That(terminal.InteractionEnabled, Is.True); Assert.That(host.TryNavigate("mail"), Is.True);
             host.ShowPage("kernel"); r.AdvanceTerminalConversation(1000);
             Invoke(terminal, "LateUpdate");
-            Assert.That(Field<Text>(terminal, "transcript").text, Does.Contain("Kernel을 찾으셨군요.").And.Not.Contain("현장지원과"));
+            Assert.That(Field<Text>(terminal, "transcript").text, Does.Contain("→ 연결 시작 (현장지원과)")
+                .And.Contain("Kernel을 찾으셨군요.").And.Not.Contain("[현장지원과]"));
             Assert.That(input.interactable, Is.True); Assert.That(input.isFocused, Is.False);
             action.onClick.Invoke();
             Assert.That(contact.gameObject.activeSelf, Is.False);

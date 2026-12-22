@@ -28,18 +28,20 @@ namespace Codetective.Terminal
         private float contactWidth;
         private Vector2 connectedNamePosition;
         private bool consoleSplit;
-        private string shownConnectionId, shownRequestId, shownReconnectId, connectionLocale;
+        private string shownConnectionId, shownRequestId, shownReconnectId, shownEndedId, connectionLocale;
         private int contactRevision = -1, portraitRevision = -1;
-        private bool CommandInputBlocked => Runtime.TerminalInputLocked || Runtime.TerminalIncomingConnectionId != null;
+        private bool CommandInputBlocked => Runtime.TerminalInputLocked || Runtime.TerminalIncomingConnectionId != null ||
+            Runtime.TerminalEndedConnectionId != null;
 
         private void RefreshConnectionPresentation()
         {
             string connected = Runtime.TerminalConversationActive ? Runtime.TerminalConversationId : null;
             string incoming = Runtime.TerminalIncomingConnectionId;
-            string[] waiting = incoming == null && connected == null ? Runtime.TerminalReconnectIds.ToArray() : Array.Empty<string>();
+            string ended = Runtime.TerminalEndedConnectionId;
+            string[] waiting = incoming == null && connected == null && ended == null ? Runtime.TerminalReconnectIds.ToArray() : Array.Empty<string>();
             if (!waiting.Contains(selectedReconnectId)) selectedReconnectId = waiting.FirstOrDefault();
             string reconnect = selectedReconnectId;
-            string contactId = incoming ?? connected ?? reconnect;
+            string contactId = incoming ?? connected ?? ended ?? reconnect;
             bool split = contactId != null;
             if (contactPanel == null && (!pageVisible || !split || !BuildConnectionView())) return;
 
@@ -60,9 +62,9 @@ namespace Codetective.Terminal
 
             int nextPortraitRevision = contactHost != null ? contactHost.ProfilePageRevision : 0;
             string locale = Runtime.DisplayLanguage;
-            if (shownConnectionId == connected && shownRequestId == incoming && shownReconnectId == reconnect && connectionLocale == locale &&
+            if (shownConnectionId == connected && shownRequestId == incoming && shownReconnectId == reconnect && shownEndedId == ended && connectionLocale == locale &&
                 contactRevision == Runtime.Revision && portraitRevision == nextPortraitRevision) return;
-            shownConnectionId = connected; shownRequestId = incoming; shownReconnectId = reconnect; connectionLocale = locale;
+            shownConnectionId = connected; shownRequestId = incoming; shownReconnectId = reconnect; shownEndedId = ended; connectionLocale = locale;
             contactRevision = Runtime.Revision; portraitRevision = nextPortraitRevision;
 
             bool ringing = incoming != null;
@@ -87,6 +89,11 @@ namespace Codetective.Terminal
                 contactStatus.text = english ? "Connected" : "연결됨";
                 contactActionLabel.text = Runtime.TerminalCanDisconnect ? (english ? "Disconnect" : "연결 끊기") :
                     (english ? "Connection required" : "연결 유지");
+            }
+            else if (ended != null)
+            {
+                contactStatus.text = english ? "Connection ended" : "연결 종료됨";
+                contactActionLabel.text = english ? "Leave" : "나가기";
             }
             else
             {
@@ -209,6 +216,7 @@ namespace Codetective.Terminal
             bool changed;
             if (shownRequestId != null) changed = Runtime.AcceptTerminalConnection(shownRequestId);
             else if (shownConnectionId != null) changed = Runtime.DisconnectTerminalConversation(shownConnectionId);
+            else if (shownEndedId != null) changed = Runtime.LeaveEndedConnection(shownEndedId);
             else changed = Runtime.ResumeTerminalConnection(shownReconnectId);
             if (!changed) return;
 

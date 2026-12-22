@@ -33,6 +33,7 @@ MonoBehaviour:
     firstDay: 1
     lastDay: 1
     pauseWorld: 1
+    keepEndScreen: 1
     replacesStartupGuide: 1
     unlockCommandsByStep: 1
     advanceWithEnter: 1
@@ -42,7 +43,7 @@ MonoBehaviour:
       - terminal.onboarding.complete
       quests: []
     steps:
-    - id: help
+    - id: oath
       lines:
       - text: Kernel을 찾으셨군요.
         textKey: onboarding.welcome
@@ -50,6 +51,62 @@ MonoBehaviour:
         pauseAfter: 0.7
         effectSeconds: 0.55
         emotion: 0
+      - text: 작전에 참여하기에 앞서 서약서에 전자 서명을 받겠습니다. 귀하는 Kernel로서 성실히 임무를 수행하고 심각한 정보 누출을 막는 데 적극적으로 임할 것을 맹세합니까? 동의하시면 서면 서명과 동일한 법적 효력이 발생합니다.
+        textKey: onboarding.oath
+        speaker: 사무국
+        speakerKey: onboarding.office
+        charactersPerSecond: 32
+        pauseAfter: 0.7
+        effectSeconds: 0.55
+        emotion: 0
+      goal:
+        kind: 0
+        dataName: '{slot}'
+        targetId: ''
+        operation: ''
+        argumentCount: 0
+        preferVariable: 1
+        acceptExisting: 1
+        condition:
+          triggersOn: []
+          triggersOff: []
+          quests: []
+      answers:
+      - key: 'y'
+        reply:
+        - text: 서명을 확인했습니다. 작전 참여 동의를 기록했습니다.
+          textKey: onboarding.oath.accepted
+          speaker: 사무국
+          speakerKey: onboarding.office
+          charactersPerSecond: 32
+          pauseAfter: 0.7
+          effectSeconds: 0.55
+          emotion: 0
+        effects:
+          triggers:
+          - id: kernel.oath.accepted
+            value: 1
+          quests: []
+      - key: 'n'
+        reply:
+        - text: 동의하지 않으신 것으로 기록했습니다. 안내를 계속하겠습니다.
+          textKey: onboarding.oath.declined
+          speaker: 사무국
+          speakerKey: onboarding.office
+          charactersPerSecond: 32
+          pauseAfter: 0.7
+          effectSeconds: 0.55
+          emotion: 0
+        effects:
+          triggers:
+          - id: kernel.oath.declined
+            value: 1
+          quests: []
+      onComplete:
+        triggers: []
+        quests: []
+    - id: help
+      lines:
       - text: 연결을 확인했습니다. 작전망의 기본 사용법부터 안내하겠습니다.
         textKey: onboarding.connection
         charactersPerSecond: 32
@@ -170,62 +227,6 @@ MonoBehaviour:
       onComplete:
         triggers: []
         quests: []
-    - id: oath
-      lines:
-      - text: 귀하는 Kernel로서 성실히 임무를 수행하고 심각한 정보 누출에 대한 차단 활동에 적극적으로 임할 것임을 맹세할 수 있습니까? 이 결정은 귀하의 Kernel 직무 수행에 있어 가장 중요한 동의이며, 실제 서류상 동의 행위와 동일한 법적 효력을 가집니다.
-        textKey: onboarding.oath
-        speaker: 사무국
-        speakerKey: onboarding.office
-        charactersPerSecond: 32
-        pauseAfter: 0.7
-        effectSeconds: 0.55
-        emotion: 0
-      goal:
-        kind: 0
-        dataName: '{slot}'
-        targetId: ''
-        operation: ''
-        argumentCount: 0
-        preferVariable: 1
-        acceptExisting: 1
-        condition:
-          triggersOn: []
-          triggersOff: []
-          quests: []
-      answers:
-      - key: 'y'
-        reply:
-        - text: 맹세를 접수했습니다. 동의가 작전 기록에 남았습니다.
-          textKey: onboarding.oath.accepted
-          speaker: 사무국
-          speakerKey: onboarding.office
-          charactersPerSecond: 32
-          pauseAfter: 0.7
-          effectSeconds: 0.55
-          emotion: 0
-        effects:
-          triggers:
-          - id: kernel.oath.accepted
-            value: 1
-          quests: []
-      - key: 'n'
-        reply:
-        - text: 동의하지 않으신 것으로 기록했습니다. 안내를 계속하겠습니다.
-          textKey: onboarding.oath.declined
-          speaker: 사무국
-          speakerKey: onboarding.office
-          charactersPerSecond: 32
-          pauseAfter: 0.7
-          effectSeconds: 0.55
-          emotion: 0
-        effects:
-          triggers:
-          - id: kernel.oath.declined
-            value: 1
-          quests: []
-      onComplete:
-        triggers: []
-        quests: []
     - id: finish
       lines:
       - text: 치환문을 폐기해도 실제 지휘소는 사라지지 않습니다. 대상을 부르는 규칙만 정리한 것입니다.
@@ -240,7 +241,31 @@ MonoBehaviour:
         pauseAfter: 0.7
         effectSeconds: 0.55
         emotion: 0
-      - text: 곧 아홉 시 예약 손님이 들어옵니다. 말풍선을 눌러 적당히 맞장구만 치시면 됩니다. 상담을 마치고 잠시 쉬시면 첫 임무를 메일로 보내겠습니다.
+      - text: 곧 있으면 미리 예약된 손님이 도착할 것입니다.
+        textKey: onboarding.visit
+        speaker: 사무국
+        speakerKey: onboarding.office
+        charactersPerSecond: 32
+        pauseAfter: 0.7
+        effectSeconds: 0.55
+        emotion: 0
+      - text: 간단한 긍정 호응만 반복해도 상담 고객은 만족하고 나갈 것입니다.
+        textKey: onboarding.response
+        speaker: 사무국
+        speakerKey: onboarding.office
+        charactersPerSecond: 32
+        pauseAfter: 0.7
+        effectSeconds: 0.55
+        emotion: 0
+      - text: 위장 신분을 유지하는 것은 요원의 신변 보호에 중요한 요소이므로 상담 일과를 무시하는 행위는 추천하지 않습니다.
+        textKey: onboarding.cover
+        speaker: 사무국
+        speakerKey: onboarding.office
+        charactersPerSecond: 32
+        pauseAfter: 0.7
+        effectSeconds: 0.55
+        emotion: 0
+      - text: 그럼 행운을 빕니다.
         textKey: onboarding.finish
         speaker: 사무국
         speakerKey: onboarding.office

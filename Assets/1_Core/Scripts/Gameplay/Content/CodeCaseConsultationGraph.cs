@@ -28,6 +28,7 @@ namespace Codetective.Gameplay
                     appointment.patientName + " · " + appointment.title, appointment.dialogue, appointment.entryLineId);
                 root.consultationPoolId = appointment.episodePoolId ?? "";
                 root.consultationGreeting = appointment.greeting;
+                root.consultationArrivalDelaySeconds = appointment.arrivalDelaySeconds;
                 root.consultationFarewell = appointment.farewell;
             }
             CodeCaseGraphLayout.Restore(document, layout);
@@ -174,6 +175,7 @@ namespace Codetective.Gameplay
                 PatientAppointment copy = appointment.Copy();
                 copy.dialogue = graph.lines; copy.entryLineId = graph.entryLineId;
                 copy.greeting = root.consultationGreeting; copy.farewell = root.consultationFarewell;
+                copy.arrivalDelaySeconds = root.consultationArrivalDelaySeconds;
                 return copy;
             }).ToArray();
         }

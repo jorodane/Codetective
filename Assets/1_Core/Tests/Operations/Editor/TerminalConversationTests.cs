@@ -25,6 +25,76 @@ namespace Codetective.Tests.Operations
         private static void Listen(KernelRuntime r) => r.AdvanceTerminalConversation(1000);
 
         [Test]
+        public void ReopeningTheKernelKeepsTheFarewellUntilLeaveEvenWhenAnotherLessonIsReady()
+        {
+            var first = Definition();
+            first.keepEndScreen = true;
+            var runtime = World(first);
+            var second = Definition();
+            second.id = "followup";
+            runtime.RegisterTerminalConversation(second);
+            Listen(runtime);
+            Assert.That(runtime.Execute("help").Success, Is.True);
+            Listen(runtime);
+            runtime.EnterTerminalPage("kernel");
+            Assert.That(runtime.TerminalEndedConnectionId, Is.EqualTo(first.id));
+            Assert.That(runtime.LeaveEndedConnection(first.id), Is.True);
+            runtime.EnterTerminalPage("kernel");
+            Assert.That(runtime.TerminalConversationId, Is.EqualTo(second.id));
+            Assert.That(runtime.TerminalConversationActive, Is.True);
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void DelayedClientArrivesEvenIfTheCompletedCallIsStillOnScreen(bool leave)
+        {
+            KernelRuntime Create()
+            {
+                var definition = Definition();
+                definition.keepEndScreen = true;
+                var runtime = World(definition);
+                runtime.RegisterClinicDay(new ClinicDayPlan { appointments = new[] {
+                    new PatientAppointment { id = "first", afterConversation = definition.id, arrivalDelaySeconds = 3 }
+                } });
+                runtime.InitializeClinicDay();
+                return runtime;
+            }
+
+            var r = Create();
+            r.AdvanceArrivalDelay(60);
+            Listen(r);
+            string contact = r.TerminalConsolePageKey;
+            Assert.That(r.Execute("help").Success, Is.True);
+            Listen(r);
+            Assert.That(r.TerminalConversationActive, Is.False);
+            Assert.That(r.TerminalConversationPausesWorld, Is.False);
+            Assert.That(r.TerminalEndedConnectionId, Is.EqualTo("tutorial"));
+            Assert.That(r.TerminalConsolePageKey, Is.EqualTo(contact));
+            Assert.That(r.TerminalConsoleTranscript().Text, Does.Contain("Done."));
+            Assert.That(r.LeaveEndedConnection("other"), Is.False);
+            if (leave) Assert.That(r.LeaveEndedConnection("tutorial"), Is.True);
+            r.AdvanceArrivalDelay(1.5);
+            r.Tick(10);
+            Assert.That(r.Minute, Is.EqualTo(540));
+            Assert.That(r.CurrentAppointment, Is.Null);
+            Assert.That(r.CanWaitForNextAppointment, Is.False);
+
+            var restored = Create();
+            restored.Restore(r.Capture());
+            Assert.That(restored.TerminalConsolePageKey, Is.EqualTo(leave ? KernelRuntime.GeneralConsolePage : contact));
+            restored.AdvanceArrivalDelay(1.49);
+            restored.Tick(1);
+            Assert.That(restored.CurrentAppointment, Is.Null);
+            restored.AdvanceArrivalDelay(0.02);
+            restored.Tick(1);
+            Assert.That(restored.CurrentAppointment.phase, Is.EqualTo(VisitPhase.Arriving));
+            Assert.That(restored.LeaveEndedConnection("tutorial"), Is.EqualTo(!leave));
+            Assert.That(restored.TerminalConsolePageKey, Is.EqualTo(KernelRuntime.GeneralConsolePage));
+            Assert.That(restored.TerminalConsoleTranscript().Text, Does.Not.Contain("Done."));
+            Assert.That(restored.TerminalConversationCompleted, Is.True);
+        }
+
+        [Test]
         public void IncomingConnectionWaitsForMailConfirmationAndRedialsTheSavedLineAfterDisconnecting()
         {
             TerminalConversationDefinition definition = Definition();

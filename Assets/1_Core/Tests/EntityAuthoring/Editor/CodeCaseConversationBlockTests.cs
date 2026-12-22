@@ -565,6 +565,7 @@ namespace Codetective.Tests
             Assert.That(rebuilt.requiredMailAccepted, Is.EqualTo(source.requiredMailAccepted));
             Assert.That(rebuilt.connectionMode, Is.EqualTo(TerminalConnectionMode.Incoming));
             Assert.That(rebuilt.redialSeconds, Is.EqualTo(source.redialSeconds));
+            Assert.That(rebuilt.keepEndScreen, Is.True);
             Assert.That(rebuilt.unlockCommandsByStep, Is.True);
             Assert.That(rebuilt.steps.Select(step => step.id), Is.EqualTo(source.steps.Select(step => step.id)));
             Assert.That(rebuilt.steps.SelectMany(step => step.lines).Select(line => line.textKey),

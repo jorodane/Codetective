@@ -156,6 +156,7 @@ namespace Codetective.CaseEditor
                 resume.enumValueIndex = EditorGUILayout.Popup("이어지는 위치", resume.enumValueIndex, new[] { "중단한 위치 / 답변 대기", "현재 단계 처음" });
             }
             Property(settings, "pauseWorld", "대화 중 시간 정지");
+            Property(settings, "keepEndScreen", "나갈 때까지 종료 화면 유지");
             Property(settings, "advanceWithEnter", "Enter로 다음 대사");
             Property(settings, "onComplete", "완료 시 상태 변경");
             if ((TerminalDisconnectPolicy)disconnect.enumValueIndex == TerminalDisconnectPolicy.Abandon)
@@ -376,9 +377,10 @@ namespace Codetective.CaseEditor
             assetGuid = AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(asset)); savedSource = JsonUtility.ToJson(asset.conversation);
             document.id = "conversation_" + assetGuid;
             inlineObjectEditors.Clear(); dictionaryDrafts.Clear(); pendingCaptionPopup = null; ResetBrowser();
-            graphClipboardFocus = true; hasUnsavedChanges = false;
+            graphClipboardFocus = true;
             pan = new Vector2(36, 36); zoom = 1;
             OpenConversation(draft.nodes.First(node => node.kind == CaseNodeKind.Conversation));
+            RememberCleanDocument();
             SetStatus("대화 에셋 · 사건과 동일한 단계/분기 편집기");
         }
 

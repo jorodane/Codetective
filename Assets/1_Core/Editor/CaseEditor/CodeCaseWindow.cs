@@ -13,6 +13,10 @@ namespace Codetective.CaseEditor
     {
         [SerializeField] private CodeCaseDocument document;
         [SerializeField] private string assetGuid, savedSource;
+        // savedSource tracks external writes. The editable graph may already have
+        // been upgraded or generated from a standalone asset when we open it.
+        private string cleanDocument;
+        private bool pendingLayoutCheck;
         [SerializeField] private WorldDefinition sharedWorld;
         [SerializeField] private string selectedNode = "", selectedObject = "";
         [SerializeField] private List<string> selectedNodes = new List<string>();
@@ -49,16 +53,15 @@ namespace Codetective.CaseEditor
             if (document != null && sharedWorld != null && string.IsNullOrEmpty(document.previewWorldGuid))
             {
                 document.previewWorldGuid = AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(sharedWorld));
-                if (!string.IsNullOrEmpty(document.previewWorldGuid)) Edited();
             }
             sharedWorld = null;
             if (document != null && (CodeCaseGraphLayout.Upgrade(document) | CodeCaseConversationGraph.Upgrade(document) | CodeCaseReportGraph.UpgradeLegacy(document)))
             {
-                hasUnsavedChanges = true;
                 branchPlan = null;
                 graphOwners = null;
                 SetStatus("대화 블럭·카드·답안 구조를 새 형식으로 정리했습니다. 저장하면 반영됩니다.");
             }
+            if (document != null && !hasUnsavedChanges) RememberCleanDocument();
         }
 
         private void OnDisable()
@@ -137,6 +140,7 @@ namespace Codetective.CaseEditor
             DrawDivider(browserDivider, MouseCursor.ResizeVertical,
                 point => browserHeight = Mathf.Clamp(position.height - footer - point.y - dividerWidth * 0.5f, minBrowserHeight, maxBrowserHeight));
             DrawCanvas(canvas);
+            if (pendingLayoutCheck && GUIUtility.hotControl == 0) Edited(false);
             DrawInspector(new Rect(sidebarDivider.xMax, top, inspectorWidth, contentHeight));
             DrawBrowser(new Rect(0, browserDivider.yMax, workspaceWidth, assetsHeight));
             HandleGraphClipboard(Event.current, canvas);
@@ -261,7 +265,7 @@ namespace Codetective.CaseEditor
             inlineObjectEditors.Clear();
             pendingCaptionPopup = null;
             if (UsesMailGraph) SelectNode(next.EntryMail);
-            hasUnsavedChanges = upgraded;
+            RememberCleanDocument();
             focusEntry = UsesActionFlow;
             frameGraph = !focusEntry;
             branchPlan = null;
@@ -307,6 +311,7 @@ namespace Codetective.CaseEditor
                     string path = AssetDatabase.GUIDToAssetPath(assetGuid);
                     savedSource = CodeCaseImporter.WriteCaseFile(path, document, savedSource);
                 }
+                RememberCleanDocument();
                 base.SaveChanges();
                 SetStatus(IsConsultationAsset ? "상담 그래프 저장 완료" : IsConversationAsset ? "대화 블럭 저장 완료" : "케이스 저장 완료");
             });
@@ -330,9 +335,20 @@ namespace Codetective.CaseEditor
             Edited(affectsRules);
         }
 
+        private void RememberCleanDocument()
+        {
+            cleanDocument = JsonUtility.ToJson(document);
+            pendingLayoutCheck = false;
+            hasUnsavedChanges = false;
+        }
+
         private void Edited(bool affectsRules = true)
         {
-            hasUnsavedChanges = true;
+            // Undo callbacks are global, and some inspector fields reapply their
+            // current value. Only edits to the document count as unsaved work.
+            // During a move/resize compare once on release, not on every pixel.
+            pendingLayoutCheck = !affectsRules && Event.current?.type == EventType.MouseDrag;
+            hasUnsavedChanges = pendingLayoutCheck || JsonUtility.ToJson(document) != cleanDocument;
             if (affectsRules) { branchPlan = null; graphOwners = null; }
             status = "";
             Repaint();

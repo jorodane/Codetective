@@ -82,13 +82,16 @@ namespace Codetective.Tests
                 startMinute = 660, endMinute = 720, description = "예약 내용", beforeAssignment = true,
                 dialogue = new[] { new ConsultationLine { sentence = "첫 이야기", keyword = "단서", fact = "clue", dataName = "variable", kind = DataKind.Statement } } };
             appointment.onCompleted.triggers = new[] { new TriggerValue { id = "done", value = true } };
-            var other = new PatientAppointment { id = "pool", episodePoolId = "regularTalk", startMinute = 540 };
+            var other = new PatientAppointment { id = "pool", episodePoolId = "regularTalk", startMinute = 540, arrivalDelaySeconds = 3 };
             CodeCaseDocument doc = CodeCaseConsultationGraph.CreateDraft(new[] { appointment, other }, "Day one");
             CaseNode root = doc.nodes.Single(node => node.consultationKey == appointment.id);
             CaseNode line = CodeCaseConversationGraph.Members(doc, root.id).Single();
             CodeCaseCardContent.Write(line, CaseCardField.Dialogue, "수정한 이야기");
             root.consultationGreeting = "새 입실 인사";
+            root.consultationArrivalDelaySeconds = 1.5;
             PatientAppointment[] built = CodeCaseConsultationGraph.BuildAppointments(doc, new[] { appointment, other });
+            Assert.That(built[0].arrivalDelaySeconds, Is.EqualTo(1.5));
+            Assert.That(built[1].arrivalDelaySeconds, Is.EqualTo(3));
             Assert.That(built[0].dialogue.Single().sentence, Is.EqualTo("수정한 이야기"));
             Assert.That(built[0].dialogue.Single().fact, Is.EqualTo("clue"));
             Assert.That(built[0].dialogue.Single().dataName, Is.EqualTo("variable"));

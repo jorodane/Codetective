@@ -46,6 +46,18 @@ namespace Codetective.Operations
         public string TerminalReconnectId => TerminalReconnectIds.FirstOrDefault();
         public bool TerminalCanDisconnect => TerminalConversationActive && ConversationDefinition.disconnectPolicy != TerminalDisconnectPolicy.Locked;
 
+        // The completed call can remain on screen without keeping the call (or its world pause) alive.
+        public string TerminalEndedConnectionId => TerminalConversationCompleted && Conversation.endScreenOpen &&
+            TerminalIncomingConnectionId == null ? Conversation.id : null;
+
+        public bool LeaveEndedConnection(string id)
+        {
+            if (string.IsNullOrEmpty(id) || TerminalEndedConnectionId != id) return false;
+            Conversation.endScreenOpen = false;
+            ConversationChanged(true);
+            return true;
+        }
+
         public TerminalContact ContactForTerminalConversation(string id)
         {
             if (id == null || !terminalConversations.TryGetValue(id, out TerminalConversationDefinition definition)) return default;

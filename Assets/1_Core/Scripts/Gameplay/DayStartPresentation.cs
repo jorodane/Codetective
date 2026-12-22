@@ -27,6 +27,7 @@ namespace Codetective.Gameplay
             dayText.resizeTextForBestFit = true; dayText.resizeTextMinSize = 48; dayText.resizeTextMaxSize = 320;
             dayAlpha = dayText.gameObject.AddComponent<CanvasGroup>();
             subtitle = Label("DaySubtitle", font, new Vector2(0.1f, 0.28f), new Vector2(0.9f, 0.40f), 42);
+            subtitle.resizeTextForBestFit = true; subtitle.resizeTextMinSize = 18; subtitle.resizeTextMaxSize = 42;
             subtitleAlpha = subtitle.gameObject.AddComponent<CanvasGroup>();
             root.SetActive(false);
         }

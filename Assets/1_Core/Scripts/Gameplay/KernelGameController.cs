@@ -86,6 +86,7 @@ namespace Codetective.Gameplay
         private bool sceneBasisCaptured;
         private bool changingScene;
         private bool terminalIntroductionPlaying;
+        private bool replayingDayIntro;
         private enum SessionStart { Title, NewGame, Continue }
         private static SessionStart nextStart = SessionStart.Title;
         private static string nextSaveId;
@@ -182,15 +183,17 @@ namespace Codetective.Gameplay
         }
         private IEnumerator StartReadySession()
         {
+            replayingDayIntro = IsSessionActive && (Runtime.DayIntroSeen || Runtime.IsDayEnded);
             yield return Transitions.RevealLoadedSceneRoutine();
             if (!IsSessionActive) yield break;
             Runtime.RetrySceneActions();
-            if (!Runtime.IsDayEnded && !Runtime.DayIntroSeen) yield return IntroduceDay();
+            yield return IntroduceDay();
+            replayingDayIntro = false;
         }
 
         private void Update()
         {
-            if (!presentationInitialized || !IsSessionActive || changingScene || terminalIntroductionPlaying || inspection.Mode == InspectionMode.Menu || ui.SummaryVisible) return;
+            if (!presentationInitialized || !IsSessionActive || changingScene || replayingDayIntro || terminalIntroductionPlaying || inspection.Mode == InspectionMode.Menu || ui.SummaryVisible) return;
             Runtime.AdvanceDayMailDelay(Time.unscaledDeltaTime);
             Runtime.AdvanceTerminalRedial(Time.unscaledDeltaTime);
             if (Transitions.IsBusy) return;
@@ -200,7 +203,11 @@ namespace Codetective.Gameplay
                 StartCoroutine(PresentTerminalIntroduction(host));
                 return;
             }
-            if (!IsDateTransitioning) Runtime.Tick(Time.deltaTime / Mathf.Max(0.1f, scenario != null ? scenario.secondsPerGameMinute : 2f));
+            if (!IsDateTransitioning)
+            {
+                Runtime.AdvanceArrivalDelay(Time.deltaTime);
+                Runtime.Tick(Time.deltaTime / Mathf.Max(0.1f, scenario != null ? scenario.secondsPerGameMinute : 2f));
+            }
             if (!IsDateTransitioning) visits?.SyncMotion(Runtime, Time.deltaTime);
             if (!IsDateTransitioning && Runtime.IsClinicTransitioning && !IsVisitPresenting) StartCoroutine(PresentVisits());
             if (Runtime.IsDayEnded && !Runtime.IsClinicTransitioning && !IsDateTransitioning && !IsVisitPresenting && summaryShownDay != Runtime.Day &&
@@ -380,13 +387,22 @@ namespace Codetective.Gameplay
         {
             IsDateTransitioning = true; inspection.NavigationBlocked = true;
             while (Transitions.IsBusy) yield return null;
-            ui.HideContext(); ui.HideDay(); inspection.SnapToOverview(); Runtime.DeferDayMailUntilIntro();
-            yield return ui.PlayDayStart(Runtime.Day, Runtime.DaySubtitle, () =>
+            ui.HideContext(); ui.HideDay(); inspection.SnapToOverview();
+            if (replayingDayIntro)
             {
-                float mailDelay = Runtime.Day == 1 ? Transitions.Settings?.firstDayMailDelaySeconds ?? 5f : 0f;
-                Runtime.MarkDayIntroSeen(mailDelay);
-                AutoSave();
-            });
+                // Replay only the card. Loading must not reset deliveries or overwrite the selected save.
+                yield return ui.PlayDayStart(Runtime.Day, Runtime.CurrentTime + "\n" + SaveSituation(Runtime), null);
+            }
+            else
+            {
+                Runtime.DeferDayMailUntilIntro();
+                yield return ui.PlayDayStart(Runtime.Day, Runtime.DaySubtitle, () =>
+                {
+                    float mailDelay = Runtime.Day == 1 ? Transitions.Settings?.firstDayMailDelaySeconds ?? 5f : 0f;
+                    Runtime.MarkDayIntroSeen(mailDelay);
+                    AutoSave();
+                });
+            }
             ui.HideDay(); inspection.NavigationBlocked = false; IsDateTransitioning = false;
         }
         private IEnumerator ChangeDate()

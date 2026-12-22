@@ -81,6 +81,7 @@ namespace Codetective.Operations
         public string entryStepId = "";
         public int firstDay = 1, lastDay = int.MaxValue;
         public bool pauseWorld = true;
+        public bool keepEndScreen;
         public bool replacesStartupGuide;
         public bool unlockCommandsByStep;
         public bool advanceWithEnter;
@@ -119,7 +120,7 @@ namespace Codetective.Operations
             introductionTitle = introductionTitle, introductionSubtitle = introductionSubtitle, useSpeakerPrompt = useSpeakerPrompt,
             contactId = contactId, legacyReadMailToSkip = legacyReadMailToSkip, connectionMode = connectionMode,
             disconnectPolicy = disconnectPolicy, resumePolicy = resumePolicy, redialSeconds = redialSeconds, entryStepId = entryStepId,
-            variableBase = variableBase, koreanVariableBase = koreanVariableBase, speaker = speaker, speakerKey = speakerKey, firstDay = firstDay, lastDay = lastDay, pauseWorld = pauseWorld, replacesStartupGuide = replacesStartupGuide,
+            variableBase = variableBase, koreanVariableBase = koreanVariableBase, speaker = speaker, speakerKey = speakerKey, firstDay = firstDay, lastDay = lastDay, pauseWorld = pauseWorld, keepEndScreen = keepEndScreen, replacesStartupGuide = replacesStartupGuide,
             unlockCommandsByStep = unlockCommandsByStep, advanceWithEnter = advanceWithEnter, skipIfMailAlreadyReadOnExistingSave = skipIfMailAlreadyReadOnExistingSave,
             condition = condition.Copy(), steps = steps.Select(s => s.Copy()).ToArray(), forgivingReplies = forgivingReplies.Select(l => l.Copy()).ToArray(),
             angryReplies = angryReplies.Select(l => l.Copy()).ToArray(), angryAfter = angryAfter,
@@ -229,7 +230,7 @@ namespace Codetective.Operations
         public string id = "", stepId = "", slotName = "", answerKey = "";
         public TerminalConversationPhase phase;
         public int deviations, pendingIndex, activeLog = -1;
-        public bool reply, goalMetWhileSpeaking, receiving, disconnected;
+        public bool reply, goalMetWhileSpeaking, receiving, disconnected, endScreenOpen;
         public double elapsed, redialRemaining;
         public List<TerminalDialogueLine> pending = new List<TerminalDialogueLine>();
         public List<TerminalConversationLog> log = new List<TerminalConversationLog>();
@@ -237,7 +238,7 @@ namespace Codetective.Operations
         public List<string> completedStepIds = new List<string>();
         public TerminalConversationProgress Copy() => new TerminalConversationProgress { id = id, stepId = stepId, slotName = slotName, answerKey = answerKey, phase = phase, deviations = deviations,
             pendingIndex = pendingIndex, activeLog = activeLog, reply = reply, goalMetWhileSpeaking = goalMetWhileSpeaking, receiving = receiving, elapsed = elapsed,
-            disconnected = disconnected, redialRemaining = redialRemaining,
+            disconnected = disconnected, redialRemaining = redialRemaining, endScreenOpen = endScreenOpen,
             pending = pending.Select(l => l.Copy()).ToList(), log = log.Select(l => l.Copy()).ToList(), performed = performed.Select(p => p.Copy()).ToList(),
             completedStepIds = (completedStepIds ?? new List<string>()).ToList() };
     }
@@ -456,7 +457,7 @@ namespace Codetective.Operations
 
         public void EnterTerminalPage(string pageId)
         {
-            if (TerminalConversationActive || IsDayEnded || TerminalIncomingConnectionId != null) return;
+            if (TerminalConversationActive || IsDayEnded || TerminalIncomingConnectionId != null || TerminalEndedConnectionId != null) return;
             foreach (TerminalConversationDefinition definition in terminalConversations.Values)
                 if (definition.pageId == pageId && definition.connectionMode == TerminalConnectionMode.OnPageOpen &&
                     terminalConversationProgress[definition.id].phase == TerminalConversationPhase.Dormant && CanOpenNewConversation(definition))
@@ -701,6 +702,11 @@ namespace Codetective.Operations
         {
             var p = Conversation; var definition = ConversationDefinition; var step = ConversationStep;
             TerminalConversationStep next = definition.NextStep(step, p.answerKey);
+            // A saved lesson can move ahead of commands the player already
+            // finished. Follow the updated route without replaying those goals.
+            if (definition.unlockCommandsByStep)
+                while (next != null && p.completedStepIds.Contains(next.id))
+                    next = definition.NextStep(next);
             if (!string.IsNullOrEmpty(p.answerKey))
                 ApplyStoryEffects(step.answers.FirstOrDefault(answer => answer.key == p.answerKey)?.effects);
             if (!p.completedStepIds.Contains(step.id)) p.completedStepIds.Add(step.id);
@@ -715,6 +721,7 @@ namespace Codetective.Operations
                 foreach (string id in definition.completionDiscoveries) Discover(id, source);
                 foreach (ObservationDefinition report in definition.completionReports) Observe(report);
                 p.phase = TerminalConversationPhase.Completed;
+                p.endScreenOpen = definition.keepEndScreen;
                 p.activeLog = -1;
                 AddTerminalConnectionNotice(TerminalConnectionNotice.Ended);
                 definition.onComplete.Validate();

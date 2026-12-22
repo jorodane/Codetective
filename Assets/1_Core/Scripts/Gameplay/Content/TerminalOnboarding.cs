@@ -30,8 +30,31 @@ namespace Codetective.Gameplay
             Text("terminal.dialogue.answer.invalid", "표시된 선택지 중 하나를 입력하세요.", "Enter one of the displayed options.");
             Text("terminal.dialogue.answer.sent", "응답을 전송했습니다.", "Answer sent.");
             var steps = new[] {
+                new TerminalConversationStep
+                {
+                    id = "oath",
+                    lines = new[] {
+                        Line("welcome", "Kernel을 찾으셨군요.", "You found Kernel."),
+                        OfficeLine("oath", "작전에 참여하기에 앞서 서약서에 전자 서명을 받겠습니다. 귀하는 Kernel로서 성실히 임무를 수행하고 심각한 정보 누출을 막는 데 적극적으로 임할 것을 맹세합니까? 동의하시면 서면 서명과 동일한 법적 효력이 발생합니다.",
+                            "Before joining the operation, please sign the following oath electronically. Do you swear to carry out your duties faithfully as Kernel and to take an active role in containing serious information leaks? Your consent has the same legal effect as a written signature.")
+                    },
+                    answers = new[]
+                    {
+                        new TerminalAnswer
+                        {
+                            key = "y",
+                            reply = new[] { OfficeLine("oath.accepted", "서명을 확인했습니다. 작전 참여 동의를 기록했습니다.", "Signature received. Your consent to participate in the operation is on record.") },
+                            effects = new StoryEffects { triggers = new[] { new TriggerValue { id = "kernel.oath.accepted", value = true } } }
+                        },
+                        new TerminalAnswer
+                        {
+                            key = "n",
+                            reply = new[] { OfficeLine("oath.declined", "동의하지 않으신 것으로 기록했습니다. 안내를 계속하겠습니다.", "Your refusal is on record. The briefing will continue.") },
+                            effects = new StoryEffects { triggers = new[] { new TriggerValue { id = "kernel.oath.declined", value = true } } }
+                        }
+                    }
+                },
                 new TerminalConversationStep { id = "help", lines = new[] {
-                    Line("welcome", "Kernel을 찾으셨군요.", "You found Kernel."),
                     Line("connection", "연결을 확인했습니다. 작전망의 기본 사용법부터 안내하겠습니다.", "The line is open. Let's go through the basics of the operations network."),
                     Line("listen", "입력창이 비어 있을 때 Next를 눌러 안내를 넘길 수 있습니다. 다음 명령을 입력하고 Send를 누르십시오.\n{command}", "Use Next to continue the briefing while the input is empty. Enter {command} and select Send.") },
                     goal = new TerminalCommandGoal { kind = TerminalGoalKind.Help } },
@@ -48,40 +71,20 @@ namespace Codetective.Gameplay
                 new TerminalConversationStep { id = "release", lines = new[] {
                     Line("release", "통신 확인. 마지막으로 다음 명령으로 연습용 치환문을 폐기하겠습니다:\n{command}", "Connection confirmed. Finally, discard the exercise substitution by entering {command}.") },
                     goal = new TerminalCommandGoal { kind = TerminalGoalKind.Free } },
-                new TerminalConversationStep
-                {
-                    id = "oath",
-                    lines = new[] {
-                        OfficeLine("oath", "귀하는 Kernel로서 성실히 임무를 수행하고 심각한 정보 누출에 대한 차단 활동에 적극적으로 임할 것임을 맹세할 수 있습니까? 이 결정은 귀하의 Kernel 직무 수행에 있어 가장 중요한 동의이며, 실제 서류상 동의 행위와 동일한 법적 효력을 가집니다.",
-                            "Do you swear to carry out your duties faithfully as Kernel and to take an active role in containing serious information leaks? This is the most important consent you give as Kernel and has the same legal effect as signed written consent.")
-                    },
-                    answers = new[]
-                    {
-                        new TerminalAnswer
-                        {
-                            key = "y",
-                            reply = new[] { OfficeLine("oath.accepted", "맹세를 접수했습니다. 동의가 작전 기록에 남았습니다.", "Your oath has been received. Your consent is on record.") },
-                            effects = new StoryEffects { triggers = new[] { new TriggerValue { id = "kernel.oath.accepted", value = true } } }
-                        },
-                        new TerminalAnswer
-                        {
-                            key = "n",
-                            reply = new[] { OfficeLine("oath.declined", "동의하지 않으신 것으로 기록했습니다. 안내를 계속하겠습니다.", "Your refusal is on record. The briefing will continue.") },
-                            effects = new StoryEffects { triggers = new[] { new TriggerValue { id = "kernel.oath.declined", value = true } } }
-                        }
-                    }
-                },
                 new TerminalConversationStep { id = "finish", lines = new[] {
                     Line("world", "치환문을 폐기해도 실제 지휘소는 사라지지 않습니다. 대상을 부르는 규칙만 정리한 것입니다.", "Discarding a substitution does not remove headquarters. You have only removed a rule for referring to it."),
                     Line("coffee", "[[hq|지휘소]]를 직접 입력하거나 눌러 넣고 마침표를 입력하면 권한 목록에서 커피 요청도 찾을 수 있습니다.",
                         "Type or click [[hq|headquarters]], then add a dot to find the coffee request in its permissions."),
-                    OfficeLine("finish", "곧 아홉 시 예약 손님이 들어옵니다. 말풍선을 눌러 적당히 맞장구만 치시면 됩니다. 상담을 마치고 잠시 쉬시면 첫 임무를 메일로 보내겠습니다.", "Your nine o'clock client is about to arrive. Click the speech bubble to chime in now and then. Take a short break after the session and we will send your first assignment by mail.") } }
+                    OfficeLine("visit", "곧 있으면 미리 예약된 손님이 도착할 것입니다.", "A client with a prior appointment will arrive shortly."),
+                    OfficeLine("response", "간단한 긍정 호응만 반복해도 상담 고객은 만족하고 나갈 것입니다.", "A few words of encouragement now and then will be enough to send the client home satisfied."),
+                    OfficeLine("cover", "위장 신분을 유지하는 것은 요원의 신변 보호에 중요한 요소이므로 상담 일과를 무시하는 행위는 추천하지 않습니다.", "Keeping up your cover is essential to your safety as an agent. I advise you to keep your counseling appointments."),
+                    OfficeLine("finish", "그럼 행운을 빕니다.", "Good luck.") } }
             };
             var asset = ScriptableObject.CreateInstance<TerminalConversationAsset>(); asset.name = "KernelOnboarding";
             asset.conversation = new TerminalConversationDefinition { id = "kernel-onboarding", requiredMailAccepted = "government-intro", firstDay = 1, lastDay = 1,
                 connectionMode = TerminalConnectionMode.Incoming, redialSeconds = 3, legacyReadMailToSkip = "government-intro",
                 koreanVariableBase = "연습",
-                speaker = "현장지원과", speakerKey = "onboarding.speaker", pauseWorld = true, replacesStartupGuide = true, unlockCommandsByStep = true, advanceWithEnter = true,
+                speaker = "현장지원과", speakerKey = "onboarding.speaker", pauseWorld = true, keepEndScreen = true, replacesStartupGuide = true, unlockCommandsByStep = true, advanceWithEnter = true,
                 angryAfter = 3, steps = steps,
                 condition = new StoryCondition { triggersOff = new[] { "terminal.onboarding.complete" } },
                 forgivingReplies = new[] {

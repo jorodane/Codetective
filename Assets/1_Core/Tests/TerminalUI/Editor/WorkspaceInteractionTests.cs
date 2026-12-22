@@ -44,12 +44,53 @@ namespace Codetective.Terminal.Tests.UI
                     Assert.That(title.text, Is.EqualTo("DAY 1")); Assert.That(card.activeSelf, Is.True);
                     Assert.That(runtime.Inbox(Mailbox.Kernel), Is.Empty); runtime.MarkDayIntroSeen(); deliveries++;
                 };
-                Drain((IEnumerator)Call(sequence, "Play", 1, "Kernel 프로젝트의 시작", fading));
+                MethodInfo playDay = sequence.GetType().GetMethod("Play", new[] { typeof(int), typeof(string), typeof(Action) });
+                Drain((IEnumerator)playDay.Invoke(sequence, new object[] { 1, "Kernel 프로젝트의 시작", fading }));
                 Assert.That(deliveries, Is.EqualTo(1)); Assert.That(card.activeSelf, Is.False);
                 Assert.That(runtime.UnreadMailCount(Mailbox.Kernel), Is.EqualTo(1)); Assert.That(runtime.IsMailRead("morning"), Is.False);
             }
             finally { if (card != null) Object.DestroyImmediate(card); Object.DestroyImmediate(system); Object.DestroyImmediate(settings); }
         }
+        [Test]
+        public void ContinuingASaveReplaysTheCurrentDayAndSituationWithoutRestartingMailDelivery()
+        {
+            var system = new GameObject("Continue session"); system.SetActive(false);
+            var settings = ScriptableObject.CreateInstance<Codetective.Gameplay.PresentationSettings>();
+            GameObject card = null;
+            try
+            {
+                settings.dayTitleFadeSeconds = settings.daySubtitleDelay = settings.daySubtitleFadeSeconds = settings.dayCardSeconds = settings.dayTextFadeSeconds = 0;
+                var runtime = ClinicScenario.Create();
+                runtime.DeferDayMailUntilIntro();
+                runtime.MarkDayIntroSeen(5);
+                runtime.AdvanceDayMailDelay(2);
+                runtime.Tick(17);
+                var loaded = ClinicScenario.Create();
+                loaded.Restore(runtime.Capture());
+                Component game = system.AddComponent(FindType("Codetective.Gameplay.KernelGameController"));
+                Component ui = system.GetComponent(FindType("Codetective.Gameplay.KernelGameUI"));
+                Component sequence = system.AddComponent(FindType("Codetective.Gameplay.DayStartPresentation"));
+                Call(sequence, "Initialize", Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"), settings);
+                const BindingFlags fields = BindingFlags.Instance | BindingFlags.NonPublic;
+                card = (GameObject)sequence.GetType().GetField("root", fields).GetValue(sequence);
+                Set(ui, "dayStart", sequence);
+                Set(game, "ui", ui);
+                Set(game, "inspection", system.AddComponent(FindType("Codetective.Interaction.InspectionController")));
+                Set(game, "<Transitions>k__BackingField", system.AddComponent(FindType("Codetective.Gameplay.SceneTransitionController")));
+                Set(game, "<Runtime>k__BackingField", loaded);
+                Set(game, "<IsSessionActive>k__BackingField", true);
+                Drain((IEnumerator)Call(game, "StartReadySession"));
+
+                Assert.That(card.transform.Find("DayNumber").GetComponent<Text>().text, Is.EqualTo("DAY " + loaded.Day));
+                string subtitle = card.transform.Find("DaySubtitle").GetComponent<Text>().text;
+                Assert.That(subtitle, Does.Contain(loaded.CurrentTime.ToString()).And.Contain(loaded.DaySubtitle).And.Contain("상담 대기"));
+                Assert.That(loaded.Minute, Is.EqualTo(runtime.Minute));
+                Assert.That(loaded.Capture().dayPresentation.mailDelayRemaining, Is.EqualTo(3));
+                Assert.That(card.activeSelf, Is.False);
+            }
+            finally { if (card != null) Object.DestroyImmediate(card); Object.DestroyImmediate(system); Object.DestroyImmediate(settings); }
+        }
+
         private static Type FindType(string name) => AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType(name)).First(t => t != null);
         private static void Set(object target, string name, object value) => target.GetType().GetField(name, BindingFlags.NonPublic | BindingFlags.Instance).SetValue(target, value);
         private static object Call(object target, string name, params object[] args) => target.GetType().GetMethods(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
@@ -858,6 +899,33 @@ namespace Codetective.Terminal.Tests.UI
                 Object.DestroyImmediate(system); Object.DestroyImmediate(navigation); Object.DestroyImmediate(canvas);
                 Object.DestroyImmediate(set); foreach (CameraAnglePreset preset in presets) Object.DestroyImmediate(preset);
             }
+        }
+
+        [Test]
+        public void OpeningAnOlderCaseDoesNotCountLayoutUpgradesOrUnrelatedUndoAsEdits()
+        {
+            Type editorType = FindType("Codetective.CaseEditor.CodeCaseWindow");
+            FieldInfo activeEditor = editorType.GetField("openEditor", BindingFlags.NonPublic | BindingFlags.Static);
+            object previousEditor = activeEditor.GetValue(null);
+            var editor = (EditorWindow)ScriptableObject.CreateInstance(editorType);
+            try
+            {
+                var asset = AssetDatabase.LoadAssetAtPath<Codetective.Gameplay.CodeCaseAsset>("Assets/1_Core/Story/Cases/Case01Draft.codecase");
+                Call(editor, "LoadAsset", asset);
+                Assert.That(editor.hasUnsavedChanges, Is.False);
+                Call(editor, "OnUndoRedo");
+                Assert.That(editor.hasUnsavedChanges, Is.False);
+                var document = (Codetective.Gameplay.CodeCaseDocument)editorType.GetField("document",
+                    BindingFlags.NonPublic | BindingFlags.Instance).GetValue(editor);
+                string title = document.title;
+                document.title += " 변경";
+                Call(editor, "SettingsChanged");
+                Assert.That(editor.hasUnsavedChanges, Is.True);
+                document.title = title;
+                Call(editor, "OnUndoRedo");
+                Assert.That(editor.hasUnsavedChanges, Is.False);
+            }
+            finally { Object.DestroyImmediate(editor); activeEditor.SetValue(null, previousEditor); }
         }
 
         [Test]

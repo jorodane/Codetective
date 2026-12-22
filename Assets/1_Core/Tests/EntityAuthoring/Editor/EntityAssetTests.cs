@@ -266,7 +266,8 @@ namespace Codetective.Tests.Operations
             Assert.That(scenario, Is.Not.Null);
             KernelRuntime runtime = scenario.CreateRuntime();
             Assert.That(runtime.Entity("trainingArchive").Schema.Lineage().Select(s => s.Id),
-                Is.EqualTo(new[] { "Entity", "Place", "Room", "ArchiveRoom" }));
+                Is.EqualTo(new[] { "Entity", "Concept", "Physical", "Place", "Room", "ArchiveRoom" }));
+            FinishTutorialAndAcceptFirstMission(runtime);
             Assert.That(runtime.Execute("대상 = 연습자료실").Success, Is.True);
             Assert.That(runtime.Execute("대상.메모수정(\"확인 완료\")").Value.text, Is.EqualTo("확인 완료"));
             Assert.That(runtime.Execute("예비자료실.메모읽기()").Value.text, Is.EqualTo("기본 메모"));
@@ -282,18 +283,18 @@ namespace Codetective.Tests.Operations
         }
 
         [Test]
-        public void UnityJsonPreservesInstanceDefinitionsAndConversationTransitions()
+        public void UnityJsonPreservesInstanceDefinitionsAndFunctionTransitions()
         {
             var runtime = new KernelRuntime(); Entity person = runtime.CreateInstance("Person", "person", "인물");
             person.AddVariable(new VariableDefinition { Code = "personalNote", Kind = DataKind.Text, DefaultValue = Datum.Text("개인 메모") });
-            person.AddFunction(new OperationDefinition { Code = "talk", ReturnKind = DataKind.Text, ReturnField = "personalNote",
-                MemberChanges = new[] { new MemberToggle { Name = "talk", Enabled = false } } });
+            person.AddFunction(new OperationDefinition { Code = "readNote", ReturnKind = DataKind.Text, ReturnField = "personalNote",
+                MemberChanges = new[] { new MemberToggle { Name = "readNote", Enabled = false } } });
             var restored = new KernelRuntime(); restored.Restore(JsonUtility.FromJson<KernelSnapshot>(JsonUtility.ToJson(runtime.Capture())));
-            Assert.That(restored.Execute("person.talk()").Value.text, Is.EqualTo("개인 메모"));
-            var afterTalk = new KernelRuntime(); afterTalk.Restore(JsonUtility.FromJson<KernelSnapshot>(JsonUtility.ToJson(restored.Capture())));
-            Assert.That(afterTalk.Execute("person.talk()").Success, Is.False);
-            afterTalk.Entity("person").SetFunctionEnabled("talk", true);
-            Assert.That(afterTalk.Execute("person.talk()").Value.text, Is.EqualTo("개인 메모"));
+            Assert.That(restored.Execute("person.readNote()").Value.text, Is.EqualTo("개인 메모"));
+            var afterRead = new KernelRuntime(); afterRead.Restore(JsonUtility.FromJson<KernelSnapshot>(JsonUtility.ToJson(restored.Capture())));
+            Assert.That(afterRead.Execute("person.readNote()").Success, Is.False);
+            afterRead.Entity("person").SetFunctionEnabled("readNote", true);
+            Assert.That(afterRead.Execute("person.readNote()").Value.text, Is.EqualTo("개인 메모"));
         }
 
         [Test]
@@ -342,6 +343,8 @@ namespace Codetective.Tests.Operations
             runtime.ReadMail("government-intro"); runtime.AcceptMail("government-intro"); runtime.EnterTerminalPage("kernel");
             Assert.That(runtime.AcceptTerminalConnection("kernel-onboarding"), Is.True);
             Assert.That(runtime.Inbox(Mailbox.Kernel).Single().id, Is.EqualTo("government-intro"));
+            TerminalOnboardingTests.ReadBriefing(runtime);
+            Assert.That(runtime.TerminalInputPromptStepId, Is.EqualTo("oath"));
             for (int i = 0; i < 16 && runtime.TerminalConversationActive; i++)
             {
                 TerminalOnboardingTests.ReadBriefing(runtime);
@@ -350,8 +353,15 @@ namespace Codetective.Tests.Operations
             }
             Assert.That(runtime.ConversationProgress("kernel-onboarding").phase, Is.EqualTo(TerminalConversationPhase.Completed));
             Assert.That(runtime.Inbox(Mailbox.Kernel).Single().id, Is.EqualTo("government-intro"));
+            Assert.That(runtime.TerminalEndedConnectionId, Is.EqualTo("kernel-onboarding"));
+            runtime.AdvanceArrivalDelay(2.9);
+            runtime.Tick(1);
+            Assert.That(runtime.CurrentAppointment, Is.Null);
+            runtime.AdvanceArrivalDelay(0.1);
             runtime.Tick(1);
             AppointmentProgress visit = runtime.CurrentAppointment;
+            Assert.That(runtime.TerminalConsoleTranscript().Text, Does.Contain("그럼 행운을 빕니다."));
+            Assert.That(runtime.LeaveEndedConnection("kernel-onboarding"), Is.True);
             Assert.That(visit.id, Is.EqualTo("1:regular"));
             Assert.That(visit.episodeId, Is.Not.Empty);
             runtime.AdvanceVisitPresentation(visit.id, visit.phase);
@@ -375,6 +385,7 @@ namespace Codetective.Tests.Operations
             var scenario = AssetDatabase.LoadAssetAtPath<KernelScenarioDefinition>("Assets/1_Core/Operations/ClinicScenario.asset");
             KernelRuntime runtime = scenario.CreateRuntime();
             Assert.That(runtime.IsDiscovered("Maggie"), Is.False);
+            Assert.That(runtime.IsDiscovered("VictorHale"), Is.False);
             FinishTutorialAndReceiveFirstMission(runtime);
             StoryMail mail = runtime.ReadMail("government-first-mission");
             Assert.That(mail.body, Does.StartWith("Kernel 귀하.\n\n현장 경찰")
@@ -393,7 +404,8 @@ namespace Codetective.Tests.Operations
             Assert.That(runtime.TerminalInputLocked, Is.True);
             runtime.AdvanceTerminalConversation(1000);
             Assert.That(runtime.TerminalConversationTranscript(), Is.Empty);
-            Assert.That(runtime.IsDiscovered("VictorHale"), Is.False);
+            Assert.That(runtime.IsIdentityOnly("VictorHale"), Is.True);
+            Assert.That(runtime.Evidence.Select(entry => entry.Id), Does.Not.Contain("VictorHale"));
 
             KernelRuntime restored = scenario.CreateRuntime();
             restored.Restore(JsonUtility.FromJson<KernelSnapshot>(JsonUtility.ToJson(runtime.Capture())));
@@ -404,6 +416,7 @@ namespace Codetective.Tests.Operations
             Assert.That(restored.TerminalConversationContent().Spans.Select(span => span.Id),
                 Does.Contain("Maggie").And.Contain("VictorHale").And.Contain("GlobalMindFair").And.Contain("VictorHaleDisappearance"));
             Assert.That(restored.TerminalInputLocked, Is.False);
+            Assert.That(restored.IsIdentityOnly("VictorHale"), Is.False);
             Assert.That(restored.Evidence.Select(entry => entry.Id), Does.Contain("Maggie").And.Contain("VictorHale").And.Contain("VictorHaleDisappearance")
                 .And.Contain("HandsOnBooks").And.Contain("MeridianProfileServices").And.Contain("NsfPublicRelationsOffice").And.Contain("GlobalMindFair"));
             Assert.That(restored.Observations.Single(report => report.statementKey == "case01.maggie.report").kind, Is.EqualTo(InformationKind.Testimony));

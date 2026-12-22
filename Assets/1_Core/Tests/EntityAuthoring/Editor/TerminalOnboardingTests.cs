@@ -27,6 +27,14 @@ namespace Codetective.Tests.Operations
             r.ReadMail("government-intro"); r.AcceptMail("government-intro");
             r.EnterTerminalPage("kernel"); Assert.That(r.AcceptTerminalConnection("kernel-onboarding"), Is.True); return r;
         }
+        private static void SignAndReadInstructions(KernelRuntime runtime)
+        {
+            ReadBriefing(runtime);
+            Assert.That(runtime.TerminalInputPromptStepId, Is.EqualTo("oath"));
+            Assert.That(runtime.Execute("y").Success, Is.True);
+            ReadBriefing(runtime);
+            Assert.That(runtime.TerminalInputPromptStepId, Is.EqualTo("help"));
+        }
         [TestCase(CommandLocale.Korean, "ko", "y")]
         [TestCase(CommandLocale.English, "en", "y")]
         [TestCase(CommandLocale.English, "ko", "n")]
@@ -42,6 +50,9 @@ namespace Codetective.Tests.Operations
                 if (!r.TerminalConversationActive) break;
                 if (r.TerminalAwaitingAnswer)
                 {
+                    Assert.That(sent, Is.Zero);
+                    Assert.That(r.TerminalQuestion, Does.Contain(display == "en" ? "sign" : "서명"));
+                    Assert.That(r.TerminalConversationForConsole().CommandExamples, Is.Empty);
                     Assert.That(r.TerminalConversationTranscript(), Does.Contain(display == "en" ? "Answer> [y][n]" : "대답> [y][n]"));
                     Assert.That(r.TerminalAnswerUsage, Is.EqualTo("y / n"));
                     Assert.That(r.Execute(answer).Success, Is.True);
@@ -78,13 +89,35 @@ namespace Codetective.Tests.Operations
             Assert.That(r.GetTrigger("kernel.oath.declined"), Is.EqualTo(answer == "n"));
             Assert.That(r.World.Objects.Count, Is.EqualTo(entities)); Assert.That(r.Minute, Is.EqualTo(540));
             Assert.That(r.TerminalConversationTranscript(), display == "en" ? Does.Contain("You found Kernel.") : Does.Contain("Kernel을 찾으셨군요."));
+            Assert.That(r.TerminalEndedConnectionId, Is.EqualTo("kernel-onboarding"));
+            Assert.That(r.TerminalConsoleTranscript().Text, display == "en"
+                ? Does.Contain("Good luck.").And.EndWith("← Connection ended (Field Support)")
+                : Does.Contain("그럼 행운을 빕니다.").And.EndWith("← 연결 종료 (현장지원과)"));
+        }
+
+        [Test]
+        public void LoadingThePreviousEndOfLessonOathDoesNotRepeatCompletedCommands()
+        {
+            KernelRuntime r = World();
+            ReadBriefing(r);
+            KernelSnapshot snapshot = r.Capture();
+            var progress = snapshot.terminalConversations.Single(item => item.id == "kernel-onboarding");
+            progress.completedStepIds.AddRange(new[] { "help", "reference", "invoke", "release" });
+
+            KernelRuntime loaded = World();
+            loaded.Restore(snapshot);
+            Assert.That(loaded.TerminalAwaitingAnswer, Is.True);
+            Assert.That(loaded.Execute("y").Success, Is.True);
+            ReadBriefing(loaded);
+            Assert.That(loaded.TerminalEndedConnectionId, Is.EqualTo("kernel-onboarding"));
+            Assert.That(loaded.GetTrigger("kernel.oath.accepted"), Is.True);
         }
 
         [Test]
         public void AnOldSaveAtTheDeclarationLessonResumesWithTheLinkedAssignment()
         {
             KernelRuntime r = World(CommandLocale.English, "en");
-            ReadBriefing(r);
+            SignAndReadInstructions(r);
             Assert.That(r.Execute("help").Success, Is.True);
             ReadBriefing(r);
             KernelSnapshot snapshot = r.Capture();
@@ -107,7 +140,7 @@ namespace Codetective.Tests.Operations
         [TestCase(2)]
         public void TypingTheDisplayedHeadquartersAndSendingTheCommsCommandDuringTheInstructionsNeedsNoExtraEnter(int acknowledgedLines)
         {
-            KernelRuntime runtime = World(); ReadBriefing(runtime);
+            KernelRuntime runtime = World(); SignAndReadInstructions(runtime);
             Assert.That(runtime.Execute("도움말").Success, Is.True); ReadBriefing(runtime);
             DisplayedObjectReference[] displayed = DisplayedObjectReference.FromText(runtime.TerminalConversationContent());
             Assert.That(runtime.Complete("연습 = 지", linkObjects: true, displayedReferences: displayed).Single().Replacement,
@@ -133,7 +166,7 @@ namespace Codetective.Tests.Operations
         }
         [Test] public void ThirdSuccessfulDetourUsesTheAuthoredAngryReplyAndRecoversToTheSameLesson()
         {
-            KernelRuntime r = World(); ReadBriefing(r);
+            KernelRuntime r = World(); SignAndReadInstructions(r);
             Assert.That(r.Execute("도움말").Success, Is.True);
             ReadBriefing(r);
             foreach (string name in new[] { "첫번째", "두번째", "세번째" })

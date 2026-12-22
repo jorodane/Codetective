@@ -147,6 +147,7 @@ MonoBehaviour:
       endMinute: 600
       beforeAssignment: 1
       afterConversation: kernel-onboarding
+      arrivalDelaySeconds: 3
       episodePoolId: regularTalk
       greeting: 안녕하세요. 아홉 시에 예약한 한정우입니다.
       farewell: 오늘은 여기까지 하시죠. 다음에 또 뵙겠습니다.

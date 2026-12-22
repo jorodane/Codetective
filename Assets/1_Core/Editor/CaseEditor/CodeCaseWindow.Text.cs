@@ -13,7 +13,8 @@ namespace Codetective.CaseEditor
         private void DrawLinkedText(SerializedProperty field, float minimumHeight)
         {
             string path = field.propertyPath;
-            field.stringValue = DrawLinkedText(path, field.stringValue, minimumHeight, text => SetSerializedText(path, text));
+            string edited = DrawLinkedText(path, field.stringValue, minimumHeight, text => SetSerializedText(path, text));
+            if (edited != field.stringValue) field.stringValue = edited;
         }
 
         private void SetSerializedText(string path, string text)

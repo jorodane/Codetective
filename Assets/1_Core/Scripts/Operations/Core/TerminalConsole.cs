@@ -48,7 +48,8 @@ namespace Codetective.Operations
         private bool consoleStartupCleared;
         private TerminalConsoleSettings consoleSettings = new TerminalConsoleSettings();
         public TerminalConsoleSettings ConsoleSettings => consoleSettings.Copy();
-        public string TerminalConsolePageKey => TerminalConversationActive ? ContactConsoleKey(ConversationDefinition) : GeneralConsolePage;
+        public string TerminalConsolePageKey => TerminalConversationActive || TerminalEndedConnectionId != null
+            ? ContactConsoleKey(ConversationDefinition) : GeneralConsolePage;
 
         private static string ContactConsoleKey(TerminalConversationDefinition definition) =>
             !string.IsNullOrWhiteSpace(definition.contactId) ? "contact:" + definition.contactId :
@@ -128,7 +129,7 @@ namespace Codetective.Operations
 
         private void ClearConsolePage()
         {
-            if (!TerminalConversationActive) { consoleGeneral.Clear(); consoleStartupCleared = true; }
+            if (TerminalConsolePageKey == GeneralConsolePage) { consoleGeneral.Clear(); consoleStartupCleared = true; }
             else
             {
                 consoleClears[TerminalConsolePageKey] = consoleSequence;

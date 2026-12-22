@@ -123,16 +123,16 @@ MonoBehaviour:
     text: Connection confirmed. Finally, discard the exercise substitution by entering {command}.
   - key: onboarding.oath
     language: ko
-    text: 귀하는 Kernel로서 성실히 임무를 수행하고 심각한 정보 누출에 대한 차단 활동에 적극적으로 임할 것임을 맹세할 수 있습니까? 이 결정은 귀하의 Kernel 직무 수행에 있어 가장 중요한 동의이며, 실제 서류상 동의 행위와 동일한 법적 효력을 가집니다.
+    text: 작전에 참여하기에 앞서 서약서에 전자 서명을 받겠습니다. 귀하는 Kernel로서 성실히 임무를 수행하고 심각한 정보 누출을 막는 데 적극적으로 임할 것을 맹세합니까? 동의하시면 서면 서명과 동일한 법적 효력이 발생합니다.
   - key: onboarding.oath
     language: en
-    text: Do you swear to carry out your duties faithfully as Kernel and to take an active role in containing serious information leaks? This is the most important consent you give as Kernel and has the same legal effect as signed written consent.
+    text: Before joining the operation, please sign the following oath electronically. Do you swear to carry out your duties faithfully as Kernel and to take an active role in containing serious information leaks? Your consent has the same legal effect as a written signature.
   - key: onboarding.oath.accepted
     language: ko
-    text: 맹세를 접수했습니다. 동의가 작전 기록에 남았습니다.
+    text: 서명을 확인했습니다. 작전 참여 동의를 기록했습니다.
   - key: onboarding.oath.accepted
     language: en
-    text: Your oath has been received. Your consent is on record.
+    text: Signature received. Your consent to participate in the operation is on record.
   - key: onboarding.oath.declined
     language: ko
     text: 동의하지 않으신 것으로 기록했습니다. 안내를 계속하겠습니다.
@@ -151,12 +151,30 @@ MonoBehaviour:
   - key: onboarding.coffee
     language: en
     text: "Type or click [[hq|headquarters]], then add a dot to find the coffee request in its permissions."
+  - key: onboarding.visit
+    language: ko
+    text: 곧 있으면 미리 예약된 손님이 도착할 것입니다.
+  - key: onboarding.visit
+    language: en
+    text: A client with a prior appointment will arrive shortly.
+  - key: onboarding.response
+    language: ko
+    text: 간단한 긍정 호응만 반복해도 상담 고객은 만족하고 나갈 것입니다.
+  - key: onboarding.response
+    language: en
+    text: A few words of encouragement now and then will be enough to send the client home satisfied.
+  - key: onboarding.cover
+    language: ko
+    text: 위장 신분을 유지하는 것은 요원의 신변 보호에 중요한 요소이므로 상담 일과를 무시하는 행위는 추천하지 않습니다.
+  - key: onboarding.cover
+    language: en
+    text: Keeping up your cover is essential to your safety as an agent. I advise you to keep your counseling appointments.
   - key: onboarding.finish
     language: ko
-    text: 곧 아홉 시 예약 손님이 들어옵니다. 말풍선을 눌러 적당히 맞장구만 치시면 됩니다. 상담을 마치고 잠시 쉬시면 첫 임무를 메일로 보내겠습니다.
+    text: 그럼 행운을 빕니다.
   - key: onboarding.finish
     language: en
-    text: Your nine o'clock client is about to arrive. Click the speech bubble to chime in now and then. Take a short break after the session and we will send your first assignment by mail.
+    text: Good luck.
   - key: onboarding.detour1
     language: ko
     text: '그 명령도 유효합니다만, 지금은 다음 명령을 확인하는 중입니다:

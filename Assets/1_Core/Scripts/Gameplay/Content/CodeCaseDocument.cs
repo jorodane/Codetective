@@ -95,6 +95,7 @@ namespace Codetective.Gameplay
         public bool consultationNode;
         public string consultationKey = "", consultationPoolId = "";
         public string consultationGreeting = "", consultationFarewell = "";
+        public double consultationArrivalDelaySeconds;
         public ConsultationLine consultationLine = new ConsultationLine();
         // Legacy single-line case files are upgraded without changing their IDs.
         public TerminalDialogueLine dialogue = new TerminalDialogueLine();
@@ -112,6 +113,7 @@ namespace Codetective.Gameplay
         public TerminalResumePolicy resumePolicy;
         public double redialSeconds;
         public bool pauseWorld = true;
+        public bool keepEndScreen;
         public bool advanceWithEnter = true;
         public StoryEffects onComplete = new StoryEffects();
         public StoryEffects onCancel = new StoryEffects();
@@ -119,14 +121,14 @@ namespace Codetective.Gameplay
         public static CaseConversationSettings From(TerminalConversationDefinition definition) => new CaseConversationSettings
         {
             disconnectPolicy = definition.disconnectPolicy, resumePolicy = definition.resumePolicy, redialSeconds = definition.redialSeconds,
-            pauseWorld = definition.pauseWorld, advanceWithEnter = definition.advanceWithEnter,
+            pauseWorld = definition.pauseWorld, keepEndScreen = definition.keepEndScreen, advanceWithEnter = definition.advanceWithEnter,
             onComplete = definition.onComplete?.Copy() ?? new StoryEffects(), onCancel = definition.onCancel?.Copy() ?? new StoryEffects()
         };
 
         public void Apply(TerminalConversationDefinition definition)
         {
             definition.disconnectPolicy = disconnectPolicy; definition.resumePolicy = resumePolicy; definition.redialSeconds = redialSeconds;
-            definition.pauseWorld = pauseWorld; definition.advanceWithEnter = advanceWithEnter;
+            definition.pauseWorld = pauseWorld; definition.keepEndScreen = keepEndScreen; definition.advanceWithEnter = advanceWithEnter;
             definition.onComplete = onComplete?.Copy() ?? new StoryEffects();
             definition.onCancel = onCancel?.Copy() ?? new StoryEffects();
         }

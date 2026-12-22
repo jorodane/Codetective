@@ -34,6 +34,7 @@ namespace Codetective.Operations
         public int BookingEndMinute => endMinute == 0 ? startMinute + ClinicHours.MinutesPerSlot : endMinute;
         public bool beforeAssignment;
         public string afterConversation;
+        public double arrivalDelaySeconds;
         public string episodePoolId;
         public string greeting = "안녕하세요. 예약하고 왔습니다.";
         public string farewell = "오늘 말씀해 주셔서 감사합니다. 다음 상담에서 이어가겠습니다.";
@@ -44,7 +45,7 @@ namespace Codetective.Operations
         public StoryEffects onCompleted = new StoryEffects();
         public StoryEffects onTimeLimit = new StoryEffects();
         public PatientAppointment Copy() => new PatientAppointment { id = id, profileId = profileId, patientName = patientName, title = title, description = description, startMinute = startMinute,
-            beforeAssignment = beforeAssignment, afterConversation = afterConversation, episodePoolId = episodePoolId,
+            beforeAssignment = beforeAssignment, afterConversation = afterConversation, arrivalDelaySeconds = arrivalDelaySeconds, episodePoolId = episodePoolId,
             endMinute = endMinute, greeting = greeting, farewell = farewell, entryLineId = entryLineId, dialogue = dialogue.Select(l => l.Copy()).ToArray(),
             condition = condition?.Copy() ?? new StoryCondition(), onArrival = onArrival?.Copy() ?? new StoryEffects(),
             onCompleted = onCompleted?.Copy() ?? new StoryEffects(), onTimeLimit = onTimeLimit?.Copy() ?? new StoryEffects() };
@@ -62,7 +63,7 @@ namespace Codetective.Operations
         public int startMinute, endMinute, lineStart, lineCount, cursor;
         // Per-session route, not just a prefix of the authored line array.
         public int[] heardLines = Array.Empty<int>();
-        public double startedMinute, finishedMinute;
+        public double startedMinute, finishedMinute, arrivalWaitSeconds;
         public double SessionStart => startedMinute > 0 ? startedMinute : startMinute;
         public double SessionEnd => finishedMinute > 0 ? finishedMinute : SessionStart;
         public VisitPhase phase;
@@ -100,7 +101,8 @@ namespace Codetective.Operations
         private AppointmentProgress NextVisit => clinicDay?.appointments.FirstOrDefault(a => a.phase == VisitPhase.Waiting && CanStartVisit(appointmentDefinitions[a.id]));
         public AppointmentProgress NextAppointment => NextVisit?.Copy();
         public bool IsClinicTransitioning => ActiveVisit is AppointmentProgress active && active.phase != VisitPhase.Talking;
-        public bool CanWaitForNextAppointment => HasClinicSchedule && !TerminalConversationPausesWorld && !IsDayEnded && ActiveVisit == null && NextVisit != null;
+        public bool CanWaitForNextAppointment => HasClinicSchedule && !TerminalConversationPausesWorld && !IsDayEnded && ActiveVisit == null &&
+            NextVisit is AppointmentProgress next && (next.startMinute > Minute || !ArrivalPending(next));
         public bool CanWaitUntilClosing => HasClinicSchedule && !AwaitingAssignment && !TerminalConversationPausesWorld && !IsDayEnded && ActiveVisit == null && NextVisit == null;
         public string VisitPresentationText
         {
@@ -119,6 +121,19 @@ namespace Codetective.Operations
 
         private bool CanStartVisit(PatientAppointment appointment) => (!AwaitingAssignment || appointment.beforeAssignment) &&
             TerminalConversationRequirementMet(appointment.afterConversation);
+
+        private bool ArrivalPending(AppointmentProgress visit) =>
+            visit.arrivalWaitSeconds < appointmentDefinitions[visit.id].arrivalDelaySeconds;
+
+        // Count real time only once the booking is due and all prerequisites have
+        // been met. Leave the clinic clock at the booked minute during this beat.
+        public void AdvanceArrivalDelay(double seconds)
+        {
+            if (!(seconds > 0) || double.IsInfinity(seconds) || IsDayEnded || ActiveVisit != null ||
+                !(NextVisit is AppointmentProgress next) || next.startMinute > Minute || !ArrivalPending(next) ||
+                TerminalConversationPausesWorld) return;
+            next.arrivalWaitSeconds = Math.Min(appointmentDefinitions[next.id].arrivalDelaySeconds, next.arrivalWaitSeconds + seconds);
+        }
 
         public IEnumerable<(int day, AppointmentProgress visit)> CompletedConsultationsFor(string profileId)
         {
@@ -152,6 +167,8 @@ namespace Codetective.Operations
                 throw new CommandException("상담 예약의 ID/시간/대사를 확인하세요.");
             if (!ClinicHours.ContainsBooking(a.startMinute, a.BookingEndMinute))
                 throw new CommandException("상담은 09:00~12:00 또는 13:00~18:00 사이에 한 시간 단위로 예약할 수 있습니다.");
+            if (a.arrivalDelaySeconds < 0 || double.IsNaN(a.arrivalDelaySeconds) || double.IsInfinity(a.arrivalDelaySeconds))
+                throw new CommandException("상담 입실 대기 시간이 유효하지 않습니다.");
             if (!string.IsNullOrEmpty(a.episodePoolId) && (a.dialogue.Length != 0 || !consultationPools.ContainsKey(a.episodePoolId)))
                 throw new CommandException("일상 상담 예약에는 등록된 에피소드 모음 하나를 지정하세요.");
             if (!string.IsNullOrEmpty(a.afterConversation) && !terminalConversations.ContainsKey(a.afterConversation))
@@ -196,7 +213,7 @@ namespace Codetective.Operations
                 Revision++;
             }
             AppointmentProgress next = NextVisit;
-            if (next == null || next.startMinute > Minute || IsDayEnded || Minute >= ClinicHours.Closing) return;
+            if (next == null || next.startMinute > Minute || IsDayEnded || Minute >= ClinicHours.Closing || ArrivalPending(next)) return;
             PatientAppointment definition = appointmentDefinitions[next.id];
             SelectVisitEpisode(next, definition);
             var flow = VisitFlow(next);
@@ -287,6 +304,7 @@ namespace Codetective.Operations
         private bool IsSavedVisitValid(AppointmentProgress visit)
         {
             if (!appointmentDefinitions.TryGetValue(visit.id, out PatientAppointment definition) || visit.cursor < 0 || visit.cursor > visit.lineCount ||
+                visit.arrivalWaitSeconds < 0 || double.IsNaN(visit.arrivalWaitSeconds) || double.IsInfinity(visit.arrivalWaitSeconds) ||
                 visit.lineStart != appointmentLines[visit.id] || !Enum.IsDefined(typeof(VisitPhase), visit.phase) ||
                 (visit.heardLines ?? Array.Empty<int>()).Any(index => index < 0 || index >= visit.lineCount)) return false;
             ConsultationEpisode episode = EpisodeFor(visit);

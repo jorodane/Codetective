@@ -159,7 +159,8 @@ namespace Codetective.CaseEditor
             data.Update();
             SerializedProperty fields = data.FindProperty("document");
             SerializedProperty title = fields.FindPropertyRelative("title");
-            title.stringValue = EditorGUILayout.TextField("케이스 이름", title.stringValue);
+            string name = EditorGUILayout.TextField("케이스 이름", title.stringValue);
+            if (name != title.stringValue) title.stringValue = name;
             SerializedProperty worldGuid = fields.FindPropertyRelative("previewWorldGuid");
             WorldDefinition world = CodeCaseImporter.PreviewWorld(worldGuid.stringValue);
             var selected = (WorldDefinition)EditorGUILayout.ObjectField("테스트용 공용 세계", world, typeof(WorldDefinition), false);

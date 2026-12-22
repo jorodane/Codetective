@@ -110,6 +110,34 @@ namespace Codetective.Terminal.Tests.UI
         }
 
         [Test]
+        public void EscapeHidesBothCompletionViewsUntilTheNextEditWithoutLeavingTheDraft()
+        {
+            var runtime = new KernelRuntime { Language = CommandLocale.English };
+            var controller = Controller(runtime, out GameObject panel);
+            Invoke(typeof(TerminalController), controller, "LateUpdate");
+            Assert.That(controller.TryDismissCompletions(), Is.False);
+            field.text = "he";
+            Focus();
+            Invoke(typeof(TerminalController), controller, "LateUpdate");
+            Invoke(typeof(CompletingInputField), field, "DrawInlinePreview");
+            Assert.That(panel.activeSelf, Is.True);
+            Assert.That(Ghost().gameObject.activeSelf, Is.True);
+
+            PumpInput(new Event { type = EventType.KeyDown, keyCode = KeyCode.Escape });
+            Assert.That(controller.TryDismissCompletions(), Is.True, "Camera navigation must consume the same press.");
+            runtime.Tick(1);
+            Invoke(typeof(TerminalController), controller, "LateUpdate");
+            Assert.That(panel.activeSelf, Is.False);
+            Assert.That(Ghost().gameObject.activeSelf, Is.False);
+            Assert.That(field.text, Is.EqualTo("he"));
+            Assert.That(field.isFocused, Is.True);
+            Assert.That(field.caretPosition, Is.EqualTo(2));
+            PumpInput(new Event { type = EventType.KeyDown, keyCode = KeyCode.L, character = 'l' });
+            Invoke(typeof(TerminalController), controller, "LateUpdate");
+            Assert.That(panel.activeSelf, Is.True);
+        }
+
+        [Test]
         public void EmptyArrowBrowsingStaysOpenAcrossActualControllerWorldRefreshes()
         {
             var runtime = new KernelRuntime();
