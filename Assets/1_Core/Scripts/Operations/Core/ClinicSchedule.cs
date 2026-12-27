@@ -33,6 +33,7 @@ namespace Codetective.Operations
         public int endMinute; // 0 uses a single hour.
         public int BookingEndMinute => endMinute == 0 ? startMinute + ClinicHours.MinutesPerSlot : endMinute;
         public bool beforeAssignment;
+        public bool securityIntervention;
         public string afterConversation;
         public double arrivalDelaySeconds;
         public string episodePoolId;
@@ -45,7 +46,7 @@ namespace Codetective.Operations
         public StoryEffects onCompleted = new StoryEffects();
         public StoryEffects onTimeLimit = new StoryEffects();
         public PatientAppointment Copy() => new PatientAppointment { id = id, profileId = profileId, patientName = patientName, title = title, description = description, startMinute = startMinute,
-            beforeAssignment = beforeAssignment, afterConversation = afterConversation, arrivalDelaySeconds = arrivalDelaySeconds, episodePoolId = episodePoolId,
+            beforeAssignment = beforeAssignment, securityIntervention = securityIntervention, afterConversation = afterConversation, arrivalDelaySeconds = arrivalDelaySeconds, episodePoolId = episodePoolId,
             endMinute = endMinute, greeting = greeting, farewell = farewell, entryLineId = entryLineId, dialogue = dialogue.Select(l => l.Copy()).ToArray(),
             condition = condition?.Copy() ?? new StoryCondition(), onArrival = onArrival?.Copy() ?? new StoryEffects(),
             onCompleted = onCompleted?.Copy() ?? new StoryEffects(), onTimeLimit = onTimeLimit?.Copy() ?? new StoryEffects() };
@@ -87,13 +88,15 @@ namespace Codetective.Operations
     public sealed partial class KernelRuntime
     {
         private readonly Dictionary<int, ClinicDayPlan> clinicPlans = new Dictionary<int, ClinicDayPlan>();
+        private readonly List<string> walkIns = new List<string>();
         private readonly Dictionary<string, PatientAppointment> appointmentDefinitions = new Dictionary<string, PatientAppointment>(StringComparer.Ordinal);
         private readonly Dictionary<string, int> appointmentLines = new Dictionary<string, int>(StringComparer.Ordinal);
         private readonly HashSet<int> heardConsultationLines = new HashSet<int>();
         private ClinicDayState clinicDay;
         private int legacyDialogueCount;
         private bool legacyDialogueCaptured;
-        public bool HasClinicSchedule => clinicPlans.Count > 0 || reservationRequests.Count > 0;
+        public bool HasClinicSchedule => clinicPlans.Count > 0 || reservationRequests.Count > 0 || walkIns.Count > 0;
+        public bool SecurityIntervention => ActiveVisit is AppointmentProgress visit && appointmentDefinitions[visit.id].securityIntervention;
         public string DaySubtitle => clinicDay?.subtitle ?? "상담과 작전 사이";
         public IEnumerable<AppointmentProgress> DailyAppointments => (clinicDay?.appointments ?? Array.Empty<AppointmentProgress>()).Select(a => a.Copy());
         private AppointmentProgress ActiveVisit => clinicDay?.appointments.FirstOrDefault(a => a.phase != VisitPhase.Waiting && a.phase != VisitPhase.Finished);
@@ -111,6 +114,7 @@ namespace Codetective.Operations
                 AppointmentProgress active = ActiveVisit; if (active == null) return "";
                 PatientAppointment definition = appointmentDefinitions[active.id];
                 if (active.phase == VisitPhase.Arriving) return definition.greeting;
+                if (active.phase == VisitPhase.Departing && definition.securityIntervention) return "상담실에서 응답이 없습니다.";
                 if (active.phase == VisitPhase.Departing) return active.patientName + " 님이 퇴실합니다.";
                 return active.outcome == VisitOutcome.NextReservation ? "다음 예약 손님이 계셔서 오늘 상담은 여기까지 하겠습니다." :
                     active.outcome == VisitOutcome.ClosingTime ? "오늘 상담 시간이 끝나서 여기까지 하겠습니다. 다음에 이어서 말씀 나눌게요." :
@@ -160,6 +164,39 @@ namespace Codetective.Operations
             foreach (PatientAppointment a in copy.appointments)
                 RegisterAppointment(copy.day + ":" + a.id, a);
         }
+        public void RegisterWalkIn(PatientAppointment appointment)
+        {
+            ValidateAppointment(appointment);
+            string id = "walkin:" + appointment.id;
+            if (appointmentDefinitions.ContainsKey(id)) throw new CommandException("방문 ID가 중복됩니다. " + id);
+            RegisterAppointment(id, appointment);
+            walkIns.Add(id);
+        }
+
+        // Unlike a reservation, this visit is scheduled once, when its story condition becomes
+        // true. Do not displace a booked patient, consume lunch, or expire an event overnight.
+        private void ScheduleWalkIn()
+        {
+            if (walkIns.Count == 0 || IsDayEnded || AwaitingAssignment || TerminalConversationPausesWorld ||
+                Minute >= ClinicHours.LunchStart && Minute < ClinicHours.LunchEnd) return;
+            int end = Math.Min(NextVisit?.startMinute ?? ClinicHours.Closing,
+                Minute < ClinicHours.LunchStart ? ClinicHours.LunchStart : ClinicHours.Closing);
+            if (end - Minute < 8) return;
+            foreach (string id in walkIns)
+            {
+                PatientAppointment a = appointmentDefinitions[id];
+                if (GetTrigger("clinic.arrived." + a.id) || !CanStartVisit(a) || !a.condition.Matches(this)) continue;
+                clinicDay.appointments = clinicDay.appointments.Append(new AppointmentProgress
+                {
+                    id = id, profileId = a.profileId, patientName = a.patientName, title = a.title,
+                    startMinute = (int)Minute, endMinute = Math.Min(end, (int)Minute + ClinicHours.MinutesPerSlot),
+                    lineStart = appointmentLines[id], lineCount = a.dialogue.Length
+                }).OrderBy(visit => visit.startMinute).ToArray();
+                SetTrigger("clinic.arrived." + a.id, true);
+                break;
+            }
+        }
+
         private void ValidateAppointment(PatientAppointment a)
         {
             if (a == null || !CommandParser.IsIdentifier(a.id) || string.IsNullOrWhiteSpace(a.profileId) ||
@@ -174,6 +211,7 @@ namespace Codetective.Operations
             if (!string.IsNullOrEmpty(a.afterConversation) && !terminalConversations.ContainsKey(a.afterConversation))
                 throw new CommandException("상담 예약의 선행 터미널 대화가 없습니다: " + a.afterConversation);
             ConsultationFlow.Validate(a.dialogue, a.entryLineId);
+            a.condition?.ValidateChecks();
             a.onArrival?.Validate(); a.onCompleted?.Validate(); a.onTimeLimit?.Validate();
         }
         private void RegisterAppointment(string id, PatientAppointment appointment)
@@ -212,6 +250,7 @@ namespace Codetective.Operations
                 visit.outcome = VisitOutcome.Missed;
                 Revision++;
             }
+            ScheduleWalkIn();
             AppointmentProgress next = NextVisit;
             if (next == null || next.startMinute > Minute || IsDayEnded || Minute >= ClinicHours.Closing || ArrivalPending(next)) return;
             PatientAppointment definition = appointmentDefinitions[next.id];
@@ -221,6 +260,7 @@ namespace Codetective.Operations
             next.heardLines = Array.Empty<int>();
             next.startedMinute = Minute;
             next.phase = VisitPhase.Arriving; ResponseMinutes = 0;
+            if (walkIns.Contains(next.id) && Entity(next.profileId) != null) Discover(next.profileId, "상담소 방문");
             SetTrigger("clinic.met." + next.profileId, true); SetTrigger("clinic.present." + next.profileId, true); ApplyStoryEffects(definition.onArrival);
             Report(TimeOfDay(Minute) + " / " + next.patientName + " 님 입실"); NarrativeUpdated();
         }
@@ -240,6 +280,7 @@ namespace Codetective.Operations
                 activeEpisodeLines = null;
                 SetTrigger("clinic.present." + active.profileId, false);
                 ApplyStoryEffects(active.outcome == VisitOutcome.Completed ? appointmentDefinitions[active.id].onCompleted : appointmentDefinitions[active.id].onTimeLimit);
+                CheckCaseOutcomes();
                 Report(active.patientName + " 님 상담 종료"); SyncClinicClock();
             }
             Revision++; NarrativeUpdated();

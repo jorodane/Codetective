@@ -181,7 +181,7 @@ namespace Codetective.Operations
                     id = e.Id, label = e.Label, labelKey = e.LabelKey, schemaId = e.Schema.Id, aliases = e.Aliases.ToArray(), names = e.Names.ToArray(),
                     rootNames = roots.Where(r => r.Value == e).Select(r => r.Key).ToArray(), values = e.CaptureValues(),
                     children = e.Children.Select(c => new EntityChildSnapshot { name = c.Key, id = c.Value.Id }).ToArray(),
-                    localVariables = e.CaptureLocalVariables(), localFunctions = e.CaptureLocalFunctions(), viewer = e.Viewer?.Copy(), hasViewerOverride = e.Viewer != null,
+                    localVariables = e.CaptureLocalVariables(), localFunctions = e.CaptureLocalFunctions(includeCaseFunctions: false), viewer = e.Viewer?.Copy(), hasViewerOverride = e.Viewer != null,
                     disabledVariables = e.CaptureDisabledVariables(), disabledFunctions = e.CaptureDisabledFunctions(), playerAccess = e.CapturePlayerAccess()
                 }).ToArray(),
                 agents = Threads.Select(a => new AgentSnapshot

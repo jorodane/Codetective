@@ -1,0 +1,3165 @@
+{
+  "version": 2,
+  "id": "c05",
+  "title": "CASE 05 · 최초의 깨끗한 자",
+  "graphLayoutVersion": 1,
+  "objects": [
+    {
+      "id": "h17",
+      "schema": "Document",
+      "label": "시연품 인수증",
+      "names": [
+        {
+          "language": 1,
+          "name": "시연품인수증"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "H-17 / 시연기 두 대 / 별관 보관실. 인수 D. Mercer. 다음 운송장 번호 W-612.",
+            "label": "H-17 / 시연기 두 대 / 별관 보관실. 인수 D. Mercer. 다음 운송장 번호 W-612."
+          }
+        }
+      ],
+      "shared": true
+    },
+    {
+      "id": "manifest",
+      "schema": "Document",
+      "label": "기기 반출대장",
+      "names": [
+        {
+          "language": 1,
+          "name": "기기반출대장"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "W-612 / H-17 두 대 / 최종 하역 서부 3구. 연구실 직행 차량과 합승.",
+            "label": "W-612 / H-17 두 대 / 최종 하역 서부 3구. 연구실 직행 차량과 합승."
+          }
+        }
+      ],
+      "shared": true
+    },
+    {
+      "id": "directory",
+      "schema": "Document",
+      "label": "본부 수송대장",
+      "names": [
+        {
+          "language": 1,
+          "name": "본부수송대장"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "서부 / 차고지 앞 / 인쇄소. 서부 / 제분소 앞 / 구 수질시험동. 동부 / 제분소 앞 / 보급창.",
+            "label": "서부 / 차고지 앞 / 인쇄소. 서부 / 제분소 앞 / 구 수질시험동. 동부 / 제분소 앞 / 보급창."
+          }
+        }
+      ],
+      "shared": true
+    },
+    {
+      "id": "commute",
+      "schema": "Document",
+      "label": "야간조 통근 안내",
+      "names": [
+        {
+          "language": 1,
+          "name": "야간조통근안내"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "야간 기록조는 제분소 앞 하차. 퇴근 버스는 새벽 5시, 같은 정류장 맞은편.",
+            "label": "야간 기록조는 제분소 앞 하차. 퇴근 버스는 새벽 5시, 같은 정류장 맞은편."
+          }
+        }
+      ],
+      "shared": true
+    },
+    {
+      "id": "stop",
+      "schema": "Document",
+      "label": "동료의 정류장 진술",
+      "names": [
+        {
+          "language": 1,
+          "name": "동료의정류장진술"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "오언 리. 저랑 준은 늘 제분소 앞에서 같이 내려요. 인쇄소 앞은 주간조예요.",
+            "label": "오언 리. 저랑 준은 늘 제분소 앞에서 같이 내려요. 인쇄소 앞은 주간조예요."
+          }
+        }
+      ],
+      "shared": true
+    },
+    {
+      "id": "hq",
+      "schema": "Place",
+      "label": "지휘소",
+      "names": [
+        {
+          "language": 1,
+          "name": "지휘소"
+        }
+      ],
+      "fields": [],
+      "shared": true
+    },
+    {
+      "id": "notebook",
+      "schema": "Document",
+      "label": "침입자의 수첩",
+      "names": [
+        {
+          "language": 1,
+          "name": "침입자의수첩"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "행사 시연기가 들어간 곳으로 야간 기록조의 서류가 배달된다. 수령은 버스 정류장에서.",
+            "label": "행사 시연기가 들어간 곳으로 야간 기록조의 서류가 배달된다. 수령은 버스 정류장에서."
+          }
+        }
+      ]
+    },
+    {
+      "id": "west",
+      "schema": "Document",
+      "label": "장비 경로 대조표",
+      "names": [
+        {
+          "language": 1,
+          "name": "장비경로대조표"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "H-17과 운송장 W-612 일치. 하역장 서부 3구. 배송 차량은 여기서 갈라짐.",
+            "label": "H-17과 운송장 W-612 일치. 하역장 서부 3구. 배송 차량은 여기서 갈라짐."
+          }
+        }
+      ]
+    },
+    {
+      "id": "press",
+      "schema": "Place",
+      "label": "인쇄소",
+      "names": [
+        {
+          "language": 1,
+          "name": "인쇄소"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "서부 3구, 차고지 앞. 단층. 제본소 옆 적재함.",
+            "label": "서부 3구, 차고지 앞. 단층. 제본소 옆 적재함."
+          }
+        }
+      ]
+    },
+    {
+      "id": "water",
+      "schema": "Place",
+      "label": "구 수질시험동",
+      "names": [
+        {
+          "language": 1,
+          "name": "구수질시험동"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "서부 3구, 제분소 앞. 강변 취수탑 북쪽의 지하 연결동.",
+            "label": "서부 3구, 제분소 앞. 강변 취수탑 북쪽의 지하 연결동."
+          }
+        }
+      ]
+    },
+    {
+      "id": "store",
+      "schema": "Place",
+      "label": "보급창",
+      "names": [
+        {
+          "language": 1,
+          "name": "보급창"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "동부 1구, 제분소 앞. 교량 건너편 출입구.",
+            "label": "동부 1구, 제분소 앞. 교량 건너편 출입구."
+          }
+        }
+      ]
+    },
+    {
+      "id": "window",
+      "schema": "Place",
+      "label": "관찰실",
+      "names": [
+        {
+          "language": 1,
+          "name": "관찰실"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "검사실 맞은편에 유리창. 계단은 승강기 뒤에 있다.",
+            "label": "검사실 맞은편에 유리창. 계단은 승강기 뒤에 있다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "waiting",
+      "schema": "Place",
+      "label": "지하 대기실",
+      "names": [
+        {
+          "language": 1,
+          "name": "지하대기실"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "이동 환자가 잠시 대기하는 곳. 난간 곁에 이송용 승강기.",
+            "label": "이동 환자가 잠시 대기하는 곳. 난간 곁에 이송용 승강기."
+          }
+        }
+      ]
+    },
+    {
+      "id": "wash",
+      "schema": "Place",
+      "label": "처치실",
+      "names": [
+        {
+          "language": 1,
+          "name": "처치실"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "씻음 집행반. 급전 차단 뒤에도 예비전원으로 2분간 작동한다.",
+            "label": "씻음 집행반. 급전 차단 뒤에도 예비전원으로 2분간 작동한다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "imprint",
+      "schema": "Place",
+      "label": "기억 연구실",
+      "names": [
+        {
+          "language": 1,
+          "name": "기억연구실"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "들어감 집행반과 재활자료 보관실이 한 층에 있다.",
+            "label": "들어감 집행반과 재활자료 보관실이 한 층에 있다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "vault",
+      "schema": "Place",
+      "label": "기록 금고",
+      "names": [
+        {
+          "language": 1,
+          "name": "기록금고"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "보안실과 별개로 운영되는 화재 방지 보관실.",
+            "label": "보안실과 별개로 운영되는 화재 방지 보관실."
+          }
+        }
+      ]
+    },
+    {
+      "id": "Sage",
+      "schema": "Person",
+      "label": "세이지 로웰",
+      "names": [
+        {
+          "language": 1,
+          "name": "세이지로웰"
+        }
+      ],
+      "fields": [
+        {
+          "code": "occupation",
+          "value": {
+            "kind": 3,
+            "text": "시행 총괄 및 핵심 지휘 회의 의장",
+            "label": "시행 총괄 및 핵심 지휘 회의 의장"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Park",
+      "schema": "Person",
+      "label": "은 박",
+      "names": [
+        {
+          "language": 1,
+          "name": "은박"
+        }
+      ],
+      "fields": [
+        {
+          "code": "occupation",
+          "value": {
+            "kind": 3,
+            "text": "연구실 책임자",
+            "label": "연구실 책임자"
+          }
+        }
+      ]
+    },
+    {
+      "id": "bed",
+      "schema": "Document",
+      "label": "검사실 사진",
+      "names": [
+        {
+          "language": 1,
+          "name": "검사실사진"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "18시 02분 관찰창 너머 침상 12번. 이불 위에 환자복 한 벌. 손목은 보이지 않음.",
+            "label": "18시 02분 관찰창 너머 침상 12번. 이불 위에 환자복 한 벌. 손목은 보이지 않음."
+          }
+        }
+      ]
+    },
+    {
+      "id": "list",
+      "schema": "Document",
+      "label": "회진 인계 기록",
+      "names": [
+        {
+          "language": 1,
+          "name": "회진인계기록"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "18시 09분 피험자 12번 포함 전원 지하 대기실 이동 완료. 손목표 대조 서명.",
+            "label": "18시 09분 피험자 12번 포함 전원 지하 대기실 이동 완료. 손목표 대조 서명."
+          }
+        }
+      ]
+    },
+    {
+      "id": "wrist",
+      "schema": "Document",
+      "label": "손목표 현장 보고",
+      "names": [
+        {
+          "language": 1,
+          "name": "손목표현장보고"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "18시 12분 대기실. 이동 환자 전원의 손목표 번호 대조. 12번은 맨 끝 의자에 앉아 있음.",
+            "label": "18시 12분 대기실. 이동 환자 전원의 손목표 번호 대조. 12번은 맨 끝 의자에 앉아 있음."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sequence",
+      "schema": "Document",
+      "label": "집단 시행 계획서",
+      "names": [
+        {
+          "language": 1,
+          "name": "집단시행계획서"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "전원에게 먼저 ‘씻음’으로 기존 기억 제거. 이어 ‘들어감’으로 동일한 회상과 의지를 주입. 시행 간격 3분.",
+            "label": "전원에게 먼저 ‘씻음’으로 기존 기억 제거. 이어 ‘들어감’으로 동일한 회상과 의지를 주입. 시행 간격 3분."
+          }
+        }
+      ]
+    },
+    {
+      "id": "seal",
+      "schema": "Document",
+      "label": "시행 승인 원본",
+      "names": [
+        {
+          "language": 1,
+          "name": "시행승인원본"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "강제 집행 최종 지시자 세이지 로웰. 이송 대상자 전원을 일괄 편입한다.",
+            "label": "강제 집행 최종 지시자 세이지 로웰. 이송 대상자 전원을 일괄 편입한다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "meeting",
+      "schema": "Document",
+      "label": "지휘 회의 속기록",
+      "names": [
+        {
+          "language": 1,
+          "name": "지휘회의속기록"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "본인 음성 확인. 의장 세이지 로웰이 최종 집행을 지시. 지휘부 전원 통제실 소집.",
+            "label": "본인 음성 확인. 의장 세이지 로웰이 최종 집행을 지시. 지휘부 전원 통제실 소집."
+          }
+        }
+      ]
+    },
+    {
+      "id": "lock",
+      "schema": "Document",
+      "label": "처치실 중단 확인",
+      "names": [
+        {
+          "language": 1,
+          "name": "처치실중단확인"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "예비전원 해제, 예약 작업과 자동 재시행 삭제 확인. 전체 병동의 씻음 시행 건수 0.",
+            "label": "예비전원 해제, 예약 작업과 자동 재시행 삭제 확인. 전체 병동의 씻음 시행 건수 0."
+          }
+        }
+      ]
+    },
+    {
+      "id": "idle",
+      "schema": "Document",
+      "label": "연구 중단 확인",
+      "names": [
+        {
+          "language": 1,
+          "name": "연구중단확인"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "들어감 연구실 전원 퇴거 확인. 공통 회상 송출 회로 회수. 다른 층 중계기 비활성.",
+            "label": "들어감 연구실 전원 퇴거 확인. 공통 회상 송출 회로 회수. 다른 층 중계기 비활성."
+          }
+        }
+      ]
+    },
+    {
+      "id": "scientist",
+      "schema": "Document",
+      "label": "연구실 인계서",
+      "names": [
+        {
+          "language": 1,
+          "name": "연구실인계서"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "책임 연구자 은 박. 들어감 연구 중지, 장비 전량 인계. 복제 실험동 없음.",
+            "label": "책임 연구자 은 박. 들어감 연구 중지, 장비 전량 인계. 복제 실험동 없음."
+          }
+        }
+      ]
+    },
+    {
+      "id": "book",
+      "schema": "Document",
+      "label": "피험자 원장 확보증",
+      "names": [
+        {
+          "language": 1,
+          "name": "피험자원장확보증"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "신청자 외 강제 편입 지시와 실제 집행 기록이 함께 있는 원장을 봉인. 증거실 인수 서명.",
+            "label": "신청자 외 강제 편입 지시와 실제 집행 기록이 함께 있는 원장을 봉인. 증거실 인수 서명."
+          }
+        }
+      ]
+    },
+    {
+      "id": "microfilm",
+      "schema": "Document",
+      "label": "원장 사본 확보증",
+      "names": [
+        {
+          "language": 1,
+          "name": "원장사본확보증"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "시술 지시 및 집행 대장 전권의 마이크로필름 확보. 원본과 쪽수 및 결재인 대조 완료.",
+            "label": "시술 지시 및 집행 대장 전권의 마이크로필름 확보. 원본과 쪽수 및 결재인 대조 완료."
+          }
+        }
+      ]
+    },
+    {
+      "id": "custody",
+      "schema": "Document",
+      "label": "지휘부 제압 보고",
+      "names": [
+        {
+          "language": 1,
+          "name": "지휘부제압보고"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "통제실의 지휘부 전원 제압. 출입증 5매와 송신기 회수. 인원 명부 대조 완료.",
+            "label": "통제실의 지휘부 전원 제압. 출입증 5매와 송신기 회수. 인원 명부 대조 완료."
+          }
+        }
+      ]
+    },
+    {
+      "id": "medicine",
+      "schema": "Document",
+      "label": "재활 데이터 보존증",
+      "names": [
+        {
+          "language": 1,
+          "name": "재활데이터보존증"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "일반 진료 및 재활 연구 자료를 분리 보관해 시립 의료팀에 인계. 피험자 원장은 제외.",
+            "label": "일반 진료 및 재활 연구 자료를 분리 보관해 시립 의료팀에 인계. 피험자 원장은 제외."
+          }
+        }
+      ]
+    },
+    {
+      "id": "caseLog",
+      "schema": "Document",
+      "label": "옛 실험 일지",
+      "names": [
+        {
+          "language": 1,
+          "name": "옛실험일지"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "K-001. 03시 17분 제2관찰실. 씻음 성공 · 들어감 미실시. 03시 19분 비상등 점등.",
+            "label": "K-001. 03시 17분 제2관찰실. 씻음 성공 · 들어감 미실시. 03시 19분 비상등 점등."
+          }
+        }
+      ]
+    },
+    {
+      "id": "release",
+      "schema": "Document",
+      "label": "피험자 인계 보고",
+      "names": [
+        {
+          "language": 1,
+          "name": "피험자인계보고"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "이송 환자 전원 구출. 손목표를 제거해 본인이 보관하도록 함.",
+            "label": "이송 환자 전원 구출. 손목표를 제거해 본인이 보관하도록 함."
+          }
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "mail",
+      "kind": 6,
+      "title": "메일 수신",
+      "x": 50,
+      "y": 55,
+      "editorWidth": 410,
+      "editorHeight": 364,
+      "mail": {
+        "chapter": 5,
+        "showInIndex": false,
+        "day": 1,
+        "sender": "비밀 수사 관리국 / 비상 회선",
+        "subject": "CASE 05 · 최초의 깨끗한 자",
+        "condition": {
+          "triggersOn": [
+            "breach.over"
+          ],
+          "triggersOff": [],
+          "quests": []
+        },
+        "body": "경비팀이 침입자를 제압했습니다. 신분증은 우리 쪽 Thread의 것입니다. 회수한 [[notebook|침입자의 수첩]]을 첨부합니다.\n\n별도 시설의 위치를 먼저 특정하십시오. 지난 자료는 화면.수사기록(사건번호)에서 복원하십시오. 최종 위치는 치환문으로 등록하고 제출합니다.\n\n수송대장에 표시된 지점들을 대조하십시오.\n\n본 작전에 한해 [[hq|지휘소]].사격요청(인물)을 허가합니다. 현장 보고가 오기 전까지는 인계를 인정하지 않습니다.",
+        "closeCommandsOnCompletion": true
+      }
+    },
+    {
+      "id": "info_notebook",
+      "kind": 7,
+      "title": "침입자의 수첩",
+      "x": 496,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "notebook",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "name_hq",
+      "kind": 7,
+      "title": "지휘소",
+      "x": 496,
+      "y": 205,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "hq",
+      "informationFields": []
+    },
+    {
+      "id": "name_directory",
+      "kind": 7,
+      "title": "본부 수송대장",
+      "x": 496,
+      "y": 355,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "directory",
+      "informationFields": []
+    },
+    {
+      "id": "name_manifest",
+      "kind": 7,
+      "title": "기기 반출대장",
+      "x": 496,
+      "y": 505,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "manifest",
+      "informationFields": []
+    },
+    {
+      "id": "name_h17",
+      "kind": 7,
+      "title": "시연품 인수증",
+      "x": 496,
+      "y": 655,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "h17",
+      "informationFields": []
+    },
+    {
+      "id": "run_hint",
+      "kind": 0,
+      "title": "침입자의 수첩 · 읽기",
+      "x": 942,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "notebook",
+        "templateKey": "read()",
+        "argumentIds": []
+      }
+    },
+    {
+      "id": "hint",
+      "kind": 1,
+      "title": "응답 · 침입자의 수첩 · 읽기",
+      "x": 1388,
+      "y": 55,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "“행사 시연기가 들어간 곳으로 야간 기록조의 서류가 배달된다.”\n아래에는 정류장에서 종이 봉투를 건네는 그림이 있습니다. 끝 장에 [[directory|수송대장]]에서 떼어 온 색인이 붙어 있습니다.",
+          "label": "“행사 시연기가 들어간 곳으로 야간 기록조의 서류가 배달된다.”\n아래에는 정류장에서 종이 봉투를 건네는 그림이 있습니다. 끝 장에 [[directory|수송대장]]에서 떼어 온 색인이 붙어 있습니다."
+        },
+        "onReport": {
+          "triggers": [
+            {
+              "id": "note.open",
+              "value": true
+            }
+          ],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "observed",
+      "kind": 2,
+      "title": "observed",
+      "x": 50,
+      "y": 465,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "condition": {
+        "kind": 13,
+        "subject": "Suspicion",
+        "negate": false,
+        "expected": {
+          "kind": 2,
+          "number": 5
+        }
+      }
+    },
+    {
+      "id": "warning",
+      "kind": 1,
+      "title": "응답 · 침입자의 수첩 · 읽기",
+      "x": 1388,
+      "y": 309,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 2,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "밑장이 눌려 연필로 문질렀습니다. “W-612, 서부. 제분소 앞 하차. 상담소 북창의 조명, 퇴실 시각…” 뒤에 이 사무실의 평면도가 있습니다. [[directory|수송대장]] 색인을 첨부합니다.",
+          "label": "밑장이 눌려 연필로 문질렀습니다. “W-612, 서부. 제분소 앞 하차. 상담소 북창의 조명, 퇴실 시각…” 뒤에 이 사무실의 평면도가 있습니다. [[directory|수송대장]] 색인을 첨부합니다."
+        },
+        "onReport": {
+          "triggers": [
+            {
+              "id": "tracked",
+              "value": true
+            }
+          ],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "run_addressBook",
+      "kind": 0,
+      "title": "본부 수송대장 · 읽기",
+      "x": 942,
+      "y": 355,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "directory",
+        "templateKey": "read()",
+        "argumentIds": []
+      }
+    },
+    {
+      "id": "addressBook",
+      "kind": 1,
+      "title": "응답 · 본부 수송대장 · 읽기",
+      "x": 1388,
+      "y": 563,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "서부 3구 · 차고지 앞 · [[press|인쇄소]]\n서부 3구 · 제분소 앞 · [[water|구 수질시험동]]\n동부 1구 · 제분소 앞 · [[store|보급창]]\n여백에 “야간조는 정류장에서 인계”라고 적혀 있습니다.",
+          "label": "서부 3구 · 차고지 앞 · [[press|인쇄소]]\n서부 3구 · 제분소 앞 · [[water|구 수질시험동]]\n동부 1구 · 제분소 앞 · [[store|보급창]]\n여백에 “야간조는 정류장에서 인계”라고 적혀 있습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "info_press",
+      "kind": 7,
+      "title": "인쇄소",
+      "x": 1834,
+      "y": 563,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "press",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "info_water",
+      "kind": 7,
+      "title": "구 수질시험동",
+      "x": 1834,
+      "y": 713,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "water",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "info_store",
+      "kind": 7,
+      "title": "보급창",
+      "x": 1834,
+      "y": 863,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "store",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "run_freight",
+      "kind": 0,
+      "title": "시연품 인수증 · 대조하기(기기 반출대장)",
+      "x": 942,
+      "y": 505,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "h17",
+        "templateKey": "compare(Document:)",
+        "argumentIds": [
+          "manifest"
+        ]
+      }
+    },
+    {
+      "id": "freight",
+      "kind": 1,
+      "title": "응답 · 시연품 인수증 · 대조하기(기기 반출대장)",
+      "x": 1388,
+      "y": 817,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "시연품 번호와 운송장 번호가 모두 같습니다. [[west|장비 경로 대조표]] / 서부 3구 하역입니다.",
+          "label": "시연품 번호와 운송장 번호가 모두 같습니다. [[west|장비 경로 대조표]] / 서부 3구 하역입니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "info_west",
+      "kind": 7,
+      "title": "장비 경로 대조표",
+      "x": 1834,
+      "y": 1013,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "west",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "run_freightBack",
+      "kind": 0,
+      "title": "기기 반출대장 · 대조하기(시연품 인수증)",
+      "x": 942,
+      "y": 655,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "manifest",
+        "templateKey": "compare(Document:)",
+        "argumentIds": [
+          "h17"
+        ]
+      }
+    },
+    {
+      "id": "freightBack",
+      "kind": 1,
+      "title": "응답 · 기기 반출대장 · 대조하기(시연품 인수증)",
+      "x": 1388,
+      "y": 1071,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "시연품 번호와 운송장 번호가 모두 같습니다. [[west|장비 경로 대조표]] / 서부 3구 하역입니다.",
+          "label": "시연품 번호와 운송장 번호가 모두 같습니다. [[west|장비 경로 대조표]] / 서부 3구 하역입니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "run_busStub",
+      "kind": 0,
+      "title": "침입자의 수첩 · 살펴보기",
+      "x": 942,
+      "y": 805,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "notebook",
+        "templateKey": "look()",
+        "argumentIds": []
+      }
+    },
+    {
+      "id": "busStub",
+      "kind": 1,
+      "title": "응답 · 침입자의 수첩 · 살펴보기",
+      "x": 1388,
+      "y": 1325,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "접힌 종이는 북부 문서 보관소 [[commute|야간조 통근 안내]]입니다. “제분소 앞 하차”. 뒷면 반납란에 준 박의 이름이 있습니다.",
+          "label": "접힌 종이는 북부 문서 보관소 [[commute|야간조 통근 안내]]입니다. “제분소 앞 하차”. 뒷면 반납란에 준 박의 이름이 있습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "info_commute",
+      "kind": 7,
+      "title": "야간조 통근 안내",
+      "x": 1834,
+      "y": 1325,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "commute",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "run_dummy",
+      "kind": 0,
+      "title": "인쇄소 · 살펴보기",
+      "x": 2280,
+      "y": 563,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "press",
+        "templateKey": "look()",
+        "argumentIds": []
+      }
+    },
+    {
+      "id": "dummy",
+      "kind": 1,
+      "title": "응답 · 인쇄소 · 살펴보기",
+      "x": 2726,
+      "y": 563,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "문 위에 노선도가 있습니다. 야간 버스는 차고지 앞을 그냥 지나갑니다. 제본공 한 명이 택시를 기다리고 있습니다.",
+          "label": "문 위에 노선도가 있습니다. 야간 버스는 차고지 앞을 그냥 지나갑니다. 제본공 한 명이 택시를 기다리고 있습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "run_supply",
+      "kind": 0,
+      "title": "보급창 · 살펴보기",
+      "x": 2280,
+      "y": 863,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "store",
+        "templateKey": "look()",
+        "argumentIds": []
+      }
+    },
+    {
+      "id": "supply",
+      "kind": 1,
+      "title": "응답 · 보급창 · 살펴보기",
+      "x": 2726,
+      "y": 863,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "입고표의 차량은 모두 동부 교량을 건너옵니다. W로 시작하는 서부 화물은 여기서 받지 않습니다.",
+          "label": "입고표의 차량은 모두 동부 교량을 건너옵니다. W로 시작하는 서부 화물은 여기서 받지 않습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "page1",
+      "kind": 11,
+      "title": "위치 특정",
+      "x": 496,
+      "y": 805,
+      "editorWidth": 334,
+      "editorHeight": 184,
+      "reportOrder": 1,
+      "reportPage": {
+        "id": "page1",
+        "title": "위치 특정",
+        "questions": [
+          {
+            "id": "question35",
+            "prompt": "그 장비는 어느 구역으로 갔습니까?",
+            "slots": [
+              {
+                "id": "answer35",
+                "alternatives": [
+                  {
+                    "entityId": "west",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "question36",
+            "prompt": "해당 근무조는 어디에서 내립니까?",
+            "slots": [
+              {
+                "id": "answer36",
+                "alternatives": [
+                  {
+                    "entityId": "commute",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  },
+                  {
+                    "entityId": "stop",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "question37",
+            "prompt": "두 경로가 만나는 건물은 어디입니까?",
+            "slots": [
+              {
+                "id": "answer37",
+                "alternatives": [
+                  {
+                    "entityId": "water",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": "",
+                    "requireAlias": true,
+                    "incompleteMessage": "선택한 장소를 치환문으로 등록하십시오."
+                  }
+                ],
+                "corrections": [
+                  {
+                    "entityId": "press",
+                    "message": "하역장은 일치합니다. 서류가 인계된 곳을 다시 확인하십시오."
+                  },
+                  {
+                    "entityId": "store",
+                    "message": "서류 인계처는 일치합니다. 장비가 도착한 구역을 다시 확인하십시오."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "run_inside",
+      "kind": 0,
+      "title": "구 수질시험동 · 진입하기",
+      "x": 2280,
+      "y": 1013,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "water",
+        "templateKey": "enter()",
+        "argumentIds": []
+      }
+    },
+    {
+      "id": "inside",
+      "kind": 1,
+      "title": "응답 · 구 수질시험동 · 진입하기",
+      "x": 2726,
+      "y": 1117,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "03 / [[window|관찰실]] 창 너머로 12번 침상이 보입니다. 이쪽 문에는 검사실이라고 적혀 있습니다. [[bed|사진]] 전송합니다.\n07 / 피험자 명부의 12번이 방금 이동했습니다. 아래층 [[waiting|지하 대기실]]로 갔습니다.",
+          "label": "03 / [[window|관찰실]] 창 너머로 12번 침상이 보입니다. 이쪽 문에는 검사실이라고 적혀 있습니다. [[bed|사진]] 전송합니다.\n07 / 피험자 명부의 12번이 방금 이동했습니다. 아래층 [[waiting|지하 대기실]]로 갔습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "info_window",
+      "kind": 7,
+      "title": "관찰실",
+      "x": 3172,
+      "y": 1117,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "window",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "info_bed",
+      "kind": 7,
+      "title": "검사실 사진",
+      "x": 3172,
+      "y": 1267,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "bed",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "info_waiting",
+      "kind": 7,
+      "title": "지하 대기실",
+      "x": 3172,
+      "y": 1417,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "waiting",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "run_chart",
+      "kind": 0,
+      "title": "관찰실 · 살펴보기",
+      "x": 3618,
+      "y": 1117,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "window",
+        "templateKey": "look()",
+        "argumentIds": []
+      }
+    },
+    {
+      "id": "chart",
+      "kind": 1,
+      "title": "응답 · 관찰실 · 살펴보기",
+      "x": 4064,
+      "y": 1117,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "방금 도착한 [[list|회진 인계 기록]]에 18시 09분 대기실 이동 완료라고 적혀 있습니다. 창 옆 열쇠함에 [[vault|기록 금고]] 비상키가 있습니다.",
+          "label": "방금 도착한 [[list|회진 인계 기록]]에 18시 09분 대기실 이동 완료라고 적혀 있습니다. 창 옆 열쇠함에 [[vault|기록 금고]] 비상키가 있습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "info_list",
+      "kind": 7,
+      "title": "회진 인계 기록",
+      "x": 4510,
+      "y": 1117,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "list",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "info_vault",
+      "kind": 7,
+      "title": "기록 금고",
+      "x": 4510,
+      "y": 1267,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "vault",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "run_labels",
+      "kind": 0,
+      "title": "지하 대기실 · 살펴보기",
+      "x": 3618,
+      "y": 1417,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "waiting",
+        "templateKey": "look()",
+        "argumentIds": []
+      }
+    },
+    {
+      "id": "labels",
+      "kind": 1,
+      "title": "응답 · 지하 대기실 · 살펴보기",
+      "x": 4064,
+      "y": 1417,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[wrist|손목표 현장 보고]]입니다. 12번은 맨 끝 의자에 앉아 있어요. 여기서 승강기를 잡아 두면 다 데리고 나올 수 있습니다.",
+          "label": "[[wrist|손목표 현장 보고]]입니다. 12번은 맨 끝 의자에 앉아 있어요. 여기서 승강기를 잡아 두면 다 데리고 나올 수 있습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "info_wrist",
+      "kind": 7,
+      "title": "손목표 현장 보고",
+      "x": 4510,
+      "y": 1417,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "wrist",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "run_door",
+      "kind": 0,
+      "title": "관찰실 · 진입하기",
+      "x": 3618,
+      "y": 1567,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "window",
+        "templateKey": "enter()",
+        "argumentIds": []
+      }
+    },
+    {
+      "id": "door",
+      "kind": 1,
+      "title": "응답 · 관찰실 · 진입하기",
+      "x": 4064,
+      "y": 1671,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "침대는 비어 있습니다. 문 뒤에서 [[sequence|집단 시행 계획서]]를 회수했습니다. [[wash|처치실]]에서 먼저 씻음, 바로 뒤 [[imprint|기억 연구실]]에서 들어감. 모두에게 같은 회상을 쓰게 돼 있습니다.",
+          "label": "침대는 비어 있습니다. 문 뒤에서 [[sequence|집단 시행 계획서]]를 회수했습니다. [[wash|처치실]]에서 먼저 씻음, 바로 뒤 [[imprint|기억 연구실]]에서 들어감. 모두에게 같은 회상을 쓰게 돼 있습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "info_sequence",
+      "kind": 7,
+      "title": "집단 시행 계획서",
+      "x": 4510,
+      "y": 1671,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "sequence",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "info_wash",
+      "kind": 7,
+      "title": "처치실",
+      "x": 4510,
+      "y": 1821,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "wash",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "info_imprint",
+      "kind": 7,
+      "title": "기억 연구실",
+      "x": 4510,
+      "y": 1971,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "imprint",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "run_approvalFile",
+      "kind": 0,
+      "title": "집단 시행 계획서 · 읽기",
+      "x": 4956,
+      "y": 1671,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "sequence",
+        "templateKey": "read()",
+        "argumentIds": []
+      }
+    },
+    {
+      "id": "approvalFile",
+      "kind": 1,
+      "title": "응답 · 집단 시행 계획서 · 읽기",
+      "x": 5402,
+      "y": 1671,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "승인자의 성명은 [[Sage|세이지 로웰]]입니다. [[seal|시행 승인 원본]]에 들어간 지문도 일치합니다. 연구실 책임자는 [[Park|은 박]]. 시행 대장은 [[vault|기록 금고]]에 있습니다.",
+          "label": "승인자의 성명은 [[Sage|세이지 로웰]]입니다. [[seal|시행 승인 원본]]에 들어간 지문도 일치합니다. 연구실 책임자는 [[Park|은 박]]. 시행 대장은 [[vault|기록 금고]]에 있습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "info_seal",
+      "kind": 7,
+      "title": "시행 승인 원본",
+      "x": 5848,
+      "y": 1671,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "seal",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "info_Sage",
+      "kind": 7,
+      "title": "세이지 로웰",
+      "x": 5848,
+      "y": 1821,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "Sage",
+      "informationFields": [
+        "occupation"
+      ]
+    },
+    {
+      "id": "info_Park",
+      "kind": 7,
+      "title": "은 박",
+      "x": 5848,
+      "y": 1971,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "Park",
+      "informationFields": [
+        "occupation"
+      ]
+    },
+    {
+      "id": "run_approvalVoice",
+      "kind": 0,
+      "title": "기억 연구실 · 살펴보기",
+      "x": 4956,
+      "y": 1971,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "imprint",
+        "templateKey": "look()",
+        "argumentIds": []
+      }
+    },
+    {
+      "id": "approvalVoice",
+      "kind": 1,
+      "title": "응답 · 기억 연구실 · 살펴보기",
+      "x": 5402,
+      "y": 1971,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "통제실 회선을 듣고 있던 [[Park|박 박사]]가 [[meeting|지휘 회의 속기록]]을 건넸습니다. 최종 지시 음성은 [[Sage|세이지 로웰]]의 것입니다.",
+          "label": "통제실 회선을 듣고 있던 [[Park|박 박사]]가 [[meeting|지휘 회의 속기록]]을 건넸습니다. 최종 지시 음성은 [[Sage|세이지 로웰]]의 것입니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "info_meeting",
+      "kind": 7,
+      "title": "지휘 회의 속기록",
+      "x": 5848,
+      "y": 2121,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "meeting",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "until_people",
+      "kind": 2,
+      "title": "미충족 · case.c05.resolved",
+      "x": 50,
+      "y": 615,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "condition": {
+        "kind": 0,
+        "subject": "case.c05.resolved",
+        "negate": true
+      }
+    },
+    {
+      "id": "run_people",
+      "kind": 0,
+      "title": "지하 대기실 · 이송하기",
+      "x": 4510,
+      "y": 2121,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "waiting",
+        "templateKey": "evacuate()",
+        "argumentIds": []
+      }
+    },
+    {
+      "id": "people",
+      "kind": 1,
+      "title": "응답 · 지하 대기실 · 이송하기",
+      "x": 4956,
+      "y": 2121,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "환자들을 외부 이송팀에 넘겼습니다. [[release|피험자 인계 보고]] 송신. 맨 끝 의자에 앉아 있던 분이 손목표를 주머니에 넣었습니다.",
+          "label": "환자들을 외부 이송팀에 넘겼습니다. [[release|피험자 인계 보고]] 송신. 맨 끝 의자에 앉아 있던 분이 손목표를 주머니에 넣었습니다."
+        },
+        "onReport": {
+          "triggers": [
+            {
+              "id": "subjects.safe",
+              "value": true
+            }
+          ],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "info_release",
+      "kind": 7,
+      "title": "피험자 인계 보고",
+      "x": 5402,
+      "y": 2225,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "release",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "run_researcher",
+      "kind": 0,
+      "title": "은 박 · 대화하기",
+      "x": 6294,
+      "y": 1971,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Park",
+        "templateKey": "talk()",
+        "argumentIds": []
+      }
+    },
+    {
+      "id": "researcher",
+      "kind": 1,
+      "title": "응답 · 은 박 · 대화하기",
+      "x": 6740,
+      "y": 1971,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "다시 걷게 된 환자가 몇 명인지 아세요? 회복 기록 보관함만 따로 빼 주세요. 가운데 붉은 표지는 건드리지 마세요. 일괄 중지하면 분리 작업이 안 돼요.",
+          "label": "다시 걷게 된 환자가 몇 명인지 아세요? 회복 기록 보관함만 따로 빼 주세요. 가운데 붉은 표지는 건드리지 마세요. 일괄 중지하면 분리 작업이 안 돼요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "until_saveMedicine",
+      "kind": 2,
+      "title": "미충족 · injection.stopped",
+      "x": 50,
+      "y": 765,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "condition": {
+        "kind": 0,
+        "subject": "injection.stopped",
+        "negate": true
+      }
+    },
+    {
+      "id": "run_saveMedicine",
+      "kind": 0,
+      "title": "기억 연구실 · 확보하기",
+      "x": 4956,
+      "y": 2375,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "imprint",
+        "templateKey": "secure()",
+        "argumentIds": []
+      }
+    },
+    {
+      "id": "saveMedicine",
+      "kind": 1,
+      "title": "응답 · 기억 연구실 · 확보하기",
+      "x": 5402,
+      "y": 2375,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[medicine|재활 데이터 보존증]] / 환자별 재활 자료를 분리해 외부 진료팀에 전달했습니다.",
+          "label": "[[medicine|재활 데이터 보존증]] / 환자별 재활 자료를 분리해 외부 진료팀에 전달했습니다."
+        },
+        "onReport": {
+          "triggers": [
+            {
+              "id": "medicine.safe",
+              "value": true
+            }
+          ],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "info_medicine",
+      "kind": 7,
+      "title": "재활 데이터 보존증",
+      "x": 5848,
+      "y": 2375,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "medicine",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "run_log",
+      "kind": 0,
+      "title": "기록 금고 · 살펴보기",
+      "x": 4956,
+      "y": 2525,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "vault",
+        "templateKey": "look()",
+        "argumentIds": []
+      }
+    },
+    {
+      "id": "log",
+      "kind": 1,
+      "title": "응답 · 기록 금고 · 살펴보기",
+      "x": 5402,
+      "y": 2629,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "서랍에 정리되지 않은 [[caseLog|옛 실험 일지]]입니다. K-001, 03시 17분, 제2관찰실. 여백에 “최초 성공”이라고 적혀 있습니다.",
+          "label": "서랍에 정리되지 않은 [[caseLog|옛 실험 일지]]입니다. K-001, 03시 17분, 제2관찰실. 여백에 “최초 성공”이라고 적혀 있습니다."
+        },
+        "onReport": {
+          "triggers": [
+            {
+              "id": "history.open",
+              "value": true
+            }
+          ],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "info_caseLog",
+      "kind": 7,
+      "title": "옛 실험 일지",
+      "x": 5848,
+      "y": 2629,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "caseLog",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "page2",
+      "kind": 11,
+      "title": "현장 판단",
+      "x": 942,
+      "y": 955,
+      "editorWidth": 334,
+      "editorHeight": 184,
+      "reportOrder": 2,
+      "reportPage": {
+        "id": "page2",
+        "title": "현장 판단",
+        "questions": [
+          {
+            "id": "question38",
+            "prompt": "현재 대상자들이 있는 곳을 어떻게 확인했습니까?",
+            "slots": [
+              {
+                "id": "answer38",
+                "alternatives": [
+                  {
+                    "entityId": "list",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  },
+                  {
+                    "entityId": "wrist",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ],
+                "corrections": [
+                  {
+                    "entityId": "bed",
+                    "message": "침상 번호는 확인했습니다. 현재 그 사람이 어디 있는지 확인하십시오."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "question39",
+            "prompt": "시설은 어떤 절차를 계획하고 있습니까?",
+            "slots": [
+              {
+                "id": "answer39",
+                "alternatives": [
+                  {
+                    "entityId": "sequence",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "question40",
+            "prompt": "최종 지시를 내리는 사람은 누구입니까?",
+            "slots": [
+              {
+                "id": "answer40",
+                "alternatives": [
+                  {
+                    "entityId": "seal",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  },
+                  {
+                    "entityId": "meeting",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "run_stopWash",
+      "kind": 0,
+      "title": "처치실 · 중단하기",
+      "x": 4956,
+      "y": 2675,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "wash",
+        "templateKey": "halt()",
+        "argumentIds": []
+      }
+    },
+    {
+      "id": "stopWash",
+      "kind": 1,
+      "title": "응답 · 처치실 · 중단하기",
+      "x": 5402,
+      "y": 2883,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "예비전원까지 분리했습니다. [[lock|처치실 중단 확인]]입니다. 대기 중인 모든 처치가 취소됐습니다.",
+          "label": "예비전원까지 분리했습니다. [[lock|처치실 중단 확인]]입니다. 대기 중인 모든 처치가 취소됐습니다."
+        },
+        "onReport": {
+          "triggers": [
+            {
+              "id": "wash.stopped",
+              "value": true
+            }
+          ],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "info_lock",
+      "kind": 7,
+      "title": "처치실 중단 확인",
+      "x": 5848,
+      "y": 2883,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "lock",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "run_stopInject",
+      "kind": 0,
+      "title": "기억 연구실 · 중단하기",
+      "x": 4956,
+      "y": 2825,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "imprint",
+        "templateKey": "halt()",
+        "argumentIds": []
+      }
+    },
+    {
+      "id": "stopInject",
+      "kind": 1,
+      "title": "응답 · 기억 연구실 · 중단하기",
+      "x": 5402,
+      "y": 3137,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "중계 회로를 분리하고 연구실을 봉인했습니다. [[idle|연구 중단 확인]]. 분리하지 않은 보관함은 전부 격리됩니다.",
+          "label": "중계 회로를 분리하고 연구실을 봉인했습니다. [[idle|연구 중단 확인]]. 분리하지 않은 보관함은 전부 격리됩니다."
+        },
+        "onReport": {
+          "triggers": [
+            {
+              "id": "injection.stopped",
+              "value": true
+            }
+          ],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "info_idle",
+      "kind": 7,
+      "title": "연구 중단 확인",
+      "x": 5848,
+      "y": 3137,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "idle",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "until_capture",
+      "kind": 2,
+      "title": "미충족 · scientist.lost",
+      "x": 50,
+      "y": 915,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "condition": {
+        "kind": 0,
+        "subject": "scientist.lost",
+        "negate": true
+      }
+    },
+    {
+      "id": "run_capture",
+      "kind": 0,
+      "title": "은 박 · 체포하기",
+      "x": 6294,
+      "y": 2121,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Park",
+        "templateKey": "detain()",
+        "argumentIds": []
+      }
+    },
+    {
+      "id": "capture",
+      "kind": 1,
+      "title": "응답 · 은 박 · 체포하기",
+      "x": 6740,
+      "y": 2225,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "책임 연구자 생포. 기기를 멈추고 자필 [[scientist|연구실 인계서]]를 받았습니다.",
+          "label": "책임 연구자 생포. 기기를 멈추고 자필 [[scientist|연구실 인계서]]를 받았습니다."
+        },
+        "onReport": {
+          "triggers": [
+            {
+              "id": "scientist.held",
+              "value": true
+            },
+            {
+              "id": "injection.stopped",
+              "value": true
+            }
+          ],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "info_scientist",
+      "kind": 7,
+      "title": "연구실 인계서",
+      "x": 7186,
+      "y": 2225,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "scientist",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "run_originalBook",
+      "kind": 0,
+      "title": "기록 금고 · 확보하기",
+      "x": 4956,
+      "y": 2975,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "vault",
+        "templateKey": "secure()",
+        "argumentIds": []
+      }
+    },
+    {
+      "id": "originalBook",
+      "kind": 1,
+      "title": "응답 · 기록 금고 · 확보하기",
+      "x": 5402,
+      "y": 3391,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "금고 원본과 지시 문서를 함께 봉인했습니다. [[book|피험자 원장 확보증]] 서명 대조 완료. 보안실에서 도장 찍는 소리가 납니다.",
+          "label": "금고 원본과 지시 문서를 함께 봉인했습니다. [[book|피험자 원장 확보증]] 서명 대조 완료. 보안실에서 도장 찍는 소리가 납니다."
+        },
+        "onReport": {
+          "triggers": [
+            {
+              "id": "records.secured",
+              "value": true
+            }
+          ],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "info_book",
+      "kind": 7,
+      "title": "피험자 원장 확보증",
+      "x": 5848,
+      "y": 3391,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "book",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "run_filmCopy",
+      "kind": 0,
+      "title": "집단 시행 계획서 · 전송하기",
+      "x": 4956,
+      "y": 3125,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "sequence",
+        "templateKey": "send()",
+        "argumentIds": []
+      }
+    },
+    {
+      "id": "filmCopy",
+      "kind": 1,
+      "title": "응답 · 집단 시행 계획서 · 전송하기",
+      "x": 5402,
+      "y": 3645,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "문서실에 원장 보존을 요청했습니다. 전권 대조 후 다른 회선으로 [[microfilm|원장 사본 확보증]]이 도착했습니다.",
+          "label": "문서실에 원장 보존을 요청했습니다. 전권 대조 후 다른 회선으로 [[microfilm|원장 사본 확보증]]이 도착했습니다."
+        },
+        "onReport": {
+          "triggers": [
+            {
+              "id": "records.secured",
+              "value": true
+            }
+          ],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "info_microfilm",
+      "kind": 7,
+      "title": "원장 사본 확보증",
+      "x": 5848,
+      "y": 3645,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "microfilm",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "until_arrest",
+      "kind": 2,
+      "title": "미충족 · leadership.down",
+      "x": 50,
+      "y": 1065,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "condition": {
+        "kind": 0,
+        "subject": "leadership.down",
+        "negate": true
+      }
+    },
+    {
+      "id": "run_arrest",
+      "kind": 0,
+      "title": "세이지 로웰 · 체포하기",
+      "x": 6294,
+      "y": 2271,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Sage",
+        "templateKey": "detain()",
+        "argumentIds": []
+      }
+    },
+    {
+      "id": "arrest",
+      "kind": 1,
+      "title": "응답 · 세이지 로웰 · 체포하기",
+      "x": 6740,
+      "y": 2479,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "통제실을 봉쇄했습니다. [[custody|지휘부 제압 보고]] 확인. 다섯 명 모두 생존, 마지막 송신기를 회수했습니다.",
+          "label": "통제실을 봉쇄했습니다. [[custody|지휘부 제압 보고]] 확인. 다섯 명 모두 생존, 마지막 송신기를 회수했습니다."
+        },
+        "onReport": {
+          "triggers": [
+            {
+              "id": "command.held",
+              "value": true
+            },
+            {
+              "id": "leadership.down",
+              "value": true
+            }
+          ],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "info_custody",
+      "kind": 7,
+      "title": "지휘부 제압 보고",
+      "x": 7186,
+      "y": 2479,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "custody",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "tracking",
+      "kind": 2,
+      "title": "tracked",
+      "x": 50,
+      "y": 1215,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "condition": {
+        "kind": 0,
+        "subject": "tracked",
+        "negate": false
+      }
+    },
+    {
+      "id": "stillLive",
+      "kind": 2,
+      "title": "미충족 · injection.stopped",
+      "x": 50,
+      "y": 1365,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "condition": {
+        "kind": 0,
+        "subject": "injection.stopped",
+        "negate": true
+      }
+    },
+    {
+      "id": "trap",
+      "kind": 1,
+      "title": "응답 · 세이지 로웰 · 체포하기",
+      "x": 6740,
+      "y": 2733,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 3,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "연구실 회선에서 진입 동선이 중계됐습니다. [[custody|지휘부 제압 보고]] 수신. 퇴로를 맡은 대원이 응답하지 않습니다. …통신 두절.",
+          "label": "연구실 회선에서 진입 동선이 중계됐습니다. [[custody|지휘부 제압 보고]] 수신. 퇴로를 맡은 대원이 응답하지 않습니다. …통신 두절."
+        },
+        "onReport": {
+          "triggers": [
+            {
+              "id": "command.held",
+              "value": true
+            },
+            {
+              "id": "leadership.down",
+              "value": true
+            },
+            {
+              "id": "thread.lost",
+              "value": true
+            }
+          ],
+          "quests": [],
+          "disconnectReportingThread": true
+        }
+      }
+    },
+    {
+      "id": "gateFire",
+      "kind": 2,
+      "title": "미충족 · case.c05.resolved",
+      "x": 50,
+      "y": 1515,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "condition": {
+        "kind": 0,
+        "subject": "case.c05.resolved",
+        "negate": true
+      }
+    },
+    {
+      "id": "until_fire",
+      "kind": 2,
+      "title": "미충족 · leadership.down",
+      "x": 50,
+      "y": 1665,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "condition": {
+        "kind": 0,
+        "subject": "leadership.down",
+        "negate": true
+      }
+    },
+    {
+      "id": "run_fire",
+      "kind": 0,
+      "title": "지휘소 · 사격요청(세이지 로웰)",
+      "x": 6294,
+      "y": 2421,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "hq",
+        "templateKey": "requestFire(Person:)",
+        "argumentIds": [
+          "Sage"
+        ]
+      }
+    },
+    {
+      "id": "fire",
+      "kind": 1,
+      "title": "응답 · 지휘소 · 사격요청(세이지 로웰)",
+      "x": 6740,
+      "y": 2987,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "사격 후 의장 사망 확인. 나머지 지휘 인원 체포. [[custody|지휘부 제압 보고]] 전송, 통제실 송신 중지.",
+          "label": "사격 후 의장 사망 확인. 나머지 지휘 인원 체포. [[custody|지휘부 제압 보고]] 전송, 통제실 송신 중지."
+        },
+        "onReport": {
+          "triggers": [
+            {
+              "id": "leadership.down",
+              "value": true
+            },
+            {
+              "id": "command.dead",
+              "value": true
+            }
+          ],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "until_fireLab",
+      "kind": 2,
+      "title": "미충족 · scientist.held",
+      "x": 50,
+      "y": 1815,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "condition": {
+        "kind": 0,
+        "subject": "scientist.held",
+        "negate": true
+      }
+    },
+    {
+      "id": "run_fireLab",
+      "kind": 0,
+      "title": "지휘소 · 사격요청(은 박)",
+      "x": 6294,
+      "y": 2571,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "hq",
+        "templateKey": "requestFire(Person:)",
+        "argumentIds": [
+          "Park"
+        ]
+      }
+    },
+    {
+      "id": "fireLab",
+      "kind": 1,
+      "title": "응답 · 지휘소 · 사격요청(은 박)",
+      "x": 6740,
+      "y": 3241,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "연구실 책임자 사망 확인. 장비 송출등은 그대로 켜져 있습니다.",
+          "label": "연구실 책임자 사망 확인. 장비 송출등은 그대로 켜져 있습니다."
+        },
+        "onReport": {
+          "triggers": [
+            {
+              "id": "scientist.lost",
+              "value": true
+            }
+          ],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "page3",
+      "kind": 11,
+      "title": "작전 결과",
+      "x": 1388,
+      "y": 1579,
+      "editorWidth": 334,
+      "editorHeight": 184,
+      "reportOrder": 3,
+      "reportPage": {
+        "id": "page3",
+        "title": "작전 결과",
+        "questions": [
+          {
+            "id": "question41",
+            "prompt": "대규모 기억 소거가 중단됐습니까?",
+            "slots": [
+              {
+                "id": "answer41",
+                "alternatives": [
+                  {
+                    "entityId": "lock",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ],
+                "corrections": [
+                  {
+                    "entityId": "sequence",
+                    "message": "계획은 확인했습니다. 현장에서 조치한 결과가 필요합니다."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "question42",
+            "prompt": "기억 주입 연구는 어떻게 됐습니까?",
+            "slots": [
+              {
+                "id": "answer42",
+                "alternatives": [
+                  {
+                    "entityId": "idle",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  },
+                  {
+                    "entityId": "scientist",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "question43",
+            "prompt": "실제 범행을 입증할 어떤 기록을 확보했습니까?",
+            "slots": [
+              {
+                "id": "answer43",
+                "alternatives": [
+                  {
+                    "entityId": "book",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  },
+                  {
+                    "entityId": "microfilm",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "question44",
+            "prompt": "핵심 지도부는 어떻게 됐습니까?",
+            "slots": [
+              {
+                "id": "answer44",
+                "alternatives": [
+                  {
+                    "entityId": "custody",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "exposure",
+      "kind": 2,
+      "title": "exposure",
+      "x": 50,
+      "y": 1965,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "condition": {
+        "kind": 12,
+        "subject": "Exposure",
+        "negate": false,
+        "expected": {
+          "kind": 2,
+          "number": 0.75
+        }
+      }
+    },
+    {
+      "id": "exposed",
+      "kind": 5,
+      "title": "최초의 씻겨진 자",
+      "x": 1834,
+      "y": 1579,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "priority": 4,
+      "outcome": {
+        "triggers": [
+          {
+            "id": "end.washed",
+            "value": true
+          }
+        ],
+        "quests": []
+      }
+    },
+    {
+      "id": "trail",
+      "kind": 2,
+      "title": "tracked",
+      "x": 50,
+      "y": 2115,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "condition": {
+        "kind": 0,
+        "subject": "tracked",
+        "negate": false
+      }
+    },
+    {
+      "id": "traced",
+      "kind": 5,
+      "title": "회수 명령",
+      "x": 1834,
+      "y": 1729,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "priority": 3,
+      "outcome": {
+        "triggers": [
+          {
+            "id": "end.washed",
+            "value": true
+          }
+        ],
+        "quests": []
+      }
+    },
+    {
+      "id": "public",
+      "kind": 5,
+      "title": "구원의 중심",
+      "x": 1834,
+      "y": 1879,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "priority": 1,
+      "outcome": {
+        "triggers": [
+          {
+            "id": "end.center",
+            "value": true
+          }
+        ],
+        "quests": []
+      }
+    }
+  ],
+  "links": [
+    {
+      "to": "info_notebook",
+      "from": "mail"
+    },
+    {
+      "to": "name_hq",
+      "from": "mail"
+    },
+    {
+      "to": "name_directory",
+      "from": "mail"
+    },
+    {
+      "to": "name_manifest",
+      "from": "mail"
+    },
+    {
+      "to": "name_h17",
+      "from": "mail"
+    },
+    {
+      "to": "run_hint",
+      "from": "info_notebook"
+    },
+    {
+      "to": "hint",
+      "from": "run_hint"
+    },
+    {
+      "to": "warning",
+      "from": "run_hint"
+    },
+    {
+      "to": "warning",
+      "from": "observed"
+    },
+    {
+      "to": "run_addressBook",
+      "from": "name_directory"
+    },
+    {
+      "to": "addressBook",
+      "from": "run_addressBook"
+    },
+    {
+      "to": "info_press",
+      "from": "addressBook"
+    },
+    {
+      "to": "info_water",
+      "from": "addressBook"
+    },
+    {
+      "to": "info_store",
+      "from": "addressBook"
+    },
+    {
+      "to": "run_freight",
+      "from": "name_h17"
+    },
+    {
+      "to": "run_freight",
+      "from": "name_manifest"
+    },
+    {
+      "to": "freight",
+      "from": "run_freight"
+    },
+    {
+      "to": "info_west",
+      "from": "freight"
+    },
+    {
+      "to": "run_freightBack",
+      "from": "name_manifest"
+    },
+    {
+      "to": "run_freightBack",
+      "from": "name_h17"
+    },
+    {
+      "to": "freightBack",
+      "from": "run_freightBack"
+    },
+    {
+      "to": "info_west",
+      "from": "freightBack"
+    },
+    {
+      "to": "run_busStub",
+      "from": "info_notebook"
+    },
+    {
+      "to": "busStub",
+      "from": "run_busStub"
+    },
+    {
+      "to": "info_commute",
+      "from": "busStub"
+    },
+    {
+      "to": "run_dummy",
+      "from": "info_press"
+    },
+    {
+      "to": "dummy",
+      "from": "run_dummy"
+    },
+    {
+      "to": "run_supply",
+      "from": "info_store"
+    },
+    {
+      "to": "supply",
+      "from": "run_supply"
+    },
+    {
+      "to": "page1",
+      "from": "mail"
+    },
+    {
+      "to": "run_inside",
+      "from": "info_water"
+    },
+    {
+      "to": "run_inside",
+      "from": "page1"
+    },
+    {
+      "to": "inside",
+      "from": "run_inside"
+    },
+    {
+      "to": "info_window",
+      "from": "inside"
+    },
+    {
+      "to": "info_bed",
+      "from": "inside"
+    },
+    {
+      "to": "info_waiting",
+      "from": "inside"
+    },
+    {
+      "to": "run_chart",
+      "from": "info_window"
+    },
+    {
+      "to": "chart",
+      "from": "run_chart"
+    },
+    {
+      "to": "info_list",
+      "from": "chart"
+    },
+    {
+      "to": "info_vault",
+      "from": "chart"
+    },
+    {
+      "to": "run_labels",
+      "from": "info_waiting"
+    },
+    {
+      "to": "labels",
+      "from": "run_labels"
+    },
+    {
+      "to": "info_wrist",
+      "from": "labels"
+    },
+    {
+      "to": "run_door",
+      "from": "info_window"
+    },
+    {
+      "to": "door",
+      "from": "run_door"
+    },
+    {
+      "to": "info_sequence",
+      "from": "door"
+    },
+    {
+      "to": "info_wash",
+      "from": "door"
+    },
+    {
+      "to": "info_imprint",
+      "from": "door"
+    },
+    {
+      "to": "run_approvalFile",
+      "from": "info_sequence"
+    },
+    {
+      "to": "approvalFile",
+      "from": "run_approvalFile"
+    },
+    {
+      "to": "info_seal",
+      "from": "approvalFile"
+    },
+    {
+      "to": "info_Sage",
+      "from": "approvalFile"
+    },
+    {
+      "to": "info_Park",
+      "from": "approvalFile"
+    },
+    {
+      "to": "info_vault",
+      "from": "approvalFile"
+    },
+    {
+      "to": "run_approvalVoice",
+      "from": "info_imprint"
+    },
+    {
+      "to": "approvalVoice",
+      "from": "run_approvalVoice"
+    },
+    {
+      "to": "info_meeting",
+      "from": "approvalVoice"
+    },
+    {
+      "to": "info_Park",
+      "from": "approvalVoice"
+    },
+    {
+      "to": "info_Sage",
+      "from": "approvalVoice"
+    },
+    {
+      "to": "run_people",
+      "from": "info_waiting"
+    },
+    {
+      "to": "run_people",
+      "from": "labels"
+    },
+    {
+      "to": "run_people",
+      "from": "until_people"
+    },
+    {
+      "to": "people",
+      "from": "run_people"
+    },
+    {
+      "to": "info_release",
+      "from": "people"
+    },
+    {
+      "to": "run_researcher",
+      "from": "info_Park"
+    },
+    {
+      "to": "researcher",
+      "from": "run_researcher"
+    },
+    {
+      "to": "run_saveMedicine",
+      "from": "info_imprint"
+    },
+    {
+      "to": "run_saveMedicine",
+      "from": "until_saveMedicine"
+    },
+    {
+      "to": "saveMedicine",
+      "from": "run_saveMedicine"
+    },
+    {
+      "to": "info_medicine",
+      "from": "saveMedicine"
+    },
+    {
+      "to": "run_log",
+      "from": "info_vault"
+    },
+    {
+      "to": "log",
+      "from": "run_log"
+    },
+    {
+      "to": "info_caseLog",
+      "from": "log"
+    },
+    {
+      "to": "page2",
+      "from": "page1"
+    },
+    {
+      "to": "run_stopWash",
+      "from": "info_wash"
+    },
+    {
+      "to": "stopWash",
+      "from": "run_stopWash"
+    },
+    {
+      "to": "info_lock",
+      "from": "stopWash"
+    },
+    {
+      "to": "run_stopInject",
+      "from": "info_imprint"
+    },
+    {
+      "to": "stopInject",
+      "from": "run_stopInject"
+    },
+    {
+      "to": "info_idle",
+      "from": "stopInject"
+    },
+    {
+      "to": "run_capture",
+      "from": "info_Park"
+    },
+    {
+      "to": "run_capture",
+      "from": "until_capture"
+    },
+    {
+      "to": "capture",
+      "from": "run_capture"
+    },
+    {
+      "to": "info_scientist",
+      "from": "capture"
+    },
+    {
+      "to": "run_originalBook",
+      "from": "info_vault"
+    },
+    {
+      "to": "originalBook",
+      "from": "run_originalBook"
+    },
+    {
+      "to": "info_book",
+      "from": "originalBook"
+    },
+    {
+      "to": "run_filmCopy",
+      "from": "info_sequence"
+    },
+    {
+      "to": "filmCopy",
+      "from": "run_filmCopy"
+    },
+    {
+      "to": "info_microfilm",
+      "from": "filmCopy"
+    },
+    {
+      "to": "run_arrest",
+      "from": "info_Sage"
+    },
+    {
+      "to": "run_arrest",
+      "from": "until_arrest"
+    },
+    {
+      "to": "arrest",
+      "from": "run_arrest"
+    },
+    {
+      "to": "info_custody",
+      "from": "arrest"
+    },
+    {
+      "to": "trap",
+      "from": "run_arrest"
+    },
+    {
+      "to": "trap",
+      "from": "tracking"
+    },
+    {
+      "to": "trap",
+      "from": "stillLive"
+    },
+    {
+      "to": "info_custody",
+      "from": "trap"
+    },
+    {
+      "to": "run_fire",
+      "from": "name_hq"
+    },
+    {
+      "to": "run_fire",
+      "from": "info_Sage"
+    },
+    {
+      "to": "run_fire",
+      "from": "gateFire"
+    },
+    {
+      "to": "run_fire",
+      "from": "until_fire"
+    },
+    {
+      "to": "fire",
+      "from": "run_fire"
+    },
+    {
+      "to": "info_custody",
+      "from": "fire"
+    },
+    {
+      "to": "run_fireLab",
+      "from": "name_hq"
+    },
+    {
+      "to": "run_fireLab",
+      "from": "info_Park"
+    },
+    {
+      "to": "run_fireLab",
+      "from": "gateFire"
+    },
+    {
+      "to": "run_fireLab",
+      "from": "until_fireLab"
+    },
+    {
+      "to": "fireLab",
+      "from": "run_fireLab"
+    },
+    {
+      "to": "page3",
+      "from": "page2"
+    },
+    {
+      "to": "exposed",
+      "from": "page3"
+    },
+    {
+      "to": "exposed",
+      "from": "exposure"
+    },
+    {
+      "to": "traced",
+      "from": "page3"
+    },
+    {
+      "to": "traced",
+      "from": "trail"
+    },
+    {
+      "to": "public",
+      "from": "page3"
+    },
+    {
+      "to": "run_fireLab",
+      "from": "until_capture"
+    }
+  ]
+}

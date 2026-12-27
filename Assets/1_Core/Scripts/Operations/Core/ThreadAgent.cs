@@ -194,7 +194,17 @@ namespace Codetective.Operations
                 CollectEvidence(value, agent.Id, true, true, false);
             }
             foreach (StoryEffects effects in agent.ReportEffects) ApplyStoryEffects(effects);
+            if (agent.ReportEffects.Any(effects => effects.disconnectReportingThread)) Disconnect(agent.Id);
             agent.ReportEffects.Clear();
+            // A dispatched action returns after the command echo. Preserve clickable spans in
+            // the console, without echoing unrelated clinic, system or mail notifications.
+            if (value.kind == DataKind.Text && value.authoredNarrative)
+            {
+                string line = agent.Id + " › " + NarrativeText(value).ToSource();
+                RecordGeneral(new TerminalConsoleEntry { text = line, response = true, linked = true });
+                if (TerminalConversationActive)
+                    AddConversationLog(Conversation, new TerminalConversationLog { text = line, complete = true, commandResult = true, linkedResult = true });
+            }
             CheckCaseOutcomes();
             Report(agent.Id + ": " + agent.Message);
         }

@@ -156,6 +156,7 @@ namespace Codetective.CaseEditor
             EditorGUILayout.PropertyField(serializedObject.FindProperty("displayName"), new GUIContent("이름"));
             EditorGUILayout.PropertyField(serializedObject.FindProperty("clip"), new GUIContent("상담소 애니메이션"));
             EditorGUILayout.PropertyField(serializedObject.FindProperty("playback"), new GUIContent("재생 방식"));
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("relativeEuler"), new GUIContent("현재 자세 기준 회전 (Euler)"));
             EditorGUILayout.PropertyField(serializedObject.FindProperty("speed"), new GUIContent("재생 속도"));
             if (serializedObject.ApplyModifiedProperties()) ConsultationMotionAuthoring.Refresh(motion);
             EditorGUILayout.LabelField("ID", motion.motionId, EditorStyles.miniLabel);

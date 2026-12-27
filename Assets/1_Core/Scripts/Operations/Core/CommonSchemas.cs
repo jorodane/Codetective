@@ -34,6 +34,14 @@ namespace Codetective.Operations
             Field("Place", "people", "인물목록", DataKind.Array, "Person[]", Datum.List());
             Field("Place", "connection", "연결된장소", DataKind.Array, "Place[]", Datum.List());
             Action("Place", "enter", "진입하기"); Action("Place", "enter", "진입하기", P("password", "Text")); Action("Place", "enter", "진입하기", P("key", "Physical"));
+            Action("Place", "evacuate", "이송하기");
+            Action("Place", "halt", "중단하기");
+            Action("Place", "secure", "확보하기");
+            Action("Place", "requestFire", "사격요청", P("target", "Person"));
+            Action("Document", "compare", "대조하기", P("other", "Document"));
+            Action("Document", "read", "읽기");
+            Action("Document", "look", "살펴보기");
+            Action("Document", "send", "전송하기");
             Field("Event", "subjects", "관련대상", DataKind.Dictionary, "Dict<Physical,Relationship[]>", Datum.Dict());
             Field("Event", "photo", "현장사진", DataKind.Photo, "Photo"); Field("Event", "time", "발생시각", DataKind.Time, "Time");
             Field("Event", "place", "발생장소", DataKind.Place, "Place"); Field("Event", "content", "내용", DataKind.Text); Field("Event", "note", "비고", DataKind.Text);
@@ -51,6 +59,10 @@ namespace Codetective.Operations
             Field("Person", "occupation", "직업", DataKind.Text); Field("Person", "inventory", "소지품", DataKind.Array, "Item[]", Datum.List());
             Field("Person", "topics", "질문소재", DataKind.Array, "Keyword[]", Datum.List());
             Action("Person", "talk", "대화하기"); Action("Person", "ask", "질문하기", P("topic", "Keyword"));
+            Action("Person", "ask", "질문하기", P("person", "Person"));
+            Action("Person", "ask", "질문하기", P("event", "Event"));
+            Action("Person", "present", "제시하기", P("document", "Document"));
+            Action("Person", "detain", "체포하기");
             Action("Person", "present", "제시하기", P("evidence", "Physical")); Action("Person", "askEvent", "사건질문", P("event", "Event"));
             Action("Person", "checkRelationship", "관계확인", P("other", "Physical")); Action("Person", "checkRelationship", "관계확인", P("first", "Physical"), P("second", "Physical"));
             Action("Person", "alibi", "알리바이", P("time", "Time")); Action("Person", "alibi", "알리바이", P("time", "Time"), P("witness", "Person"));

@@ -338,7 +338,7 @@ namespace Codetective.Tests.Operations
             Assert.That(waitingForCall.TerminalIncomingConnectionId, Is.EqualTo("kernel-onboarding"));
         }
 
-        private static void FinishTutorialAndReceiveFirstMission(KernelRuntime runtime)
+        internal static void FinishTutorialAndReceiveFirstMission(KernelRuntime runtime)
         {
             runtime.ReadMail("government-intro"); runtime.AcceptMail("government-intro"); runtime.EnterTerminalPage("kernel");
             Assert.That(runtime.AcceptTerminalConnection("kernel-onboarding"), Is.True);
@@ -389,7 +389,7 @@ namespace Codetective.Tests.Operations
             FinishTutorialAndReceiveFirstMission(runtime);
             StoryMail mail = runtime.ReadMail("government-first-mission");
             Assert.That(mail.body, Does.StartWith("Kernel 귀하.\n\n현장 경찰")
-                .And.Contain("\n\nNSF 관련 사안").And.EndWith("진술을 작전망으로 전달하겠습니다."));
+                .And.Contain("\n\nNSF 관련 사안").And.Contain("신고자.질문하기(피해자)"));
             Assert.That(mail.afterConversation, Is.EqualTo("kernel-onboarding"));
             Assert.That(mail.afterAppointmentId, Is.EqualTo("1:regular"));
             Assert.That(mail.requiresAcceptance, Is.True);
@@ -404,7 +404,7 @@ namespace Codetective.Tests.Operations
             Assert.That(runtime.TerminalInputLocked, Is.True);
             runtime.AdvanceTerminalConversation(1000);
             Assert.That(runtime.TerminalConversationTranscript(), Is.Empty);
-            Assert.That(runtime.IsIdentityOnly("VictorHale"), Is.True);
+            Assert.That(runtime.IsDiscovered("VictorHale"), Is.False);
             Assert.That(runtime.Evidence.Select(entry => entry.Id), Does.Not.Contain("VictorHale"));
 
             KernelRuntime restored = scenario.CreateRuntime();
@@ -412,21 +412,22 @@ namespace Codetective.Tests.Operations
             Assert.That(restored.TerminalIntroductionTitle, Is.EqualTo("Case.1"));
             restored.CompleteTerminalIntroduction("case01-briefing");
             restored.AdvanceTerminalConversation(1000);
-            Assert.That(restored.TerminalConversationTranscript(), Does.StartWith("Maggie> 안녕하십니까.").And.Contain("실종 사건의 은닉을 시도하는 것으로 보입니다."));
+            Assert.That(restored.TerminalConversationTranscript(), Does.Contain("갑자기 사라졌어요.").And.Not.Contain("은닉"));
             Assert.That(restored.TerminalConversationContent().Spans.Select(span => span.Id),
-                Does.Contain("Maggie").And.Contain("VictorHale").And.Contain("GlobalMindFair").And.Contain("VictorHaleDisappearance"));
+                Does.Contain("Maggie").And.Contain("VictorHale"));
             Assert.That(restored.TerminalInputLocked, Is.False);
             Assert.That(restored.IsIdentityOnly("VictorHale"), Is.False);
-            Assert.That(restored.Evidence.Select(entry => entry.Id), Does.Contain("Maggie").And.Contain("VictorHale").And.Contain("VictorHaleDisappearance")
-                .And.Contain("HandsOnBooks").And.Contain("MeridianProfileServices").And.Contain("NsfPublicRelationsOffice").And.Contain("GlobalMindFair"));
+            Assert.That(restored.Evidence.Select(entry => entry.Id), Does.Contain("Maggie").And.Contain("VictorHale"));
+            Assert.That(restored.IsDiscovered("GlobalMindFair"), Is.False);
+            Assert.That(restored.LastKnownValue("VictorHale", "occupation").kind, Is.EqualTo(DataKind.Empty));
             Assert.That(restored.Observations.Single(report => report.statementKey == "case01.maggie.report").kind, Is.EqualTo(InformationKind.Testimony));
             Assert.That(restored.Data, Is.Empty);
             Assert.That(restored.Execute("피해자 = VictorHale").Success, Is.True);
-            Assert.That(restored.Execute("사건 = VictorHaleDisappearance").Success, Is.True);
-            Assert.That(restored.Execute("주최측 = NsfPublicRelationsOffice").Success, Is.True);
-            Assert.That(restored.Execute("매기.대화하기()").Success, Is.True);
+            Assert.That(restored.Execute("신고자 = Maggie").Success, Is.True);
+            Assert.That(restored.Execute("신고자.질문하기(피해자)").Success, Is.True);
             restored.Tick(2);
-            Assert.That(restored.IsDiscovered("OfficialAttendance"), Is.True);
+            Assert.That(restored.IsDiscovered("GlobalMindFair"), Is.True);
+            Assert.That(restored.IsDiscovered("OfficialAttendance"), Is.False);
             restored.EnterTerminalPage("kernel");
             restored.CompleteTerminalIntroduction("case01-briefing");
             Assert.That(restored.Observations.Count(report => report.statementKey == "case01.maggie.report"), Is.EqualTo(1));

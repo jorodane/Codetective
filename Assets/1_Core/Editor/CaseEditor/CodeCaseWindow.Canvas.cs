@@ -660,7 +660,10 @@ namespace Codetective.CaseEditor
                 menu.AddItem(new GUIContent(KindName(kind) + " 추가"), false, () => AddNode(kind, at));
             }
             if (source == null && !InsideConversation && !IsStandaloneGraph && UsesActionFlow)
+            {
                 menu.AddItem(new GUIContent("답안 제출 추가"), false, () => AddNode(CaseNodeKind.Report, at));
+                menu.AddItem(new GUIContent("캠페인/조건 검사"), false, () => AddNode(CaseNodeKind.Condition, at));
+            }
             if (!fromPort) AddGraphClipboardItems(menu, at);
             if (menu.GetItemCount() > 0) menu.ShowAsContext();
             else if (fromPort) SetStatus("이 포트에서 만들 수 있는 노드가 없습니다.");
@@ -719,6 +722,8 @@ namespace Codetective.CaseEditor
                 source.kind != CaseNodeKind.Command && source.kind != CaseNodeKind.Outcome)
                 Add(CaseNodeKind.Report);
             if (source.kind == CaseNodeKind.Command && (!UsesMailGraph || UsesActionFlow)) Add(CaseNodeKind.Response);
+            if (!IsStandaloneGraph && UsesActionFlow && !InsideConversation && source.kind == CaseNodeKind.Report)
+                menu.AddItem(new GUIContent("캠페인/종결 시 결과"), false, () => AddNode(CaseNodeKind.Outcome, at, source));
             if (!UsesMailGraph && source.kind == CaseNodeKind.Response) Add(CaseNodeKind.Command);
             if (!IsStandaloneGraph && UsesMailGraph && CanOutputInformation(source)) AddInformationMenuItems(menu, source, at);
 

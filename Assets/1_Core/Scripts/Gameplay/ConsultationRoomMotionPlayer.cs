@@ -17,12 +17,13 @@ namespace Codetective.Gameplay
             private readonly AnimationCurve[] curves = new AnimationCurve[13];
             private readonly Vector3 position, scale, euler;
             private readonly Quaternion rotation;
-            private readonly bool quaternion, angles;
+            private readonly bool quaternion, angles, relativeEuler;
             private bool released;
 
-            public Target(Transform target, IEnumerable<ConsultationMotionCurve> bindings)
+            public Target(Transform target, IEnumerable<ConsultationMotionCurve> bindings, bool relativeEuler)
             {
                 transform = target; parent = target.parent;
+                this.relativeEuler = relativeEuler;
                 position = target.localPosition; scale = target.localScale;
                 rotation = target.localRotation; euler = target.localEulerAngles;
                 foreach (ConsultationMotionCurve binding in bindings) curves[(int)binding.channel] = binding.curve;
@@ -56,6 +57,8 @@ namespace Codetective.Gameplay
                         Value(5, time, rotation.z), Value(6, time, rotation.w));
                     transform.localRotation = Quaternion.Dot(q, q) > 0.000001f ? Quaternion.Normalize(q) : rotation;
                 }
+                else if (angles && relativeEuler)
+                    transform.localRotation = rotation * Quaternion.Euler(Value(7, time, 0), Value(8, time, 0), Value(9, time, 0));
                 else if (angles)
                     transform.localRotation = Quaternion.Euler(Value(7, time, euler.x), Value(8, time, euler.y), Value(9, time, euler.z));
             }
@@ -133,7 +136,7 @@ namespace Codetective.Gameplay
                 if (channels.Distinct().Count() != channels.Length ||
                     channels.Any(i => i >= 3 && i <= 6) && channels.Any(i => i >= 7 && i <= 9))
                 { error = "중복되거나 혼합된 회전 트랙: " + group.Key; return false; }
-                pending.Add(new Target(target, group));
+                pending.Add(new Target(target, group, motion.relativeEuler));
             }
             targets.AddRange(pending);
             active = motion;

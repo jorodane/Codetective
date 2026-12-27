@@ -54,3 +54,6 @@ MonoBehaviour:
   responseArrangement: 0
   motions:
   - {fileID: 11400000, guid: 14163aa5588446dfb9b01fecd4549bbf, type: 2}
+  - {fileID: 11400000, guid: a9ceb67c114049e683956dee0fb53639, type: 2}
+  - {fileID: 11400000, guid: 2c3bbcebf87f4fd3b16e7f141cf4e060, type: 2}
+  - {fileID: 11400000, guid: f5e6d2a30b2d41d2bd47fac32e4284b0, type: 2}

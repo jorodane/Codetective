@@ -30,6 +30,14 @@ namespace Codetective.Gameplay
                 root.consultationGreeting = appointment.greeting;
                 root.consultationArrivalDelaySeconds = appointment.arrivalDelaySeconds;
                 root.consultationFarewell = appointment.farewell;
+                root.visitRules = new CaseVisitRules
+                {
+                    condition = appointment.condition?.Copy() ?? new StoryCondition(),
+                    onArrival = appointment.onArrival?.Copy() ?? new StoryEffects(),
+                    onCompleted = appointment.onCompleted?.Copy() ?? new StoryEffects(),
+                    onTimeLimit = appointment.onTimeLimit?.Copy() ?? new StoryEffects(),
+                    securityIntervention = appointment.securityIntervention
+                };
             }
             CodeCaseGraphLayout.Restore(document, layout);
             return document;
@@ -176,6 +184,14 @@ namespace Codetective.Gameplay
                 copy.dialogue = graph.lines; copy.entryLineId = graph.entryLineId;
                 copy.greeting = root.consultationGreeting; copy.farewell = root.consultationFarewell;
                 copy.arrivalDelaySeconds = root.consultationArrivalDelaySeconds;
+                if (root.visitRules is CaseVisitRules rules)
+                {
+                    copy.condition = rules.condition?.Copy() ?? new StoryCondition();
+                    copy.onArrival = rules.onArrival?.Copy() ?? new StoryEffects();
+                    copy.onCompleted = rules.onCompleted?.Copy() ?? new StoryEffects();
+                    copy.onTimeLimit = rules.onTimeLimit?.Copy() ?? new StoryEffects();
+                    copy.securityIntervention = rules.securityIntervention;
+                }
                 return copy;
             }).ToArray();
         }

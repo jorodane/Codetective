@@ -6,6 +6,12 @@ using System.Text;
 namespace Codetective.Operations
 {
     public enum Mailbox { Clinic, Kernel }
+    [Serializable] public sealed class MailParagraph
+    {
+        public StoryCondition condition = new StoryCondition();
+        public string text;
+        public MailParagraph Copy() => new MailParagraph { condition = condition.Copy(), text = text };
+    }
     [Serializable] public sealed class StoryMail
     {
         public string id;
@@ -14,6 +20,8 @@ namespace Codetective.Operations
         public string recipient;
         public string subject;
         public string body;
+        public MailParagraph[] paragraphs = Array.Empty<MailParagraph>();
+        public bool dateOnDelivery;
         public int day = 1;
         public string afterConversation;
         public string afterAppointmentId; // Clinic plan day plus appointment ID, e.g. "1:regular".
@@ -37,6 +45,7 @@ namespace Codetective.Operations
         // An approval choice also identifies pre-flag inquiry assets and programmatic definitions.
         public bool HasReservation => isReservationInquiry || (choices ?? Array.Empty<MailChoice>()).Any(c => c != null && c.approvesReservation);
         public StoryMail Copy() => new StoryMail { id = id, mailbox = mailbox, sender = sender, recipient = recipient, subject = subject, body = body, day = day,
+            dateOnDelivery = dateOnDelivery, paragraphs = (paragraphs ?? Array.Empty<MailParagraph>()).Select(p => p.Copy()).ToArray(),
             afterConversation = afterConversation, afterAppointmentId = afterAppointmentId, minutesAfterAppointment = minutesAfterAppointment,
             requiredFacts = requiredFacts.ToArray(), readFacts = readFacts.ToArray(), readDiscoveries = (readDiscoveries ?? Array.Empty<string>()).ToArray(),
             readReports = (readReports ?? Array.Empty<ObservationDefinition>()).Select(report => report.Copy()).ToArray(),
@@ -49,6 +58,7 @@ namespace Codetective.Operations
     [Serializable] public sealed class MailProgress
     {
         public string id; public bool read; public bool accepted;
+        public int deliveredDay;
         public string choiceId, choiceLabel; public MailChoiceResult choiceResult;
         public MailProgress Copy() => (MailProgress)MemberwiseClone();
     }
@@ -77,10 +87,31 @@ namespace Codetective.Operations
         private void NarrativeUpdated() { if (!DryRun) NarrativeChanged?.Invoke(); }
         public bool AwaitingAssignment => !string.IsNullOrEmpty(StoryStartFact) && !Facts.Contains(StoryStartFact);
         public IEnumerable<StoryMail> Inbox(Mailbox box) => mail.Values.Where(m => m.mailbox == box && MailAvailable(m))
-            .OrderByDescending(m => m.day).ThenBy(m => m.id, StringComparer.Ordinal).Select(m => m.Copy());
+            .Select(DeliveredMail).OrderByDescending(m => m.day).ThenBy(m => m.id, StringComparer.Ordinal);
+        private StoryMail DeliveredMail(StoryMail source)
+        {
+            StoryMail copy = source.Copy();
+            if (copy.dateOnDelivery)
+                copy.day = mailProgress.TryGetValue(source.id, out MailProgress state) && state.deliveredDay > 0 ? state.deliveredDay : Day;
+            foreach (MailParagraph part in copy.paragraphs)
+                if (part.condition.Matches(this)) copy.body += "\n\n" + part.text;
+            return copy;
+        }
+        private void StampDeliveries()
+        {
+            foreach (StoryMail message in mail.Values)
+            {
+                if (!message.dateOnDelivery || mailProgress.TryGetValue(message.id, out MailProgress saved) && saved.deliveredDay > 0 ||
+                    !MailAvailable(message)) continue;
+                if (saved == null) mailProgress[message.id] = saved = new MailProgress { id = message.id };
+                saved.deliveredDay = Day;
+            }
+        }
         public int UnreadMailCount(Mailbox box) => mail.Values.Count(m => m.mailbox == box && !IsMailRead(m.id) && MailAvailable(m));
         public bool IsMailRead(string id) => mailProgress.TryGetValue(id, out MailProgress state) && state.read;
         public bool IsMailAccepted(string id) => mailProgress.TryGetValue(id, out MailProgress state) && state.accepted;
+        internal bool IsMailReady(string id) => IsMailRead(id) && mail.TryGetValue(id, out StoryMail item) &&
+            (!item.requiresAcceptance || IsMailAccepted(id));
         public bool DayMailDeferred => dayPresentation.day == Day && dayPresentation.mailDeferred;
         public void DeferDayMailUntilIntro()
         {
@@ -114,6 +145,13 @@ namespace Codetective.Operations
             if (message.minutesAfterAppointment < 0 ||
                 (string.IsNullOrEmpty(message.afterAppointmentId) ? message.minutesAfterAppointment != 0 : !appointmentDefinitions.ContainsKey(message.afterAppointmentId)))
                 throw new CommandException("메일이 도착할 상담 예약과 대기 시간을 확인하세요.");
+            message.condition?.ValidateChecks();
+            foreach (MailParagraph paragraph in message.paragraphs ?? Array.Empty<MailParagraph>())
+            {
+                if (paragraph?.condition == null || string.IsNullOrWhiteSpace(paragraph.text))
+                    throw new CommandException("메일의 조건부 문단에 조건과 내용을 지정하세요. " + message.id);
+                paragraph.condition.ValidateChecks();
+            }
             message.onRead?.Validate(); message.onAccept?.Validate();
             foreach (string id in message.readDiscoveries ?? Array.Empty<string>())
                 if (Entity(id) == null) throw new CommandException("메일로 발견할 자료가 없습니다. " + id);
@@ -124,7 +162,7 @@ namespace Codetective.Operations
         }
         public StoryMail ReadMail(string id)
         {
-            StoryMail message = RequireMail(id);
+            StoryMail message = DeliveredMail(RequireMail(id));
             if (!mailProgress.TryGetValue(id, out MailProgress state)) mailProgress[id] = state = new MailProgress { id = id };
             bool firstRead = !state.read;
             state.read = true;
@@ -170,7 +208,7 @@ namespace Codetective.Operations
         public static string ProfileOf(ConsultationLine line) => string.IsNullOrWhiteSpace(line?.profileId) ? "client" : line.profileId;
         private bool ProfileAvailable(Entity entity) => entity.Schema.IsA(Schemas.Require("Person")) && !entity.Schema.IsA(Schemas.Require("Thread")) && IsPlayerVisible(entity);
         public IEnumerable<string> VisibleProfileIds => entities.Values.Where(ProfileAvailable)
-            .Select(e => e.Id).Concat(Consultation.Select(ProfileOf).Concat(notes.Select(n => n.profileId))
+            .Select(e => e.Id).Concat(Consultation.Take(legacyDialogueCaptured ? legacyDialogueCount : Consultation.Count).Select(ProfileOf).Concat(notes.Select(n => n.profileId))
                 .Concat(appointmentDefinitions.Values.Where(a => GetTrigger("clinic.met." + a.profileId)).Select(a => a.profileId))
                 .Where(id => Entity(id) == null || ProfileAvailable(Entity(id)))).Distinct(StringComparer.Ordinal);
         public IEnumerable<string> ConsultationProfiles => VisibleProfileIds;

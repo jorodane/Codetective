@@ -1,0 +1,2805 @@
+{
+  "version": 2,
+  "id": "c01",
+  "title": "CASE 01 · 오지 않은 참석자",
+  "graphLayoutVersion": 1,
+  "objects": [
+    {
+      "id": "Maggie",
+      "schema": "Person",
+      "label": "매기 슬론",
+      "names": [
+        {
+          "language": 1,
+          "name": "매기슬론"
+        }
+      ],
+      "fields": [
+        {
+          "code": "occupation",
+          "value": {
+            "kind": 3,
+            "text": "Hands on Books 대표",
+            "label": "Hands on Books 대표"
+          }
+        },
+        {
+          "code": "age",
+          "value": {
+            "kind": 2,
+            "number": 51
+          }
+        }
+      ]
+    },
+    {
+      "id": "VictorHale",
+      "schema": "Person",
+      "label": "빅터 헤일",
+      "names": [
+        {
+          "language": 1,
+          "name": "빅터헤일"
+        }
+      ],
+      "fields": [
+        {
+          "code": "occupation",
+          "value": {
+            "kind": 3,
+            "text": "Meridian Profile Services 대표",
+            "label": "Meridian Profile Services 대표"
+          }
+        },
+        {
+          "code": "age",
+          "value": {
+            "kind": 2,
+            "number": 48
+          }
+        }
+      ]
+    },
+    {
+      "id": "GlobalMindFair",
+      "schema": "Event",
+      "label": "글로벌 마인드 페어",
+      "names": [
+        {
+          "language": 1,
+          "name": "글로벌마인드페어"
+        }
+      ],
+      "fields": [
+        {
+          "code": "content",
+          "value": {
+            "kind": 3,
+            "text": "애시필드에서 열린 NSF 홍보부 주최 기업 행사.",
+            "label": "애시필드에서 열린 NSF 홍보부 주최 기업 행사."
+          }
+        }
+      ]
+    },
+    {
+      "id": "HandsOnBooks",
+      "schema": "Organization",
+      "label": "Hands on Books",
+      "names": [
+        {
+          "language": 1,
+          "name": "HandsonBooks"
+        }
+      ],
+      "fields": []
+    },
+    {
+      "id": "MeridianProfileServices",
+      "schema": "Organization",
+      "label": "Meridian Profile Services",
+      "names": [
+        {
+          "language": 1,
+          "name": "MeridianProfileServices"
+        }
+      ],
+      "fields": []
+    },
+    {
+      "id": "NsfPublicRelationsOffice",
+      "schema": "Organization",
+      "label": "NSF 홍보부",
+      "names": [
+        {
+          "language": 1,
+          "name": "NSF홍보부"
+        }
+      ],
+      "fields": []
+    },
+    {
+      "id": "NSF",
+      "schema": "Organization",
+      "label": "NSF",
+      "names": [
+        {
+          "language": 1,
+          "name": "NSF"
+        }
+      ],
+      "fields": []
+    },
+    {
+      "id": "VictorHaleDisappearance",
+      "schema": "Event",
+      "label": "실종 신고",
+      "names": [
+        {
+          "language": 1,
+          "name": "실종신고"
+        }
+      ],
+      "fields": [
+        {
+          "code": "content",
+          "value": {
+            "kind": 3,
+            "text": "서류를 찾으러 떠난 헤일이 상담석에 돌아오지 않았다.",
+            "label": "서류를 찾으러 떠난 헤일이 상담석에 돌아오지 않았다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "terms",
+      "schema": "Document",
+      "label": "슬론의 계약 수첩",
+      "names": [
+        {
+          "language": 1,
+          "name": "슬론의계약수첩"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "11시 20분 기업 상담석 B. 헤일과 메리디언 인수 일정을 잡음. 청색 잉크 서명 두 개.",
+            "label": "11시 20분 기업 상담석 B. 헤일과 메리디언 인수 일정을 잡음. 청색 잉크 서명 두 개."
+          }
+        }
+      ]
+    },
+    {
+      "id": "invite",
+      "schema": "Document",
+      "label": "기업 초대장",
+      "names": [
+        {
+          "language": 1,
+          "name": "기업초대장"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "애시필드 강변 전시장 4번 문. 10시 개장. 초청 인원 2명, 동반인 수기 기재 가능.",
+            "label": "애시필드 강변 전시장 4번 문. 10시 개장. 초청 인원 2명, 동반인 수기 기재 가능."
+          }
+        }
+      ]
+    },
+    {
+      "id": "hall",
+      "schema": "Place",
+      "label": "강변 전시장",
+      "names": [
+        {
+          "language": 1,
+          "name": "강변전시장"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "벨웨더주 애시필드. 상담석은 접수대 건너편.",
+            "label": "벨웨더주 애시필드. 상담석은 접수대 건너편."
+          }
+        }
+      ]
+    },
+    {
+      "id": "Chloe",
+      "schema": "Person",
+      "label": "클로이 베넷",
+      "names": [
+        {
+          "language": 1,
+          "name": "클로이베넷"
+        }
+      ],
+      "fields": [
+        {
+          "code": "occupation",
+          "value": {
+            "kind": 3,
+            "text": "홍보부 실습생",
+            "label": "홍보부 실습생"
+          }
+        },
+        {
+          "code": "age",
+          "value": {
+            "kind": 2,
+            "number": 22
+          }
+        }
+      ]
+    },
+    {
+      "id": "Rachel",
+      "schema": "Person",
+      "label": "레이철 김",
+      "names": [
+        {
+          "language": 1,
+          "name": "레이철김"
+        }
+      ],
+      "fields": [
+        {
+          "code": "occupation",
+          "value": {
+            "kind": 3,
+            "text": "임시 안내원",
+            "label": "임시 안내원"
+          }
+        },
+        {
+          "code": "age",
+          "value": {
+            "kind": 2,
+            "number": 28
+          }
+        }
+      ]
+    },
+    {
+      "id": "Evelyn",
+      "schema": "Person",
+      "label": "에벌린 워드",
+      "names": [
+        {
+          "language": 1,
+          "name": "에벌린워드"
+        }
+      ],
+      "fields": [
+        {
+          "code": "occupation",
+          "value": {
+            "kind": 3,
+            "text": "NSF 홍보부장",
+            "label": "NSF 홍보부장"
+          }
+        },
+        {
+          "code": "age",
+          "value": {
+            "kind": 2,
+            "number": 46
+          }
+        }
+      ]
+    },
+    {
+      "id": "OfficialAttendance",
+      "schema": "Document",
+      "label": "행사 최종 명부",
+      "names": [
+        {
+          "language": 1,
+          "name": "행사최종명부"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "메리디언 / 빅터 헤일 / 개인 사정으로 불참. 작성 시각 15시.",
+            "label": "메리디언 / 빅터 헤일 / 개인 사정으로 불참. 작성 시각 15시."
+          }
+        }
+      ]
+    },
+    {
+      "id": "badge",
+      "schema": "Document",
+      "label": "명찰 교부표",
+      "names": [
+        {
+          "language": 1,
+          "name": "명찰교부표"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "10시 06분. 헤일 본인 수령. 61번 집게 파손으로 64번 재교부. 담당 R. Kim.",
+            "label": "10시 06분. 헤일 본인 수령. 61번 집게 파손으로 64번 재교부. 담당 R. Kim."
+          }
+        }
+      ]
+    },
+    {
+      "id": "rules",
+      "schema": "Document",
+      "label": "집계 요령 7조",
+      "names": [
+        {
+          "language": 1,
+          "name": "집계요령7조"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "행사 종료 시 공동선언 서명을 마친 대표를 공식 참석자로 집계한다. 중도 귀가 사유는 공개하지 않는다.",
+            "label": "행사 종료 시 공동선언 서명을 마친 대표를 공식 참석자로 집계한다. 중도 귀가 사유는 공개하지 않는다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "wardNote",
+      "schema": "Document",
+      "label": "워드의 집계 설명",
+      "names": [
+        {
+          "language": 1,
+          "name": "워드의집계설명"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "협약에 이름을 남기기로 한 곳만 참석으로 기록하고, 나간 분은 개인 사정으로 처리합니다.",
+            "label": "협약에 이름을 남기기로 한 곳만 참석으로 기록하고, 나간 분은 개인 사정으로 처리합니다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "charter",
+      "schema": "Document",
+      "label": "공동선언 원본",
+      "names": [
+        {
+          "language": 1,
+          "name": "공동선언원본"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "J-41. 협력사 대표 서명란에 핼시언 등 14개 법인. 환자 서명란은 없다.",
+            "label": "J-41. 협력사 대표 서명란에 핼시언 등 14개 법인. 환자 서명란은 없다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "photo",
+      "schema": "Document",
+      "label": "정오의 행사 사진",
+      "names": [
+        {
+          "language": 1,
+          "name": "정오의행사사진"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "11시 48분, 파란 집게 64번을 단 남자가 핼시언 시연 칸막이로 들어간다.",
+            "label": "11시 48분, 파란 집게 64번을 단 남자가 핼시언 시연 칸막이로 들어간다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "route",
+      "schema": "Document",
+      "label": "김의 동선 메모",
+      "names": [
+        {
+          "language": 1,
+          "name": "김의동선메모"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "64번 집게를 따라갔어요. 핼시언 시연대까지요. 우산은 접수대에 그대로 있더라고요.",
+            "label": "64번 집게를 따라갔어요. 핼시언 시연대까지요. 우산은 접수대에 그대로 있더라고요."
+          }
+        }
+      ]
+    },
+    {
+      "id": "demo",
+      "schema": "Place",
+      "label": "핼시언 시연대",
+      "names": [
+        {
+          "language": 1,
+          "name": "핼시언시연대"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "Halcyon Medical Systems 생체 기록기 시연.",
+            "label": "Halcyon Medical Systems 생체 기록기 시연."
+          }
+        }
+      ]
+    },
+    {
+      "id": "h17",
+      "schema": "Document",
+      "label": "시연품 인수증",
+      "names": [
+        {
+          "language": 1,
+          "name": "시연품인수증"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "H-17 / 시연기 두 대 / 별관 보관실. 인수 D. Mercer. 다음 운송장 번호 W-612.",
+            "label": "H-17 / 시연기 두 대 / 별관 보관실. 인수 D. Mercer. 다음 운송장 번호 W-612."
+          }
+        }
+      ]
+    },
+    {
+      "id": "annex",
+      "schema": "Place",
+      "label": "별관 보관실",
+      "names": [
+        {
+          "language": 1,
+          "name": "별관보관실"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "하역장 옆, 손잡이는 밖에만 있다.",
+            "label": "하역장 옆, 손잡이는 밖에만 있다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "Daniel",
+      "schema": "Person",
+      "label": "대니얼 머서",
+      "names": [
+        {
+          "language": 1,
+          "name": "대니얼머서"
+        }
+      ],
+      "fields": [
+        {
+          "code": "occupation",
+          "value": {
+            "kind": 3,
+            "text": "Halcyon Medical Systems 대표",
+            "label": "Halcyon Medical Systems 대표"
+          }
+        },
+        {
+          "code": "age",
+          "value": {
+            "kind": 2,
+            "number": 36
+          }
+        }
+      ]
+    },
+    {
+      "id": "Reed",
+      "schema": "Person",
+      "label": "새뮤얼 리드",
+      "names": [
+        {
+          "language": 1,
+          "name": "새뮤얼리드"
+        }
+      ],
+      "fields": [
+        {
+          "code": "occupation",
+          "value": {
+            "kind": 3,
+            "text": "NSF 진료의",
+            "label": "NSF 진료의"
+          }
+        },
+        {
+          "code": "age",
+          "value": {
+            "kind": 2,
+            "number": 39
+          }
+        }
+      ]
+    },
+    {
+      "id": "rescue",
+      "schema": "Document",
+      "label": "별관 현장 보고",
+      "names": [
+        {
+          "language": 1,
+          "name": "별관현장보고"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "밖에서 빗장이 걸린 별관 보관실 안에서 빅터 헤일을 발견. 탈수 증상. 응급 처치 후 면담 가능.",
+            "label": "밖에서 빗장이 걸린 별관 보관실 안에서 빅터 헤일을 발견. 탈수 증상. 응급 처치 후 면담 가능."
+          }
+        }
+      ]
+    },
+    {
+      "id": "victorWord",
+      "schema": "Document",
+      "label": "헤일의 면담 조서",
+      "names": [
+        {
+          "language": 1,
+          "name": "헤일의면담조서"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "머서가 부모님 돈을 돌려 달라며 저를 밀어 넣고 빗장을 걸었어요.",
+            "label": "머서가 부모님 돈을 돌려 달라며 저를 밀어 넣고 빗장을 걸었어요."
+          }
+        }
+      ]
+    },
+    {
+      "id": "danielWord",
+      "schema": "Document",
+      "label": "머서의 진술서",
+      "names": [
+        {
+          "language": 1,
+          "name": "머서의진술서"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "빗장을 건 건 접니다. 돈을 부치겠다는 대답만 듣고 열어 줄 생각이었어요.",
+            "label": "빗장을 건 건 접니다. 돈을 부치겠다는 대답만 듣고 열어 줄 생각이었어요."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sale",
+      "schema": "Document",
+      "label": "대표 교체 통화록",
+      "names": [
+        {
+          "language": 1,
+          "name": "대표교체통화록"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "인수 계약 뒤 헤일이 나라를 떠난다고 오늘 들어서, 가기 전에 부모 돈을 돌려받고 싶었다.",
+            "label": "인수 계약 뒤 헤일이 나라를 떠난다고 오늘 들어서, 가기 전에 부모 돈을 돌려받고 싶었다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "reedMemo",
+      "schema": "Document",
+      "label": "리드의 전화 메모",
+      "names": [
+        {
+          "language": 1,
+          "name": "리드의전화메모"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "머서가 11시 35분에 전화. 오늘 회사 넘기고 떠난답니다. 가기 전에 제가 직접 받아 내겠습니다.",
+            "label": "머서가 11시 35분에 전화. 오늘 회사 넘기고 떠난답니다. 가기 전에 제가 직접 받아 내겠습니다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "wire",
+      "schema": "Document",
+      "label": "부부 송금 전표",
+      "names": [
+        {
+          "language": 1,
+          "name": "부부송금전표"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "머서 부부. NSF 방문 치료비 명목. 수취 통장 820-19. 의뢰 문서에 병력과 자택 전화 기재.",
+            "label": "머서 부부. NSF 방문 치료비 명목. 수취 통장 820-19. 의뢰 문서에 병력과 자택 전화 기재."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bank",
+      "schema": "Document",
+      "label": "의무과 대조 회신",
+      "names": [
+        {
+          "language": 1,
+          "name": "의무과대조회신"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "재단 방문 치료는 무료. 기억 장애 지원자 명부 열람자와 820-19 계좌 명의자는 모두 빅터 헤일. 재단 인장을 복제해 청구.",
+            "label": "재단 방문 치료는 무료. 기억 장애 지원자 명부 열람자와 820-19 계좌 명의자는 모두 빅터 헤일. 재단 인장을 복제해 청구."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ad",
+      "schema": "Document",
+      "label": "시연 안내지",
+      "names": [
+        {
+          "language": 1,
+          "name": "시연안내지"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "비용 전액 재단 부담. 첫 달 이후에도 별도 청구 없음. 문의는 진료의에게.",
+            "label": "비용 전액 재단 부담. 첫 달 이후에도 별도 청구 없음. 문의는 진료의에게."
+          }
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "mail",
+      "kind": 6,
+      "title": "메일 수신",
+      "x": 50,
+      "y": 55,
+      "editorWidth": 410,
+      "editorHeight": 364,
+      "mail": {
+        "chapter": 1,
+        "showInIndex": true,
+        "day": 1,
+        "sender": "국가기록보안국 / 현장지원과",
+        "subject": "첫 임무 배정 · 오지 않은 참석자",
+        "condition": {
+          "triggersOn": [],
+          "triggersOff": [],
+          "quests": []
+        },
+        "body": "Kernel 귀하.\n\n현장 경찰이 실종 신고를 접수했습니다. 신고자는 [[Maggie|Margaret Maggie Sloan]]입니다.\n\nNSF 관련 사안으로 판단해 수사 지휘를 요청합니다. 승인하면 신고자 진술을 작전망으로 전달하겠습니다.\n\n통화 뒤 신고자와 피해자를 각각 등록해 신고자.질문하기(피해자)를 시도하십시오. 전체 사건은 화면.수사기록(), 지난 단서는 화면.수사기록(1)에서 다시 선택할 수 있습니다.",
+        "deliveryId": "government-first-mission"
+      }
+    },
+    {
+      "id": "info_Maggie",
+      "kind": 7,
+      "title": "매기 슬론",
+      "x": 496,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "Maggie",
+      "informationFields": [
+        "occupation",
+        "age"
+      ]
+    },
+    {
+      "id": "run_callback",
+      "kind": 0,
+      "title": "매기 슬론 · 대화하기",
+      "x": 942,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Maggie",
+        "templateKey": "talk()",
+        "argumentIds": []
+      }
+    },
+    {
+      "id": "callback",
+      "kind": 1,
+      "title": "응답 · 매기 슬론 · 대화하기",
+      "x": 1388,
+      "y": 55,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "매기입니다. 경찰 분께 보낸 [[VictorHaleDisappearance|실종 신고]]요. [[GlobalMindFair|글로벌 마인드 페어]]에서 [[VictorHale|빅터 헤일]] 씨를 만나기로 했어요. 지금도 제 맞은편에 그분 가방이 있어요.",
+          "label": "매기입니다. 경찰 분께 보낸 [[VictorHaleDisappearance|실종 신고]]요. [[GlobalMindFair|글로벌 마인드 페어]]에서 [[VictorHale|빅터 헤일]] 씨를 만나기로 했어요. 지금도 제 맞은편에 그분 가방이 있어요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "name_VictorHale",
+      "kind": 7,
+      "title": "빅터 헤일",
+      "x": 1834,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "VictorHale",
+      "informationFields": []
+    },
+    {
+      "id": "info_GlobalMindFair",
+      "kind": 7,
+      "title": "글로벌 마인드 페어",
+      "x": 1834,
+      "y": 205,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "GlobalMindFair",
+      "informationFields": [
+        "content"
+      ]
+    },
+    {
+      "id": "info_VictorHaleDisappearance",
+      "kind": 7,
+      "title": "실종 신고",
+      "x": 1834,
+      "y": 355,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "VictorHaleDisappearance",
+      "informationFields": [
+        "content"
+      ]
+    },
+    {
+      "id": "run_negotiation",
+      "kind": 0,
+      "title": "매기 슬론 · 질문하기(빅터 헤일)",
+      "x": 942,
+      "y": 205,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Maggie",
+        "templateKey": "ask(Person:)",
+        "argumentIds": [
+          "VictorHale"
+        ]
+      }
+    },
+    {
+      "id": "negotiation",
+      "kind": 1,
+      "title": "응답 · 매기 슬론 · 질문하기(빅터 헤일)",
+      "x": 1388,
+      "y": 309,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[VictorHale|헤일]] 씨는 [[MeridianProfileServices|Meridian Profile Services]] 대표예요. 저희 [[HandsOnBooks|Hands on Books]]가 그 회사를 인수하려고 하거든요. 방금도 [[GlobalMindFair|글로벌 마인드 페어]] 기업 상담석에서 계약 날짜를 잡았어요. [[terms|제 수첩]]에 두 사람이 같이 썼죠. 그런데 안내 직원이 뭐라는 줄 아세요? 오늘 안 오셨대요.",
+          "label": "[[VictorHale|헤일]] 씨는 [[MeridianProfileServices|Meridian Profile Services]] 대표예요. 저희 [[HandsOnBooks|Hands on Books]]가 그 회사를 인수하려고 하거든요. 방금도 [[GlobalMindFair|글로벌 마인드 페어]] 기업 상담석에서 계약 날짜를 잡았어요. [[terms|제 수첩]]에 두 사람이 같이 썼죠. 그런데 안내 직원이 뭐라는 줄 아세요? 오늘 안 오셨대요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "info_VictorHale",
+      "kind": 7,
+      "title": "빅터 헤일",
+      "x": 1834,
+      "y": 505,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "VictorHale",
+      "informationFields": [
+        "occupation",
+        "age"
+      ]
+    },
+    {
+      "id": "info_terms",
+      "kind": 7,
+      "title": "슬론의 계약 수첩",
+      "x": 1834,
+      "y": 655,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "terms",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "name_MeridianProfileServices",
+      "kind": 7,
+      "title": "Meridian Profile Services",
+      "x": 1834,
+      "y": 805,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "MeridianProfileServices",
+      "informationFields": []
+    },
+    {
+      "id": "name_HandsOnBooks",
+      "kind": 7,
+      "title": "Hands on Books",
+      "x": 1834,
+      "y": 955,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "HandsOnBooks",
+      "informationFields": []
+    },
+    {
+      "id": "run_address",
+      "kind": 0,
+      "title": "매기 슬론 · 질문하기(글로벌 마인드 페어)",
+      "x": 942,
+      "y": 355,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Maggie",
+        "templateKey": "ask(Event:)",
+        "argumentIds": [
+          "GlobalMindFair"
+        ]
+      }
+    },
+    {
+      "id": "address",
+      "kind": 1,
+      "title": "응답 · 매기 슬론 · 질문하기(글로벌 마인드 페어)",
+      "x": 1388,
+      "y": 563,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[NsfPublicRelationsOffice|NSF 홍보부]]에서 보낸 [[invite|기업 초대장]]을 팩스로 넣었어요. 인쇄가 희미한가요? 강변 쪽 네 번째 문이에요.",
+          "label": "[[NsfPublicRelationsOffice|NSF 홍보부]]에서 보낸 [[invite|기업 초대장]]을 팩스로 넣었어요. 인쇄가 희미한가요? 강변 쪽 네 번째 문이에요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "info_invite",
+      "kind": 7,
+      "title": "기업 초대장",
+      "x": 1834,
+      "y": 1105,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "invite",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "name_NsfPublicRelationsOffice",
+      "kind": 7,
+      "title": "NSF 홍보부",
+      "x": 1834,
+      "y": 1255,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "NsfPublicRelationsOffice",
+      "informationFields": []
+    },
+    {
+      "id": "name_NSF",
+      "kind": 7,
+      "title": "NSF",
+      "x": 1834,
+      "y": 1405,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "NSF",
+      "informationFields": []
+    },
+    {
+      "id": "run_map",
+      "kind": 0,
+      "title": "기업 초대장 · 읽기",
+      "x": 2280,
+      "y": 1105,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "invite",
+        "templateKey": "read()",
+        "argumentIds": []
+      }
+    },
+    {
+      "id": "map",
+      "kind": 1,
+      "title": "응답 · 기업 초대장 · 읽기",
+      "x": 2726,
+      "y": 1105,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[hall|강변 전시장]] 약도. 4번 문으로 들어간 뒤 왼쪽이 기업 상담석입니다.",
+          "label": "[[hall|강변 전시장]] 약도. 4번 문으로 들어간 뒤 왼쪽이 기업 상담석입니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "info_hall",
+      "kind": 7,
+      "title": "강변 전시장",
+      "x": 3172,
+      "y": 1105,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "hall",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "page1",
+      "kind": 11,
+      "title": "신고 접수",
+      "x": 496,
+      "y": 205,
+      "editorWidth": 334,
+      "editorHeight": 184,
+      "reportOrder": 1,
+      "reportPage": {
+        "id": "page1",
+        "title": "신고 접수",
+        "questions": [
+          {
+            "id": "question1",
+            "prompt": "실종자의 성명과 소속은 무엇입니까?",
+            "slots": [
+              {
+                "id": "answer1",
+                "alternatives": [
+                  {
+                    "entityId": "VictorHale",
+                    "fields": [
+                      {
+                        "code": "occupation"
+                      }
+                    ],
+                    "acceptedTrigger": "",
+                    "incompleteMessage": "성명은 확인했습니다. 소속을 확인해 주십시오."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "question2",
+            "prompt": "신고자와 어떤 관계입니까?",
+            "slots": [
+              {
+                "id": "answer2",
+                "alternatives": [
+                  {
+                    "entityId": "terms",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "question3",
+            "prompt": "신고자가 마지막으로 직접 본 곳은 어디입니까?",
+            "slots": [
+              {
+                "id": "answer3",
+                "alternatives": [
+                  {
+                    "entityId": "terms",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ],
+                "corrections": [
+                  {
+                    "entityId": "invite",
+                    "message": "행사 장소는 확인했습니다. 신고자가 직접 본 위치를 확인해 주십시오."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "run_onsite",
+      "kind": 0,
+      "title": "강변 전시장 · 진입하기",
+      "x": 3618,
+      "y": 205,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "hall",
+        "templateKey": "enter()",
+        "argumentIds": []
+      }
+    },
+    {
+      "id": "onsite",
+      "kind": 1,
+      "title": "응답 · 강변 전시장 · 진입하기",
+      "x": 4064,
+      "y": 205,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "현장 도착. 접수대에 [[Chloe|클로이 베넷]]과 [[Rachel|레이철 김]]이 있습니다. 뒤에 놓인 상자에는 [[Evelyn|에벌린 워드]] 앞으로 봉해진 서류가 보입니다.",
+          "label": "현장 도착. 접수대에 [[Chloe|클로이 베넷]]과 [[Rachel|레이철 김]]이 있습니다. 뒤에 놓인 상자에는 [[Evelyn|에벌린 워드]] 앞으로 봉해진 서류가 보입니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "info_Chloe",
+      "kind": 7,
+      "title": "클로이 베넷",
+      "x": 4510,
+      "y": 205,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "Chloe",
+      "informationFields": [
+        "occupation",
+        "age"
+      ]
+    },
+    {
+      "id": "info_Rachel",
+      "kind": 7,
+      "title": "레이철 김",
+      "x": 4510,
+      "y": 355,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "Rachel",
+      "informationFields": [
+        "occupation",
+        "age"
+      ]
+    },
+    {
+      "id": "info_Evelyn",
+      "kind": 7,
+      "title": "에벌린 워드",
+      "x": 4510,
+      "y": 505,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "Evelyn",
+      "informationFields": [
+        "occupation",
+        "age"
+      ]
+    },
+    {
+      "id": "run_desk",
+      "kind": 0,
+      "title": "클로이 베넷 · 질문하기(빅터 헤일)",
+      "x": 4956,
+      "y": 205,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Chloe",
+        "templateKey": "ask(Person:)",
+        "argumentIds": [
+          "VictorHale"
+        ]
+      }
+    },
+    {
+      "id": "desk",
+      "kind": 1,
+      "title": "응답 · 클로이 베넷 · 질문하기(빅터 헤일)",
+      "x": 5402,
+      "y": 205,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "오늘 안 오셨는데요? [[OfficialAttendance|마감해서 올린 표]]에도 그렇게 돼 있어요. 저, 혹시 그분 우산 때문에 그러세요?",
+          "label": "오늘 안 오셨는데요? [[OfficialAttendance|마감해서 올린 표]]에도 그렇게 돼 있어요. 저, 혹시 그분 우산 때문에 그러세요?"
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "info_OfficialAttendance",
+      "kind": 7,
+      "title": "행사 최종 명부",
+      "x": 5848,
+      "y": 205,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "OfficialAttendance",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "run_umbrella",
+      "kind": 0,
+      "title": "클로이 베넷 · 제시하기(행사 최종 명부)",
+      "x": 6294,
+      "y": 205,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Chloe",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "OfficialAttendance"
+        ]
+      }
+    },
+    {
+      "id": "umbrella",
+      "kind": 1,
+      "title": "응답 · 클로이 베넷 · 제시하기(행사 최종 명부)",
+      "x": 6740,
+      "y": 205,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "아까 그분이 손잡이를 제 쪽으로 돌려 주셔서, 여기 걸어 드렸거든요. 아, 제가 말한 건 참석하신 분들 숫자예요. 표는 워드 부장님한테 배웠고요.",
+          "label": "아까 그분이 손잡이를 제 쪽으로 돌려 주셔서, 여기 걸어 드렸거든요. 아, 제가 말한 건 참석하신 분들 숫자예요. 표는 워드 부장님한테 배웠고요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "run_issue",
+      "kind": 0,
+      "title": "레이철 김 · 질문하기(빅터 헤일)",
+      "x": 4956,
+      "y": 355,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Rachel",
+        "templateKey": "ask(Person:)",
+        "argumentIds": [
+          "VictorHale"
+        ]
+      }
+    },
+    {
+      "id": "issue",
+      "kind": 1,
+      "title": "응답 · 레이철 김 · 질문하기(빅터 헤일)",
+      "x": 5402,
+      "y": 459,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "집게가 하나 부러졌죠. 61을 버리고 64를 드렸어요. 손에 핀이 박혀서 기억나요. [[badge|명찰 교부표]]에 두 줄이 그분 거예요.",
+          "label": "집게가 하나 부러졌죠. 61을 버리고 64를 드렸어요. 손에 핀이 박혀서 기억나요. [[badge|명찰 교부표]]에 두 줄이 그분 거예요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "info_badge",
+      "kind": 7,
+      "title": "명찰 교부표",
+      "x": 5848,
+      "y": 459,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "badge",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "run_criteria",
+      "kind": 0,
+      "title": "에벌린 워드 · 제시하기(행사 최종 명부)",
+      "x": 6294,
+      "y": 355,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Evelyn",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "OfficialAttendance"
+        ]
+      }
+    },
+    {
+      "id": "criteria",
+      "kind": 1,
+      "title": "응답 · 에벌린 워드 · 제시하기(행사 최종 명부)",
+      "x": 6740,
+      "y": 459,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "퇴장 이유까지 적으면 다음엔 누가 오겠어요. 일찍 나간 분은 개인 사정으로 적습니다. [[charter|공동선언 원본]]에 이름 남기신 분들만 세죠. 방금 한 말, 그렇게 [[wardNote|적어 주시겠어요]]?",
+          "label": "퇴장 이유까지 적으면 다음엔 누가 오겠어요. 일찍 나간 분은 개인 사정으로 적습니다. [[charter|공동선언 원본]]에 이름 남기신 분들만 세죠. 방금 한 말, 그렇게 [[wardNote|적어 주시겠어요]]?"
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "info_charter",
+      "kind": 7,
+      "title": "공동선언 원본",
+      "x": 7186,
+      "y": 459,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "charter",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "info_wardNote",
+      "kind": 7,
+      "title": "워드의 집계 설명",
+      "x": 7186,
+      "y": 609,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "wardNote",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "run_manual",
+      "kind": 0,
+      "title": "강변 전시장 · 살펴보기",
+      "x": 3618,
+      "y": 1105,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "hall",
+        "templateKey": "look()",
+        "argumentIds": []
+      }
+    },
+    {
+      "id": "manual",
+      "kind": 1,
+      "title": "응답 · 강변 전시장 · 살펴보기",
+      "x": 4064,
+      "y": 1105,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "접수대 밑에 [[rules|집계 요령 7조]]와 [[photo|정오의 행사 사진]]이 끼워져 있습니다. 폐기 상자의 서류는 모서리가 다 젖었습니다.",
+          "label": "접수대 밑에 [[rules|집계 요령 7조]]와 [[photo|정오의 행사 사진]]이 끼워져 있습니다. 폐기 상자의 서류는 모서리가 다 젖었습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "info_rules",
+      "kind": 7,
+      "title": "집계 요령 7조",
+      "x": 4510,
+      "y": 1105,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "rules",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "info_photo",
+      "kind": 7,
+      "title": "정오의 행사 사진",
+      "x": 4510,
+      "y": 1255,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "photo",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "run_locate",
+      "kind": 0,
+      "title": "레이철 김 · 제시하기(명찰 교부표)",
+      "x": 6294,
+      "y": 505,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Rachel",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "badge"
+        ]
+      }
+    },
+    {
+      "id": "locate",
+      "kind": 1,
+      "title": "응답 · 레이철 김 · 제시하기(명찰 교부표)",
+      "x": 6740,
+      "y": 713,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "그 집게요? 잉크가 덜 말라 셔츠에 묻을까 봐 따라갔어요. [[demo|핼시언 시연대]] 앞까지요. [[route|여기다 그릴게요]].",
+          "label": "그 집게요? 잉크가 덜 말라 셔츠에 묻을까 봐 따라갔어요. [[demo|핼시언 시연대]] 앞까지요. [[route|여기다 그릴게요]]."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "info_route",
+      "kind": 7,
+      "title": "김의 동선 메모",
+      "x": 7186,
+      "y": 759,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "route",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "info_demo",
+      "kind": 7,
+      "title": "핼시언 시연대",
+      "x": 7186,
+      "y": 909,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "demo",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "run_image",
+      "kind": 0,
+      "title": "정오의 행사 사진 · 읽기",
+      "x": 4956,
+      "y": 1255,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "photo",
+        "templateKey": "read()",
+        "argumentIds": []
+      }
+    },
+    {
+      "id": "image",
+      "kind": 1,
+      "title": "응답 · 정오의 행사 사진 · 읽기",
+      "x": 5402,
+      "y": 1255,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "천막 유리에 64가 뒤집혀 비칩니다. 바로 옆 판넬에 [[demo|핼시언 시연대]]라고 적혀 있습니다.",
+          "label": "천막 유리에 64가 뒤집혀 비칩니다. 바로 옆 판넬에 [[demo|핼시언 시연대]]라고 적혀 있습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "page2",
+      "kind": 11,
+      "title": "참석 기록",
+      "x": 942,
+      "y": 505,
+      "editorWidth": 334,
+      "editorHeight": 184,
+      "reportOrder": 2,
+      "reportPage": {
+        "id": "page2",
+        "title": "참석 기록",
+        "questions": [
+          {
+            "id": "question4",
+            "prompt": "당일 실제 입장을 무엇으로 확인했습니까?",
+            "slots": [
+              {
+                "id": "answer4",
+                "alternatives": [
+                  {
+                    "entityId": "terms",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  },
+                  {
+                    "entityId": "badge",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ],
+                "corrections": [
+                  {
+                    "entityId": "OfficialAttendance",
+                    "message": "주최 측의 집계는 확인했습니다. 현장에 있었음을 뒷받침할 자료를 첨부하십시오."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "question5",
+            "prompt": "주최 측은 어떻게 기록했습니까?",
+            "slots": [
+              {
+                "id": "answer5",
+                "alternatives": [
+                  {
+                    "entityId": "OfficialAttendance",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "question6",
+            "prompt": "두 기록은 왜 달라졌습니까?",
+            "slots": [
+              {
+                "id": "answer6",
+                "alternatives": [
+                  {
+                    "entityId": "wardNote",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  },
+                  {
+                    "entityId": "rules",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "run_display",
+      "kind": 0,
+      "title": "핼시언 시연대 · 살펴보기",
+      "x": 7632,
+      "y": 505,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "demo",
+        "templateKey": "look()",
+        "argumentIds": []
+      }
+    },
+    {
+      "id": "display",
+      "kind": 1,
+      "title": "응답 · 핼시언 시연대 · 살펴보기",
+      "x": 8078,
+      "y": 505,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "빈 자리의 카펫에 바퀴 자국 두 줄. [[ad|시연 안내지]] 사이에서 [[h17|시연품 인수증]]을 찾았습니다. 담당자는 [[Daniel|대니얼 머서]]입니다.",
+          "label": "빈 자리의 카펫에 바퀴 자국 두 줄. [[ad|시연 안내지]] 사이에서 [[h17|시연품 인수증]]을 찾았습니다. 담당자는 [[Daniel|대니얼 머서]]입니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "info_ad",
+      "kind": 7,
+      "title": "시연 안내지",
+      "x": 8524,
+      "y": 505,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "ad",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "info_h17",
+      "kind": 7,
+      "title": "시연품 인수증",
+      "x": 8524,
+      "y": 655,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "h17",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "info_Daniel",
+      "kind": 7,
+      "title": "대니얼 머서",
+      "x": 8524,
+      "y": 805,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "Daniel",
+      "informationFields": [
+        "occupation",
+        "age"
+      ]
+    },
+    {
+      "id": "run_dock",
+      "kind": 0,
+      "title": "시연품 인수증 · 읽기",
+      "x": 8970,
+      "y": 655,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "h17",
+        "templateKey": "read()",
+        "argumentIds": []
+      }
+    },
+    {
+      "id": "dock",
+      "kind": 1,
+      "title": "응답 · 시연품 인수증 · 읽기",
+      "x": 9416,
+      "y": 655,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "장비 H-17을 [[annex|별관 보관실]]로 넘겼습니다. 두 대 중 한 대만 검수 도장이 찍혀 있습니다.",
+          "label": "장비 H-17을 [[annex|별관 보관실]]로 넘겼습니다. 두 대 중 한 대만 검수 도장이 찍혀 있습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "info_annex",
+      "kind": 7,
+      "title": "별관 보관실",
+      "x": 9862,
+      "y": 655,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "annex",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "run_found",
+      "kind": 0,
+      "title": "별관 보관실 · 진입하기",
+      "x": 10308,
+      "y": 655,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "annex",
+        "templateKey": "enter()",
+        "argumentIds": []
+      }
+    },
+    {
+      "id": "found",
+      "kind": 1,
+      "title": "응답 · 별관 보관실 · 진입하기",
+      "x": 10754,
+      "y": 655,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "안쪽에서 구두로 문을 차는 소리가 납니다. 빗장을 풀었습니다. [[VictorHale|빅터 헤일]] 씨 생존 확인. [[rescue|별관 현장 보고]]를 보냅니다.",
+          "label": "안쪽에서 구두로 문을 차는 소리가 납니다. 빗장을 풀었습니다. [[VictorHale|빅터 헤일]] 씨 생존 확인. [[rescue|별관 현장 보고]]를 보냅니다."
+        },
+        "onReport": {
+          "triggers": [
+            {
+              "id": "hale.safe",
+              "value": true
+            }
+          ],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "info_rescue",
+      "kind": 7,
+      "title": "별관 현장 보고",
+      "x": 11200,
+      "y": 655,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "rescue",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "run_news",
+      "kind": 0,
+      "title": "매기 슬론 · 제시하기(별관 현장 보고)",
+      "x": 11646,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Maggie",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "rescue"
+        ]
+      }
+    },
+    {
+      "id": "news",
+      "kind": 1,
+      "title": "응답 · 매기 슬론 · 제시하기(별관 현장 보고)",
+      "x": 12092,
+      "y": 55,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "아, 다행이다. …아뇨, 계약 날짜는 연필로 고쳐 놓을게요. 네, 오늘은 먼저 가볼게요.",
+          "label": "아, 다행이다. …아뇨, 계약 날짜는 연필로 고쳐 놓을게요. 네, 오늘은 먼저 가볼게요."
+        },
+        "onReport": {
+          "triggers": [
+            {
+              "id": "maggie.called",
+              "value": true
+            }
+          ],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "relief",
+      "kind": 1,
+      "title": "응답 · 매기 슬론 · 대화하기",
+      "x": 12538,
+      "y": 55,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 1,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "전화 주셔서 고마워요. 우산까지 찾아 주셨더군요. 그 가방은 경찰에 맡겼어요.",
+          "label": "전화 주셔서 고마워요. 우산까지 찾아 주셨더군요. 그 가방은 경찰에 맡겼어요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "page3",
+      "kind": 11,
+      "title": "행방 확인",
+      "x": 1388,
+      "y": 817,
+      "editorWidth": 334,
+      "editorHeight": 184,
+      "reportOrder": 3,
+      "reportPage": {
+        "id": "page3",
+        "title": "행방 확인",
+        "questions": [
+          {
+            "id": "question7",
+            "prompt": "마지막 목격 뒤 어디로 향했습니까?",
+            "slots": [
+              {
+                "id": "answer7",
+                "alternatives": [
+                  {
+                    "entityId": "route",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  },
+                  {
+                    "entityId": "photo",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "question8",
+            "prompt": "실제로 어디에서 어떤 상태로 발견했습니까?",
+            "slots": [
+              {
+                "id": "answer8",
+                "alternatives": [
+                  {
+                    "entityId": "rescue",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ],
+                "corrections": [
+                  {
+                    "entityId": "h17",
+                    "message": "장비의 도착지는 확인했습니다. 사람을 직접 확인한 기록이 필요합니다."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "run_witness",
+      "kind": 0,
+      "title": "빅터 헤일 · 대화하기",
+      "x": 11200,
+      "y": 805,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "VictorHale",
+        "templateKey": "talk()",
+        "argumentIds": []
+      }
+    },
+    {
+      "id": "witness",
+      "kind": 1,
+      "title": "응답 · 빅터 헤일 · 대화하기",
+      "x": 11646,
+      "y": 805,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "돈 얘기를 하더니 [[Daniel|머서]]가 밀어 넣고 밖에서 잠갔습니다. 그 사람 부모님은 본 적도 없어요. 제가 직접 만난 고객만 해도 몇인데. [[victorWord|조서]]엔 앞 문장까지만 쓰시죠.",
+          "label": "돈 얘기를 하더니 [[Daniel|머서]]가 밀어 넣고 밖에서 잠갔습니다. 그 사람 부모님은 본 적도 없어요. 제가 직접 만난 고객만 해도 몇인데. [[victorWord|조서]]엔 앞 문장까지만 쓰시죠."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "info_victorWord",
+      "kind": 7,
+      "title": "헤일의 면담 조서",
+      "x": 12092,
+      "y": 805,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "victorWord",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "run_confront",
+      "kind": 0,
+      "title": "대니얼 머서 · 제시하기(별관 현장 보고)",
+      "x": 11646,
+      "y": 1059,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Daniel",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "rescue"
+        ]
+      }
+    },
+    {
+      "id": "confront",
+      "kind": 1,
+      "title": "응답 · 대니얼 머서 · 제시하기(별관 현장 보고)",
+      "x": 12092,
+      "y": 1059,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[danielWord|제가 잠갔어요]]. 어머니는 치료받고 처음으로 제 생일을 기억했어요. [[Reed|리드 선생님]]은 무료랬는데 아버지 통장에선 매달 빠져나갔어요. 이 [[wire|부부 송금 전표]] 좀 보세요.",
+          "label": "[[danielWord|제가 잠갔어요]]. 어머니는 치료받고 처음으로 제 생일을 기억했어요. [[Reed|리드 선생님]]은 무료랬는데 아버지 통장에선 매달 빠져나갔어요. 이 [[wire|부부 송금 전표]] 좀 보세요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "info_danielWord",
+      "kind": 7,
+      "title": "머서의 진술서",
+      "x": 12538,
+      "y": 1059,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "danielWord",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "info_wire",
+      "kind": 7,
+      "title": "부부 송금 전표",
+      "x": 12538,
+      "y": 1209,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "wire",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "info_Reed",
+      "kind": 7,
+      "title": "새뮤얼 리드",
+      "x": 12538,
+      "y": 1359,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "Reed",
+      "informationFields": [
+        "occupation",
+        "age"
+      ]
+    },
+    {
+      "id": "run_remedy",
+      "kind": 0,
+      "title": "대니얼 머서 · 질문하기(빅터 헤일)",
+      "x": 12538,
+      "y": 1509,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Daniel",
+        "templateKey": "ask(Person:)",
+        "argumentIds": [
+          "VictorHale"
+        ]
+      }
+    },
+    {
+      "id": "remedy",
+      "kind": 1,
+      "title": "응답 · 대니얼 머서 · 질문하기(빅터 헤일)",
+      "x": 12984,
+      "y": 1509,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[sale|계약 소식]]을 오늘 아침에야 들었어요. 회사를 넘기고 출국한대요. 가기 전에 받아 놓으면 아버지한테 돈을 또 보냈느냐고 안 물어도 되잖아요.",
+          "label": "[[sale|계약 소식]]을 오늘 아침에야 들었어요. 회사를 넘기고 출국한대요. 가기 전에 받아 놓으면 아버지한테 돈을 또 보냈느냐고 안 물어도 되잖아요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "info_sale",
+      "kind": 7,
+      "title": "대표 교체 통화록",
+      "x": 13430,
+      "y": 1509,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "sale",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "run_fax",
+      "kind": 0,
+      "title": "새뮤얼 리드 · 질문하기(대니얼 머서)",
+      "x": 12984,
+      "y": 1763,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Reed",
+        "templateKey": "ask(Person:)",
+        "argumentIds": [
+          "Daniel"
+        ]
+      }
+    },
+    {
+      "id": "fax",
+      "kind": 1,
+      "title": "응답 · 새뮤얼 리드 · 질문하기(대니얼 머서)",
+      "x": 13430,
+      "y": 1763,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "제가 회진 중이어서 못 받았어요. 간호사가 받아 놓은 [[reedMemo|쪽지]]입니다. 저녁까지 기다리라고 몇 번을 부탁했는데.",
+          "label": "제가 회진 중이어서 못 받았어요. 간호사가 받아 놓은 [[reedMemo|쪽지]]입니다. 저녁까지 기다리라고 몇 번을 부탁했는데."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "info_reedMemo",
+      "kind": 7,
+      "title": "리드의 전화 메모",
+      "x": 13876,
+      "y": 1763,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "reedMemo",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "run_audit",
+      "kind": 0,
+      "title": "새뮤얼 리드 · 제시하기(부부 송금 전표)",
+      "x": 12984,
+      "y": 1913,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Reed",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "wire"
+        ]
+      }
+    },
+    {
+      "id": "audit",
+      "kind": 1,
+      "title": "응답 · 새뮤얼 리드 · 제시하기(부부 송금 전표)",
+      "x": 13430,
+      "y": 2017,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "이건 우리 인장이 아닙니다. 계좌 확인 회신도 왔군요. 지원자 명부를 정리하던 쪽에서 주소를 가져갔어요. [[bank|의무과 대조 회신]]를 첨부합니다. 수취인 빅터 헤일. 재단은 돈을 받지 않습니다.",
+          "label": "이건 우리 인장이 아닙니다. 계좌 확인 회신도 왔군요. 지원자 명부를 정리하던 쪽에서 주소를 가져갔어요. [[bank|의무과 대조 회신]]를 첨부합니다. 수취인 빅터 헤일. 재단은 돈을 받지 않습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "info_bank",
+      "kind": 7,
+      "title": "의무과 대조 회신",
+      "x": 13876,
+      "y": 2017,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "bank",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "run_denial",
+      "kind": 0,
+      "title": "빅터 헤일 · 제시하기(의무과 대조 회신)",
+      "x": 14322,
+      "y": 505,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "VictorHale",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "bank"
+        ]
+      }
+    },
+    {
+      "id": "denial",
+      "kind": 1,
+      "title": "응답 · 빅터 헤일 · 제시하기(의무과 대조 회신)",
+      "x": 14768,
+      "y": 505,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "서명은 제 겁니다. 청구서는 회사 양식으로 나갔을 텐데요. …잠시만요. 저 종이 위쪽도 복사하신 겁니까?",
+          "label": "서명은 제 겁니다. 청구서는 회사 양식으로 나갔을 텐데요. …잠시만요. 저 종이 위쪽도 복사하신 겁니까?"
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "page4",
+      "kind": 11,
+      "title": "범행과 동기",
+      "x": 1834,
+      "y": 1555,
+      "editorWidth": 334,
+      "editorHeight": 184,
+      "reportOrder": 4,
+      "reportPage": {
+        "id": "page4",
+        "title": "범행과 동기",
+        "questions": [
+          {
+            "id": "question9",
+            "prompt": "누가 실종자를 가두었습니까?",
+            "slots": [
+              {
+                "id": "answer9",
+                "alternatives": [
+                  {
+                    "entityId": "victorWord",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  },
+                  {
+                    "entityId": "danielWord",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "question10",
+            "prompt": "두 사람 사이에 어떤 일이 있었습니까?",
+            "slots": [
+              {
+                "id": "answer10",
+                "alternatives": [
+                  {
+                    "entityId": "bank",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "question11",
+            "prompt": "왜 하필 행사 당일이었습니까?",
+            "slots": [
+              {
+                "id": "answer11",
+                "alternatives": [
+                  {
+                    "entityId": "sale",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  },
+                  {
+                    "entityId": "reedMemo",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "links": [
+    {
+      "to": "info_Maggie",
+      "from": "mail"
+    },
+    {
+      "to": "run_callback",
+      "from": "info_Maggie"
+    },
+    {
+      "to": "callback",
+      "from": "run_callback"
+    },
+    {
+      "to": "name_VictorHale",
+      "from": "callback"
+    },
+    {
+      "to": "info_GlobalMindFair",
+      "from": "callback"
+    },
+    {
+      "to": "info_VictorHaleDisappearance",
+      "from": "callback"
+    },
+    {
+      "to": "run_negotiation",
+      "from": "info_Maggie"
+    },
+    {
+      "to": "negotiation",
+      "from": "run_negotiation"
+    },
+    {
+      "to": "info_VictorHale",
+      "from": "negotiation"
+    },
+    {
+      "to": "info_terms",
+      "from": "negotiation"
+    },
+    {
+      "to": "name_MeridianProfileServices",
+      "from": "negotiation"
+    },
+    {
+      "to": "name_HandsOnBooks",
+      "from": "negotiation"
+    },
+    {
+      "to": "info_GlobalMindFair",
+      "from": "negotiation"
+    },
+    {
+      "to": "run_address",
+      "from": "info_Maggie"
+    },
+    {
+      "to": "address",
+      "from": "run_address"
+    },
+    {
+      "to": "info_invite",
+      "from": "address"
+    },
+    {
+      "to": "name_NsfPublicRelationsOffice",
+      "from": "address"
+    },
+    {
+      "to": "name_NSF",
+      "from": "address"
+    },
+    {
+      "to": "run_map",
+      "from": "info_invite"
+    },
+    {
+      "to": "map",
+      "from": "run_map"
+    },
+    {
+      "to": "info_hall",
+      "from": "map"
+    },
+    {
+      "to": "page1",
+      "from": "mail"
+    },
+    {
+      "to": "run_onsite",
+      "from": "info_hall"
+    },
+    {
+      "to": "run_onsite",
+      "from": "page1"
+    },
+    {
+      "to": "onsite",
+      "from": "run_onsite"
+    },
+    {
+      "to": "info_Chloe",
+      "from": "onsite"
+    },
+    {
+      "to": "info_Rachel",
+      "from": "onsite"
+    },
+    {
+      "to": "info_Evelyn",
+      "from": "onsite"
+    },
+    {
+      "to": "run_desk",
+      "from": "info_Chloe"
+    },
+    {
+      "to": "run_desk",
+      "from": "info_VictorHale"
+    },
+    {
+      "to": "desk",
+      "from": "run_desk"
+    },
+    {
+      "to": "info_OfficialAttendance",
+      "from": "desk"
+    },
+    {
+      "to": "run_umbrella",
+      "from": "info_Chloe"
+    },
+    {
+      "to": "run_umbrella",
+      "from": "info_OfficialAttendance"
+    },
+    {
+      "to": "umbrella",
+      "from": "run_umbrella"
+    },
+    {
+      "to": "run_issue",
+      "from": "info_Rachel"
+    },
+    {
+      "to": "run_issue",
+      "from": "info_VictorHale"
+    },
+    {
+      "to": "issue",
+      "from": "run_issue"
+    },
+    {
+      "to": "info_badge",
+      "from": "issue"
+    },
+    {
+      "to": "run_criteria",
+      "from": "info_Evelyn"
+    },
+    {
+      "to": "run_criteria",
+      "from": "info_OfficialAttendance"
+    },
+    {
+      "to": "criteria",
+      "from": "run_criteria"
+    },
+    {
+      "to": "info_charter",
+      "from": "criteria"
+    },
+    {
+      "to": "info_wardNote",
+      "from": "criteria"
+    },
+    {
+      "to": "run_manual",
+      "from": "info_hall"
+    },
+    {
+      "to": "manual",
+      "from": "run_manual"
+    },
+    {
+      "to": "info_rules",
+      "from": "manual"
+    },
+    {
+      "to": "info_photo",
+      "from": "manual"
+    },
+    {
+      "to": "run_locate",
+      "from": "info_Rachel"
+    },
+    {
+      "to": "run_locate",
+      "from": "info_badge"
+    },
+    {
+      "to": "locate",
+      "from": "run_locate"
+    },
+    {
+      "to": "info_route",
+      "from": "locate"
+    },
+    {
+      "to": "info_demo",
+      "from": "locate"
+    },
+    {
+      "to": "run_image",
+      "from": "info_photo"
+    },
+    {
+      "to": "image",
+      "from": "run_image"
+    },
+    {
+      "to": "info_demo",
+      "from": "image"
+    },
+    {
+      "to": "page2",
+      "from": "page1"
+    },
+    {
+      "to": "run_display",
+      "from": "info_demo"
+    },
+    {
+      "to": "run_display",
+      "from": "page2"
+    },
+    {
+      "to": "display",
+      "from": "run_display"
+    },
+    {
+      "to": "info_ad",
+      "from": "display"
+    },
+    {
+      "to": "info_h17",
+      "from": "display"
+    },
+    {
+      "to": "info_Daniel",
+      "from": "display"
+    },
+    {
+      "to": "run_dock",
+      "from": "info_h17"
+    },
+    {
+      "to": "dock",
+      "from": "run_dock"
+    },
+    {
+      "to": "info_annex",
+      "from": "dock"
+    },
+    {
+      "to": "run_found",
+      "from": "info_annex"
+    },
+    {
+      "to": "found",
+      "from": "run_found"
+    },
+    {
+      "to": "info_rescue",
+      "from": "found"
+    },
+    {
+      "to": "run_news",
+      "from": "info_Maggie"
+    },
+    {
+      "to": "run_news",
+      "from": "info_rescue"
+    },
+    {
+      "to": "news",
+      "from": "run_news"
+    },
+    {
+      "to": "relief",
+      "from": "run_callback"
+    },
+    {
+      "to": "relief",
+      "from": "news"
+    },
+    {
+      "to": "page3",
+      "from": "page2"
+    },
+    {
+      "to": "run_witness",
+      "from": "info_VictorHale"
+    },
+    {
+      "to": "run_witness",
+      "from": "found"
+    },
+    {
+      "to": "witness",
+      "from": "run_witness"
+    },
+    {
+      "to": "info_victorWord",
+      "from": "witness"
+    },
+    {
+      "to": "run_confront",
+      "from": "info_Daniel"
+    },
+    {
+      "to": "run_confront",
+      "from": "info_rescue"
+    },
+    {
+      "to": "run_confront",
+      "from": "found"
+    },
+    {
+      "to": "confront",
+      "from": "run_confront"
+    },
+    {
+      "to": "info_danielWord",
+      "from": "confront"
+    },
+    {
+      "to": "info_wire",
+      "from": "confront"
+    },
+    {
+      "to": "info_Reed",
+      "from": "confront"
+    },
+    {
+      "to": "run_remedy",
+      "from": "info_Daniel"
+    },
+    {
+      "to": "run_remedy",
+      "from": "info_VictorHale"
+    },
+    {
+      "to": "run_remedy",
+      "from": "confront"
+    },
+    {
+      "to": "remedy",
+      "from": "run_remedy"
+    },
+    {
+      "to": "info_sale",
+      "from": "remedy"
+    },
+    {
+      "to": "run_fax",
+      "from": "info_Reed"
+    },
+    {
+      "to": "run_fax",
+      "from": "info_Daniel"
+    },
+    {
+      "to": "fax",
+      "from": "run_fax"
+    },
+    {
+      "to": "info_reedMemo",
+      "from": "fax"
+    },
+    {
+      "to": "run_audit",
+      "from": "info_Reed"
+    },
+    {
+      "to": "run_audit",
+      "from": "info_wire"
+    },
+    {
+      "to": "audit",
+      "from": "run_audit"
+    },
+    {
+      "to": "info_bank",
+      "from": "audit"
+    },
+    {
+      "to": "run_denial",
+      "from": "info_VictorHale"
+    },
+    {
+      "to": "run_denial",
+      "from": "info_bank"
+    },
+    {
+      "to": "run_denial",
+      "from": "found"
+    },
+    {
+      "to": "denial",
+      "from": "run_denial"
+    },
+    {
+      "to": "page4",
+      "from": "page3"
+    }
+  ]
+}

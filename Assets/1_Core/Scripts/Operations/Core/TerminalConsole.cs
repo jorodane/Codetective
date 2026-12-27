@@ -206,7 +206,8 @@ namespace Codetective.Operations
         private static readonly (string English, string Korean, string ArgumentEnglish, string ArgumentKorean)[] ScreenActions =
         {
             ("clear", "클리어", "", ""), ("fontSize", "글자크기", "number", "숫자"),
-            ("textColor", "글자색상", "color", "색상"), ("backgroundColor", "배경색상", "color", "색상")
+            ("textColor", "글자색상", "color", "색상"), ("backgroundColor", "배경색상", "color", "색상"),
+            ("casebook", "수사기록", "chapter", "사건번호")
         };
         private static readonly (string English, string Korean, string Hex)[] ScreenColors =
         {
@@ -235,7 +236,16 @@ namespace Codetective.Operations
                 if (statement.Assign != null || statement.AssignPath != null || !call.IsCall || call.Path?.Length != 2)
                     throw new CommandException(ScreenHelp);
                 int action = Array.FindIndex(ScreenActions, item => item.English == call.Path[1] || item.Korean == call.Path[1]);
-                if (action < 0 || call.Arguments.Count != (action == 0 ? 0 : 1)) throw new CommandException(ScreenHelp);
+                if (action == 4 && HasCasebook)
+                {
+                    double number = call.Arguments.FirstOrDefault()?.Literal?.number ?? 0;
+                    if (call.Arguments.Count > 1 || call.Arguments.Count == 1 &&
+                        (call.Arguments[0].Literal?.kind != DataKind.Number || number < 1 || number > int.MaxValue || number != Math.Truncate(number)))
+                        throw new CommandException("화면.수사기록() · 화면.수사기록(사건번호)");
+                    result = OpenCasebook((int)number);
+                    return true;
+                }
+                if (action < 0 || action == 4 || call.Arguments.Count != (action == 0 ? 0 : 1)) throw new CommandException(ScreenHelp);
                 if (action == 0)
                 {
                     ClearConsolePage(); cleared = true; result = ExecutionResult.Ok(""); return true;
@@ -291,19 +301,56 @@ namespace Codetective.Operations
                 int action = Array.FindIndex(ScreenActions, item => item.English == actionName || item.Korean == actionName);
                 string prefix = input.Substring(open + 1).TrimStart();
                 string leading = before + input.Substring(0, open + 1);
+                if (action == 4 && HasCasebook) return caseReports.Values.Where(report => report.chapter > 0 && ReportAvailable(report))
+                    .Select(report => report.chapter.ToString()).Distinct().Where(n => n.StartsWith(prefix, StringComparison.Ordinal))
+                    .Select(n => new Completion("CASE " + n, leading + n + ")")).ToArray();
                 if (action == 1) return new[] { 20, 26, 32, 36 }.Select(n => n.ToString(CultureInfo.InvariantCulture))
                     .Where(n => Prefix(n, prefix, composing)).Select(n => new Completion(n, leading + n + ")")).ToArray();
                 if (action != 2 && action != 3) return Array.Empty<Completion>();
                 return ScreenColors.Select(item => CommandVocabulary.Match(ko ? item.Korean : item.English, new[] { item.English, item.Korean }, prefix, composing))
                     .Where(name => name != null).Select(name => new Completion(name + (ko ? " : 색상" : " : Color"), leading + name + ")")).ToArray();
             }
-            return ScreenActions.Select(item =>
+            return ScreenActions.Where(item => item.English != "casebook" || HasCasebook).Select(item =>
             {
                 string name = CommandVocabulary.Match(ko ? item.Korean : item.English, new[] { item.English, item.Korean }, input, composing);
                 if (name == null) return null;
                 string argument = ko ? item.ArgumentKorean : item.ArgumentEnglish;
                 return new Completion(name + "(" + argument + ")", before + name + (argument.Length == 0 ? "()" : "("));
             }).Where(item => item != null).ToArray();
+        }
+
+        private bool HasCasebook => caseReports.Values.Any(report => report.chapter > 0 && ReportAvailable(report));
+
+        private string KnownSummary(string id) => string.Join(" · ",
+            new[] { "occupation", "description", "content" }.Select(code => LastKnownValue(id, code))
+                .Where(value => value.kind == DataKind.Text && !string.IsNullOrWhiteSpace(value.text))
+                .Select(value => ObjectReferenceText.PlainText(Format(value))));
+
+        private ExecutionResult OpenCasebook(int chapter)
+        {
+            var lines = new List<string>();
+            foreach (CaseReportDefinition report in caseReports.Values.Where(item => item.chapter > 0).OrderBy(item => item.chapter))
+            {
+                CaseReportView view = GetCaseReport(report.caseId);
+                if (chapter == 0)
+                {
+                    if (view != null || report.showInIndex)
+                        lines.Add(report.title + "  ·  " + (view == null ? "대기" : view.completed ? "종결" : "조사 중"));
+                    continue;
+                }
+                if (report.chapter != chapter || view == null) continue;
+                lines.Add(report.title);
+                foreach (string id in report.objectIds.Where(id => IsDiscovered(id) && CanLinkObject(id)))
+                {
+                    lines.Add("[[" + id + "|" + KnownName(id) + "]]  " + KnownSummary(id));
+                }
+            }
+            if (chapter == 0) lines.Add("화면.수사기록(사건번호)   예) 화면.수사기록(1)");
+            if (lines.Count == 0) return ExecutionResult.Error("열람 가능한 수사기록이 없습니다.");
+            ObjectReferenceText content = ObjectReferenceText.Parse(string.Join("\n", lines));
+            ExecutionResult result = ExecutionResult.Ok(content.Text);
+            result.LinkedContent = content;
+            return result;
         }
 
         private Completion ScreenRoot(string source, bool composing)

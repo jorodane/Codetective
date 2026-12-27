@@ -42,6 +42,7 @@ namespace Codetective.Gameplay
     [Serializable]
     public sealed class CaseObject
     {
+        public bool shared;
         public string id = "";
         public string schema = "Person";
         public string label = "", labelKey = "";
@@ -55,6 +56,14 @@ namespace Codetective.Gameplay
     {
         public string code = "";
         public Datum value = Datum.Empty;
+    }
+
+    [Serializable]
+    public sealed class CaseVisitRules
+    {
+        public StoryCondition condition;
+        public StoryEffects onArrival, onCompleted, onTimeLimit;
+        public bool securityIntervention;
     }
 
     [Serializable]
@@ -95,6 +104,7 @@ namespace Codetective.Gameplay
         public bool consultationNode;
         public string consultationKey = "", consultationPoolId = "";
         public string consultationGreeting = "", consultationFarewell = "";
+        public CaseVisitRules visitRules;
         public double consultationArrivalDelaySeconds;
         public ConsultationLine consultationLine = new ConsultationLine();
         // Legacy single-line case files are upgraded without changing their IDs.
@@ -108,6 +118,7 @@ namespace Codetective.Gameplay
     [Serializable]
     public sealed class CaseConversationSettings
     {
+        public string introductionTitle = "", introductionSubtitle = "";
         public int version = 1;
         public TerminalDisconnectPolicy disconnectPolicy;
         public TerminalResumePolicy resumePolicy;
@@ -120,6 +131,7 @@ namespace Codetective.Gameplay
 
         public static CaseConversationSettings From(TerminalConversationDefinition definition) => new CaseConversationSettings
         {
+            introductionTitle = definition.introductionTitle, introductionSubtitle = definition.introductionSubtitle,
             disconnectPolicy = definition.disconnectPolicy, resumePolicy = definition.resumePolicy, redialSeconds = definition.redialSeconds,
             pauseWorld = definition.pauseWorld, keepEndScreen = definition.keepEndScreen, advanceWithEnter = definition.advanceWithEnter,
             onComplete = definition.onComplete?.Copy() ?? new StoryEffects(), onCancel = definition.onCancel?.Copy() ?? new StoryEffects()
@@ -127,6 +139,7 @@ namespace Codetective.Gameplay
 
         public void Apply(TerminalConversationDefinition definition)
         {
+            definition.introductionTitle = introductionTitle; definition.introductionSubtitle = introductionSubtitle;
             definition.disconnectPolicy = disconnectPolicy; definition.resumePolicy = resumePolicy; definition.redialSeconds = redialSeconds;
             definition.pauseWorld = pauseWorld; definition.keepEndScreen = keepEndScreen; definition.advanceWithEnter = advanceWithEnter;
             definition.onComplete = onComplete?.Copy() ?? new StoryEffects();
@@ -150,6 +163,12 @@ namespace Codetective.Gameplay
     [Serializable]
     public sealed class CaseMail
     {
+        public string deliveryId = "";
+        public int chapter;
+        public string profileId = "";
+        public bool showInIndex;
+        public bool closeCommandsOnCompletion;
+        public StoryCondition condition = new StoryCondition();
         public string sender = "현장지원과", subject = "신고 접수", body = "";
         public int day = 1;
     }

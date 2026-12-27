@@ -57,6 +57,8 @@ namespace Codetective.Gameplay
         [Tooltip("A transform animation authored on the ConsultationStage root in the office scene.")]
         public AnimationClip clip;
         public ConsultationMotionPlayback playback = ConsultationMotionPlayback.HoldLastPose;
+        [Tooltip("Euler 각도의 0을 현재 자세로 사용합니다. 고개, 시선 등 작은 동작에 적합합니다.")]
+        public bool relativeEuler;
         [Min(0.01f)] public float speed = 1;
 
         // Rebuilt automatically by the editor whenever the source clip changes.

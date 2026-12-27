@@ -4,7 +4,7 @@ using System.Linq;
 
 namespace Codetective.Operations
 {
-    public enum CaseCheckKind { Flag, Discovered, Evidence, Observation, Reference, WorldField, All, Any, MailRead, MailChoice, ReportPageSubmitted }
+    public enum CaseCheckKind { Flag, Discovered, Evidence, Observation, Reference, WorldField, All, Any, MailRead, MailChoice, ReportPageSubmitted, MailReady, Exposure, Suspicion }
 
     [Serializable]
     public sealed class CaseCheck
@@ -34,6 +34,9 @@ namespace Codetective.Operations
             {
                 case CaseCheckKind.Flag: matches = runtime.GetTrigger(subject); break;
                 case CaseCheckKind.MailRead: matches = runtime.IsMailRead(subject); break;
+                case CaseCheckKind.MailReady: matches = runtime.IsMailReady(subject); break;
+                case CaseCheckKind.Exposure: matches = runtime.Exposure >= expected.number; break;
+                case CaseCheckKind.Suspicion: matches = runtime.Suspicion >= expected.number; break;
                 case CaseCheckKind.MailChoice: matches = runtime.SelectedMailChoice(subject) == field; break;
                 case CaseCheckKind.ReportPageSubmitted: matches = runtime.IsCaseReportPageSubmitted(subject, field); break;
                 case CaseCheckKind.Discovered: matches = runtime.IsDiscovered(subject); break;
@@ -105,6 +108,7 @@ namespace Codetective.Operations
                 if (caseReports.ContainsKey(entry.Key) || GetTrigger("case." + entry.Key + ".resolved")) continue;
                 ResolveCaseOutcome(entry.Key);
             }
+            StampDeliveries();
         }
 
         // Legacy outcome effects may accompany an accepted final report, but

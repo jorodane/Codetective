@@ -10,7 +10,7 @@ namespace Codetective.CaseEditor
     public sealed partial class CodeCaseWindow
     {
         [SerializeField] private bool editingReport;
-        [SerializeField] private int reportPage, reportQuestion, reportSlot, reportAlternative;
+        [SerializeField] private int reportPage, reportQuestion, reportSlot, reportAlternative, reportCorrection;
 
         internal static void OpenReport(CodeCaseAsset asset)
         {
@@ -165,7 +165,16 @@ namespace Codetective.CaseEditor
             if (slot == null) return;
             ReportText("제출칸 문구", slot.label, value => slot.label = value);
             ReportText("문구 번역 키", slot.labelKey, value => slot.labelKey = value);
-            EditorGUILayout.LabelField("각 제출칸은 인정 자료 중 하나를 요구합니다.", EditorStyles.wordWrappedLabel);
+            CaseReportCorrection correction = DrawReportArray("자료별 반려 안내", slot.corrections ?? Array.Empty<CaseReportCorrection>(),
+                ref reportCorrection, item => BranchPlan.Label(item.entityId), () => new CaseReportCorrection(),
+                items => Change("Edit corrections", () => slot.corrections = items));
+            if (correction != null)
+            {
+                DrawObjectPicker(correction.entityId, "자료 선택", new Parameter("", DataKind.Any),
+                    value => Change("Select rejected material", () => correction.entityId = value?.id ?? ""),
+                    allowEmpty: true, fieldLabel: "반려 자료");
+                ReportText("반려 사유", correction.message, value => correction.message = value);
+            }
 
             CaseReportAnswer alternative = DrawReportArray("인정 자료", slot.alternatives, ref reportAlternative,
                 item => BranchPlan.Label(item.entityId), () => new CaseReportAnswer(),
@@ -178,6 +187,10 @@ namespace Codetective.CaseEditor
                     alternative.entityId = value?.id ?? "";
                     alternative.fields = Array.Empty<CaseReportField>();
                 }), allowEmpty: true, fieldLabel: "인정 자료");
+            ReportText("승인 시 조건 ID", alternative.acceptedTrigger, value => alternative.acceptedTrigger = value);
+            bool alias = EditorGUILayout.Toggle("치환문 등록 필요", alternative.requireAlias);
+            if (alias != alternative.requireAlias) Change("Require registered reference", () => alternative.requireAlias = alias);
+            ReportText("속성 부족 안내", alternative.incompleteMessage, value => alternative.incompleteMessage = value);
             if (!string.IsNullOrEmpty(alternative.entityId)) DrawReportFields(slot, alternative, checkpoint);
 
             int covered = (slot.alternatives ?? Array.Empty<CaseReportAnswer>()).Count(answer => BranchPlan.ReportAnswerCovered(checkpoint, answer));

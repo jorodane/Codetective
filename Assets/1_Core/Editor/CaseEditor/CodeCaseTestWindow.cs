@@ -30,7 +30,8 @@ namespace Codetective.CaseEditor
         {
             KernelRuntime runtime = world != null ? world.CreateRuntime() : ClinicScenario.Create();
             runtime.Language = CommandLocale.Korean;
-            CodeCaseCompiler.Install(runtime, new[] { snapshot });
+            // A single-case preview starts at delivery, without completing the preceding cases.
+            CodeCaseCompiler.Install(runtime, new[] { snapshot }, isolatedPreview: true);
             runtime.CaptureScenarioEntityDefaults();
             return runtime;
         }
@@ -129,7 +130,7 @@ namespace Codetective.CaseEditor
             EditorGUILayout.LabelField("발견 " + preview.Discoveries.Count + " · 관측 " + preview.Observations.Count + " · 증거 " + preview.Evidence.Count);
             if (UsesMailGraph)
             {
-                string id = CodeCaseCompiler.MailId(document.id);
+                string id = CodeCaseCompiler.EntryId(document);
                 StoryMail entry = preview.Inbox(Mailbox.Kernel).FirstOrDefault(mail => mail.id == id);
                 EditorGUILayout.LabelField(entry == null ? "시작 메일 수신 대기" : preview.IsMailRead(id) ? "시작 메일 확인 완료" : entry.subject);
                 if (entry != null && preview.IsMailRead(id))
@@ -156,6 +157,9 @@ namespace Codetective.CaseEditor
             if (UsesActionFlow && preview.TerminalConversationId != null)
             {
                 EditorGUILayout.Space(6);
+                if (preview.TerminalIntroductionTitle != null &&
+                    GUILayout.Button(preview.TerminalIntroductionTitle + " · " + preview.TerminalIntroductionSubtitle + " →"))
+                    PreviewChange(() => preview.CompleteTerminalIntroduction(preview.TerminalConversationId));
                 EditorGUILayout.LabelField(preview.TerminalConversationTranscript(), EditorStyles.wordWrappedLabel);
                 if (preview.TerminalCanContinueLine && GUILayout.Button("다음 대사"))
                     PreviewChange(() =>
@@ -234,7 +238,8 @@ namespace Codetective.CaseEditor
                 {
                     CaseReportSubmission result = preview.SubmitCaseReportPage(document.id, report.pageId);
                     LogPreview(result.completed ? "보고서 최종 승인 · 조사 완료" :
-                        result.accepted ? "보고서 페이지 승인" : "보고서 제출 실패 · 미충족 제출칸 " + result.rejectedSlots.Length);
+                        result.accepted ? "보고서 페이지 승인" :
+                        "보고서 제출 실패 · 미충족 제출칸 " + result.rejectedSlots.Length + "  " + result.feedback);
                 });
         }
 

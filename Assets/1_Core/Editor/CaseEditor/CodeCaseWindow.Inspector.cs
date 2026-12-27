@@ -10,7 +10,8 @@ namespace Codetective.CaseEditor
 {
     public sealed partial class CodeCaseWindow
     {
-        private static readonly string[] CheckKinds = { "조건 기록", "발견한 자료", "확보한 증거", "관측 정보", "치환 참조", "세계 속성" };
+        private static readonly string[] CheckKinds = { "조건 기록", "발견한 자료", "확보한 증거", "관측 정보", "치환 참조", "세계 속성", "노출도 이상", "의심도 이상" };
+        private static readonly int[] CheckKindIds = { 0, 1, 2, 3, 4, 5, (int)CaseCheckKind.Exposure, (int)CaseCheckKind.Suspicion };
         private float inspectorContentWidth;
         private GUIStyle inspectorColumn, wrappedButton, wrappedTextArea, informationPreview;
 
@@ -272,9 +273,16 @@ namespace Codetective.CaseEditor
         private void DrawCondition(SerializedProperty check)
         {
             SerializedProperty kind = check.FindPropertyRelative("kind");
-            kind.enumValueIndex = EditorGUILayout.Popup("검사", Mathf.Clamp(kind.enumValueIndex, 0, CheckKinds.Length - 1), CheckKinds);
+            kind.intValue = EditorGUILayout.IntPopup("검사", kind.intValue, CheckKinds, CheckKindIds);
             CaseCheckKind mode = (CaseCheckKind)kind.enumValueIndex;
-            if (mode == CaseCheckKind.Flag || mode == CaseCheckKind.Reference)
+            if (mode == CaseCheckKind.Exposure || mode == CaseCheckKind.Suspicion)
+            {
+                check.FindPropertyRelative("subject").stringValue = mode.ToString();
+                SerializedProperty expected = check.FindPropertyRelative("expected");
+                expected.FindPropertyRelative("kind").intValue = (int)DataKind.Number;
+                Property(expected, "number", "기준값");
+            }
+            else if (mode == CaseCheckKind.Flag || mode == CaseCheckKind.Reference)
                 Property(check, "subject", mode == CaseCheckKind.Flag ? "조건 ID" : "치환문 이름");
             else DrawObjectId(check.FindPropertyRelative("subject"), "자료", allowRawId: mode == CaseCheckKind.Evidence);
             if (mode == CaseCheckKind.Observation || mode == CaseCheckKind.WorldField)

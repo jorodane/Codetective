@@ -19,18 +19,27 @@ namespace Codetective.Gameplay
         public EntityInstanceAsset[] instances = Array.Empty<EntityInstanceAsset>();
         public WorldDefinition worldData;
         public CodeCaseAsset[] cases = Array.Empty<CodeCaseAsset>();
+        [Tooltip("Resources 폴더 아래 .codecase 경로. 확장자 없이 캠페인 순서대로 등록합니다.")]
+        public string[] campaignCases = Array.Empty<string>();
         public EntityDefinition[] additionalObjects = Array.Empty<EntityDefinition>();
         public StoryMailAsset[] mail = Array.Empty<StoryMailAsset>();
         public NewspaperArticleAsset[] newspaper = Array.Empty<NewspaperArticleAsset>();
         public StoryEffects initialStoryState = new StoryEffects();
         public ConsultationPoolAsset[] consultationPools = Array.Empty<ConsultationPoolAsset>();
         public ClinicDayPlanAsset[] clinicDays = Array.Empty<ClinicDayPlanAsset>();
+        [Tooltip("조건을 충족하면 예약 사이에 한 번 방문합니다. 상담 그래프와 효과는 일반 일정처럼 편집합니다.")]
+        public ClinicDayPlanAsset[] storyVisits = Array.Empty<ClinicDayPlanAsset>();
         public string storyStartFact = "";
         public PresentationSettings presentation;
         public ProfileCatalog profiles;
         public string[] initialDiscoveries = Array.Empty<string>();
         public ObservationDefinition[] initialObservations = Array.Empty<ObservationDefinition>();
         public WorldScheduleEntry[] worldEvents = Array.Empty<WorldScheduleEntry>();
+
+        public CodeCaseDocument[] ReadCaseDocuments() =>
+            (cases ?? Array.Empty<CodeCaseAsset>()).Where(asset => asset != null)
+                .Concat((campaignCases ?? Array.Empty<string>()).Select(path => Resources.Load<CodeCaseAsset>(path)
+                    ?? throw new CommandException("케이스를 찾을 수 없습니다. " + path))).Select(asset => asset.Read()).ToArray();
 
         public KernelRuntime CreateRuntime()
         {
@@ -50,15 +59,24 @@ namespace Codetective.Gameplay
             runtime.ApplyStoryEffects(initialStoryState);
             runtime.RefreshInitialKnowledge();
             worldData?.ApplyInformation(runtime);
-            if (cases?.Length > 0)
-                CodeCaseCompiler.Install(runtime, cases.Where(asset => asset != null).Select(asset => asset.Read()), evaluateOutcomes: false);
             foreach (NewspaperArticleAsset item in newspaper) if (item != null && !item.supplemental) runtime.RegisterNews(item.article);
             runtime.DeliverNewspaper();
             foreach (ConsultationPoolAsset pool in consultationPools ?? Array.Empty<ConsultationPoolAsset>())
                 if (pool != null) runtime.RegisterConsultationPool(pool.poolId, pool.episodes);
-            foreach (TerminalConversationAsset item in terminalConversations) if (item != null) runtime.RegisterTerminalConversation(item.conversation);
-            foreach (ClinicDayPlanAsset item in clinicDays) if (item != null) runtime.RegisterClinicDay(item.plan);
-            foreach (StoryMailAsset item in mail) if (item != null) runtime.RegisterMail(item.message);
+            void RegisterStory()
+            {
+                foreach (TerminalConversationAsset item in terminalConversations) if (item != null) runtime.RegisterTerminalConversation(item.conversation);
+                foreach (ClinicDayPlanAsset item in clinicDays) if (item != null) runtime.RegisterClinicDay(item.plan);
+            }
+            var documents = ReadCaseDocuments();
+            StoryMail[] deliveries = mail.Where(item => item != null).Select(item => item.message).ToArray();
+            if (documents.Length != 0)
+                CodeCaseCompiler.Install(runtime, documents, evaluateOutcomes: false, deliveries: deliveries, beforeRules: RegisterStory);
+            else RegisterStory();
+            foreach (StoryMail message in deliveries)
+                if (!documents.Any(doc => doc.EntryMail?.mail.deliveryId == message.id)) runtime.RegisterMail(message);
+            foreach (ClinicDayPlanAsset group in storyVisits ?? Array.Empty<ClinicDayPlanAsset>())
+                if (group != null) foreach (PatientAppointment visit in group.plan.appointments) runtime.RegisterWalkIn(visit);
             runtime.InitializeClinicDay(); runtime.InitializeDailyRecord();
             foreach (string id in initialDiscoveries ?? Array.Empty<string>()) runtime.Discover(id, "초기 작전 자료");
             foreach (ObservationDefinition report in initialObservations ?? Array.Empty<ObservationDefinition>()) runtime.Observe(report);

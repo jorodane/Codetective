@@ -46,6 +46,10 @@ namespace Codetective.Operations
                 if (check == null || !Enum.IsDefined(typeof(CaseCheckKind), check.kind))
                     throw new CommandException("케이스 조건이 유효하지 않습니다.");
                 bool group = check.kind == CaseCheckKind.All || check.kind == CaseCheckKind.Any;
+                if ((check.kind == CaseCheckKind.Exposure || check.kind == CaseCheckKind.Suspicion) &&
+                    (check.expected == null || check.expected.kind != DataKind.Number ||
+                     double.IsNaN(check.expected.number) || double.IsInfinity(check.expected.number)))
+                    throw new CommandException("노출도와 의심도 조건에 기준 숫자가 필요합니다.");
                 if (group ? check.inputs == null || check.inputs.Length == 0 || check.inputs.Any(index => index < 0 || index >= i) :
                     string.IsNullOrWhiteSpace(check.subject) ||
                     (check.kind == CaseCheckKind.WorldField || check.kind == CaseCheckKind.ReportPageSubmitted) && string.IsNullOrWhiteSpace(check.field))
@@ -55,15 +59,17 @@ namespace Codetective.Operations
     }
     [Serializable] public sealed class StoryEffects
     {
+        public bool disconnectReportingThread;
         public TriggerValue[] triggers = Array.Empty<TriggerValue>();
         public QuestProgress[] quests = Array.Empty<QuestProgress>();
         public string[] withdrawEvidence = Array.Empty<string>();
         public string[] releaseReferences = Array.Empty<string>();
-        public StoryEffects Copy() => new StoryEffects { triggers = triggers?.Select(t => t.Copy()).ToArray() ?? Array.Empty<TriggerValue>(), quests = quests?.Select(q => q.Copy()).ToArray() ?? Array.Empty<QuestProgress>(),
+        public StoryEffects Copy() => new StoryEffects { disconnectReportingThread = disconnectReportingThread, triggers = triggers?.Select(t => t.Copy()).ToArray() ?? Array.Empty<TriggerValue>(), quests = quests?.Select(q => q.Copy()).ToArray() ?? Array.Empty<QuestProgress>(),
             withdrawEvidence = withdrawEvidence?.ToArray() ?? Array.Empty<string>(), releaseReferences = releaseReferences?.ToArray() ?? Array.Empty<string>() };
-        internal bool HasChanges => (triggers?.Length ?? 0) + (quests?.Length ?? 0) + (withdrawEvidence?.Length ?? 0) + (releaseReferences?.Length ?? 0) > 0;
+        internal bool HasChanges => disconnectReportingThread || (triggers?.Length ?? 0) + (quests?.Length ?? 0) + (withdrawEvidence?.Length ?? 0) + (releaseReferences?.Length ?? 0) > 0;
         internal StoryEffects FollowedBy(StoryEffects next) => new StoryEffects
         {
+            disconnectReportingThread = disconnectReportingThread || next.disconnectReportingThread,
             triggers = triggers.Concat(next.triggers).ToArray(), quests = quests.Concat(next.quests).ToArray(),
             withdrawEvidence = withdrawEvidence.Concat(next.withdrawEvidence).ToArray(), releaseReferences = releaseReferences.Concat(next.releaseReferences).ToArray()
         };

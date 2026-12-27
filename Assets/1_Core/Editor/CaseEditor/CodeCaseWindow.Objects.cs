@@ -17,7 +17,42 @@ namespace Codetective.CaseEditor
             var menu = new GenericMenu();
             foreach (EntitySchema schema in ObjectSchemas())
                 menu.AddItem(new GUIContent(MenuText(BranchPlan.SchemaName(schema.Id))), dataType == schema.Id, () => CreateObject(schema));
+            AddSharedObjectItems(menu);
             menu.ShowAsContext();
+        }
+
+        private void AddSharedObjectItems(GenericMenu menu)
+        {
+            if (IsStandaloneGraph) return;
+            if (!document.objects.Any(item => item.id == "hq"))
+                menu.AddItem(new GUIContent("공유 자료/작전망/지휘소"), false,
+                    () => ImportReference(new CaseObject { id = "hq", schema = "Place", label = "지휘소" }));
+            foreach (string guid in AssetDatabase.FindAssets("t:CodeCaseAsset"))
+            {
+                if (guid == assetGuid) continue;
+                var asset = AssetDatabase.LoadAssetAtPath<CodeCaseAsset>(AssetDatabase.GUIDToAssetPath(guid));
+                if (asset == null) continue;
+                CodeCaseDocument source;
+                try { source = asset.Read(); }
+                catch (CommandException) { continue; }
+                foreach (CaseObject item in source.objects.Where(item => item != null && !item.shared))
+                {
+                    string path = "공유 자료/" + MenuText(source.title) + "/" + MenuText(item.label) + "  (" + item.id + ")";
+                    if (document.objects.Any(existing => existing.id == item.id)) menu.AddDisabledItem(new GUIContent(path));
+                    else menu.AddItem(new GUIContent(path), false, () => ImportReference(item));
+                }
+            }
+        }
+
+        private void ImportReference(CaseObject source)
+        {
+            CaseObject item = JsonUtility.FromJson<CaseObject>(JsonUtility.ToJson(source));
+            item.shared = true;
+            item.knownAtStart = false;
+            Change("Reference campaign object", () => document.objects.Add(item));
+            if (dataType != AllData) dataType = item.schema;
+            search = "";
+            SelectObject(item);
         }
 
         private void CreateObject(EntitySchema schema, Action<Datum> bind = null)
@@ -47,6 +82,9 @@ namespace Codetective.CaseEditor
             EditorGUILayout.LabelField("자료형", BranchPlan.SchemaName(item.schema));
             string labelKey = EditorGUILayout.TextField("번역 키", item.labelKey ?? "");
             if (labelKey != (item.labelKey ?? "")) Change("Edit case object translation", () => item.labelKey = labelKey);
+            bool shared = EditorGUILayout.Toggle("기존 자료와 ID 공유", item.shared);
+            if (shared != item.shared) Change("Edit shared identity", () => item.shared = shared);
+            if (shared) EditorGUILayout.HelpBox("같은 ID의 원본이 있으면 그 자료와 관측 기록을 그대로 사용합니다. 아래 속성은 단독 테스트용입니다.", MessageType.Info);
             bool known = EditorGUILayout.Toggle("처음부터 알려짐", item.knownAtStart);
             if (known != item.knownAtStart) Change("Edit initial discovery", () => item.knownAtStart = known);
 

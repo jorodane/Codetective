@@ -210,7 +210,6 @@ namespace Codetective.Operations
                     copy.RegisterCaseOutcome(caseEntry.Key, outcome.id, outcome.priority, outcome.condition, outcome.effects);
             foreach (CaseReportDefinition definition in caseReports.Values) copy.caseReports.Add(definition.caseId, definition.Copy());
             Texts.CopyTo(copy.Texts); copy.DisplayLanguage = DisplayLanguage;
-            foreach (TerminalConversationDefinition definition in terminalConversations.Values) copy.RegisterTerminalConversation(definition);
             foreach (StoryMail message in mail.Values) copy.mail.Add(message.id, message.Copy());
             foreach (var entry in worldSchedule) copy.worldSchedule.Add(entry.Key, entry.Value.Copy());
             foreach (NewsArticle article in news.Values) copy.RegisterNews(article);
@@ -225,7 +224,9 @@ namespace Codetective.Operations
                 copy.entities.Add(clone.Id, clone);
             }
             foreach (var root in roots) copy.roots.Add(root.Key, copy.entities[root.Value.Id]);
+            foreach (TerminalConversationDefinition definition in terminalConversations.Values) copy.RegisterTerminalConversation(definition);
             foreach (var plan in clinicPlans) copy.clinicPlans.Add(plan.Key, plan.Value.Copy());
+            copy.walkIns.AddRange(walkIns);
             foreach (var pool in consultationPools) copy.RegisterConsultationPool(pool.Key, pool.Value);
             foreach (var definition in appointmentDefinitions) copy.appointmentDefinitions.Add(definition.Key, definition.Value.Copy());
             foreach (var offset in appointmentLines) copy.appointmentLines.Add(offset.Key, offset.Value);
@@ -250,7 +251,14 @@ namespace Codetective.Operations
         {
             if (savedEntities == null) return; // Version 1 saves made before schemas retain the scenario defaults.
             var savedIds = new HashSet<string>(savedEntities.Select(e => e.id), StringComparer.Ordinal);
-            savedEntities = savedEntities.Concat(scenarioEntityDefaults.Where(e => !savedIds.Contains(e.id))).ToArray();
+            // A case may take over a prototype instance (e.g. InformationPerson → Person).
+            // Its old local actions and empty fields cannot replace the authored definition.
+            // Knowledge, references and player aliases are restored separately by stable ID.
+            var replacements = scenarioEntityDefaults.Where(e => Entity(e.id)?.CaseActionsOnly == true)
+                .ToDictionary(e => e.id, StringComparer.Ordinal);
+            savedEntities = savedEntities.Select(e => replacements.TryGetValue(e.id, out EntitySnapshot current) &&
+                e.schemaId != current.schemaId && Schemas.Require(e.schemaId).IsA(Schemas.Require(current.schemaId)) ? current : e)
+                .Concat(scenarioEntityDefaults.Where(e => !savedIds.Contains(e.id))).ToArray();
             var restored = new Dictionary<string, Entity>(StringComparer.Ordinal);
             foreach (EntitySnapshot saved in savedEntities)
             {

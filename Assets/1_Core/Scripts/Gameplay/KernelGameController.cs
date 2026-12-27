@@ -38,6 +38,9 @@ namespace Codetective.Gameplay
         [SerializeField] private Light[] sceneLights = Array.Empty<Light>();
 
         public KernelRuntime Runtime { get; private set; }
+#if UNITY_EDITOR
+        public static event Action<KernelRuntime, float> PlaytestFrame;
+#endif
         public bool IsSessionActive { get; private set; }
         public string ActiveSaveSlot { get; private set; }
         public SceneTransitionController Transitions { get; private set; }
@@ -197,6 +200,9 @@ namespace Codetective.Gameplay
             Runtime.AdvanceDayMailDelay(Time.unscaledDeltaTime);
             Runtime.AdvanceTerminalRedial(Time.unscaledDeltaTime);
             if (Transitions.IsBusy) return;
+#if UNITY_EDITOR
+            if (!IsDateTransitioning && Application.isFocused) PlaytestFrame?.Invoke(Runtime, Time.unscaledDeltaTime);
+#endif
             if (Runtime.TerminalIntroductionTitle != null && !IsDateTransitioning && !IsVisitPresenting && Monitor is MonitorPageHost host &&
                 !host.SystemMenuVisible && host.CurrentPage?.TerminalPage == true && host.GetComponent<TerminalController>()?.InteractionEnabled == true)
             {
@@ -379,7 +385,10 @@ namespace Codetective.Gameplay
             {
                 AppointmentProgress visit = Runtime.CurrentAppointment;
                 if (visit.phase == VisitPhase.Arriving) SelectedProfileId = visit.profileId;
-                yield return visits.Play(Runtime, visit); AutoSave();
+                if (visit.phase == VisitPhase.Departing && Runtime.SecurityIntervention)
+                    yield return SecurityIntervention(visit);
+                else yield return visits.Play(Runtime, visit);
+                AutoSave();
             }
             inspection.NavigationBlocked = inspection.PresentingOnTerminal; IsVisitPresenting = false;
         }
@@ -505,6 +514,21 @@ namespace Codetective.Gameplay
         {
             if (sceneLights == null) return;
             foreach (Light light in sceneLights) if (light != null) light.enabled = false;
+        }
+
+        private IEnumerator SecurityIntervention(AppointmentProgress visit)
+        {
+            while (delivering) yield return null;
+            delivering = true;
+            if (curtainCloth != null) yield return ScaleCurtain(new Vector3(foldedScale.x, foldedScale.y, 1f), 0.45f);
+            yield return WaitWorkingSeconds(0.35f);
+            AudioClip shot = Resources.Load<AudioClip>("SecurityShot");
+            if (shot != null && Camera.main != null) AudioSource.PlayClipAtPoint(shot, Camera.main.transform.position, 0.55f);
+            visits.Hide();
+            yield return WaitWorkingSeconds(1.1f);
+            if (curtainCloth != null) yield return ScaleCurtain(foldedScale, 0.65f);
+            delivering = false;
+            Runtime.AdvanceVisitPresentation(visit.id, visit.phase);
         }
 
         private IEnumerator DeliverCoffee(string agent)

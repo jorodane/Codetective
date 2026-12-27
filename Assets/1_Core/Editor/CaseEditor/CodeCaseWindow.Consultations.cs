@@ -142,6 +142,12 @@ namespace Codetective.CaseEditor
                 Property(field, "consultationArrivalDelaySeconds", "입실 대기 시간 (초)");
                 Property(field, "consultationGreeting", "입실 인사");
                 Property(field, "consultationFarewell", "마무리 인사");
+                SerializedProperty rules = field.FindPropertyRelative("visitRules");
+                Property(rules, "condition", "방문 조건");
+                Property(rules, "onArrival", "입실 시");
+                Property(rules, "onCompleted", "상담 완료 시");
+                Property(rules, "onTimeLimit", "시간 초과 시");
+                Property(rules, "securityIntervention", "퇴실 시 보안 개입 연출");
             }
             if (!string.IsNullOrEmpty(node.consultationPoolId))
             {

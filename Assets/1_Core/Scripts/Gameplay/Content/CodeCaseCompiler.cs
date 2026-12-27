@@ -72,6 +72,8 @@ namespace Codetective.Gameplay
         }
 
         public static string MailId(string caseId) => "case." + caseId + ".mail";
+        public static string EntryId(CodeCaseDocument doc) => string.IsNullOrWhiteSpace(doc.EntryMail?.mail?.deliveryId)
+            ? MailId(doc.id) : doc.EntryMail.mail.deliveryId;
         public static string ConversationId(string caseId, string startId) => "case." + caseId + ".conversation." + startId;
         public static string ConversationCompletedFlag(string caseId, string startId) => ConversationId(caseId, startId) + ".complete";
         public static string ConversationCancelledFlag(string caseId, string startId) => ConversationId(caseId, startId) + ".cancelled";
@@ -94,9 +96,10 @@ namespace Codetective.Gameplay
                 if (source.kind == CaseNodeKind.Response)
                     check = new CaseCheck { kind = CaseCheckKind.Flag, subject = ReportFlag(document.id, source.id), label = source.DisplayName + " 보고 수신" };
                 else if (source.kind == CaseNodeKind.Mail)
-                    check = new CaseCheck { kind = CaseCheckKind.MailRead, subject = MailId(document.id), label = source.DisplayName + " 확인" };
+                    check = new CaseCheck { kind = string.IsNullOrWhiteSpace(source.mail.deliveryId) ? CaseCheckKind.MailRead : CaseCheckKind.MailReady,
+                        subject = EntryId(document), label = source.DisplayName + " 확인" };
                 else if (source.kind == CaseNodeKind.MailChoice)
-                    check = new CaseCheck { kind = CaseCheckKind.MailChoice, subject = MailId(document.id), field = source.id, label = source.DisplayName + " 선택" };
+                    check = new CaseCheck { kind = CaseCheckKind.MailChoice, subject = EntryId(document), field = source.id, label = source.DisplayName + " 선택" };
                 else if (source.kind == CaseNodeKind.Conversation)
                     check = new CaseCheck { kind = CaseCheckKind.Flag, subject = ConversationCompletedFlag(document.id, source.id), label = source.DisplayName + " 완료" };
                 else if (source.kind == CaseNodeKind.Dialogue)
@@ -254,26 +257,40 @@ namespace Codetective.Gameplay
             return warnings;
         }
 
-        public static void Install(KernelRuntime runtime, IEnumerable<CodeCaseDocument> documents, bool evaluateOutcomes = true)
+        public static void Install(KernelRuntime runtime, IEnumerable<CodeCaseDocument> documents, bool evaluateOutcomes = true,
+            IEnumerable<StoryMail> deliveries = null, Action beforeRules = null, bool isolatedPreview = false)
         {
             var cases = documents.Select(document => new CodeCaseCompiler(document)).ToArray();
             UniqueIds(cases.Select(plan => plan.document.id), "케이스");
-            UniqueIds(cases.SelectMany(plan => plan.document.objects).Select(item => item.id), "케이스 자료");
+            UniqueIds(cases.SelectMany(plan => plan.document.objects).Where(item => !item.shared).Select(item => item.id), "케이스 자료");
             runtime.Texts.Install(cases.SelectMany(plan => plan.document.translations ?? Array.Empty<TextTranslation>()));
-            foreach (CodeCaseCompiler plan in cases) plan.DeclareObjects(runtime);
+            foreach (CodeCaseCompiler plan in cases) plan.DeclareObjects(runtime, false);
+            foreach (CodeCaseCompiler plan in cases) plan.DeclareObjects(runtime, true,
+                requireOriginal: !isolatedPreview && (deliveries != null || cases.Length > 1));
             foreach (CodeCaseCompiler plan in cases) plan.InstallFields(runtime);
-            foreach (CodeCaseCompiler plan in cases) plan.InstallRules(runtime);
+            beforeRules?.Invoke();
+            foreach (CodeCaseCompiler plan in cases) plan.InstallRules(runtime, deliveries, isolatedPreview);
             runtime.NotifySchemaChanged();
             foreach (CodeCaseCompiler plan in cases) plan.Seed(runtime);
             if (evaluateOutcomes) runtime.CheckCaseOutcomes();
         }
 
-        private void DeclareObjects(KernelRuntime runtime)
+        private readonly HashSet<string> reused = new HashSet<string>(StringComparer.Ordinal);
+
+        private void DeclareObjects(KernelRuntime runtime, bool shared, bool requireOriginal = false)
         {
-            foreach (CaseObject item in document.objects)
+            foreach (CaseObject item in document.objects.Where(item => item.shared == shared))
             {
+                if (shared && runtime.Entity(item.id) is Entity existing)
+                {
+                    if (!existing.Schema.IsA(runtime.Schemas.Require(item.schema))) throw new CommandException("공유 자료의 형식이 다릅니다. " + item.id);
+                    reused.Add(item.id);
+                    continue;
+                }
                 if (runtime.Entity(item.id) != null) throw new CommandException("이미 존재하는 자료 ID입니다. " + item.id);
-                Entity target = runtime.CreateInstance(item.schema, item.id, string.IsNullOrWhiteSpace(item.label) ? item.id : item.label, false);
+                if (requireOriginal) throw new CommandException("공유 자료의 원본을 찾을 수 없습니다. " + document.id + " / " + item.id);
+                // Register once. The complete schema set is validated at the end of this batch.
+                Entity target = new Entity(item.id, string.IsNullOrWhiteSpace(item.label) ? item.id : item.label, runtime.Schemas.Require(item.schema));
                 target.LabelKey = item.labelKey ?? "";
                 target.Names = item.names ?? Array.Empty<LocalizedCommandName>();
                 target.CaseActionsOnly = entryMail != null;
@@ -283,7 +300,7 @@ namespace Codetective.Gameplay
 
         private void InstallFields(KernelRuntime runtime)
         {
-            foreach (CaseObject item in document.objects)
+            foreach (CaseObject item in document.objects.Where(item => !reused.Contains(item.id)))
             {
                 Entity target = RequireObject(runtime, item.id);
                 foreach (CaseField field in item.fields ?? Array.Empty<CaseField>())
@@ -294,7 +311,7 @@ namespace Codetective.Gameplay
             }
         }
 
-        private void InstallRules(KernelRuntime runtime)
+        private void InstallRules(KernelRuntime runtime, IEnumerable<StoryMail> deliveries, bool isolatedPreview)
         {
             if (document.nodes.Any(node => node.kind == CaseNodeKind.Information && (node.informationFields?.Length ?? 0) > 0))
             {
@@ -332,21 +349,31 @@ namespace Codetective.Gameplay
                 foreach (CaseNode start in document.nodes.Where(node => node.kind == CaseNodeKind.Conversation))
                     runtime.RegisterTerminalConversation(BuildConversation(runtime, start));
                 CaseMail mail = entryMail.mail;
-                runtime.RegisterMail(new StoryMail
-                {
-                    id = MailId(document.id), mailbox = Mailbox.Kernel, sender = mail.sender, recipient = "Kernel",
-                    subject = mail.subject, body = mail.body, day = mail.day,
-                    readDiscoveries = InformationOutputs(entryMail),
-                    readReports = InformationReports(entryMail, "메일 / " + mail.subject),
-                    choices = outputs[entryMail.id].Where(node => node.kind == CaseNodeKind.MailChoice).Select(BuildMailChoice).ToArray()
-                });
+                // Keep the original delivery schedule and approval hooks when upgrading a scenario mail.
+                StoryMail message = new StoryMail { id = EntryId(document), mailbox = Mailbox.Kernel, recipient = "Kernel" };
+                if (!string.IsNullOrWhiteSpace(mail.deliveryId) && deliveries != null)
+                    message = deliveries.FirstOrDefault(item => item.id == mail.deliveryId)?.Copy()
+                        ?? throw new CommandException("연결된 발송 설정이 없습니다. " + mail.deliveryId);
+                message.sender = mail.sender;
+                message.subject = mail.subject;
+                message.body = mail.body;
+                message.day = mail.day;
+                message.dateOnDelivery = mail.chapter > 0;
+                if (string.IsNullOrWhiteSpace(mail.deliveryId) && !isolatedPreview) message.condition = mail.condition ?? new StoryCondition();
+                message.readDiscoveries = InformationOutputs(entryMail);
+                message.readReports = InformationReports(entryMail, "메일 / " + mail.subject);
+                message.choices = outputs[entryMail.id].Where(node => node.kind == CaseNodeKind.MailChoice).Select(BuildMailChoice).ToArray();
+                runtime.RegisterMail(message);
             }
             if (document.HasReport)
             {
                 if (entryMail == null) throw new CommandException("조사 보고서는 시작 메일이 필요합니다.");
                 runtime.RegisterCaseReport(new CaseReportDefinition
                 {
-                    caseId = document.id, mailId = MailId(document.id), title = document.title,
+                    caseId = document.id, mailId = EntryId(document), title = document.title,
+                    chapter = entryMail.mail.chapter, showInIndex = entryMail.mail.showInIndex,
+                    profileId = entryMail.mail.profileId,
+                    objectIds = document.objects.Select(item => item.id).ToArray(),
                     start = ReportStart(), pages = reportNodes.Length == 0 ? document.report.pages : reportNodes.Select(BuildReportPage).ToArray(),
                     onComplete = document.report?.onComplete ?? new StoryEffects()
                 });
@@ -381,7 +408,7 @@ namespace Codetective.Gameplay
             CaseNode[] choices = outputs[entryMail.id].Where(node => node.kind == CaseNodeKind.MailChoice).ToArray();
             if (choices.Length == 0) return Conditions(entryMail);
             var checks = choices.Select(choice => new CaseCheck
-            { kind = CaseCheckKind.MailChoice, subject = MailId(document.id), field = choice.id }).ToList();
+            { kind = CaseCheckKind.MailChoice, subject = EntryId(document), field = choice.id }).ToList();
             if (checks.Count > 1) checks.Add(new CaseCheck { kind = CaseCheckKind.Any, inputs = Enumerable.Range(0, checks.Count).ToArray() });
             return new StoryCondition { checks = checks.ToArray() };
         }
@@ -407,7 +434,7 @@ namespace Codetective.Gameplay
             definition.speaker = contact?.Label ?? start.DisplayName;
             definition.speakerKey = contact?.LabelKey ?? "";
             definition.firstDay = entryMail.mail.day;
-            definition.requiredMailRead = MailId(document.id);
+            definition.requiredMailRead = EntryId(document);
             definition.requiredMailChoice = choice.id;
             definition.connectionMode = TerminalConnectionMode.Outgoing;
             definition.useSpeakerPrompt = true;
@@ -441,7 +468,7 @@ namespace Codetective.Gameplay
                 foreach (CaseNode trigger in commands)
                     ValidateArguments(runtime, trigger.command.argumentIds ?? Array.Empty<string>(), parameters, trigger.DisplayName);
 
-            owner.AddFunction(new OperationDefinition
+            owner.AddCaseFunction(new OperationDefinition
             {
                 Code = template?.Code ?? command.code, Label = Flow ? template.Label : first.DisplayName,
                 CaseNodeId = document.id + "." + (Flow ? "command." + owner.Id + "." + template.Key : first.id),
@@ -452,7 +479,7 @@ namespace Codetective.Gameplay
                 ReturnKind = template?.ReturnKind ?? DataKind.Any, ReturnSchemaId = template?.ReturnSchemaId ?? "",
                 CaseArgumentsOnly = template != null, Access = new AccessRule { Story = Flow ? new StoryCondition() : Conditions(first) },
                 Responses = commands.SelectMany(trigger => Responses(trigger).Select(response => BuildResponse(runtime, owner, trigger, response, parameters))).ToArray()
-            });
+            }, Flow ? template.Key : null);
         }
 
         private ActionResponseDefinition BuildResponse(KernelRuntime runtime, Entity owner, CaseNode trigger, CaseNode node, OperationInput[] parameters)
@@ -472,6 +499,8 @@ namespace Codetective.Gameplay
                 memberChanges = authored.memberChanges ?? Array.Empty<MemberToggle>(),
                 result = authored.result ?? Datum.Empty, effects = authored.onExecute ?? new StoryEffects(), onReport = onReport
             };
+            if (entryMail?.mail.closeCommandsOnCompletion == true && document.HasReport)
+                response.condition.triggersOff = new[] { "case." + document.id + ".resolved" };
             foreach (string id in response.argumentIds.Where(id => !string.IsNullOrEmpty(id)).Concat(response.discoveries))
                 RequireObject(runtime, id);
             if (entryMail != null && !Flow) ValidateArguments(runtime, response.argumentIds, parameters, node.DisplayName);

@@ -61,6 +61,26 @@ namespace Codetective.Terminal.Tests.UI
             finally { DisposeMotion(motion); Object.DestroyImmediate(room); }
         }
 
+        [Test]
+        public void RelativeGesturesPreserveTheSeatedPose()
+        {
+            var room = new GameObject("Room");
+            Transform head = Child(room.transform, "Head");
+            Quaternion seated = head.localRotation = Quaternion.Euler(-12, 17, 2);
+            var motion = Motion("glance", Track("Head", ConsultationMotionChannel.EulerY, 0, 30));
+            motion.relativeEuler = true;
+            try
+            {
+                object player = Activator.CreateInstance(FindType("Codetective.Gameplay.ConsultationRoomMotionPlayer"), room.transform);
+                Assert.That(Call(player, "TryPlay", motion, null), Is.True);
+                Call(player, "Tick", 0.5f);
+                Assert.That(Quaternion.Angle(head.localRotation, seated * Quaternion.Euler(0, 15, 0)), Is.LessThan(0.05f));
+                Call(player, "Stop");
+                Assert.That(Quaternion.Angle(head.localRotation, seated), Is.LessThan(0.05f));
+            }
+            finally { DisposeMotion(motion); Object.DestroyImmediate(room); }
+        }
+
         [TestCase(ConsultationMotionPlayback.Loop, 0.25f)]
         [TestCase(ConsultationMotionPlayback.HoldLastPose, 1f)]
         [TestCase(ConsultationMotionPlayback.ReturnToIdle, 0f)]
@@ -128,6 +148,17 @@ namespace Codetective.Terminal.Tests.UI
                 Assert.That(Quaternion.Angle(modelHead.rotation, sharedHead.rotation), Is.LessThan(0.01f));
             }
             finally { Object.DestroyImmediate(room); Object.DestroyImmediate(model); Object.DestroyImmediate(bodyMesh); Object.DestroyImmediate(hairMesh); }
+        }
+
+        [Test]
+        public void CampaignVisitorsHaveAnAssignedCharacter()
+        {
+            var scenario = AssetDatabase.LoadAssetAtPath<KernelScenarioDefinition>("Assets/1_Core/Operations/ClinicScenario.asset");
+            foreach (var visit in scenario.storyVisits.SelectMany(group => group.plan.appointments))
+            {
+                var profile = scenario.profiles.Character(visit.profileId);
+                Assert.That(profile != null && profile.modelPrefab != null, Is.True, visit.id);
+            }
         }
 
         [Test]

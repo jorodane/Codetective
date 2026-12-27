@@ -203,7 +203,7 @@ namespace Codetective.Gameplay
             string[][] bound = Responses(grant).Where(node => node.response != null).Select(node => node.response.argumentIds).ToArray();
             Datum[] available = (state == null ? known.Select(Object) : state.Discoveries.Select(record => Object(record.entityId)))
                 .Where(value => value != null && value.CanReferenceEntity).OrderBy(value => value.label, StringComparer.Ordinal).ToArray();
-            return (ArgumentChoices(template, available), bound);
+            return (ArgumentChoices(template, available, grant.command.targetId), bound);
         }
 
         public bool CanOfferCommands(CaseNode source) => source != null && (source.kind == CaseNodeKind.Information ||
@@ -230,12 +230,13 @@ namespace Codetective.Gameplay
                     string[][] existing = nodes.Values.Where(node => node.kind == CaseNodeKind.Command &&
                         node.command?.targetId == target.id && node.command.templateKey == template.Key)
                         .Select(node => node.command.argumentIds ?? Array.Empty<string>()).ToArray();
-                    yield return (target, template, ArgumentChoices(template, available), existing);
+                    yield return (target, template, ArgumentChoices(template, available, target.id), existing);
                 }
         }
 
-        private string[][] ArgumentChoices(Operation template, Datum[] available) =>
+        private string[][] ArgumentChoices(Operation template, Datum[] available, string owner) =>
             template.Parameters.Select(parameter => available.Where(value =>
+                (value.id != owner || template.Code != "ask" && template.Code != "compare") &&
                 catalog.Schemas.Accepts(parameter.Kind, parameter.SchemaId, value, catalog.Entity)).Select(value => value.id).ToArray()).ToArray();
 
         private static BigInteger CountMissingBindings(string[][] choices, string[][] existing, HashSet<string> required)

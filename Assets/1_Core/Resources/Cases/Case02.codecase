@@ -1,0 +1,2093 @@
+{
+  "version": 2,
+  "id": "c02",
+  "title": "CASE 02 · 제 목소리가 맞아요",
+  "graphLayoutVersion": 1,
+  "objects": [
+    {
+      "id": "June",
+      "schema": "Person",
+      "label": "준 박",
+      "names": [
+        {
+          "language": 1,
+          "name": "준박"
+        }
+      ],
+      "fields": [
+        {
+          "code": "occupation",
+          "value": {
+            "kind": 3,
+            "text": "북부 문서 보관소 야간 기록조",
+            "label": "북부 문서 보관소 야간 기록조"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Iris",
+      "schema": "Person",
+      "label": "아이리스 벨",
+      "names": [
+        {
+          "language": 1,
+          "name": "아이리스벨"
+        }
+      ],
+      "fields": [
+        {
+          "code": "occupation",
+          "value": {
+            "kind": 3,
+            "text": "커리어 센터 상담사",
+            "label": "커리어 센터 상담사"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Lyle",
+      "schema": "Person",
+      "label": "라일 모건",
+      "names": [
+        {
+          "language": 1,
+          "name": "라일모건"
+        }
+      ],
+      "fields": [
+        {
+          "code": "occupation",
+          "value": {
+            "kind": 3,
+            "text": "인사팀 수신 담당",
+            "label": "인사팀 수신 담당"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Finn",
+      "schema": "Person",
+      "label": "핀 애벗",
+      "names": [
+        {
+          "language": 1,
+          "name": "핀애벗"
+        }
+      ],
+      "fields": [
+        {
+          "code": "occupation",
+          "value": {
+            "kind": 3,
+            "text": "인력 알선 계약직",
+            "label": "인력 알선 계약직"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Owen",
+      "schema": "Person",
+      "label": "오언 리",
+      "names": [
+        {
+          "language": 1,
+          "name": "오언리"
+        }
+      ],
+      "fields": [
+        {
+          "code": "occupation",
+          "value": {
+            "kind": 3,
+            "text": "야간 기록조 동료",
+            "label": "야간 기록조 동료"
+          }
+        }
+      ]
+    },
+    {
+      "id": "center",
+      "schema": "Place",
+      "label": "커리어 센터",
+      "names": [
+        {
+          "language": 1,
+          "name": "커리어센터"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "예약표와 복사 테이프는 한 달 보관한다.",
+            "label": "예약표와 복사 테이프는 한 달 보관한다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "job",
+      "schema": "Document",
+      "label": "배치 통지서",
+      "names": [
+        {
+          "language": 1,
+          "name": "배치통지서"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "북부 문서 보관소 야간 기록조, 자리 N-6. 월 단위 갱신. 본인 거절 시 다음 순번에게 배정.",
+            "label": "북부 문서 보관소 야간 기록조, 자리 N-6. 월 단위 갱신. 본인 거절 시 다음 순번에게 배정."
+          }
+        }
+      ]
+    },
+    {
+      "id": "roster",
+      "schema": "Document",
+      "label": "보관소 근무표",
+      "names": [
+        {
+          "language": 1,
+          "name": "보관소근무표"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "N-6 북부 문서 보관소 야간 기록조 준 박. 주말 보충 근무는 N-2를 대신함.",
+            "label": "N-6 북부 문서 보관소 야간 기록조 준 박. 주말 보충 근무는 N-2를 대신함."
+          }
+        }
+      ]
+    },
+    {
+      "id": "cassette",
+      "schema": "Document",
+      "label": "인사팀 녹음 사본",
+      "names": [
+        {
+          "language": 1,
+          "name": "인사팀녹음사본"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "C-83. 8일 수신, 갱신 거절로 분류. 여자 목소리로 “이번 달까지만 하겠습니다.” 앞뒤에 무음.",
+            "label": "C-83. 8일 수신, 갱신 거절로 분류. 여자 목소리로 “이번 달까지만 하겠습니다.” 앞뒤에 무음."
+          }
+        }
+      ]
+    },
+    {
+      "id": "booking",
+      "schema": "Document",
+      "label": "상담 예약표",
+      "names": [
+        {
+          "language": 1,
+          "name": "상담예약표"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "7일 16시 30분. 주말 보충 근무 조정. 녹음 B면 028부터. 상담사 벨.",
+            "label": "7일 16시 30분. 주말 보충 근무 조정. 녹음 B면 028부터. 상담사 벨."
+          }
+        }
+      ]
+    },
+    {
+      "id": "tape",
+      "schema": "Document",
+      "label": "상담 원본 B면",
+      "names": [
+        {
+          "language": 1,
+          "name": "상담원본B면"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "028 “토요일 당번 대신 서 주시는 건 언제까지 가능하세요?” / 031 “이번 달까지만 하겠습니다.” / 034 의자 끄는 소리.",
+            "label": "028 “토요일 당번 대신 서 주시는 건 언제까지 가능하세요?” / 031 “이번 달까지만 하겠습니다.” / 034 의자 끄는 소리."
+          }
+        }
+      ]
+    },
+    {
+      "id": "minutes",
+      "schema": "Document",
+      "label": "상담사 문답지",
+      "names": [
+        {
+          "language": 1,
+          "name": "상담사문답지"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "16시 32분. 문 / 주말 대타 가능 기간. 답 / 이번 달까지만 하겠습니다. 평일 야간 계속 희망.",
+            "label": "16시 32분. 문 / 주말 대타 가능 기간. 답 / 이번 달까지만 하겠습니다. 평일 야간 계속 희망."
+          }
+        }
+      ]
+    },
+    {
+      "id": "splice",
+      "schema": "Document",
+      "label": "C-83 대조표",
+      "names": [
+        {
+          "language": 1,
+          "name": "C83대조표"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "C-83에는 주말 대타 기간을 묻는 문장이 없다. 답변과 뒤의 의자 소리만 남았다.",
+            "label": "C-83에는 주말 대타 기간을 묻는 문장이 없다. 답변과 뒤의 의자 소리만 남았다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "order",
+      "schema": "Document",
+      "label": "복사 작업표",
+      "names": [
+        {
+          "language": 1,
+          "name": "복사작업표"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "7일 17시 04분, B면 031~034 → C-83. 구간 지정 및 복사 담당 핀 애벗. 발송함 2.",
+            "label": "7일 17시 04분, B면 031~034 → C-83. 구간 지정 및 복사 담당 핀 애벗. 발송함 2."
+          }
+        }
+      ]
+    },
+    {
+      "id": "voucher",
+      "schema": "Document",
+      "label": "후임 배정 전표",
+      "names": [
+        {
+          "language": 1,
+          "name": "후임배정전표"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "6일 09시 접수. N-6 본인 거절 녹취 확인. 신청자 핀 애벗. 대체 인원 신청 즉시 수당 발생.",
+            "label": "6일 09시 접수. N-6 본인 거절 녹취 확인. 신청자 핀 애벗. 대체 인원 신청 즉시 수당 발생."
+          }
+        }
+      ]
+    },
+    {
+      "id": "commission",
+      "schema": "Document",
+      "label": "재알선 정산서",
+      "names": [
+        {
+          "language": 1,
+          "name": "재알선정산서"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "N-6 교체 소개 수당 45달러. 수령 핀 애벗. 갱신 시 지급액 0.",
+            "label": "N-6 교체 소개 수당 45달러. 수령 핀 애벗. 갱신 시 지급액 0."
+          }
+        }
+      ]
+    },
+    {
+      "id": "commute",
+      "schema": "Document",
+      "label": "야간조 통근 안내",
+      "names": [
+        {
+          "language": 1,
+          "name": "야간조통근안내"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "야간 기록조는 제분소 앞 하차. 퇴근 버스는 새벽 5시, 같은 정류장 맞은편.",
+            "label": "야간 기록조는 제분소 앞 하차. 퇴근 버스는 새벽 5시, 같은 정류장 맞은편."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stop",
+      "schema": "Document",
+      "label": "동료의 정류장 진술",
+      "names": [
+        {
+          "language": 1,
+          "name": "동료의정류장진술"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "오언 리. 저랑 준은 늘 제분소 앞에서 같이 내려요. 인쇄소 앞은 주간조예요.",
+            "label": "오언 리. 저랑 준은 늘 제분소 앞에서 같이 내려요. 인쇄소 앞은 주간조예요."
+          }
+        }
+      ]
+    },
+    {
+      "id": "receipt",
+      "schema": "Document",
+      "label": "녹음 인수 쪽지",
+      "names": [
+        {
+          "language": 1,
+          "name": "녹음인수쪽지"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "8일 08시 50분 라일 모건 수령. 인사팀 사인과 접수 도장. 봉투 미개봉.",
+            "label": "8일 08시 50분 라일 모건 수령. 인사팀 사인과 접수 도장. 봉투 미개봉."
+          }
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "mail",
+      "kind": 6,
+      "title": "메일 수신",
+      "x": 50,
+      "y": 55,
+      "editorWidth": 410,
+      "editorHeight": 364,
+      "mail": {
+        "chapter": 2,
+        "showInIndex": true,
+        "day": 1,
+        "sender": "국가기록보안국 / 현장지원과",
+        "subject": "CASE 02 · 제 목소리가 맞아요",
+        "condition": {
+          "triggersOn": [
+            "career.arrived"
+          ],
+          "triggersOff": [],
+          "quests": []
+        },
+        "body": "근무 계약 갱신 중단에 대한 이의가 들어왔습니다. 센터는 본인 의사를 녹음해 두었다고 회신했습니다.\n\n당사자 [[June|준 박]]이 기다리고 있습니다. 확보한 녹음이나 문서는 서로 대조할 수 있습니다."
+      }
+    },
+    {
+      "id": "info_June",
+      "kind": 7,
+      "title": "준 박",
+      "x": 496,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "June",
+      "informationFields": [
+        "occupation"
+      ]
+    },
+    {
+      "id": "connect",
+      "kind": 8,
+      "title": "준 박에게 전화",
+      "x": 496,
+      "y": 205,
+      "editorWidth": 302,
+      "editorHeight": 104
+    },
+    {
+      "id": "call",
+      "kind": 9,
+      "title": "준 박",
+      "x": 942,
+      "y": 205,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "contactId": "June",
+      "conversationSettings": {
+        "version": 1,
+        "disconnectPolicy": 0,
+        "advanceWithEnter": true,
+        "pauseWorld": true,
+        "introductionTitle": "Case.2",
+        "introductionSubtitle": "제 목소리가 맞아요"
+      }
+    },
+    {
+      "id": "line1",
+      "kind": 10,
+      "title": "준 박",
+      "x": 1388,
+      "y": 205,
+      "editorWidth": 394,
+      "editorHeight": 214,
+      "conversationId": "call",
+      "dialogueStep": {
+        "id": "line1",
+        "lines": [
+          {
+            "text": "저, 이 일 계속하려고 여기까지 이사 왔어요. 근데 저한테 녹음을 들려주는데요. 그게 정말 제 목소리였어요.",
+            "charactersPerSecond": 34,
+            "pauseAfter": 0.4
+          }
+        ],
+        "onComplete": {
+          "triggers": [],
+          "quests": []
+        },
+        "answers": [],
+        "goal": {
+          "kind": 0
+        }
+      }
+    },
+    {
+      "id": "line2",
+      "kind": 10,
+      "title": "준 박",
+      "x": 1834,
+      "y": 205,
+      "editorWidth": 394,
+      "editorHeight": 214,
+      "conversationId": "call",
+      "dialogueStep": {
+        "id": "line2",
+        "lines": [
+          {
+            "text": "말할 때 제가 끝을 조금 끌어요. 전화로 들으면 꼭 엄마 같거든요. 남의 목소리라고는 못 하겠더라고요.",
+            "charactersPerSecond": 34,
+            "pauseAfter": 0.4
+          }
+        ],
+        "onComplete": {
+          "triggers": [],
+          "quests": []
+        },
+        "answers": [],
+        "goal": {
+          "kind": 0
+        }
+      }
+    },
+    {
+      "id": "run_work",
+      "kind": 0,
+      "title": "준 박 · 대화하기",
+      "x": 942,
+      "y": 355,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "June",
+        "templateKey": "talk()",
+        "argumentIds": []
+      }
+    },
+    {
+      "id": "work",
+      "kind": 1,
+      "title": "응답 · 준 박 · 대화하기",
+      "x": 1388,
+      "y": 465,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[job|통지서]] 주소로 방을 구했어요. 아래층이 세탁소라 낮에도 잘 자요. 탈수기 돌릴 때만 좀 울려요. [[Lyle|인사팀 모건 씨]]께 제 사정을 말씀드렸는데, [[center|커리어 센터]]에 물어보래요.",
+          "label": "[[job|통지서]] 주소로 방을 구했어요. 아래층이 세탁소라 낮에도 잘 자요. 탈수기 돌릴 때만 좀 울려요. [[Lyle|인사팀 모건 씨]]께 제 사정을 말씀드렸는데, [[center|커리어 센터]]에 물어보래요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "info_job",
+      "kind": 7,
+      "title": "배치 통지서",
+      "x": 1834,
+      "y": 465,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "job",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "info_Lyle",
+      "kind": 7,
+      "title": "라일 모건",
+      "x": 1834,
+      "y": 615,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "Lyle",
+      "informationFields": [
+        "occupation"
+      ]
+    },
+    {
+      "id": "info_center",
+      "kind": 7,
+      "title": "커리어 센터",
+      "x": 1834,
+      "y": 765,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "center",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "run_company",
+      "kind": 0,
+      "title": "라일 모건 · 대화하기",
+      "x": 2280,
+      "y": 615,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Lyle",
+        "templateKey": "talk()",
+        "argumentIds": []
+      }
+    },
+    {
+      "id": "company",
+      "kind": 1,
+      "title": "응답 · 라일 모건 · 대화하기",
+      "x": 2726,
+      "y": 615,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "저희는 [[cassette|이 테이프]]를 받았습니다. “이번 달까지만 하겠습니다.” 서류에는 그렇게 옮겼죠. [[receipt|제 서명]]도 있습니다. 그날 [[roster|근무표]]까지 다 찍은 다음이었는데.",
+          "label": "저희는 [[cassette|이 테이프]]를 받았습니다. “이번 달까지만 하겠습니다.” 서류에는 그렇게 옮겼죠. [[receipt|제 서명]]도 있습니다. 그날 [[roster|근무표]]까지 다 찍은 다음이었는데."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "info_cassette",
+      "kind": 7,
+      "title": "인사팀 녹음 사본",
+      "x": 3172,
+      "y": 615,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "cassette",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "info_receipt",
+      "kind": 7,
+      "title": "녹음 인수 쪽지",
+      "x": 3172,
+      "y": 765,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "receipt",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "info_roster",
+      "kind": 7,
+      "title": "보관소 근무표",
+      "x": 3172,
+      "y": 915,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "roster",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "run_listen",
+      "kind": 0,
+      "title": "인사팀 녹음 사본 · 읽기",
+      "x": 3618,
+      "y": 615,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "cassette",
+        "templateKey": "read()",
+        "argumentIds": []
+      }
+    },
+    {
+      "id": "listen",
+      "kind": 1,
+      "title": "응답 · 인사팀 녹음 사본 · 읽기",
+      "x": 4064,
+      "y": 615,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "…이번 달까지만 하겠습니다. [짧은 마찰음] [정지] C-83 / 인계용. 케이스에는 “B 031”이라고 적혀 있습니다.",
+          "label": "…이번 달까지만 하겠습니다. [짧은 마찰음] [정지] C-83 / 인계용. 케이스에는 “B 031”이라고 적혀 있습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "run_renter",
+      "kind": 0,
+      "title": "준 박 · 제시하기(인사팀 녹음 사본)",
+      "x": 3618,
+      "y": 765,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "June",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "cassette"
+        ]
+      }
+    },
+    {
+      "id": "renter",
+      "kind": 1,
+      "title": "응답 · 준 박 · 제시하기(인사팀 녹음 사본)",
+      "x": 4064,
+      "y": 869,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "아, 저기 의자 끄는 소리요. 상담실 바닥에 새로 장판을 깔았어요. 일단 앉고 나면 바퀴가 안 굴러가더라고요. [[Iris|벨 씨]]가 밀어 줬어요.",
+          "label": "아, 저기 의자 끄는 소리요. 상담실 바닥에 새로 장판을 깔았어요. 일단 앉고 나면 바퀴가 안 굴러가더라고요. [[Iris|벨 씨]]가 밀어 줬어요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "info_Iris",
+      "kind": 7,
+      "title": "아이리스 벨",
+      "x": 4510,
+      "y": 869,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "Iris",
+      "informationFields": [
+        "occupation"
+      ]
+    },
+    {
+      "id": "page1",
+      "kind": 11,
+      "title": "근무 확인",
+      "x": 496,
+      "y": 355,
+      "editorWidth": 334,
+      "editorHeight": 184,
+      "reportOrder": 1,
+      "reportPage": {
+        "id": "page1",
+        "title": "근무 확인",
+        "questions": [
+          {
+            "id": "question12",
+            "prompt": "당사자가 잃게 된 자리는 어디입니까?",
+            "slots": [
+              {
+                "id": "answer12",
+                "alternatives": [
+                  {
+                    "entityId": "job",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  },
+                  {
+                    "entityId": "roster",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "question13",
+            "prompt": "회사는 무엇을 근거로 갱신을 중단했습니까?",
+            "slots": [
+              {
+                "id": "answer13",
+                "alternatives": [
+                  {
+                    "entityId": "cassette",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "run_counter",
+      "kind": 0,
+      "title": "커리어 센터 · 진입하기",
+      "x": 2280,
+      "y": 765,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "center",
+        "templateKey": "enter()",
+        "argumentIds": []
+      }
+    },
+    {
+      "id": "counter",
+      "kind": 1,
+      "title": "응답 · 커리어 센터 · 진입하기",
+      "x": 2726,
+      "y": 869,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "상담실 두 곳, 복사실 한 곳. 반납함에서 [[booking|상담 예약표]]를 찾았습니다. 기록 담당 [[Iris|아이리스 벨]]이 근무 중입니다.",
+          "label": "상담실 두 곳, 복사실 한 곳. 반납함에서 [[booking|상담 예약표]]를 찾았습니다. 기록 담당 [[Iris|아이리스 벨]]이 근무 중입니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "info_booking",
+      "kind": 7,
+      "title": "상담 예약표",
+      "x": 3172,
+      "y": 1065,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "booking",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "run_original",
+      "kind": 0,
+      "title": "아이리스 벨 · 제시하기(상담 예약표)",
+      "x": 4956,
+      "y": 869,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Iris",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "booking"
+        ]
+      }
+    },
+    {
+      "id": "original",
+      "kind": 1,
+      "title": "응답 · 아이리스 벨 · 제시하기(상담 예약표)",
+      "x": 5402,
+      "y": 869,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "장판 깐 날이네요. 의자를 같이 들고 나왔으니까. [[tape|B면]]을 028부터 틀어 볼게요. “토요일 당번 대신 서 주시는 건 언제까지 가능하세요?” “이번 달까지만 하겠습니다.”",
+          "label": "장판 깐 날이네요. 의자를 같이 들고 나왔으니까. [[tape|B면]]을 028부터 틀어 볼게요. “토요일 당번 대신 서 주시는 건 언제까지 가능하세요?” “이번 달까지만 하겠습니다.”"
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "info_tape",
+      "kind": 7,
+      "title": "상담 원본 B면",
+      "x": 5848,
+      "y": 869,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "tape",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "run_dictate",
+      "kind": 0,
+      "title": "아이리스 벨 · 제시하기(보관소 근무표)",
+      "x": 4956,
+      "y": 1019,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Iris",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "roster"
+        ]
+      }
+    },
+    {
+      "id": "dictate",
+      "kind": 1,
+      "title": "응답 · 아이리스 벨 · 제시하기(보관소 근무표)",
+      "x": 5402,
+      "y": 1123,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "주말에 줄이 두 개죠? N-2가 손을 다쳤거든요. 대타 기간을 물어봤어요. [[minutes|이건 제가 그때 받아 적은 거예요]]. 야간은 계속하겠다고 했어요.",
+          "label": "주말에 줄이 두 개죠? N-2가 손을 다쳤거든요. 대타 기간을 물어봤어요. [[minutes|이건 제가 그때 받아 적은 거예요]]. 야간은 계속하겠다고 했어요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "info_minutes",
+      "kind": 7,
+      "title": "상담사 문답지",
+      "x": 5848,
+      "y": 1123,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "minutes",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "run_sound",
+      "kind": 0,
+      "title": "상담 원본 B면 · 대조하기(인사팀 녹음 사본)",
+      "x": 6294,
+      "y": 355,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "tape",
+        "templateKey": "compare(Document:)",
+        "argumentIds": [
+          "cassette"
+        ]
+      }
+    },
+    {
+      "id": "sound",
+      "kind": 1,
+      "title": "응답 · 상담 원본 B면 · 대조하기(인사팀 녹음 사본)",
+      "x": 6740,
+      "y": 355,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[splice|C-83 대조표]] / 의자 다리 긁히는 소리까지 일치. C-83 시작점이 B면 031입니다. 바로 앞 질문은 복사되지 않았습니다.",
+          "label": "[[splice|C-83 대조표]] / 의자 다리 긁히는 소리까지 일치. C-83 시작점이 B면 031입니다. 바로 앞 질문은 복사되지 않았습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "info_splice",
+      "kind": 7,
+      "title": "C-83 대조표",
+      "x": 7186,
+      "y": 355,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "splice",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "run_soundBack",
+      "kind": 0,
+      "title": "인사팀 녹음 사본 · 대조하기(상담 원본 B면)",
+      "x": 6294,
+      "y": 505,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "cassette",
+        "templateKey": "compare(Document:)",
+        "argumentIds": [
+          "tape"
+        ]
+      }
+    },
+    {
+      "id": "soundBack",
+      "kind": 1,
+      "title": "응답 · 인사팀 녹음 사본 · 대조하기(상담 원본 B면)",
+      "x": 6740,
+      "y": 609,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[splice|C-83 대조표]] / 의자 다리 긁히는 소리까지 일치. C-83 시작점이 B면 031입니다. 바로 앞 질문은 복사되지 않았습니다.",
+          "label": "[[splice|C-83 대조표]] / 의자 다리 긁히는 소리까지 일치. C-83 시작점이 B면 031입니다. 바로 앞 질문은 복사되지 않았습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "run_paper",
+      "kind": 0,
+      "title": "상담사 문답지 · 대조하기(인사팀 녹음 사본)",
+      "x": 6294,
+      "y": 655,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "minutes",
+        "templateKey": "compare(Document:)",
+        "argumentIds": [
+          "cassette"
+        ]
+      }
+    },
+    {
+      "id": "paper",
+      "kind": 1,
+      "title": "응답 · 상담사 문답지 · 대조하기(인사팀 녹음 사본)",
+      "x": 6740,
+      "y": 863,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[splice|C-83 대조표]] / 문답지 두 번째 답과 일치. C-83에 대응하는 질문이 들어 있지 않습니다.",
+          "label": "[[splice|C-83 대조표]] / 문답지 두 번째 답과 일치. C-83에 대응하는 질문이 들어 있지 않습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "run_paperBack",
+      "kind": 0,
+      "title": "인사팀 녹음 사본 · 대조하기(상담사 문답지)",
+      "x": 6294,
+      "y": 805,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "cassette",
+        "templateKey": "compare(Document:)",
+        "argumentIds": [
+          "minutes"
+        ]
+      }
+    },
+    {
+      "id": "paperBack",
+      "kind": 1,
+      "title": "응답 · 인사팀 녹음 사본 · 대조하기(상담사 문답지)",
+      "x": 6740,
+      "y": 1117,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[splice|C-83 대조표]] / 문답지 두 번째 답과 일치. C-83에 대응하는 질문이 들어 있지 않습니다.",
+          "label": "[[splice|C-83 대조표]] / 문답지 두 번째 답과 일치. C-83에 대응하는 질문이 들어 있지 않습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "run_clerk",
+      "kind": 0,
+      "title": "라일 모건 · 제시하기(녹음 인수 쪽지)",
+      "x": 3618,
+      "y": 915,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Lyle",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "receipt"
+        ]
+      }
+    },
+    {
+      "id": "clerk",
+      "kind": 1,
+      "title": "응답 · 라일 모건 · 제시하기(녹음 인수 쪽지)",
+      "x": 4064,
+      "y": 1123,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "제가 가끔 수신 도장을 거꾸로 찍어요. 이게 제 겁니다. 복사실 쪽에 붙여 두는 종이에는 시작이랑 끝 번호까지 있어요.",
+          "label": "제가 가끔 수신 도장을 거꾸로 찍어요. 이게 제 겁니다. 복사실 쪽에 붙여 두는 종이에는 시작이랑 끝 번호까지 있어요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "page2",
+      "kind": 11,
+      "title": "원본 대조",
+      "x": 942,
+      "y": 505,
+      "editorWidth": 334,
+      "editorHeight": 184,
+      "reportOrder": 2,
+      "reportPage": {
+        "id": "page2",
+        "title": "원본 대조",
+        "questions": [
+          {
+            "id": "question14",
+            "prompt": "그 말은 어떤 질문에 대한 답이었습니까?",
+            "slots": [
+              {
+                "id": "answer14",
+                "alternatives": [
+                  {
+                    "entityId": "tape",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  },
+                  {
+                    "entityId": "minutes",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "question15",
+            "prompt": "회사에 전달되면서 무엇이 달라졌습니까?",
+            "slots": [
+              {
+                "id": "answer15",
+                "alternatives": [
+                  {
+                    "entityId": "splice",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ],
+                "corrections": [
+                  {
+                    "entityId": "cassette",
+                    "message": "전달본만으로는 어떤 대목이 달라졌는지 확인할 수 없습니다."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "run_copies",
+      "kind": 0,
+      "title": "커리어 센터 · 살펴보기",
+      "x": 2280,
+      "y": 915,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "center",
+        "templateKey": "look()",
+        "argumentIds": []
+      }
+    },
+    {
+      "id": "copies",
+      "kind": 1,
+      "title": "응답 · 커리어 센터 · 살펴보기",
+      "x": 2726,
+      "y": 1123,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "복사실에서 C-83 [[order|복사 작업표]]를 받았습니다. 구간 지정과 복사 둘 다 [[Finn|핀 애벗]] 한 명이 서명했습니다.",
+          "label": "복사실에서 C-83 [[order|복사 작업표]]를 받았습니다. 구간 지정과 복사 둘 다 [[Finn|핀 애벗]] 한 명이 서명했습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "info_order",
+      "kind": 7,
+      "title": "복사 작업표",
+      "x": 3172,
+      "y": 1215,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "order",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "info_Finn",
+      "kind": 7,
+      "title": "핀 애벗",
+      "x": 3172,
+      "y": 1365,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "Finn",
+      "informationFields": [
+        "occupation"
+      ]
+    },
+    {
+      "id": "run_account",
+      "kind": 0,
+      "title": "핀 애벗 · 제시하기(복사 작업표)",
+      "x": 3618,
+      "y": 1215,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Finn",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "order"
+        ]
+      }
+    },
+    {
+      "id": "account",
+      "kind": 1,
+      "title": "응답 · 핀 애벗 · 제시하기(복사 작업표)",
+      "x": 4064,
+      "y": 1377,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "네, 저예요. 한 면 전체를 보내면 다른 분들 상담까지 다 들어가잖아요. 거절하신 분들은 바로 다음 날 아침에 후임을 구해야 합니다.",
+          "label": "네, 저예요. 한 면 전체를 보내면 다른 분들 상담까지 다 들어가잖아요. 거절하신 분들은 바로 다음 날 아침에 후임을 구해야 합니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "run_queue",
+      "kind": 0,
+      "title": "라일 모건 · 제시하기(복사 작업표)",
+      "x": 3618,
+      "y": 1365,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Lyle",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "order"
+        ]
+      }
+    },
+    {
+      "id": "queue",
+      "kind": 1,
+      "title": "응답 · 라일 모건 · 제시하기(복사 작업표)",
+      "x": 4064,
+      "y": 1631,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "신청부터 한 사람은 따로 확인해야죠. 잠시만요. N-6, 여기 [[voucher|접수 전표]]요. 녹취 확인으로 체크했고, 접수 도장은 6일입니다.",
+          "label": "신청부터 한 사람은 따로 확인해야죠. 잠시만요. N-6, 여기 [[voucher|접수 전표]]요. 녹취 확인으로 체크했고, 접수 도장은 6일입니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "info_voucher",
+      "kind": 7,
+      "title": "후임 배정 전표",
+      "x": 4510,
+      "y": 1631,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "voucher",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "run_dates",
+      "kind": 0,
+      "title": "핀 애벗 · 제시하기(후임 배정 전표)",
+      "x": 4956,
+      "y": 1365,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Finn",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "voucher"
+        ]
+      }
+    },
+    {
+      "id": "dates",
+      "kind": 1,
+      "title": "응답 · 핀 애벗 · 제시하기(후임 배정 전표)",
+      "x": 5402,
+      "y": 1377,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "6일이요? 그때는 애가 열이 나서 일찍 나갔는데. 아침에 대체 건만 올려놓고… 잠깐, 혹시 수당까지 도로 내야 합니까?",
+          "label": "6일이요? 그때는 애가 열이 나서 일찍 나갔는데. 아침에 대체 건만 올려놓고… 잠깐, 혹시 수당까지 도로 내야 합니까?"
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "run_money",
+      "kind": 0,
+      "title": "커리어 센터 · 확보하기",
+      "x": 4510,
+      "y": 1781,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "center",
+        "templateKey": "secure()",
+        "argumentIds": []
+      }
+    },
+    {
+      "id": "money",
+      "kind": 1,
+      "title": "응답 · 커리어 센터 · 확보하기",
+      "x": 4956,
+      "y": 1781,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[commission|재알선 정산서]] 원본 확보. N-6 교체 소개 수당 45달러, 수령 핀 애벗. 정산일은 8일입니다.",
+          "label": "[[commission|재알선 정산서]] 원본 확보. N-6 교체 소개 수당 45달러, 수령 핀 애벗. 정산일은 8일입니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "info_commission",
+      "kind": 7,
+      "title": "재알선 정산서",
+      "x": 5402,
+      "y": 1781,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "commission",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "run_restore",
+      "kind": 0,
+      "title": "준 박 · 제시하기(C-83 대조표)",
+      "x": 7632,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "June",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "splice"
+        ]
+      }
+    },
+    {
+      "id": "restore",
+      "kind": 1,
+      "title": "응답 · 준 박 · 제시하기(C-83 대조표)",
+      "x": 8078,
+      "y": 55,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "방금 팩스가 또 왔어요. 네, 제 이름이 다시 들어가 있어요. [[Owen|오언]]한테 얘기해야지. 내일 [[commute|첫 버스]]에서 잠 좀 자라고요.",
+          "label": "방금 팩스가 또 왔어요. 네, 제 이름이 다시 들어가 있어요. [[Owen|오언]]한테 얘기해야지. 내일 [[commute|첫 버스]]에서 잠 좀 자라고요."
+        },
+        "onReport": {
+          "triggers": [
+            {
+              "id": "job.restored",
+              "value": true
+            }
+          ],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "info_Owen",
+      "kind": 7,
+      "title": "오언 리",
+      "x": 8524,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "Owen",
+      "informationFields": [
+        "occupation"
+      ]
+    },
+    {
+      "id": "info_commute",
+      "kind": 7,
+      "title": "야간조 통근 안내",
+      "x": 8524,
+      "y": 205,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "commute",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "run_travel",
+      "kind": 0,
+      "title": "보관소 근무표 · 읽기",
+      "x": 3618,
+      "y": 1515,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "roster",
+        "templateKey": "read()",
+        "argumentIds": []
+      }
+    },
+    {
+      "id": "travel",
+      "kind": 1,
+      "title": "응답 · 보관소 근무표 · 읽기",
+      "x": 4064,
+      "y": 1885,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "야간 기록조 N-6와 N-2. 두 사람 비상 연락처에 같은 동료 [[Owen|오언 리]]가 기재돼 있습니다. 뒷면에 [[commute|야간조 통근 안내]]가 붙어 있습니다.",
+          "label": "야간 기록조 N-6와 N-2. 두 사람 비상 연락처에 같은 동료 [[Owen|오언 리]]가 기재돼 있습니다. 뒷면에 [[commute|야간조 통근 안내]]가 붙어 있습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "run_cinema",
+      "kind": 0,
+      "title": "오언 리 · 대화하기",
+      "x": 8970,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Owen",
+        "templateKey": "talk()",
+        "argumentIds": []
+      }
+    },
+    {
+      "id": "cinema",
+      "kind": 1,
+      "title": "응답 · 오언 리 · 대화하기",
+      "x": 9416,
+      "y": 55,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[stop|제분소 앞]]이요. 매일 같이 내리죠. 거기서 옛날 극장 간판이 보여요. 눈을 감아도 그 영사실 계단이 선해요. 극장 안에 들어가 본 적도 없는데.",
+          "label": "[[stop|제분소 앞]]이요. 매일 같이 내리죠. 거기서 옛날 극장 간판이 보여요. 눈을 감아도 그 영사실 계단이 선해요. 극장 안에 들어가 본 적도 없는데."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "info_stop",
+      "kind": 7,
+      "title": "동료의 정류장 진술",
+      "x": 9862,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "stop",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "page3",
+      "kind": 11,
+      "title": "책임과 이득",
+      "x": 1388,
+      "y": 719,
+      "editorWidth": 334,
+      "editorHeight": 184,
+      "reportOrder": 3,
+      "reportPage": {
+        "id": "page3",
+        "title": "책임과 이득",
+        "questions": [
+          {
+            "id": "question16",
+            "prompt": "누가 제출본을 만들었습니까?",
+            "slots": [
+              {
+                "id": "answer16",
+                "alternatives": [
+                  {
+                    "entityId": "order",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "question17",
+            "prompt": "단순한 착오로 보기 어려운 이유는 무엇입니까?",
+            "slots": [
+              {
+                "id": "answer17",
+                "alternatives": [
+                  {
+                    "entityId": "voucher",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ],
+                "corrections": [
+                  {
+                    "entityId": "order",
+                    "message": "담당자는 확인했습니다. 교체 절차가 언제 시작됐는지 확인하십시오."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "question18",
+            "prompt": "자리 교체로 누가 무엇을 얻었습니까?",
+            "slots": [
+              {
+                "id": "answer18",
+                "alternatives": [
+                  {
+                    "entityId": "commission",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "sleep",
+      "kind": 1,
+      "title": "응답 · 준 박 · 대화하기",
+      "x": 8523,
+      "y": 359,
+      "editorWidth": 398,
+      "editorHeight": 220,
+      "priority": 6,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "내일 출근하려고 시계를 맞춰 놨는데, 방금 밑에서 탈수기가 멎으니까 잠이 확 깨네요. 저… 제 목소리로 된 그거, 회사에 한 부 더 있나요?",
+          "label": "내일 출근하려고 시계를 맞춰 놨는데, 방금 밑에서 탈수기가 멎으니까 잠이 확 깨네요. 저… 제 목소리로 된 그거, 회사에 한 부 더 있나요?"
+        }
+      }
+    }
+  ],
+  "links": [
+    {
+      "to": "info_June",
+      "from": "mail"
+    },
+    {
+      "to": "connect",
+      "from": "mail"
+    },
+    {
+      "to": "call",
+      "from": "connect"
+    },
+    {
+      "to": "line1",
+      "from": "call"
+    },
+    {
+      "to": "line2",
+      "from": "line1"
+    },
+    {
+      "to": "run_work",
+      "from": "info_June"
+    },
+    {
+      "to": "work",
+      "from": "run_work"
+    },
+    {
+      "to": "info_job",
+      "from": "work"
+    },
+    {
+      "to": "info_Lyle",
+      "from": "work"
+    },
+    {
+      "to": "info_center",
+      "from": "work"
+    },
+    {
+      "to": "run_company",
+      "from": "info_Lyle"
+    },
+    {
+      "to": "company",
+      "from": "run_company"
+    },
+    {
+      "to": "info_cassette",
+      "from": "company"
+    },
+    {
+      "to": "info_receipt",
+      "from": "company"
+    },
+    {
+      "to": "info_roster",
+      "from": "company"
+    },
+    {
+      "to": "run_listen",
+      "from": "info_cassette"
+    },
+    {
+      "to": "listen",
+      "from": "run_listen"
+    },
+    {
+      "to": "run_renter",
+      "from": "info_June"
+    },
+    {
+      "to": "run_renter",
+      "from": "info_cassette"
+    },
+    {
+      "to": "renter",
+      "from": "run_renter"
+    },
+    {
+      "to": "info_Iris",
+      "from": "renter"
+    },
+    {
+      "to": "page1",
+      "from": "mail"
+    },
+    {
+      "to": "run_counter",
+      "from": "info_center"
+    },
+    {
+      "to": "counter",
+      "from": "run_counter"
+    },
+    {
+      "to": "info_booking",
+      "from": "counter"
+    },
+    {
+      "to": "info_Iris",
+      "from": "counter"
+    },
+    {
+      "to": "run_original",
+      "from": "info_Iris"
+    },
+    {
+      "to": "run_original",
+      "from": "info_booking"
+    },
+    {
+      "to": "original",
+      "from": "run_original"
+    },
+    {
+      "to": "info_tape",
+      "from": "original"
+    },
+    {
+      "to": "run_dictate",
+      "from": "info_Iris"
+    },
+    {
+      "to": "run_dictate",
+      "from": "info_roster"
+    },
+    {
+      "to": "dictate",
+      "from": "run_dictate"
+    },
+    {
+      "to": "info_minutes",
+      "from": "dictate"
+    },
+    {
+      "to": "run_sound",
+      "from": "info_tape"
+    },
+    {
+      "to": "run_sound",
+      "from": "info_cassette"
+    },
+    {
+      "to": "run_sound",
+      "from": "page1"
+    },
+    {
+      "to": "sound",
+      "from": "run_sound"
+    },
+    {
+      "to": "info_splice",
+      "from": "sound"
+    },
+    {
+      "to": "run_soundBack",
+      "from": "info_cassette"
+    },
+    {
+      "to": "run_soundBack",
+      "from": "info_tape"
+    },
+    {
+      "to": "run_soundBack",
+      "from": "page1"
+    },
+    {
+      "to": "soundBack",
+      "from": "run_soundBack"
+    },
+    {
+      "to": "info_splice",
+      "from": "soundBack"
+    },
+    {
+      "to": "run_paper",
+      "from": "info_minutes"
+    },
+    {
+      "to": "run_paper",
+      "from": "info_cassette"
+    },
+    {
+      "to": "run_paper",
+      "from": "page1"
+    },
+    {
+      "to": "paper",
+      "from": "run_paper"
+    },
+    {
+      "to": "info_splice",
+      "from": "paper"
+    },
+    {
+      "to": "run_paperBack",
+      "from": "info_cassette"
+    },
+    {
+      "to": "run_paperBack",
+      "from": "info_minutes"
+    },
+    {
+      "to": "run_paperBack",
+      "from": "page1"
+    },
+    {
+      "to": "paperBack",
+      "from": "run_paperBack"
+    },
+    {
+      "to": "info_splice",
+      "from": "paperBack"
+    },
+    {
+      "to": "run_clerk",
+      "from": "info_Lyle"
+    },
+    {
+      "to": "run_clerk",
+      "from": "info_receipt"
+    },
+    {
+      "to": "clerk",
+      "from": "run_clerk"
+    },
+    {
+      "to": "page2",
+      "from": "page1"
+    },
+    {
+      "to": "run_copies",
+      "from": "info_center"
+    },
+    {
+      "to": "copies",
+      "from": "run_copies"
+    },
+    {
+      "to": "info_order",
+      "from": "copies"
+    },
+    {
+      "to": "info_Finn",
+      "from": "copies"
+    },
+    {
+      "to": "run_account",
+      "from": "info_Finn"
+    },
+    {
+      "to": "run_account",
+      "from": "info_order"
+    },
+    {
+      "to": "account",
+      "from": "run_account"
+    },
+    {
+      "to": "run_queue",
+      "from": "info_Lyle"
+    },
+    {
+      "to": "run_queue",
+      "from": "info_order"
+    },
+    {
+      "to": "queue",
+      "from": "run_queue"
+    },
+    {
+      "to": "info_voucher",
+      "from": "queue"
+    },
+    {
+      "to": "run_dates",
+      "from": "info_Finn"
+    },
+    {
+      "to": "run_dates",
+      "from": "info_voucher"
+    },
+    {
+      "to": "dates",
+      "from": "run_dates"
+    },
+    {
+      "to": "run_money",
+      "from": "info_center"
+    },
+    {
+      "to": "run_money",
+      "from": "queue"
+    },
+    {
+      "to": "money",
+      "from": "run_money"
+    },
+    {
+      "to": "info_commission",
+      "from": "money"
+    },
+    {
+      "to": "run_restore",
+      "from": "info_June"
+    },
+    {
+      "to": "run_restore",
+      "from": "info_splice"
+    },
+    {
+      "to": "restore",
+      "from": "run_restore"
+    },
+    {
+      "to": "info_Owen",
+      "from": "restore"
+    },
+    {
+      "to": "info_commute",
+      "from": "restore"
+    },
+    {
+      "to": "run_travel",
+      "from": "info_roster"
+    },
+    {
+      "to": "travel",
+      "from": "run_travel"
+    },
+    {
+      "to": "info_Owen",
+      "from": "travel"
+    },
+    {
+      "to": "info_commute",
+      "from": "travel"
+    },
+    {
+      "to": "run_cinema",
+      "from": "info_Owen"
+    },
+    {
+      "to": "cinema",
+      "from": "run_cinema"
+    },
+    {
+      "to": "info_stop",
+      "from": "cinema"
+    },
+    {
+      "to": "page3",
+      "from": "page2"
+    },
+    {
+      "to": "sleep",
+      "from": "run_work"
+    },
+    {
+      "to": "sleep",
+      "from": "restore"
+    }
+  ]
+}

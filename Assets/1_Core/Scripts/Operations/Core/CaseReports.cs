@@ -50,17 +50,28 @@ namespace Codetective.Operations
     [Serializable] public sealed class CaseReportAnswer
     {
         public string entityId = "";
+        public string acceptedTrigger = "", incompleteMessage = "";
+        public bool requireAlias;
         public CaseReportField[] fields = Array.Empty<CaseReportField>();
         public CaseReportAnswer Copy() => new CaseReportAnswer
-        { entityId = entityId, fields = fields?.Select(field => field?.Copy()).ToArray() };
+        { entityId = entityId, acceptedTrigger = acceptedTrigger, incompleteMessage = incompleteMessage, requireAlias = requireAlias,
+            fields = fields?.Select(field => field?.Copy()).ToArray() };
+    }
+
+    [Serializable] public sealed class CaseReportCorrection
+    {
+        public string entityId = "", message = "";
+        public CaseReportCorrection Copy() => (CaseReportCorrection)MemberwiseClone();
     }
 
     [Serializable] public sealed class CaseReportSlot
     {
         public string id = "", label = "", labelKey = "";
         public CaseReportAnswer[] alternatives = Array.Empty<CaseReportAnswer>();
+        public CaseReportCorrection[] corrections = Array.Empty<CaseReportCorrection>();
         public CaseReportSlot Copy() => new CaseReportSlot
-        { id = id, label = label, labelKey = labelKey, alternatives = alternatives?.Select(answer => answer?.Copy()).ToArray() };
+        { id = id, label = label, labelKey = labelKey, alternatives = alternatives?.Select(answer => answer?.Copy()).ToArray(),
+            corrections = corrections?.Select(item => item?.Copy()).ToArray() ?? Array.Empty<CaseReportCorrection>() };
     }
 
     [Serializable] public sealed class CaseReportQuestion
@@ -92,13 +103,18 @@ namespace Codetective.Operations
     public sealed class CaseReportDefinition
     {
         public string caseId, mailId, title;
+        public string profileId;
+        public int chapter;
+        public bool showInIndex;
+        public string[] objectIds = Array.Empty<string>();
         public StoryCondition start = new StoryCondition();
         public CaseReportPage[] pages = Array.Empty<CaseReportPage>();
         public StoryEffects onComplete = new StoryEffects();
 
         internal CaseReportDefinition Copy() => new CaseReportDefinition
         {
-            caseId = caseId, mailId = mailId, title = title, start = start.Copy(),
+            caseId = caseId, mailId = mailId, title = title, profileId = profileId, start = start.Copy(),
+            chapter = chapter, showInIndex = showInIndex, objectIds = objectIds.ToArray(),
             pages = pages.Select(page => page.Copy()).ToArray(), onComplete = onComplete.Copy()
         };
     }
@@ -157,6 +173,7 @@ namespace Codetective.Operations
     public sealed class CaseReportSubmission
     {
         public bool accepted, completed;
+        public string feedback;
         public string[] rejectedSlots = Array.Empty<string>();
     }
 
@@ -202,6 +219,11 @@ namespace Codetective.Operations
                         if (slot == null || !CommandParser.IsIdentifier(slot.id) || !slotIds.Add(slot.id) ||
                             slot.alternatives == null || slot.alternatives.Length == 0)
                             throw new CommandException("보고서 제출칸에는 인정할 자료가 하나 이상 필요합니다: " + question.prompt);
+                        var rejectedIds = new HashSet<string>(StringComparer.Ordinal);
+                        foreach (CaseReportCorrection item in slot.corrections ?? Array.Empty<CaseReportCorrection>())
+                            if (item == null || string.IsNullOrWhiteSpace(item.message) || Entity(item.entityId) == null ||
+                                !rejectedIds.Add(item.entityId) || slot.alternatives.Any(answer => answer?.entityId == item.entityId))
+                                throw new CommandException("반려할 자료와 사유를 확인하세요. " + question.prompt);
                         foreach (CaseReportAnswer answer in slot.alternatives)
                         {
                             Entity entity = Entity(answer?.entityId);
@@ -257,6 +279,24 @@ namespace Codetective.Operations
             return definition == null ? null : GetCaseReport(definition.caseId);
         }
 
+        public event Action<string, string, int> ReportEvaluated;
+
+        public string ProfileReportMail(string profileId) => string.IsNullOrEmpty(profileId) ? null :
+            caseReports.Values.FirstOrDefault(report => report.profileId == profileId &&
+                mail.TryGetValue(report.mailId, out StoryMail message) && MailAvailable(message))?.mailId;
+
+        // A parallel personal form should not take over timing for the main investigation.
+        public (string Case, string Page) CurrentInvestigation()
+        {
+            foreach (CaseReportDefinition definition in caseReports.Values.OrderBy(d => !string.IsNullOrEmpty(d.profileId)))
+            {
+                if (!caseReportProgress.TryGetValue(definition.caseId, out CaseReportProgress progress) ||
+                    progress.submitted.Length >= definition.pages.Length) continue;
+                return (definition.caseId, definition.pages[progress.submitted.Length].id);
+            }
+            return ("", "");
+        }
+
         public CaseReportView GetCaseReport(string caseId)
         {
             if (string.IsNullOrEmpty(caseId) || !caseReports.TryGetValue(caseId, out CaseReportDefinition definition) ||
@@ -291,10 +331,30 @@ namespace Codetective.Operations
             return view;
         }
 
+        // Only return sealed answers. Details reflect what the player currently knows.
+        public IEnumerable<(string Page, string Question, string Answer, string Details)> ReviewedAnswers(string caseId)
+        {
+            if (!caseReportProgress.TryGetValue(caseId, out CaseReportProgress progress)) yield break;
+            CaseReportDefinition definition = caseReports[caseId];
+            for (int i = 0; i < progress.submitted.Length; ++i)
+            {
+                CaseReportPage page = definition.pages[i];
+                foreach (CaseReportQuestion question in page.questions)
+                foreach (CaseReportSlot slot in question.slots)
+                {
+                    string id = progress.submitted[i].answers.First(selection => selection.slotId == slot.id).entityId;
+                    bool visible = IsDiscovered(id) && CanLinkObject(id);
+                    yield return (Text(page.titleKey, page.title), Text(question.promptKey, question.prompt),
+                        visible ? KnownName(id) : "—", visible ? KnownSummary(id) : "");
+                }
+            }
+        }
+
         public CaseReportData[] CaseReportDataOptions(string caseId)
         {
             CaseReportView view = GetCaseReport(caseId);
             if (view == null || view.completed || view.waiting) return Array.Empty<CaseReportData>();
+            var local = new HashSet<string>(caseReports[caseId].objectIds, StringComparer.Ordinal);
             return discoveries.Keys.Where(CanLinkObject).Select(id =>
             {
                 Entity entity = Entity(id);
@@ -303,7 +363,8 @@ namespace Codetective.Operations
                     id = id, name = KnownName(id, DisplayLanguage == "en" ? "Unknown data" : "미확인 자료"),
                     type = Text(entity.Schema.LabelKey, entity.Schema.NameFor(Language))
                 };
-            }).OrderBy(item => item.name, StringComparer.Ordinal).ThenBy(item => item.id, StringComparer.Ordinal).ToArray();
+            }).OrderByDescending(item => local.Contains(item.id)).ThenBy(item => item.name, StringComparer.Ordinal)
+                .ThenBy(item => item.id, StringComparer.Ordinal).ToArray();
         }
 
         public bool SetCaseReportAnswer(string caseId, string pageId, string slotId, string entityId)
@@ -331,14 +392,31 @@ namespace Codetective.Operations
             CaseReportDefinition definition = caseReports[caseId];
             CaseReportProgress progress = StartReport(definition);
             CaseReportPage page = definition.pages[progress.submitted.Length];
-            string[] rejected = page.Slots.Where(slot =>
+            var chosen = new List<CaseReportAnswer>();
+            string feedback = null;
+            var rejected = new List<string>();
+            foreach (var slot in page.Slots)
             {
                 string selected = progress.draft.FirstOrDefault(answer => answer.slotId == slot.id)?.entityId;
-                return string.IsNullOrEmpty(selected) || !IsDiscovered(selected) || !CanLinkObject(selected) ||
-                    !slot.alternatives.Any(answer => answer.entityId == selected &&
-                        answer.fields.All(required => ReportFieldObserved(selected, required)));
-            }).Select(slot => slot.id).ToArray();
-            if (rejected.Length > 0) return new CaseReportSubmission { rejectedSlots = rejected };
+                if (string.IsNullOrEmpty(selected) || !IsDiscovered(selected) || !CanLinkObject(selected))
+                {
+                    rejected.Add(slot.id);
+                    continue;
+                }
+                CaseReportAnswer match = slot.alternatives.FirstOrDefault(answer => answer.entityId == selected &&
+                    (!answer.requireAlias || data.Values.Any(entry => entry.value.CanReferenceEntity && entry.value.id == selected)) &&
+                    answer.fields.All(required => ReportFieldObserved(selected, required)));
+                if (match != null) { chosen.Add(match); continue; }
+                rejected.Add(slot.id);
+                if (string.IsNullOrEmpty(feedback))
+                    feedback = slot.alternatives.FirstOrDefault(answer => answer.entityId == selected)?.incompleteMessage ??
+                        slot.corrections.FirstOrDefault(item => item.entityId == selected)?.message;
+            }
+            if (rejected.Count > 0)
+            {
+                ReportEvaluated?.Invoke(caseId, pageId, rejected.Count);
+                return new CaseReportSubmission { rejectedSlots = rejected.ToArray(), feedback = feedback };
+            }
 
             // Accept and seal the current page. Subsequent pages cannot be opened early or
             // retroactively change this receipt if the world or a witness's account changes.
@@ -348,6 +426,8 @@ namespace Codetective.Operations
             bool completed = progress.submitted.Length == definition.pages.Length;
             progress.draftPageId = completed ? "" : definition.pages[progress.submitted.Length].id;
             string source = "보고서 / " + Text(page.titleKey, page.title);
+            foreach (CaseReportAnswer answer in chosen)
+                if (!string.IsNullOrWhiteSpace(answer.acceptedTrigger)) SetTrigger(answer.acceptedTrigger, true);
             foreach (string id in page.discoveries) Discover(id, source);
             foreach (ObservationDefinition report in page.reports) Observe(report);
             if (completed)
@@ -358,6 +438,7 @@ namespace Codetective.Operations
             }
             CheckCaseOutcomes();
             Revision++; NarrativeUpdated();
+            ReportEvaluated?.Invoke(caseId, pageId, 0);
             return new CaseReportSubmission { accepted = true, completed = completed };
         }
 

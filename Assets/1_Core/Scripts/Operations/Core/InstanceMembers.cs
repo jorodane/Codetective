@@ -45,6 +45,21 @@ namespace Codetective.Operations
             ValueChanged?.Invoke(); return true;
         }
 
+        // Multiple chapters may question the same witness. A later chapter only takes
+        // precedence once its own mail and investigation prerequisites have been met.
+        public void AddCaseFunction(OperationDefinition definition, string templateKey)
+        {
+            if (definition.CaseArgumentsOnly && !string.IsNullOrEmpty(templateKey) &&
+                functionDefinitions.TryGetValue(templateKey, out OperationDefinition previous) &&
+                previous.CaseArgumentsOnly && !string.IsNullOrEmpty(previous.CaseNodeId))
+            {
+                var combined = previous.Copy();
+                combined.Responses = definition.Responses.Concat(combined.Responses).ToArray();
+                AddFunction(combined, replace: true);
+            }
+            else AddFunction(definition);
+        }
+
         public void AddFunction(OperationDefinition definition, bool replace = false)
         {
             if (definition == null) throw new CommandException("인스턴스 함수 선언이 비어 있습니다.");
@@ -110,7 +125,8 @@ namespace Codetective.Operations
             MemberValidator?.Invoke(this);
         }
         internal VariableDefinition[] CaptureLocalVariables() => localVariables.Values.Select(v => v.Copy()).ToArray();
-        internal OperationDefinition[] CaptureLocalFunctions() => functionDefinitions.Values.Select(f => f.Copy()).ToArray();
+        internal OperationDefinition[] CaptureLocalFunctions(bool includeCaseFunctions = true) =>
+            functionDefinitions.Values.Where(f => includeCaseFunctions || string.IsNullOrEmpty(f.CaseNodeId)).Select(f => f.Copy()).ToArray();
         internal string[] CaptureDisabledVariables() => disabledVariables.ToArray();
         internal string[] CaptureDisabledFunctions() => disabledFunctions.ToArray();
         internal void RestoreMembers(VariableDefinition[] fields, OperationDefinition[] functions, string[] hiddenFields, string[] hiddenFunctions)

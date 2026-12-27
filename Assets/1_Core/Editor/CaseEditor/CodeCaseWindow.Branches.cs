@@ -21,6 +21,12 @@ namespace Codetective.CaseEditor
         {
             SerializedProperty mail = field.FindPropertyRelative("mail");
             Property(mail, "day", "수신일");
+            Property(mail, "deliveryId", "기존 발송 설정 ID");
+            Property(mail, "chapter", "수사기록 번호");
+            Property(mail, "showInIndex", "수신 전 목록에 표시");
+            Property(mail, "closeCommandsOnCompletion", "최종 승인 후 명령 종료");
+            Property(mail, "profileId", "개인 기록 프로필 ID");
+            if (string.IsNullOrWhiteSpace(node.mail.deliveryId)) Property(mail, "condition", "발송 조건");
             Property(mail, "sender", "보낸 사람");
             Property(mail, "subject", "제목");
             EditorGUILayout.LabelField("본문");

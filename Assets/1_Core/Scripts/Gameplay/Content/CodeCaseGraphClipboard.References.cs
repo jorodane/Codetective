@@ -62,6 +62,12 @@ namespace Codetective.Gameplay
                     if (node.mail != null)
                     {
                         Markup(ref node.mail.sender); Markup(ref node.mail.subject); Markup(ref node.mail.body);
+                        if (node.mail.condition != null)
+                        {
+                            foreach (var check in node.mail.condition.checks ?? Array.Empty<CaseCheck>()) Visit(check);
+                            foreach (var flags in new[] { node.mail.condition.triggersOn, node.mail.condition.triggersOff })
+                                if (flags != null) for (int i = 0; i < flags.Length; i++) Reference(ref flags[i], signal);
+                        }
                     }
                     break;
                 case CaseNodeKind.Conversation:
@@ -107,10 +113,13 @@ namespace Codetective.Gameplay
                             {
                                 if (slot == null) continue;
                                 Markup(ref slot.label); Reference(ref slot.labelKey, textKey);
+                                foreach (CaseReportCorrection correction in slot.corrections ?? Array.Empty<CaseReportCorrection>())
+                                    if (correction != null) Reference(ref correction.entityId, objectId);
                                 foreach (CaseReportAnswer answer in slot.alternatives ?? Array.Empty<CaseReportAnswer>())
                                 {
                                     if (answer == null) continue;
                                     Reference(ref answer.entityId, objectId);
+                                    Reference(ref answer.acceptedTrigger, signal);
                                     foreach (CaseReportField field in answer.fields ?? Array.Empty<CaseReportField>())
                                         if (field != null) Visit(field.expected);
                                 }

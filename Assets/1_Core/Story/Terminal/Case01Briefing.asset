@@ -48,31 +48,13 @@ MonoBehaviour:
       discoveries:
       - Maggie
       - VictorHale
-      - VictorHaleDisappearance
-      - HandsOnBooks
-      - MeridianProfileServices
-      - NSF
-      - NsfPublicRelationsOffice
-      - GlobalMindFair
       reports:
       - subjectId: VictorHaleDisappearance
         field: content
         sourceId: Maggie
-        source: Maggie
+        source: 매기 슬론
         statementKey: case01.maggie.report
         kind: 1
         value: {kind: 3, textKey: case01.maggie.report}
-      - subjectId: HandsOnBooks
-        field: representative
-        sourceId: Maggie
-        source: Maggie
-        kind: 1
-        value: {kind: 4, id: Maggie}
-      - subjectId: MeridianProfileServices
-        field: representative
-        sourceId: Maggie
-        source: Maggie
-        kind: 1
-        value: {kind: 4, id: VictorHale}
   textTables:
   - {fileID: 11400000, guid: 4f8149985e595193b7b26c18cb6ab4d9, type: 2}

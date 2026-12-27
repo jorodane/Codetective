@@ -14,7 +14,7 @@ namespace Codetective.Terminal
         private readonly Func<bool> interactive;
         private readonly Action closed;
         private readonly RectTransform root, questions, materials;
-        private readonly Text heading, pageHeading, feedback, questionHeading, materialHeading;
+        private readonly Text heading, pageHeading, feedback, questionHeading, materialHeading, review;
         private readonly Button back, clear, submit;
         private readonly HashSet<string> rejected = new HashSet<string>(StringComparer.Ordinal);
         private KernelRuntime runtime;
@@ -47,6 +47,8 @@ namespace Codetective.Terminal
             materialHeading = MonitorWidgets.Label(root, font, new Vector2(642, -96), new Vector2(RightWidth, 28), "", 20);
             questions = MonitorWidgets.ScrollList("ReportQuestions", "Questions", root, new Vector2(12, -126), new Vector2(LeftWidth, ListHeight));
             materials = MonitorWidgets.ScrollList("ReportMaterials", "Materials", root, new Vector2(642, -126), new Vector2(RightWidth, ListHeight));
+            review = MonitorWidgets.ScrollText(root, font, new Vector2(12, -100), new Vector2(1040, ListHeight + 26));
+            review.fontSize = 22;
             feedback = MonitorWidgets.Label(root, font, new Vector2(12, -540), new Vector2(594, 48), "", 20);
             clear = MonitorWidgets.Button(root, font, new Vector2(616, -540), new Vector2(164, 44), "선택 해제", Clear);
             submit = MonitorWidgets.Button(root, font, new Vector2(790, -540), new Vector2(262, 44), "제출", Submit);
@@ -108,7 +110,7 @@ namespace Codetective.Terminal
             questionHeading.text = T("질문 / 제출 자료", "QUESTIONS / SUBMISSIONS");
             materialHeading.text = T("확보한 자료", "ACQUIRED DATA");
             ButtonText(clear, T("선택 해제", "Clear"));
-            ButtonText(submit, view.pageNumber == view.pageCount ? T("최종 제출", "Submit report") : T("이 페이지 제출", "Submit page"));
+            ButtonText(submit, T("이 페이지 제출", "Submit page"));
             bool ready = !view.completed && !view.waiting;
             questions.parent.gameObject.SetActive(ready);
             materials.parent.gameObject.SetActive(ready);
@@ -116,10 +118,18 @@ namespace Codetective.Terminal
             materialHeading.gameObject.SetActive(ready);
             clear.gameObject.SetActive(ready);
             submit.gameObject.SetActive(ready);
+            review.transform.parent.gameObject.SetActive(view.completed);
             if (view.completed)
             {
                 pageHeading.text = T("조사 완료 · 모든 페이지가 승인되었습니다.", "CASE CLOSED · All report pages accepted.");
-                feedback.text = T("보고서 제출을 완료했습니다.", "Report submitted.");
+                if (force || newPage || languageChanged)
+                {
+                    review.text = string.Join("\n\n", runtime.ReviewedAnswers(caseId).Select(row =>
+                        "[" + row.Page + "]  " + row.Question + "\n  → " + row.Answer +
+                        (string.IsNullOrWhiteSpace(row.Details) ? "" : "\n      " + row.Details)));
+                    review.rectTransform.anchoredPosition = Vector2.zero;
+                }
+                feedback.text = T("제출 자료와 현재까지 확인한 내용입니다.", "Submitted materials and current findings.");
                 return;
             }
 
@@ -131,12 +141,12 @@ namespace Codetective.Terminal
                 MonitorWidgets.ClearRows(materials);
                 lastOptions = Array.Empty<(string, string, string)>();
                 lastAnswers = Array.Empty<(string, string)>();
-                pageHeading.text = view.pageNumber + " / " + view.pageCount + "   " + T("다음 답안 대기", "Awaiting next checkpoint");
+                pageHeading.text = T("다음 답안 대기", "Awaiting next checkpoint");
                 feedback.text = T("조사를 계속하면 다음 답안이 공개됩니다.", "Continue the investigation to unlock the next page.");
                 return;
             }
             if (wasWaiting) feedback.text = "";
-            pageHeading.text = view.pageNumber + " / " + view.pageCount + (string.IsNullOrWhiteSpace(view.pageTitle) ? "" : "   " + view.pageTitle);
+            pageHeading.text = view.pageNumber + (string.IsNullOrWhiteSpace(view.pageTitle) ? "" : "   " + view.pageTitle);
             CaseReportData[] data = runtime.CaseReportDataOptions(caseId);
             CaseReportSlotView[] slots = view.questions.SelectMany(question => question.slots).ToArray();
             var options = data.Select(item => (item.id, item.name, item.type)).ToArray();
@@ -255,6 +265,7 @@ namespace Codetective.Terminal
             rejected.Clear();
             rejected.UnionWith(result.rejectedSlots);
             feedback.text = result.accepted ? T("페이지 제출 완료", "Page accepted") :
+                !string.IsNullOrWhiteSpace(result.feedback) ? result.feedback :
                 T("제출 자료 또는 확보한 정보가 충분하지 않습니다.", "Check the submitted data and acquired information.");
             if (!result.accepted && rejected.Count > 0) selectedSlot = result.rejectedSlots[0];
             Refresh(true);

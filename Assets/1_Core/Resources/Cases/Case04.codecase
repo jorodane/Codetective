@@ -1,0 +1,2033 @@
+{
+  "version": 2,
+  "id": "c04",
+  "title": "CASE 04 · 마지막 이송",
+  "graphLayoutVersion": 1,
+  "objects": [
+    {
+      "id": "charter",
+      "schema": "Document",
+      "label": "공동선언 원본",
+      "names": [
+        {
+          "language": 1,
+          "name": "공동선언원본"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "J-41. 협력사 대표 서명란에 핼시언 등 14개 법인. 환자 서명란은 없다.",
+            "label": "J-41. 협력사 대표 서명란에 핼시언 등 14개 법인. 환자 서명란은 없다."
+          }
+        }
+      ],
+      "shared": true
+    },
+    {
+      "id": "Ray",
+      "schema": "Person",
+      "label": "레이 오",
+      "names": [
+        {
+          "language": 1,
+          "name": "레이오"
+        }
+      ],
+      "fields": [
+        {
+          "code": "occupation",
+          "value": {
+            "kind": 3,
+            "text": "복지팀 배차 담당",
+            "label": "복지팀 배차 담당"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Holt",
+      "schema": "Person",
+      "label": "클레어 홀트",
+      "names": [
+        {
+          "language": 1,
+          "name": "클레어홀트"
+        }
+      ],
+      "fields": [
+        {
+          "code": "occupation",
+          "value": {
+            "kind": 3,
+            "text": "NSF 활동 본부 총괄",
+            "label": "NSF 활동 본부 총괄"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Lena",
+      "schema": "Person",
+      "label": "레나 최",
+      "names": [
+        {
+          "language": 1,
+          "name": "레나최"
+        }
+      ],
+      "fields": [
+        {
+          "code": "occupation",
+          "value": {
+            "kind": 3,
+            "text": "시립 재활원 담당",
+            "label": "시립 재활원 담당"
+          }
+        }
+      ]
+    },
+    {
+      "id": "bus",
+      "schema": "Place",
+      "label": "이송 차량",
+      "names": [
+        {
+          "language": 1,
+          "name": "이송차량"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "R-14. 수송 명단에 손목표 번호와 보호자 연락처가 있다.",
+            "label": "R-14. 수송 명단에 손목표 번호와 보호자 연락처가 있다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "headOffice",
+      "schema": "Place",
+      "label": "활동 본부",
+      "names": [
+        {
+          "language": 1,
+          "name": "활동본부"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "중앙동 결재실과 별관 임시 병상.",
+            "label": "중앙동 결재실과 별관 임시 병상."
+          }
+        }
+      ]
+    },
+    {
+      "id": "city",
+      "schema": "Document",
+      "label": "시립행 공문",
+      "names": [
+        {
+          "language": 1,
+          "name": "시립행공문"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "08시 10분 수신. 차량 R-14. 명단 B-9. 시립 재활원. 직인 유효.",
+            "label": "08시 10분 수신. 차량 R-14. 명단 B-9. 시립 재활원. 직인 유효."
+          }
+        }
+      ]
+    },
+    {
+      "id": "change",
+      "schema": "Document",
+      "label": "별관행 공문",
+      "names": [
+        {
+          "language": 1,
+          "name": "별관행공문"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "08시 32분 수신. R-14, B-9. NSF 활동 본부 별관 6번 출입구로 변경. 직인 유효.",
+            "label": "08시 32분 수신. R-14, B-9. NSF 활동 본부 별관 6번 출입구로 변경. 직인 유효."
+          }
+        }
+      ]
+    },
+    {
+      "id": "pair",
+      "schema": "Document",
+      "label": "두 공문 대조표",
+      "names": [
+        {
+          "language": 1,
+          "name": "두공문대조표"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "수신 간격 22분. R-14와 B-9가 두 공문에 같다. 탑승자 번호 전부 일치.",
+            "label": "수신 간격 22분. R-14와 B-9가 두 공문에 같다. 탑승자 번호 전부 일치."
+          }
+        }
+      ]
+    },
+    {
+      "id": "signed",
+      "schema": "Document",
+      "label": "개별 전원 신청서",
+      "names": [
+        {
+          "language": 1,
+          "name": "개별전원신청서"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "B-9 명단 전원이 시립 재활원에 직접 표시하고 서명. 변경 동의란 공란.",
+            "label": "B-9 명단 전원이 시립 재활원에 직접 표시하고 서명. 변경 동의란 공란."
+          }
+        }
+      ]
+    },
+    {
+      "id": "voices",
+      "schema": "Document",
+      "label": "탑승자 면담 보고",
+      "names": [
+        {
+          "language": 1,
+          "name": "탑승자면담보고"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "손목표를 한 명씩 대조해 행선지를 물었다. 시립 재활원 전원 희망. 별관 요청 없음.",
+            "label": "손목표를 한 명씩 대조해 행선지를 물었다. 시립 재활원 전원 희망. 별관 요청 없음."
+          }
+        }
+      ]
+    },
+    {
+      "id": "copyJ",
+      "schema": "Document",
+      "label": "본부 동의 근거 첨부",
+      "names": [
+        {
+          "language": 1,
+          "name": "본부동의근거첨부"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "첨부 J-41. 협력사 대표 14명의 법인 서명. 개인 이름과 추가 위임란 없음.",
+            "label": "첨부 J-41. 협력사 대표 14명의 법인 서명. 개인 이름과 추가 위임란 없음."
+          }
+        }
+      ]
+    },
+    {
+      "id": "approval",
+      "schema": "Document",
+      "label": "결재 원장",
+      "names": [
+        {
+          "language": 1,
+          "name": "결재원장"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "R-14 행선지 변경 08시 28분. 최종 결재 클레어 홀트. 시외 차량 포함 일괄 발송.",
+            "label": "R-14 행선지 변경 08시 28분. 최종 결재 클레어 홀트. 시외 차량 포함 일괄 발송."
+          }
+        }
+      ]
+    },
+    {
+      "id": "admission",
+      "schema": "Document",
+      "label": "홀트의 회선 녹취",
+      "names": [
+        {
+          "language": 1,
+          "name": "홀트의회선녹취"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "08시 28분, 제가 R-14를 별관으로 돌리라고 승인했습니다. 한 대도 뺄 수 없었습니다.",
+            "label": "08시 28분, 제가 R-14를 별관으로 돌리라고 승인했습니다. 한 대도 뺄 수 없었습니다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "broadcast",
+      "schema": "Document",
+      "label": "지역 발송 대장",
+      "names": [
+        {
+          "language": 1,
+          "name": "지역발송대장"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "본부 동일 지시 6개 지역 복지팀에 각 1통. 중앙동 일괄 발송. 변경 결재 08시 28분.",
+            "label": "본부 동일 지시 6개 지역 복지팀에 각 1통. 중앙동 일괄 발송. 변경 결재 08시 28분."
+          }
+        }
+      ]
+    },
+    {
+      "id": "directory",
+      "schema": "Document",
+      "label": "본부 수송대장",
+      "names": [
+        {
+          "language": 1,
+          "name": "본부수송대장"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "서부 / 차고지 앞 / 인쇄소. 서부 / 제분소 앞 / 구 수질시험동. 동부 / 제분소 앞 / 보급창.",
+            "label": "서부 / 차고지 앞 / 인쇄소. 서부 / 제분소 앞 / 구 수질시험동. 동부 / 제분소 앞 / 보급창."
+          }
+        }
+      ]
+    },
+    {
+      "id": "arrival",
+      "schema": "Document",
+      "label": "재활원 인계 보고",
+      "names": [
+        {
+          "language": 1,
+          "name": "재활원인계보고"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "이송팀과 재활원 직원이 B-9 탑승자 전원의 손목표를 대조하고 병상까지 인계함.",
+            "label": "이송팀과 재활원 직원이 B-9 탑승자 전원의 손목표를 대조하고 병상까지 인계함."
+          }
+        }
+      ]
+    },
+    {
+      "id": "received",
+      "schema": "Document",
+      "label": "재활원 수령 명부",
+      "names": [
+        {
+          "language": 1,
+          "name": "재활원수령명부"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "B-9 전원 병상 도착, 보호자 입회. 마지막 사람의 짐까지 인수. 레나 최.",
+            "label": "B-9 전원 병상 도착, 보호자 입회. 마지막 사람의 짐까지 인수. 레나 최."
+          }
+        }
+      ]
+    },
+    {
+      "id": "repeal",
+      "schema": "Document",
+      "label": "지역 취소 확인서",
+      "names": [
+        {
+          "language": 1,
+          "name": "지역취소확인서"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "6개 지역 모두 별관행 지시 취소. 재지시 금지 문서 수령 6통. 대기 차량 전부 복귀.",
+            "label": "6개 지역 모두 별관행 지시 취소. 재지시 금지 문서 수령 6통. 대기 차량 전부 복귀."
+          }
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "mail",
+      "kind": 6,
+      "title": "메일 수신",
+      "x": 50,
+      "y": 55,
+      "editorWidth": 410,
+      "editorHeight": 364,
+      "mail": {
+        "chapter": 4,
+        "showInIndex": true,
+        "day": 1,
+        "sender": "국가기록보안국 / 현장지원과",
+        "subject": "CASE 04 · 마지막 이송",
+        "condition": {
+          "triggersOn": [
+            "case.supplement.resolved"
+          ],
+          "triggersOff": [],
+          "quests": []
+        },
+        "body": "지역 복지팀 [[Ray|레이 오]] 씨가 배차를 보류했습니다. 같은 건에 대해 본부와 시립 재활원이 서로 다른 인계를 기다립니다. 차량 연락은 아직 가능합니다.",
+        "closeCommandsOnCompletion": true
+      }
+    },
+    {
+      "id": "info_Ray",
+      "kind": 7,
+      "title": "레이 오",
+      "x": 496,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "Ray",
+      "informationFields": [
+        "occupation"
+      ]
+    },
+    {
+      "id": "connect",
+      "kind": 8,
+      "title": "배차실 연결",
+      "x": 496,
+      "y": 205,
+      "editorWidth": 302,
+      "editorHeight": 104
+    },
+    {
+      "id": "call",
+      "kind": 9,
+      "title": "레이 오",
+      "x": 942,
+      "y": 205,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "contactId": "Ray",
+      "conversationSettings": {
+        "version": 1,
+        "disconnectPolicy": 0,
+        "advanceWithEnter": true,
+        "pauseWorld": true,
+        "introductionTitle": "Case.4",
+        "introductionSubtitle": "마지막 이송"
+      }
+    },
+    {
+      "id": "line1",
+      "kind": 10,
+      "title": "레이 오",
+      "x": 1388,
+      "y": 205,
+      "editorWidth": 394,
+      "editorHeight": 214,
+      "conversationId": "call",
+      "dialogueStep": {
+        "id": "line1",
+        "lines": [
+          {
+            "text": "같은 차에 같은 사람들입니다. 한쪽은 시립 재활원, 다른 쪽은 재단 본부 별관으로 오랍니다. 둘 다 도장이 찍혀 있어요. 제가 지금 어디로 가야 합니까?",
+            "charactersPerSecond": 34,
+            "pauseAfter": 0.4
+          }
+        ],
+        "onComplete": {
+          "triggers": [],
+          "quests": []
+        },
+        "answers": [],
+        "goal": {
+          "kind": 0
+        }
+      }
+    },
+    {
+      "id": "line2",
+      "kind": 10,
+      "title": "레이 오",
+      "x": 1834,
+      "y": 205,
+      "editorWidth": 394,
+      "editorHeight": 214,
+      "conversationId": "call",
+      "dialogueStep": {
+        "id": "line2",
+        "lines": [
+          {
+            "text": "문은 잠그지 않았습니다. 기사님이 본부 지시를 기다려 줄 수 있는 건 다음 배차 전까지예요.",
+            "charactersPerSecond": 34,
+            "pauseAfter": 0.4
+          }
+        ],
+        "onComplete": {
+          "triggers": [],
+          "quests": []
+        },
+        "answers": [],
+        "goal": {
+          "kind": 0
+        }
+      }
+    },
+    {
+      "id": "run_orders",
+      "kind": 0,
+      "title": "레이 오 · 대화하기",
+      "x": 942,
+      "y": 355,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Ray",
+        "templateKey": "talk()",
+        "argumentIds": []
+      }
+    },
+    {
+      "id": "orders",
+      "kind": 1,
+      "title": "응답 · 레이 오 · 대화하기",
+      "x": 1388,
+      "y": 465,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[city|먼저 온 것]], 그다음에 [[change|22분 뒤에 온 것]]입니다. [[bus|이송 차량]]에 네 분이 타셨어요. 한 분은 집에서 쓰던 베개까지 안고 계세요.",
+          "label": "[[city|먼저 온 것]], 그다음에 [[change|22분 뒤에 온 것]]입니다. [[bus|이송 차량]]에 네 분이 타셨어요. 한 분은 집에서 쓰던 베개까지 안고 계세요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "info_city",
+      "kind": 7,
+      "title": "시립행 공문",
+      "x": 1834,
+      "y": 465,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "city",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "info_change",
+      "kind": 7,
+      "title": "별관행 공문",
+      "x": 1834,
+      "y": 615,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "change",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "info_bus",
+      "kind": 7,
+      "title": "이송 차량",
+      "x": 1834,
+      "y": 765,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "bus",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "large",
+      "kind": 2,
+      "title": "records.full",
+      "x": 50,
+      "y": 465,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "condition": {
+        "kind": 0,
+        "subject": "records.full",
+        "negate": false
+      }
+    },
+    {
+      "id": "more",
+      "kind": 1,
+      "title": "응답 · 레이 오 · 대화하기",
+      "x": 1388,
+      "y": 719,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 1,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[city|첫 공문]]과 [[change|다음 공문]]입니다. 원무과에서 세 분을 더 태우라고 연락했어요. 명단을 다시 찍어서 [[bus|이송 차량]]에 일곱 분 모셨습니다.",
+          "label": "[[city|첫 공문]]과 [[change|다음 공문]]입니다. 원무과에서 세 분을 더 태우라고 연락했어요. 명단을 다시 찍어서 [[bus|이송 차량]]에 일곱 분 모셨습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "run_cars",
+      "kind": 0,
+      "title": "시립행 공문 · 대조하기(별관행 공문)",
+      "x": 2280,
+      "y": 465,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "city",
+        "templateKey": "compare(Document:)",
+        "argumentIds": [
+          "change"
+        ]
+      }
+    },
+    {
+      "id": "cars",
+      "kind": 1,
+      "title": "응답 · 시립행 공문 · 대조하기(별관행 공문)",
+      "x": 2726,
+      "y": 465,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[pair|두 공문 대조표]] / 차량 번호와 탑승자 전원이 일치합니다. 두 문서 모두 같은 발신기에서 왔습니다.",
+          "label": "[[pair|두 공문 대조표]] / 차량 번호와 탑승자 전원이 일치합니다. 두 문서 모두 같은 발신기에서 왔습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "info_pair",
+      "kind": 7,
+      "title": "두 공문 대조표",
+      "x": 3172,
+      "y": 465,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "pair",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "run_carsBack",
+      "kind": 0,
+      "title": "별관행 공문 · 대조하기(시립행 공문)",
+      "x": 2280,
+      "y": 615,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "change",
+        "templateKey": "compare(Document:)",
+        "argumentIds": [
+          "city"
+        ]
+      }
+    },
+    {
+      "id": "carsBack",
+      "kind": 1,
+      "title": "응답 · 별관행 공문 · 대조하기(시립행 공문)",
+      "x": 2726,
+      "y": 719,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[pair|두 공문 대조표]] / 차량 번호와 탑승자 전원이 일치합니다. 두 문서 모두 같은 발신기에서 왔습니다.",
+          "label": "[[pair|두 공문 대조표]] / 차량 번호와 탑승자 전원이 일치합니다. 두 문서 모두 같은 발신기에서 왔습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "page1",
+      "kind": 11,
+      "title": "배차 확인",
+      "x": 496,
+      "y": 355,
+      "editorWidth": 334,
+      "editorHeight": 184,
+      "reportOrder": 1,
+      "reportPage": {
+        "id": "page1",
+        "title": "배차 확인",
+        "questions": [
+          {
+            "id": "question27",
+            "prompt": "두 지시는 같은 이송 건을 가리킵니까?",
+            "slots": [
+              {
+                "id": "answer27",
+                "alternatives": [
+                  {
+                    "entityId": "pair",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "question28",
+            "prompt": "나중에 도착한 지시는 어디로 가라고 했습니까?",
+            "slots": [
+              {
+                "id": "answer28",
+                "alternatives": [
+                  {
+                    "entityId": "change",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "run_consent",
+      "kind": 0,
+      "title": "이송 차량 · 살펴보기",
+      "x": 2280,
+      "y": 765,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "bus",
+        "templateKey": "look()",
+        "argumentIds": []
+      }
+    },
+    {
+      "id": "consent",
+      "kind": 1,
+      "title": "응답 · 이송 차량 · 살펴보기",
+      "x": 2726,
+      "y": 973,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "환자분들과 종이를 한 장씩 확인했습니다. [[voices|면담 보고]]입니다. 한 분은 시립 쪽 병상 호수까지 외우고 계셨어요. [[Lena|레나 최]] 씨가 직접 방을 정해 줬답니다.",
+          "label": "환자분들과 종이를 한 장씩 확인했습니다. [[voices|면담 보고]]입니다. 한 분은 시립 쪽 병상 호수까지 외우고 계셨어요. [[Lena|레나 최]] 씨가 직접 방을 정해 줬답니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "info_voices",
+      "kind": 7,
+      "title": "탑승자 면담 보고",
+      "x": 3172,
+      "y": 973,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "voices",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "info_Lena",
+      "kind": 7,
+      "title": "레나 최",
+      "x": 3172,
+      "y": 1123,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "Lena",
+      "informationFields": [
+        "occupation"
+      ]
+    },
+    {
+      "id": "run_municipal",
+      "kind": 0,
+      "title": "레이 오 · 제시하기(시립행 공문)",
+      "x": 2280,
+      "y": 915,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Ray",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "city"
+        ]
+      }
+    },
+    {
+      "id": "municipal",
+      "kind": 1,
+      "title": "응답 · 레이 오 · 제시하기(시립행 공문)",
+      "x": 2726,
+      "y": 1227,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "이쪽은 [[Lena|재활원 최 선생님]]께 받은 [[signed|개별 전원 신청서]]예요. 입원하실 분들이 직접 칸에 표시해 주셨습니다.",
+          "label": "이쪽은 [[Lena|재활원 최 선생님]]께 받은 [[signed|개별 전원 신청서]]예요. 입원하실 분들이 직접 칸에 표시해 주셨습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "info_signed",
+      "kind": 7,
+      "title": "개별 전원 신청서",
+      "x": 3172,
+      "y": 1273,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "signed",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "run_annexOrder",
+      "kind": 0,
+      "title": "레이 오 · 제시하기(별관행 공문)",
+      "x": 2280,
+      "y": 1065,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Ray",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "change"
+        ]
+      }
+    },
+    {
+      "id": "annexOrder",
+      "kind": 1,
+      "title": "응답 · 레이 오 · 제시하기(별관행 공문)",
+      "x": 2726,
+      "y": 1481,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "동의서도 있다기에 봉투를 다시 열어 봤어요. [[copyJ|J-41]]이 같이 들어 있어요. [[headOffice|본부]]에선 [[Holt|홀트 총괄]]과 통화하라고 합니다.",
+          "label": "동의서도 있다기에 봉투를 다시 열어 봤어요. [[copyJ|J-41]]이 같이 들어 있어요. [[headOffice|본부]]에선 [[Holt|홀트 총괄]]과 통화하라고 합니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "info_copyJ",
+      "kind": 7,
+      "title": "본부 동의 근거 첨부",
+      "x": 3172,
+      "y": 1481,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "copyJ",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "info_headOffice",
+      "kind": 7,
+      "title": "활동 본부",
+      "x": 3172,
+      "y": 1631,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "headOffice",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "info_Holt",
+      "kind": 7,
+      "title": "클레어 홀트",
+      "x": 3172,
+      "y": 1781,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "Holt",
+      "informationFields": [
+        "occupation"
+      ]
+    },
+    {
+      "id": "run_paperTrail",
+      "kind": 0,
+      "title": "본부 동의 근거 첨부 · 읽기",
+      "x": 3618,
+      "y": 1481,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "copyJ",
+        "templateKey": "read()",
+        "argumentIds": []
+      }
+    },
+    {
+      "id": "paperTrail",
+      "kind": 1,
+      "title": "응답 · 본부 동의 근거 첨부 · 읽기",
+      "x": 4064,
+      "y": 1481,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[charter|홍보부 보관 원본]]과 같은 문서입니다. 대표 14명의 회사 이름 옆에만 도장이 있습니다.",
+          "label": "[[charter|홍보부 보관 원본]]과 같은 문서입니다. 대표 14명의 회사 이름 옆에만 도장이 있습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "info_charter",
+      "kind": 7,
+      "title": "공동선언 원본",
+      "x": 4510,
+      "y": 1481,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "charter",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "page2",
+      "kind": 11,
+      "title": "당사자 의사",
+      "x": 942,
+      "y": 505,
+      "editorWidth": 334,
+      "editorHeight": 184,
+      "reportOrder": 2,
+      "reportPage": {
+        "id": "page2",
+        "title": "당사자 의사",
+        "questions": [
+          {
+            "id": "question29",
+            "prompt": "당사자들이 선택한 목적지는 어디입니까?",
+            "slots": [
+              {
+                "id": "answer29",
+                "alternatives": [
+                  {
+                    "entityId": "voices",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  },
+                  {
+                    "entityId": "signed",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ],
+                "corrections": [
+                  {
+                    "entityId": "change",
+                    "message": "지시자의 결재와 탑승자의 의사를 구분해 주십시오."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "question30",
+            "prompt": "변경에 동의했다는 근거는 누가 작성했습니까?",
+            "slots": [
+              {
+                "id": "answer30",
+                "alternatives": [
+                  {
+                    "entityId": "copyJ",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  },
+                  {
+                    "entityId": "charter",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "run_dispatch",
+      "kind": 0,
+      "title": "이송 차량 · 이송하기",
+      "x": 3618,
+      "y": 1631,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "bus",
+        "templateKey": "evacuate()",
+        "argumentIds": []
+      }
+    },
+    {
+      "id": "dispatch",
+      "kind": 1,
+      "title": "응답 · 이송 차량 · 이송하기",
+      "x": 4064,
+      "y": 1735,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "기사와 통화했습니다. 시립으로 바로 갑니다. 재활원 앞에서 손목표 대조까지 마쳤습니다. [[arrival|재활원 인계 보고]]를 보냅니다.",
+          "label": "기사와 통화했습니다. 시립으로 바로 갑니다. 재활원 앞에서 손목표 대조까지 마쳤습니다. [[arrival|재활원 인계 보고]]를 보냅니다."
+        },
+        "onReport": {
+          "triggers": [
+            {
+              "id": "transfer.done",
+              "value": true
+            }
+          ],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "info_arrival",
+      "kind": 7,
+      "title": "재활원 인계 보고",
+      "x": 4510,
+      "y": 1735,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "arrival",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "run_book",
+      "kind": 0,
+      "title": "활동 본부 · 진입하기",
+      "x": 3618,
+      "y": 1781,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "headOffice",
+        "templateKey": "enter()",
+        "argumentIds": []
+      }
+    },
+    {
+      "id": "book",
+      "kind": 1,
+      "title": "응답 · 활동 본부 · 진입하기",
+      "x": 4064,
+      "y": 1989,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[approval|결재 원장]]에서 클레어 홀트의 서명을 확인했습니다. 본부 차량이 먼저 출발했는지는 배차실로 확인하십시오.",
+          "label": "[[approval|결재 원장]]에서 클레어 홀트의 서명을 확인했습니다. 본부 차량이 먼저 출발했는지는 배차실로 확인하십시오."
+        },
+        "onReport": {
+          "triggers": [
+            {
+              "id": "decision.opened",
+              "value": true
+            }
+          ],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "info_approval",
+      "kind": 7,
+      "title": "결재 원장",
+      "x": 4510,
+      "y": 1989,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "approval",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "run_voice",
+      "kind": 0,
+      "title": "클레어 홀트 · 제시하기(별관행 공문)",
+      "x": 3618,
+      "y": 1931,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Holt",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "change"
+        ]
+      }
+    },
+    {
+      "id": "voice",
+      "kind": 1,
+      "title": "응답 · 클레어 홀트 · 제시하기(별관행 공문)",
+      "x": 4064,
+      "y": 2243,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "R-14요? [[admission|제가 돌리라고 했습니다]]. 우리가 끝까지 책임지겠다고 약속한 사람들입니다. 이제 와서 한 명씩 따로 결정하게 두면 그 약속은 누가 지킵니까?",
+          "label": "R-14요? [[admission|제가 돌리라고 했습니다]]. 우리가 끝까지 책임지겠다고 약속한 사람들입니다. 이제 와서 한 명씩 따로 결정하게 두면 그 약속은 누가 지킵니까?"
+        },
+        "onReport": {
+          "triggers": [
+            {
+              "id": "decision.opened",
+              "value": true
+            }
+          ],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "info_admission",
+      "kind": 7,
+      "title": "홀트의 회선 녹취",
+      "x": 4510,
+      "y": 2243,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "admission",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "left",
+      "kind": 2,
+      "title": "decision.opened",
+      "x": 50,
+      "y": 615,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "condition": {
+        "kind": 0,
+        "subject": "decision.opened",
+        "negate": false
+      }
+    },
+    {
+      "id": "notDone",
+      "kind": 2,
+      "title": "미충족 · transfer.done",
+      "x": 50,
+      "y": 765,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "condition": {
+        "kind": 0,
+        "subject": "transfer.done",
+        "negate": true
+      }
+    },
+    {
+      "id": "redirect",
+      "kind": 1,
+      "title": "응답 · 이송 차량 · 이송하기",
+      "x": 4064,
+      "y": 2497,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 3,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "이미 별관에 닿았습니다. 보호자와 병실을 돌며 손목표를 다시 확인했습니다. 두 시간 뒤 마지막 차량까지 시립 재활원에 도착. [[arrival|재활원 인계 보고]]입니다.",
+          "label": "이미 별관에 닿았습니다. 보호자와 병실을 돌며 손목표를 다시 확인했습니다. 두 시간 뒤 마지막 차량까지 시립 재활원에 도착. [[arrival|재활원 인계 보고]]입니다."
+        },
+        "onReport": {
+          "triggers": [
+            {
+              "id": "transfer.done",
+              "value": true
+            },
+            {
+              "id": "transfer.late",
+              "value": true
+            }
+          ],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "alreadyLate",
+      "kind": 2,
+      "title": "transfer.late",
+      "x": 50,
+      "y": 915,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "condition": {
+        "kind": 0,
+        "subject": "transfer.late",
+        "negate": false
+      }
+    },
+    {
+      "id": "lateCopy",
+      "kind": 1,
+      "title": "응답 · 이송 차량 · 이송하기",
+      "x": 4064,
+      "y": 2751,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 4,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[arrival|재활원 인계 보고]] 재전송. 별관에서 시립 재활원으로 이송을 마쳤습니다.",
+          "label": "[[arrival|재활원 인계 보고]] 재전송. 별관에서 시립 재활원으로 이송을 마쳤습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "run_regions",
+      "kind": 0,
+      "title": "활동 본부 · 살펴보기",
+      "x": 3618,
+      "y": 2081,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "headOffice",
+        "templateKey": "look()",
+        "argumentIds": []
+      }
+    },
+    {
+      "id": "regions",
+      "kind": 1,
+      "title": "응답 · 활동 본부 · 살펴보기",
+      "x": 4064,
+      "y": 3005,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[broadcast|지역 발송 대장]] 확보. 표지의 6은 차량 수가 아니라 수신 팀 수입니다. 뒤에 [[directory|본부 수송대장]] 사본이 있습니다.",
+          "label": "[[broadcast|지역 발송 대장]] 확보. 표지의 6은 차량 수가 아니라 수신 팀 수입니다. 뒤에 [[directory|본부 수송대장]] 사본이 있습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "info_broadcast",
+      "kind": 7,
+      "title": "지역 발송 대장",
+      "x": 4510,
+      "y": 3005,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "broadcast",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "info_directory",
+      "kind": 7,
+      "title": "본부 수송대장",
+      "x": 4510,
+      "y": 3155,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "directory",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "run_pledge",
+      "kind": 0,
+      "title": "클레어 홀트 · 제시하기(본부 동의 근거 첨부)",
+      "x": 3618,
+      "y": 2231,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Holt",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "copyJ"
+        ]
+      }
+    },
+    {
+      "id": "pledge",
+      "kind": 1,
+      "title": "응답 · 클레어 홀트 · 제시하기(본부 동의 근거 첨부)",
+      "x": 4064,
+      "y": 3259,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "이분들이 원하던 건 매번 누굴 찾아가 사정하지 않아도 되는 생활이었어요. 그 종이에 도장을 받은 건 그래서였어요.",
+          "label": "이분들이 원하던 건 매번 누굴 찾아가 사정하지 않아도 되는 생활이었어요. 그 종이에 도장을 받은 건 그래서였어요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "page3",
+      "kind": 11,
+      "title": "지시 계통",
+      "x": 1388,
+      "y": 973,
+      "editorWidth": 334,
+      "editorHeight": 184,
+      "reportOrder": 3,
+      "reportPage": {
+        "id": "page3",
+        "title": "지시 계통",
+        "questions": [
+          {
+            "id": "question31",
+            "prompt": "실제로 행선지 변경을 승인한 사람은 누구입니까?",
+            "slots": [
+              {
+                "id": "answer31",
+                "alternatives": [
+                  {
+                    "entityId": "approval",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  },
+                  {
+                    "entityId": "admission",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "question32",
+            "prompt": "이 지시는 어디까지 적용됐습니까?",
+            "slots": [
+              {
+                "id": "answer32",
+                "alternatives": [
+                  {
+                    "entityId": "broadcast",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "run_undo",
+      "kind": 0,
+      "title": "지역 발송 대장 · 전송하기",
+      "x": 4956,
+      "y": 973,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "broadcast",
+        "templateKey": "send()",
+        "argumentIds": []
+      }
+    },
+    {
+      "id": "undo",
+      "kind": 1,
+      "title": "응답 · 지역 발송 대장 · 전송하기",
+      "x": 5402,
+      "y": 973,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "각 지역에 지시 철회를 요청했습니다. 마지막은 남부팀입니다. …여섯 번째 팩스가 왔습니다. [[repeal|지역 취소 확인서]]를 묶어 보냅니다.",
+          "label": "각 지역에 지시 철회를 요청했습니다. 마지막은 남부팀입니다. …여섯 번째 팩스가 왔습니다. [[repeal|지역 취소 확인서]]를 묶어 보냅니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "info_repeal",
+      "kind": 7,
+      "title": "지역 취소 확인서",
+      "x": 5848,
+      "y": 973,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "repeal",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "run_receipt",
+      "kind": 0,
+      "title": "레나 최 · 대화하기",
+      "x": 4956,
+      "y": 1123,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Lena",
+        "templateKey": "talk()",
+        "argumentIds": []
+      }
+    },
+    {
+      "id": "receipt",
+      "kind": 1,
+      "title": "응답 · 레나 최 · 대화하기",
+      "x": 5402,
+      "y": 1227,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "지금 제일 늦은 분 짐까지 올라왔어요. [[received|수령 명부]] 마지막에 제 이름을 적어 놨습니다. 베개엔 이름이 없어서 전화로 여쭤봤고요.",
+          "label": "지금 제일 늦은 분 짐까지 올라왔어요. [[received|수령 명부]] 마지막에 제 이름을 적어 놨습니다. 베개엔 이름이 없어서 전화로 여쭤봤고요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      }
+    },
+    {
+      "id": "info_received",
+      "kind": 7,
+      "title": "재활원 수령 명부",
+      "x": 5848,
+      "y": 1227,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "received",
+      "informationFields": [
+        "description"
+      ]
+    },
+    {
+      "id": "page4",
+      "kind": 11,
+      "title": "최종 인계",
+      "x": 1834,
+      "y": 973,
+      "editorWidth": 334,
+      "editorHeight": 184,
+      "reportOrder": 4,
+      "reportPage": {
+        "id": "page4",
+        "title": "최종 인계",
+        "questions": [
+          {
+            "id": "question33",
+            "prompt": "실제 이송은 어떻게 끝났습니까?",
+            "slots": [
+              {
+                "id": "answer33",
+                "alternatives": [
+                  {
+                    "entityId": "received",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  },
+                  {
+                    "entityId": "arrival",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "question34",
+            "prompt": "같은 지시가 다시 집행되지 않음을 무엇으로 확인했습니까?",
+            "slots": [
+              {
+                "id": "answer34",
+                "alternatives": [
+                  {
+                    "entityId": "repeal",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ],
+                "corrections": [
+                  {
+                    "entityId": "arrival",
+                    "message": "이 차량의 인계는 확인했습니다. 다른 지역에 전달된 지시도 확인하십시오."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "pillow",
+      "kind": 1,
+      "title": "응답 · 레이 오 · 대화하기",
+      "x": 4955,
+      "y": 1277,
+      "editorWidth": 398,
+      "editorHeight": 220,
+      "priority": 6,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "한 바퀴 더 돌아봤는데 차에 남은 짐은 없네요. 아, 뒷자리 안전띠에 베개에서 빠진 깃털이 붙어 있긴 해요. [[arrival|인계 보고]]는 받으셨죠?",
+          "label": "한 바퀴 더 돌아봤는데 차에 남은 짐은 없네요. 아, 뒷자리 안전띠에 베개에서 빠진 깃털이 붙어 있긴 해요. [[arrival|인계 보고]]는 받으셨죠?"
+        }
+      }
+    }
+  ],
+  "links": [
+    {
+      "to": "info_Ray",
+      "from": "mail"
+    },
+    {
+      "to": "connect",
+      "from": "mail"
+    },
+    {
+      "to": "call",
+      "from": "connect"
+    },
+    {
+      "to": "line1",
+      "from": "call"
+    },
+    {
+      "to": "line2",
+      "from": "line1"
+    },
+    {
+      "to": "run_orders",
+      "from": "info_Ray"
+    },
+    {
+      "to": "orders",
+      "from": "run_orders"
+    },
+    {
+      "to": "info_city",
+      "from": "orders"
+    },
+    {
+      "to": "info_change",
+      "from": "orders"
+    },
+    {
+      "to": "info_bus",
+      "from": "orders"
+    },
+    {
+      "to": "more",
+      "from": "run_orders"
+    },
+    {
+      "to": "more",
+      "from": "large"
+    },
+    {
+      "to": "info_city",
+      "from": "more"
+    },
+    {
+      "to": "info_change",
+      "from": "more"
+    },
+    {
+      "to": "info_bus",
+      "from": "more"
+    },
+    {
+      "to": "run_cars",
+      "from": "info_city"
+    },
+    {
+      "to": "run_cars",
+      "from": "info_change"
+    },
+    {
+      "to": "cars",
+      "from": "run_cars"
+    },
+    {
+      "to": "info_pair",
+      "from": "cars"
+    },
+    {
+      "to": "run_carsBack",
+      "from": "info_change"
+    },
+    {
+      "to": "run_carsBack",
+      "from": "info_city"
+    },
+    {
+      "to": "carsBack",
+      "from": "run_carsBack"
+    },
+    {
+      "to": "info_pair",
+      "from": "carsBack"
+    },
+    {
+      "to": "page1",
+      "from": "mail"
+    },
+    {
+      "to": "run_consent",
+      "from": "info_bus"
+    },
+    {
+      "to": "run_consent",
+      "from": "page1"
+    },
+    {
+      "to": "consent",
+      "from": "run_consent"
+    },
+    {
+      "to": "info_voices",
+      "from": "consent"
+    },
+    {
+      "to": "info_Lena",
+      "from": "consent"
+    },
+    {
+      "to": "run_municipal",
+      "from": "info_Ray"
+    },
+    {
+      "to": "run_municipal",
+      "from": "info_city"
+    },
+    {
+      "to": "run_municipal",
+      "from": "page1"
+    },
+    {
+      "to": "municipal",
+      "from": "run_municipal"
+    },
+    {
+      "to": "info_signed",
+      "from": "municipal"
+    },
+    {
+      "to": "info_Lena",
+      "from": "municipal"
+    },
+    {
+      "to": "run_annexOrder",
+      "from": "info_Ray"
+    },
+    {
+      "to": "run_annexOrder",
+      "from": "info_change"
+    },
+    {
+      "to": "annexOrder",
+      "from": "run_annexOrder"
+    },
+    {
+      "to": "info_copyJ",
+      "from": "annexOrder"
+    },
+    {
+      "to": "info_headOffice",
+      "from": "annexOrder"
+    },
+    {
+      "to": "info_Holt",
+      "from": "annexOrder"
+    },
+    {
+      "to": "run_paperTrail",
+      "from": "info_copyJ"
+    },
+    {
+      "to": "paperTrail",
+      "from": "run_paperTrail"
+    },
+    {
+      "to": "info_charter",
+      "from": "paperTrail"
+    },
+    {
+      "to": "page2",
+      "from": "page1"
+    },
+    {
+      "to": "run_dispatch",
+      "from": "info_bus"
+    },
+    {
+      "to": "run_dispatch",
+      "from": "info_Lena"
+    },
+    {
+      "to": "dispatch",
+      "from": "run_dispatch"
+    },
+    {
+      "to": "info_arrival",
+      "from": "dispatch"
+    },
+    {
+      "to": "run_book",
+      "from": "info_headOffice"
+    },
+    {
+      "to": "book",
+      "from": "run_book"
+    },
+    {
+      "to": "info_approval",
+      "from": "book"
+    },
+    {
+      "to": "run_voice",
+      "from": "info_Holt"
+    },
+    {
+      "to": "run_voice",
+      "from": "info_change"
+    },
+    {
+      "to": "voice",
+      "from": "run_voice"
+    },
+    {
+      "to": "info_admission",
+      "from": "voice"
+    },
+    {
+      "to": "redirect",
+      "from": "run_dispatch"
+    },
+    {
+      "to": "redirect",
+      "from": "left"
+    },
+    {
+      "to": "redirect",
+      "from": "notDone"
+    },
+    {
+      "to": "info_arrival",
+      "from": "redirect"
+    },
+    {
+      "to": "lateCopy",
+      "from": "run_dispatch"
+    },
+    {
+      "to": "lateCopy",
+      "from": "alreadyLate"
+    },
+    {
+      "to": "info_arrival",
+      "from": "lateCopy"
+    },
+    {
+      "to": "run_regions",
+      "from": "info_headOffice"
+    },
+    {
+      "to": "run_regions",
+      "from": "page2"
+    },
+    {
+      "to": "regions",
+      "from": "run_regions"
+    },
+    {
+      "to": "info_broadcast",
+      "from": "regions"
+    },
+    {
+      "to": "info_directory",
+      "from": "regions"
+    },
+    {
+      "to": "run_pledge",
+      "from": "info_Holt"
+    },
+    {
+      "to": "run_pledge",
+      "from": "info_copyJ"
+    },
+    {
+      "to": "pledge",
+      "from": "run_pledge"
+    },
+    {
+      "to": "page3",
+      "from": "page2"
+    },
+    {
+      "to": "run_undo",
+      "from": "info_broadcast"
+    },
+    {
+      "to": "run_undo",
+      "from": "page3"
+    },
+    {
+      "to": "undo",
+      "from": "run_undo"
+    },
+    {
+      "to": "info_repeal",
+      "from": "undo"
+    },
+    {
+      "to": "run_receipt",
+      "from": "info_Lena"
+    },
+    {
+      "to": "run_receipt",
+      "from": "info_arrival"
+    },
+    {
+      "to": "receipt",
+      "from": "run_receipt"
+    },
+    {
+      "to": "info_received",
+      "from": "receipt"
+    },
+    {
+      "to": "page4",
+      "from": "page3"
+    },
+    {
+      "to": "pillow",
+      "from": "run_orders"
+    },
+    {
+      "to": "pillow",
+      "from": "info_arrival"
+    }
+  ]
+}

@@ -21,6 +21,8 @@ namespace Codetective.Terminal
         private Text status, body, feedback, pageLabel;
         private MonitorNoteInput noteInput, dayInput, startInput, endInput;
         private ProfileFormView form;
+        private Button profileRecord;
+        private CaseReportMonitorView profileReport;
         private Button previousPage, nextPage;
         private string profileId = "client";
         private int currentPage = -1, selectedNoteId = -1;
@@ -34,6 +36,7 @@ namespace Codetective.Terminal
 
         public void Initialize(KernelRuntime value, Font font)
         {
+            profileReport?.Close(false);
             CaptureDraft(); runtime = value; host = GetComponentInParent<MonitorPageHost>(); this.font = font;
             if (body == null) Build();
             currentPage = -1; selectedNoteId = -1; profileId = host.SelectedProfileId;
@@ -81,6 +84,23 @@ namespace Codetective.Terminal
                 MonitorWidgets.Button(detailPane, font, new Vector2(0, -522), new Vector2(PaneWidth, 38), "상담 일지 작성 / 수정", () => host.ShowPage(recordsPageId));
             }
             feedback = MonitorWidgets.Label(detailPane, font, new Vector2(0, -568), new Vector2(PaneWidth, 32), "", 20);
+            if (!recordsPage)
+            {
+                profileRecord = MonitorWidgets.Button(form.transform, font, Vector2.zero, new Vector2(140, 180),
+                    "[데이터 말소됨]\n개인 기록 열기", OpenRecord);
+                profileRecord.gameObject.SetActive(false);
+            }
+        }
+        private bool CanOpenRecord() => isActiveAndEnabled && (GetComponentInParent<TerminalController>()?.InteractionEnabled ?? true);
+        private void OpenRecord()
+        {
+            string mail = runtime.ProfileReportMail(profileId);
+            if (!CanOpenRecord() || mail == null) return;
+            runtime.ReadMail(mail);
+            CaseReportView view = runtime.ReportForMail(mail);
+            if (view == null) return;
+            profileReport ??= new CaseReportMonitorView(transform, font, CanOpenRecord, Refresh);
+            profileReport.Open(runtime, view.caseId);
         }
         private MonitorNoteInput TimeInput(Vector2 position, float width)
         {
@@ -102,6 +122,7 @@ namespace Codetective.Terminal
         { host.SelectJournalPage(profileId, runtime.NotesFor(profileId).Count()); Refresh(); }
         private void Refresh()
         {
+            if (profileReport?.IsOpen == true) { profileReport.Refresh(); return; }
             var people = runtime.VisibleProfileIds.Select(runtime.ProfileCard)
                 .Select(profile => (id: profile.Id, name: ProfileFormView.ListName(profile)))
                 .OrderBy(profile => profile.id == "kernel" ? 0 : 1).ThenBy(profile => profile.name, StringComparer.Ordinal).ToArray();
@@ -113,6 +134,14 @@ namespace Codetective.Terminal
             detailPane.gameObject.SetActive(id != null); emptyProfiles.gameObject.SetActive(id == null);
             if (id == null) return;
             PersonProfile card = runtime.ProfileCard(profileId); form.SetProfile(card, host.PortraitFor(profileId));
+            if (profileRecord != null)
+            {
+                string mail = runtime.ProfileReportMail(profileId);
+                profileRecord.gameObject.SetActive(mail != null);
+                if (mail != null)
+                    profileRecord.GetComponentInChildren<Text>().text = runtime.ReportForMail(mail)?.completed == true
+                        ? "개인 기록\n대조 완료" : "[데이터 말소됨]\n개인 기록 열기";
+            }
             status.text = card.DisplayName + (recordsPage ? " / 상담 일지 작성" : " / 인물 프로필");
             ConsultationNote[] entries = runtime.NotesFor(profileId).ToArray();
             int index = Math.Min(host.JournalPageFor(profileId), entries.Length);

@@ -29,6 +29,7 @@ namespace Codetective.Operations
         public event Action<string> Message;
         public event Action<string, string> SceneActionRequested;
         public event Action DayEnded;
+        public event Action<bool> TerminalCommandEvaluated;
 
         public const string Help = "<name> = <target> : register or update a substitution\n" +
             "Click an object reference, type its displayed name, or select it from the permissions list.\nfree <name> : discard a substitution\n" +
@@ -132,6 +133,7 @@ namespace Codetective.Operations
             TerminalConversationProgress contact = topLevel && TerminalConversationActive ? Conversation : null;
             if (topLevel && TryExecuteScreenCommand(source, out ExecutionResult screenResult, out bool cleared))
             {
+                TerminalCommandEvaluated?.Invoke(screenResult.Success);
                 if (!cleared)
                 {
                     RecordConsoleCommand(contact, displayedSource);
@@ -148,6 +150,7 @@ namespace Codetective.Operations
                 ExecutionResult result = ExecuteTerminalCommand(source, linkObjects, displayedReferences);
                 if (topLevel)
                 {
+                    TerminalCommandEvaluated?.Invoke(result.Success);
                     RecordConsoleCommand(contact, displayedSource, result);
                     if (contact != null && Conversation == contact && TerminalConversationActive) ObserveTerminalCommand(terminalCommandTrace, result);
                     NarrativeUpdated();

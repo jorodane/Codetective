@@ -155,6 +155,8 @@ namespace Codetective.CaseEditor
                 SerializedProperty resume = settings.FindPropertyRelative("resumePolicy");
                 resume.enumValueIndex = EditorGUILayout.Popup("이어지는 위치", resume.enumValueIndex, new[] { "중단한 위치 / 답변 대기", "현재 단계 처음" });
             }
+            Property(settings, "introductionTitle", "연결 시 표제");
+            Property(settings, "introductionSubtitle", "연결 시 부제");
             Property(settings, "pauseWorld", "대화 중 시간 정지");
             Property(settings, "keepEndScreen", "나갈 때까지 종료 화면 유지");
             Property(settings, "advanceWithEnter", "Enter로 다음 대사");
