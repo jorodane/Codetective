@@ -141,7 +141,7 @@ namespace Codetective.CaseEditor
                 if (info == null)
                 {
                     Vector2 at = FreePosition(location ?? (source == null ? GraphPoint(canvasSize * 0.5f) : NextColumn(source)), CaseNodeKind.Information, scope);
-                    info = new CaseNode { id = NewId("info"), kind = CaseNodeKind.Information, title = item.label,
+                    info = new CaseNode { id = NewId("info"), kind = CaseNodeKind.Information, title = item.label, phase = source?.phase ?? "",
                         informationId = item.id, conversationId = scope, x = at.x, y = at.y };
                     CodeCaseConversationGraph.SetScope(info, scope);
                     document.nodes.Add(info);
@@ -184,7 +184,7 @@ namespace Codetective.CaseEditor
             at = FreePosition(at, CaseNodeKind.Command, scope);
             var grant = new CaseNode
             {
-                id = NewId("grant"), kind = CaseNodeKind.Command, conversationId = scope,
+                id = NewId("grant"), kind = CaseNodeKind.Command, conversationId = scope, phase = source.phase,
                 title = target.label + " · " + template.NameFor(CommandLocale.Korean), x = at.x, y = at.y,
                 command = new CaseCommand { targetId = target.id, templateKey = template.Key, code = template.Code,
                     dispatchToThread = template.DispatchToThread, minutes = (float)template.Minutes }
@@ -236,7 +236,7 @@ namespace Codetective.CaseEditor
             var node = new CaseNode
             {
                 id = NewId("response"), kind = CaseNodeKind.Response, conversationId = scope, x = at.x, y = at.y, priority = priority,
-                title = priority == 0 ? "실행 내용" : "조건부 실행 내용",
+                title = priority == 0 ? "실행 내용" : "조건부 실행 내용", phase = grant.phase,
                 response = new CaseResponse { argumentIds = arguments.ToArray() }
             };
             CodeCaseConversationGraph.SetScope(node, scope);
@@ -271,10 +271,10 @@ namespace Codetective.CaseEditor
                 scope = "";
             }
             at = FreePosition(at, CaseNodeKind.Command, scope);
-            var trigger = new CaseNode { id = NewId("command"), kind = CaseNodeKind.Command, command = command,
+            var trigger = new CaseNode { id = NewId("command"), kind = CaseNodeKind.Command, command = command, phase = sources[0].phase,
                 conversationId = scope, title = CallCaption(command, command.argumentIds), x = at.x, y = at.y };
             Vector2 next = FreePosition(NextColumn(trigger, scope), CaseNodeKind.Response, scope);
-            var response = new CaseNode { id = NewId("response"), kind = CaseNodeKind.Response,
+            var response = new CaseNode { id = NewId("response"), kind = CaseNodeKind.Response, phase = trigger.phase,
                 conversationId = scope, title = "명령 응답", x = next.x, y = next.y };
             CodeCaseConversationGraph.SetScope(trigger, scope);
             CodeCaseConversationGraph.SetScope(response, scope);

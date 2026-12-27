@@ -216,6 +216,7 @@ namespace Codetective.CaseEditor
             }
             if (report.waiting)
             {
+                if (!string.IsNullOrWhiteSpace(report.lead)) EditorGUILayout.HelpBox(report.lead, MessageType.Info);
                 EditorGUILayout.HelpBox(report.pageNumber + " / " + report.pageCount + " · 다음 답안의 조사 조건을 충족할 때까지 대기", MessageType.Info);
                 return;
             }

@@ -18,8 +18,14 @@ namespace Codetective.CaseEditor
             public string caseId, pageId;
             public float seconds;
             public int commands, failures, rejections, insufficientSlots, interest, clarity;
+            public int hypothesis, approach;
             public bool accepted;
         }
+
+        // The observer fills these in after asking the player. A successful
+        // submission alone cannot tell us whether they changed their mind.
+        private static readonly string[] Hypotheses = { "미확인", "처음 가설을 세움", "기존 가설을 유지함", "기존 가설을 바꿈", "가설 없이 진행함" };
+        private static readonly string[] Approaches = { "미확인", "근거를 떠올리고 시도함", "목록을 보고 연결을 떠올림", "가능한 조합을 차례로 시도함", "진행자의 도움을 받음" };
 
         [SerializeField] private List<Segment> rows = new List<Segment>();
         [SerializeField] private bool recording;
@@ -130,7 +136,7 @@ namespace Codetective.CaseEditor
                 }
             }
             EditorGUILayout.LabelField($"조사 {TimeSpan.FromSeconds(rows.Sum(r => r.seconds)):hh\\:mm\\:ss}  /  승인 {rows.Count(r => r.accepted)}  /  반려 {rows.Sum(r => r.rejections)}");
-            EditorGUILayout.LabelField("평가 1~5점 · 0은 미평가", EditorStyles.miniLabel);
+            EditorGUILayout.LabelField("평가 1~5점 · 0은 미평가 · 가설과 풀이 방식은 플레이어에게 듣고 선택", EditorStyles.wordWrappedMiniLabel);
             using (var area = new EditorGUILayout.ScrollViewScope(scroll))
             {
                 scroll = area.scrollPosition;
@@ -142,6 +148,8 @@ namespace Codetective.CaseEditor
                         EditorGUILayout.LabelField($"명령 {row.commands}   오류 {row.failures}   반려 {row.rejections}   부족한 칸 누계 {row.insufficientSlots}");
                         row.interest = EditorGUILayout.IntSlider("계속 조사하고 싶었나", row.interest, 0, 5);
                         row.clarity = EditorGUILayout.IntSlider("결론에 납득이 갔나", row.clarity, 0, 5);
+                        row.hypothesis = EditorGUILayout.Popup("가설의 변화", row.hypothesis, Hypotheses);
+                        row.approach = EditorGUILayout.Popup("풀이 방식", row.approach, Approaches);
                     }
                 }
             }
@@ -178,9 +186,9 @@ namespace Codetective.CaseEditor
         {
             string path = EditorUtility.SaveFilePanel("플레이테스트 저장", "", "case-playtest", "csv");
             if (string.IsNullOrEmpty(path)) return;
-            var lines = new List<string> { "case,page,seconds,commands,errors,rejections,insufficient_slots,accepted,interest,clarity" };
+            var lines = new List<string> { "case,page,seconds,commands,errors,rejections,insufficient_slots,accepted,interest,clarity,hypothesis,approach" };
             foreach (Segment r in rows)
-                lines.Add(FormattableString.Invariant($"{r.caseId},{r.pageId},{r.seconds:F1},{r.commands},{r.failures},{r.rejections},{r.insufficientSlots},{r.accepted},{r.interest},{r.clarity}"));
+                lines.Add(FormattableString.Invariant($"{r.caseId},{r.pageId},{r.seconds:F1},{r.commands},{r.failures},{r.rejections},{r.insufficientSlots},{r.accepted},{r.interest},{r.clarity},{Hypotheses[r.hypothesis]},{Approaches[r.approach]}"));
             File.WriteAllLines(path, lines);
         }
     }

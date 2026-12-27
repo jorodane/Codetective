@@ -321,7 +321,7 @@ namespace Codetective.Operations
 
         private bool HasCasebook => caseReports.Values.Any(report => report.chapter > 0 && ReportAvailable(report));
 
-        private string KnownSummary(string id) => string.Join(" · ",
+        public string KnownSummary(string id) => string.IsNullOrEmpty(id) || !IsDiscovered(id) || !CanLinkObject(id) ? "" : string.Join(" · ",
             new[] { "occupation", "description", "content" }.Select(code => LastKnownValue(id, code))
                 .Where(value => value.kind == DataKind.Text && !string.IsNullOrWhiteSpace(value.text))
                 .Select(value => ObjectReferenceText.PlainText(Format(value))));
@@ -345,6 +345,8 @@ namespace Codetective.Operations
                 }
                 if (report.chapter != chapter || view == null) continue;
                 lines.Add(view.additional ? "최종 보고서 · 추가 제출" : report.title);
+                if (!string.IsNullOrWhiteSpace(view.lead)) lines.Add(view.lead);
+                foreach (CaseReportQuestionView question in view.questions) lines.Add("  · " + question.prompt);
                 foreach (string id in report.objectIds.Where(id => IsDiscovered(id) && CanLinkObject(id)))
                 {
                     lines.Add("[[" + id + "|" + KnownName(id) + "]]  " + KnownSummary(id));

@@ -292,8 +292,8 @@
           "code": "description",
           "value": {
             "kind": 3,
-            "text": "7일 17시 04분, B면 031~034 → C-83. 구간 지정 및 복사 담당 핀 애벗. 발송함 2.",
-            "label": "7일 17시 04분, B면 031~034 → C-83. 구간 지정 및 복사 담당 핀 애벗. 발송함 2."
+            "text": "7일 17시 04분. B면 031~034 → C-83. 질문란 기호 N-6. 구간 지정과 복사 담당 핀 애벗. 발송함 2.",
+            "label": "7일 17시 04분. B면 031~034 → C-83. 질문란 기호 N-6. 구간 지정과 복사 담당 핀 애벗. 발송함 2."
           }
         }
       ]
@@ -313,8 +313,8 @@
           "code": "description",
           "value": {
             "kind": 3,
-            "text": "6일 09시 접수. N-6 본인 거절 녹취 확인. 신청자 핀 애벗. 대체 인원 신청 즉시 수당 발생.",
-            "label": "6일 09시 접수. N-6 본인 거절 녹취 확인. 신청자 핀 애벗. 대체 인원 신청 즉시 수당 발생."
+            "text": "N-6. 본인 거절 녹취 확인에 표시. 신청자 핀 애벗. 접수 고무인 6일. 교체 인원 접수번호 311.",
+            "label": "N-6. 본인 거절 녹취 확인에 표시. 신청자 핀 애벗. 접수 고무인 6일. 교체 인원 접수번호 311."
           }
         }
       ]
@@ -334,8 +334,8 @@
           "code": "description",
           "value": {
             "kind": 3,
-            "text": "N-6 교체 소개 수당 45달러. 수령 핀 애벗. 갱신 시 지급액 0.",
-            "label": "N-6 교체 소개 수당 45달러. 수령 핀 애벗. 갱신 시 지급액 0."
+            "text": "알선 311. N-6 준 박 교체 소개 수당 45달러. 수령 핀 애벗. 갱신이나 주말 대체 근무 시 수당 0.",
+            "label": "알선 311. N-6 준 박 교체 소개 수당 45달러. 수령 핀 애벗. 갱신이나 주말 대체 근무 시 수당 0."
           }
         }
       ]
@@ -402,6 +402,258 @@
           }
         }
       ]
+    },
+    {
+      "id": "rent",
+      "schema": "Document",
+      "label": "세탁소 임대 확인서",
+      "names": [
+        {
+          "language": 1,
+          "name": "세탁소임대확인서"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "7일 오전 10시. 보관소 야간조 재직증명서를 맡기고 반년치 보증금을 냈다. 퇴직 시 한 달 이내에 비워야 한다.",
+            "label": "7일 오전 10시. 보관소 야간조 재직증명서를 맡기고 반년치 보증금을 냈다. 퇴직 시 한 달 이내에 비워야 한다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "office",
+      "schema": "Document",
+      "label": "상담 녹음 분리 규정",
+      "names": [
+        {
+          "language": 1,
+          "name": "상담녹음분리규정"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "개인 사정이 포함된 상담사의 질문은 복사하지 않는다. 복사본에 해당 질문의 분류 기호를 붙여 수신처로 인계한다.",
+            "label": "개인 사정이 포함된 상담사의 질문은 복사하지 않는다. 복사본에 해당 질문의 분류 기호를 붙여 수신처로 인계한다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "cover",
+      "schema": "Document",
+      "label": "인계 봉투 앞면",
+      "names": [
+        {
+          "language": 1,
+          "name": "인계봉투앞면"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "C-83 / 업무 분류 N-6 갱신 / 복사실 발송 2호. 봉인 위로 이어지는 두 줄의 자주색 잉크. 수신란에 8일 서명.",
+            "label": "C-83 / 업무 분류 N-6 갱신 / 복사실 발송 2호. 봉인 위로 이어지는 두 줄의 자주색 잉크. 수신란에 8일 서명."
+          }
+        }
+      ]
+    },
+    {
+      "id": "codes",
+      "schema": "Document",
+      "label": "주말 업무 코드표",
+      "names": [
+        {
+          "language": 1,
+          "name": "주말업무코드표"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "본인 업무는 자기 자리 번호로 기재. 보충 근무는 결원 자리 번호 뒤 S를 붙인다. 이번 달 토요일 N-2S, 대타 준 박.",
+            "label": "본인 업무는 자기 자리 번호로 기재. 보충 근무는 결원 자리 번호 뒤 S를 붙인다. 이번 달 토요일 N-2S, 대타 준 박."
+          }
+        }
+      ]
+    },
+    {
+      "id": "wrongTag",
+      "schema": "Document",
+      "label": "두 분류 기호의 대조",
+      "names": [
+        {
+          "language": 1,
+          "name": "두분류기호의대조"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "같은 031~034 구간. 상담실 기록에는 N-2S, 복사실 작업표에는 N-6. 질문 삭제는 규정에 따름.",
+            "label": "같은 031~034 구간. 상담실 기록에는 N-2S, 복사실 작업표에는 N-6. 질문 삭제는 규정에 따름."
+          }
+        }
+      ]
+    },
+    {
+      "id": "training",
+      "schema": "Document",
+      "label": "복사실 연습지",
+      "names": [
+        {
+          "language": 1,
+          "name": "복사실연습지"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "7일 교육분. N-8S를 N-8로 받아 적은 뒤 수정. 담당 애벗. 맨 아래에 “끝 글자가 붉어서 복사되지 않음”.",
+            "label": "7일 교육분. N-8S를 N-8로 받아 적은 뒤 수정. 담당 애벗. 맨 아래에 “끝 글자가 붉어서 복사되지 않음”."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stampTest",
+      "schema": "Document",
+      "label": "수리 기사의 접수증",
+      "names": [
+        {
+          "language": 1,
+          "name": "수리기사의접수증"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "접수번호 310. 7일 15시 45분 접수. 날짜 도장은 6일. 기사가 쓴 방문일은 7일. 스프링 교체 뒤 날짜를 맞춤.",
+            "label": "접수번호 310. 7일 15시 45분 접수. 날짜 도장은 6일. 기사가 쓴 방문일은 7일. 스프링 교체 뒤 날짜를 맞춤."
+          }
+        }
+      ]
+    },
+    {
+      "id": "shiftSlip",
+      "schema": "Document",
+      "label": "당직 인계 쪽지",
+      "names": [
+        {
+          "language": 1,
+          "name": "당직인계쪽지"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "접수번호 312를 내주고 창구를 닫음. 7일 16시 정각. 남은 번호표 313부터는 다음 날 사용. 교대자 두 명 서명.",
+            "label": "접수번호 312를 내주고 창구를 닫음. 7일 16시 정각. 남은 번호표 313부터는 다음 날 사용. 교대자 두 명 서명."
+          }
+        }
+      ]
+    },
+    {
+      "id": "errand",
+      "schema": "Document",
+      "label": "후임의 버스표",
+      "names": [
+        {
+          "language": 1,
+          "name": "후임의버스표"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "7일 15시 12분 발행 북부행 편도. 뒷면에 연필로 “311번, 오늘 네 시까지 핀 씨에게”.",
+            "label": "7일 15시 12분 발행 북부행 편도. 뒷면에 연필로 “311번, 오늘 네 시까지 핀 씨에게”."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stub",
+      "schema": "Document",
+      "label": "신청인 보관용 부본",
+      "names": [
+        {
+          "language": 1,
+          "name": "신청인보관용부본"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "접수 311번. 신청처 핀 애벗. N-6, 야간, 거절 녹취 확인. 신청인이 직접 써 넣은 시각은 7일 15시 53분. 두 장을 함께 눌러 쓴 자국.",
+            "label": "접수 311번. 신청처 핀 애벗. N-6, 야간, 거절 녹취 확인. 신청인이 직접 써 넣은 시각은 7일 15시 53분. 두 장을 함께 눌러 쓴 자국."
+          }
+        }
+      ]
+    },
+    {
+      "id": "payRule",
+      "schema": "Document",
+      "label": "교체 계약서",
+      "names": [
+        {
+          "language": 1,
+          "name": "교체계약서"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "보충 근무를 맡기거나 원직원을 갱신하면 소개료 없음. 원직원이 거절한 빈 자리를 다시 채우면 배치원에게 성사 수당 지급.",
+            "label": "보충 근무를 맡기거나 원직원을 갱신하면 소개료 없음. 원직원이 거절한 빈 자리를 다시 채우면 배치원에게 성사 수당 지급."
+          }
+        }
+      ]
+    },
+    {
+      "id": "Mae",
+      "schema": "Person",
+      "label": "메이 진",
+      "names": [
+        {
+          "language": 1,
+          "name": "메이진"
+        }
+      ],
+      "fields": [
+        {
+          "code": "occupation",
+          "value": {
+            "kind": 3,
+            "text": "단기 제본공. 보관소 야간조 대기 311번.",
+            "label": "단기 제본공. 보관소 야간조 대기 311번."
+          }
+        }
+      ]
     }
   ],
   "nodes": [
@@ -427,343 +679,39 @@
           "quests": []
         },
         "body": "근무 계약 갱신 중단에 대한 이의가 들어왔습니다. 센터는 본인 의사를 녹음해 두었다고 회신했습니다.\n\n당사자 [[June|준 박]]이 기다리고 있습니다. 확보한 녹음이나 문서는 서로 대조할 수 있습니다."
-      }
+      },
+      "phase": "01  자기 목소리"
     },
     {
       "id": "info_June",
       "kind": 7,
       "title": "준 박",
-      "x": 496,
+      "x": 522,
       "y": 55,
       "editorWidth": 302,
       "editorHeight": 104,
       "informationId": "June",
       "informationFields": [
         "occupation"
-      ]
+      ],
+      "phase": "01  자기 목소리"
     },
     {
       "id": "connect",
       "kind": 8,
       "title": "준 박에게 전화",
-      "x": 496,
-      "y": 205,
-      "editorWidth": 302,
-      "editorHeight": 104
-    },
-    {
-      "id": "call",
-      "kind": 9,
-      "title": "준 박",
-      "x": 942,
-      "y": 205,
+      "x": 522,
+      "y": 217,
       "editorWidth": 302,
       "editorHeight": 104,
-      "contactId": "June",
-      "conversationSettings": {
-        "version": 1,
-        "disconnectPolicy": 0,
-        "advanceWithEnter": true,
-        "pauseWorld": true,
-        "introductionTitle": "Case.2",
-        "introductionSubtitle": "제 목소리가 맞아요"
-      }
-    },
-    {
-      "id": "line1",
-      "kind": 10,
-      "title": "준 박",
-      "x": 1388,
-      "y": 205,
-      "editorWidth": 394,
-      "editorHeight": 214,
-      "conversationId": "call",
-      "dialogueStep": {
-        "id": "line1",
-        "lines": [
-          {
-            "text": "저, 이 일 계속하려고 여기까지 이사 왔어요. 근데 저한테 녹음을 들려주는데요. 그게 정말 제 목소리였어요.",
-            "charactersPerSecond": 34,
-            "pauseAfter": 0.4
-          }
-        ],
-        "onComplete": {
-          "triggers": [],
-          "quests": []
-        },
-        "answers": [],
-        "goal": {
-          "kind": 0
-        }
-      }
-    },
-    {
-      "id": "line2",
-      "kind": 10,
-      "title": "준 박",
-      "x": 1834,
-      "y": 205,
-      "editorWidth": 394,
-      "editorHeight": 214,
-      "conversationId": "call",
-      "dialogueStep": {
-        "id": "line2",
-        "lines": [
-          {
-            "text": "말할 때 제가 끝을 조금 끌어요. 전화로 들으면 꼭 엄마 같거든요. 남의 목소리라고는 못 하겠더라고요.",
-            "charactersPerSecond": 34,
-            "pauseAfter": 0.4
-          }
-        ],
-        "onComplete": {
-          "triggers": [],
-          "quests": []
-        },
-        "answers": [],
-        "goal": {
-          "kind": 0
-        }
-      }
-    },
-    {
-      "id": "run_work",
-      "kind": 0,
-      "title": "준 박 · 대화하기",
-      "x": 942,
-      "y": 355,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "command": {
-        "targetId": "June",
-        "templateKey": "talk()",
-        "argumentIds": []
-      }
-    },
-    {
-      "id": "work",
-      "kind": 1,
-      "title": "응답 · 준 박 · 대화하기",
-      "x": 1388,
-      "y": 465,
-      "editorWidth": 398,
-      "editorHeight": 208,
-      "priority": 0,
-      "response": {
-        "result": {
-          "kind": 3,
-          "text": "[[job|통지서]] 주소로 방을 구했어요. 아래층이 세탁소라 낮에도 잘 자요. 탈수기 돌릴 때만 좀 울려요. [[Lyle|인사팀 모건 씨]]께 제 사정을 말씀드렸는데, [[center|커리어 센터]]에 물어보래요.",
-          "label": "[[job|통지서]] 주소로 방을 구했어요. 아래층이 세탁소라 낮에도 잘 자요. 탈수기 돌릴 때만 좀 울려요. [[Lyle|인사팀 모건 씨]]께 제 사정을 말씀드렸는데, [[center|커리어 센터]]에 물어보래요."
-        },
-        "onReport": {
-          "triggers": [],
-          "quests": []
-        }
-      }
-    },
-    {
-      "id": "info_job",
-      "kind": 7,
-      "title": "배치 통지서",
-      "x": 1834,
-      "y": 465,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "informationId": "job",
-      "informationFields": [
-        "description"
-      ]
-    },
-    {
-      "id": "info_Lyle",
-      "kind": 7,
-      "title": "라일 모건",
-      "x": 1834,
-      "y": 615,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "informationId": "Lyle",
-      "informationFields": [
-        "occupation"
-      ]
-    },
-    {
-      "id": "info_center",
-      "kind": 7,
-      "title": "커리어 센터",
-      "x": 1834,
-      "y": 765,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "informationId": "center",
-      "informationFields": [
-        "description"
-      ]
-    },
-    {
-      "id": "run_company",
-      "kind": 0,
-      "title": "라일 모건 · 대화하기",
-      "x": 2280,
-      "y": 615,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "command": {
-        "targetId": "Lyle",
-        "templateKey": "talk()",
-        "argumentIds": []
-      }
-    },
-    {
-      "id": "company",
-      "kind": 1,
-      "title": "응답 · 라일 모건 · 대화하기",
-      "x": 2726,
-      "y": 615,
-      "editorWidth": 398,
-      "editorHeight": 208,
-      "priority": 0,
-      "response": {
-        "result": {
-          "kind": 3,
-          "text": "저희는 [[cassette|이 테이프]]를 받았습니다. “이번 달까지만 하겠습니다.” 서류에는 그렇게 옮겼죠. [[receipt|제 서명]]도 있습니다. 그날 [[roster|근무표]]까지 다 찍은 다음이었는데.",
-          "label": "저희는 [[cassette|이 테이프]]를 받았습니다. “이번 달까지만 하겠습니다.” 서류에는 그렇게 옮겼죠. [[receipt|제 서명]]도 있습니다. 그날 [[roster|근무표]]까지 다 찍은 다음이었는데."
-        },
-        "onReport": {
-          "triggers": [],
-          "quests": []
-        }
-      }
-    },
-    {
-      "id": "info_cassette",
-      "kind": 7,
-      "title": "인사팀 녹음 사본",
-      "x": 3172,
-      "y": 615,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "informationId": "cassette",
-      "informationFields": [
-        "description"
-      ]
-    },
-    {
-      "id": "info_receipt",
-      "kind": 7,
-      "title": "녹음 인수 쪽지",
-      "x": 3172,
-      "y": 765,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "informationId": "receipt",
-      "informationFields": [
-        "description"
-      ]
-    },
-    {
-      "id": "info_roster",
-      "kind": 7,
-      "title": "보관소 근무표",
-      "x": 3172,
-      "y": 915,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "informationId": "roster",
-      "informationFields": [
-        "description"
-      ]
-    },
-    {
-      "id": "run_listen",
-      "kind": 0,
-      "title": "인사팀 녹음 사본 · 읽기",
-      "x": 3618,
-      "y": 615,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "command": {
-        "targetId": "cassette",
-        "templateKey": "read()",
-        "argumentIds": []
-      }
-    },
-    {
-      "id": "listen",
-      "kind": 1,
-      "title": "응답 · 인사팀 녹음 사본 · 읽기",
-      "x": 4064,
-      "y": 615,
-      "editorWidth": 398,
-      "editorHeight": 208,
-      "priority": 0,
-      "response": {
-        "result": {
-          "kind": 3,
-          "text": "…이번 달까지만 하겠습니다. [짧은 마찰음] [정지] C-83 / 인계용. 케이스에는 “B 031”이라고 적혀 있습니다.",
-          "label": "…이번 달까지만 하겠습니다. [짧은 마찰음] [정지] C-83 / 인계용. 케이스에는 “B 031”이라고 적혀 있습니다."
-        },
-        "onReport": {
-          "triggers": [],
-          "quests": []
-        }
-      }
-    },
-    {
-      "id": "run_renter",
-      "kind": 0,
-      "title": "준 박 · 제시하기(인사팀 녹음 사본)",
-      "x": 3618,
-      "y": 765,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "command": {
-        "targetId": "June",
-        "templateKey": "present(Document:)",
-        "argumentIds": [
-          "cassette"
-        ]
-      }
-    },
-    {
-      "id": "renter",
-      "kind": 1,
-      "title": "응답 · 준 박 · 제시하기(인사팀 녹음 사본)",
-      "x": 4064,
-      "y": 869,
-      "editorWidth": 398,
-      "editorHeight": 208,
-      "priority": 0,
-      "response": {
-        "result": {
-          "kind": 3,
-          "text": "아, 저기 의자 끄는 소리요. 상담실 바닥에 새로 장판을 깔았어요. 일단 앉고 나면 바퀴가 안 굴러가더라고요. [[Iris|벨 씨]]가 밀어 줬어요.",
-          "label": "아, 저기 의자 끄는 소리요. 상담실 바닥에 새로 장판을 깔았어요. 일단 앉고 나면 바퀴가 안 굴러가더라고요. [[Iris|벨 씨]]가 밀어 줬어요."
-        },
-        "onReport": {
-          "triggers": [],
-          "quests": []
-        }
-      }
-    },
-    {
-      "id": "info_Iris",
-      "kind": 7,
-      "title": "아이리스 벨",
-      "x": 4510,
-      "y": 869,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "informationId": "Iris",
-      "informationFields": [
-        "occupation"
-      ]
+      "phase": "01  자기 목소리"
     },
     {
       "id": "page1",
       "kind": 11,
       "title": "근무 확인",
-      "x": 496,
-      "y": 355,
+      "x": 522,
+      "y": 379,
       "editorWidth": 334,
       "editorHeight": 184,
       "reportOrder": 1,
@@ -820,324 +768,449 @@
               }
             ]
           }
+        ],
+        "lead": "인사팀에 도착한 녹음 사본은 아직 재생할 수 있습니다."
+      },
+      "phase": "01  자기 목소리"
+    },
+    {
+      "id": "run_work",
+      "kind": 0,
+      "title": "준 박 · 대화하기",
+      "x": 994,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "June",
+        "templateKey": "talk()",
+        "argumentIds": []
+      },
+      "phase": "01  자기 목소리"
+    },
+    {
+      "id": "call",
+      "kind": 9,
+      "title": "준 박",
+      "x": 994,
+      "y": 217,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "contactId": "June",
+      "conversationSettings": {
+        "version": 1,
+        "disconnectPolicy": 0,
+        "advanceWithEnter": true,
+        "pauseWorld": true,
+        "introductionTitle": "Case.2",
+        "introductionSubtitle": "제 목소리가 맞아요"
+      },
+      "phase": "01  자기 목소리"
+    },
+    {
+      "id": "work",
+      "kind": 1,
+      "title": "응답 · 준 박 · 대화하기",
+      "x": 1466,
+      "y": 55,
+      "editorWidth": 398,
+      "editorHeight": 230,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[job|통지서]] 주소로 방을 구했어요. 아래층이 세탁소라 낮에도 잘 자요. 탈수기 돌릴 때만 좀 울려요. [[Lyle|인사팀 모건 씨]]께 제 사정을 말씀드렸는데, [[center|커리어 센터]]에 물어보래요.",
+          "label": "[[job|통지서]] 주소로 방을 구했어요. 아래층이 세탁소라 낮에도 잘 자요. 탈수기 돌릴 때만 좀 울려요. [[Lyle|인사팀 모건 씨]]께 제 사정을 말씀드렸는데, [[center|커리어 센터]]에 물어보래요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "01  자기 목소리"
+    },
+    {
+      "id": "line1",
+      "kind": 10,
+      "title": "준 박",
+      "x": 1466,
+      "y": 343,
+      "editorWidth": 394,
+      "editorHeight": 214,
+      "conversationId": "call",
+      "dialogueStep": {
+        "id": "line1",
+        "lines": [
+          {
+            "text": "저, 이 일 계속하려고 여기까지 이사 왔어요. 근데 저한테 녹음을 들려주는데요. 그게 정말 제 목소리였어요.",
+            "charactersPerSecond": 34,
+            "pauseAfter": 0.4
+          }
+        ],
+        "onComplete": {
+          "triggers": [],
+          "quests": []
+        },
+        "answers": [],
+        "goal": {
+          "kind": 0
+        }
+      },
+      "phase": "01  자기 목소리"
+    },
+    {
+      "id": "info_job",
+      "kind": 7,
+      "title": "배치 통지서",
+      "x": 1938,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "job",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "01  자기 목소리"
+    },
+    {
+      "id": "info_Lyle",
+      "kind": 7,
+      "title": "라일 모건",
+      "x": 1938,
+      "y": 217,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "Lyle",
+      "informationFields": [
+        "occupation"
+      ],
+      "phase": "01  자기 목소리"
+    },
+    {
+      "id": "info_center",
+      "kind": 7,
+      "title": "커리어 센터",
+      "x": 1938,
+      "y": 379,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "center",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "01  자기 목소리"
+    },
+    {
+      "id": "line2",
+      "kind": 10,
+      "title": "준 박",
+      "x": 1938,
+      "y": 541,
+      "editorWidth": 394,
+      "editorHeight": 214,
+      "conversationId": "call",
+      "dialogueStep": {
+        "id": "line2",
+        "lines": [
+          {
+            "text": "말할 때 제가 끝을 조금 끌어요. 전화로 들으면 꼭 엄마 같거든요. 남의 목소리라고는 못 하겠더라고요.",
+            "charactersPerSecond": 34,
+            "pauseAfter": 0.4
+          }
+        ],
+        "onComplete": {
+          "triggers": [],
+          "quests": []
+        },
+        "answers": [],
+        "goal": {
+          "kind": 0
+        }
+      },
+      "phase": "01  자기 목소리"
+    },
+    {
+      "id": "run_moving",
+      "kind": 0,
+      "title": "준 박 · 제시하기(배치 통지서)",
+      "x": 2410,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "June",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "job"
         ]
-      }
+      },
+      "phase": "01  자기 목소리"
+    },
+    {
+      "id": "run_company",
+      "kind": 0,
+      "title": "라일 모건 · 대화하기",
+      "x": 2410,
+      "y": 217,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Lyle",
+        "templateKey": "talk()",
+        "argumentIds": []
+      },
+      "phase": "01  자기 목소리"
+    },
+    {
+      "id": "moving",
+      "kind": 1,
+      "title": "응답 · 준 박 · 제시하기(배치 통지서)",
+      "x": 2882,
+      "y": 55,
+      "editorWidth": 398,
+      "editorHeight": 210,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[rent|방 계약한 날]] 저녁에 바로 그 녹음을 했대요. 참, 집주인이 야간 아니면 안 된다고 했어요. 낮엔 자리를 지켜 줄 사람이 필요하거든요.",
+          "label": "[[rent|방 계약한 날]] 저녁에 바로 그 녹음을 했대요. 참, 집주인이 야간 아니면 안 된다고 했어요. 낮엔 자리를 지켜 줄 사람이 필요하거든요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "01  자기 목소리"
+    },
+    {
+      "id": "company",
+      "kind": 1,
+      "title": "응답 · 라일 모건 · 대화하기",
+      "x": 2882,
+      "y": 323,
+      "editorWidth": 398,
+      "editorHeight": 250,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[cassette|녹음]]은 한 문장뿐입니다. “이번 달까지만 하겠습니다.” 우리 쪽에서는 [[receipt|봉투를 받은 시간]]과 [[roster|근무표]]를 보관해요. 괜히 저한테 그러시는 게, 제가 옮겨 적은 말이 하나도 안 틀렸거든요.",
+          "label": "[[cassette|녹음]]은 한 문장뿐입니다. “이번 달까지만 하겠습니다.” 우리 쪽에서는 [[receipt|봉투를 받은 시간]]과 [[roster|근무표]]를 보관해요. 괜히 저한테 그러시는 게, 제가 옮겨 적은 말이 하나도 안 틀렸거든요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "01  자기 목소리"
+    },
+    {
+      "id": "info_rent",
+      "kind": 7,
+      "title": "세탁소 임대 확인서",
+      "x": 3354,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "rent",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "01  자기 목소리"
+    },
+    {
+      "id": "info_cassette",
+      "kind": 7,
+      "title": "인사팀 녹음 사본",
+      "x": 3354,
+      "y": 217,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "cassette",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "01  자기 목소리"
+    },
+    {
+      "id": "info_receipt",
+      "kind": 7,
+      "title": "녹음 인수 쪽지",
+      "x": 3354,
+      "y": 379,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "receipt",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "01  자기 목소리"
+    },
+    {
+      "id": "info_roster",
+      "kind": 7,
+      "title": "보관소 근무표",
+      "x": 3354,
+      "y": 541,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "roster",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "01  자기 목소리"
+    },
+    {
+      "id": "run_renter",
+      "kind": 0,
+      "title": "준 박 · 제시하기(인사팀 녹음 사본)",
+      "x": 3826,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "June",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "cassette"
+        ]
+      },
+      "phase": "01  자기 목소리"
+    },
+    {
+      "id": "run_habit",
+      "kind": 0,
+      "title": "라일 모건 · 제시하기(세탁소 임대 확인서)",
+      "x": 3826,
+      "y": 217,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Lyle",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "rent"
+        ]
+      },
+      "phase": "01  자기 목소리"
+    },
+    {
+      "id": "run_listen",
+      "kind": 0,
+      "title": "인사팀 녹음 사본 · 읽기",
+      "x": 3826,
+      "y": 379,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "cassette",
+        "templateKey": "read()",
+        "argumentIds": []
+      },
+      "phase": "01  자기 목소리"
+    },
+    {
+      "id": "renter",
+      "kind": 1,
+      "title": "응답 · 준 박 · 제시하기(인사팀 녹음 사본)",
+      "x": 4298,
+      "y": 55,
+      "editorWidth": 398,
+      "editorHeight": 210,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "마지막에 지익 하는 거 들리세요? 상담실에 장판 깔아서 의자가 안 밀렸어요. [[Iris|벨 선생님]]이 일어나서 같이 들어 주셨거든요. 그날 토요일 얘기도 했는데.",
+          "label": "마지막에 지익 하는 거 들리세요? 상담실에 장판 깔아서 의자가 안 밀렸어요. [[Iris|벨 선생님]]이 일어나서 같이 들어 주셨거든요. 그날 토요일 얘기도 했는데."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "01  자기 목소리"
+    },
+    {
+      "id": "habit",
+      "kind": 1,
+      "title": "응답 · 라일 모건 · 제시하기(세탁소 임대 확인서)",
+      "x": 4298,
+      "y": 323,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "저도 예전에 거기 살았어요. 보증금 물고 나간 사람이 한둘인가요. 그런데 박 씨 녹음은 무슨 질문에 답하는 말이었더라.",
+          "label": "저도 예전에 거기 살았어요. 보증금 물고 나간 사람이 한둘인가요. 그런데 박 씨 녹음은 무슨 질문에 답하는 말이었더라."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "01  자기 목소리"
+    },
+    {
+      "id": "listen",
+      "kind": 1,
+      "title": "응답 · 인사팀 녹음 사본 · 읽기",
+      "x": 4298,
+      "y": 589,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "…이번 달까지만 하겠습니다. [짧은 마찰음] [정지] C-83 / 인계용. 케이스에는 “B 031”이라고 적혀 있습니다.",
+          "label": "…이번 달까지만 하겠습니다. [짧은 마찰음] [정지] C-83 / 인계용. 케이스에는 “B 031”이라고 적혀 있습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "01  자기 목소리"
+    },
+    {
+      "id": "info_Iris",
+      "kind": 7,
+      "title": "아이리스 벨",
+      "x": 4770,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "Iris",
+      "informationFields": [
+        "occupation"
+      ],
+      "phase": "01  자기 목소리"
     },
     {
       "id": "run_counter",
       "kind": 0,
       "title": "커리어 센터 · 진입하기",
-      "x": 2280,
-      "y": 765,
+      "x": 5410,
+      "y": 55,
       "editorWidth": 302,
       "editorHeight": 104,
       "command": {
         "targetId": "center",
         "templateKey": "enter()",
         "argumentIds": []
-      }
-    },
-    {
-      "id": "counter",
-      "kind": 1,
-      "title": "응답 · 커리어 센터 · 진입하기",
-      "x": 2726,
-      "y": 869,
-      "editorWidth": 398,
-      "editorHeight": 208,
-      "priority": 0,
-      "response": {
-        "result": {
-          "kind": 3,
-          "text": "상담실 두 곳, 복사실 한 곳. 반납함에서 [[booking|상담 예약표]]를 찾았습니다. 기록 담당 [[Iris|아이리스 벨]]이 근무 중입니다.",
-          "label": "상담실 두 곳, 복사실 한 곳. 반납함에서 [[booking|상담 예약표]]를 찾았습니다. 기록 담당 [[Iris|아이리스 벨]]이 근무 중입니다."
-        },
-        "onReport": {
-          "triggers": [],
-          "quests": []
-        }
-      }
-    },
-    {
-      "id": "info_booking",
-      "kind": 7,
-      "title": "상담 예약표",
-      "x": 3172,
-      "y": 1065,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "informationId": "booking",
-      "informationFields": [
-        "description"
-      ]
-    },
-    {
-      "id": "run_original",
-      "kind": 0,
-      "title": "아이리스 벨 · 제시하기(상담 예약표)",
-      "x": 4956,
-      "y": 869,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "command": {
-        "targetId": "Iris",
-        "templateKey": "present(Document:)",
-        "argumentIds": [
-          "booking"
-        ]
-      }
-    },
-    {
-      "id": "original",
-      "kind": 1,
-      "title": "응답 · 아이리스 벨 · 제시하기(상담 예약표)",
-      "x": 5402,
-      "y": 869,
-      "editorWidth": 398,
-      "editorHeight": 208,
-      "priority": 0,
-      "response": {
-        "result": {
-          "kind": 3,
-          "text": "장판 깐 날이네요. 의자를 같이 들고 나왔으니까. [[tape|B면]]을 028부터 틀어 볼게요. “토요일 당번 대신 서 주시는 건 언제까지 가능하세요?” “이번 달까지만 하겠습니다.”",
-          "label": "장판 깐 날이네요. 의자를 같이 들고 나왔으니까. [[tape|B면]]을 028부터 틀어 볼게요. “토요일 당번 대신 서 주시는 건 언제까지 가능하세요?” “이번 달까지만 하겠습니다.”"
-        },
-        "onReport": {
-          "triggers": [],
-          "quests": []
-        }
-      }
-    },
-    {
-      "id": "info_tape",
-      "kind": 7,
-      "title": "상담 원본 B면",
-      "x": 5848,
-      "y": 869,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "informationId": "tape",
-      "informationFields": [
-        "description"
-      ]
-    },
-    {
-      "id": "run_dictate",
-      "kind": 0,
-      "title": "아이리스 벨 · 제시하기(보관소 근무표)",
-      "x": 4956,
-      "y": 1019,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "command": {
-        "targetId": "Iris",
-        "templateKey": "present(Document:)",
-        "argumentIds": [
-          "roster"
-        ]
-      }
-    },
-    {
-      "id": "dictate",
-      "kind": 1,
-      "title": "응답 · 아이리스 벨 · 제시하기(보관소 근무표)",
-      "x": 5402,
-      "y": 1123,
-      "editorWidth": 398,
-      "editorHeight": 208,
-      "priority": 0,
-      "response": {
-        "result": {
-          "kind": 3,
-          "text": "주말에 줄이 두 개죠? N-2가 손을 다쳤거든요. 대타 기간을 물어봤어요. [[minutes|이건 제가 그때 받아 적은 거예요]]. 야간은 계속하겠다고 했어요.",
-          "label": "주말에 줄이 두 개죠? N-2가 손을 다쳤거든요. 대타 기간을 물어봤어요. [[minutes|이건 제가 그때 받아 적은 거예요]]. 야간은 계속하겠다고 했어요."
-        },
-        "onReport": {
-          "triggers": [],
-          "quests": []
-        }
-      }
-    },
-    {
-      "id": "info_minutes",
-      "kind": 7,
-      "title": "상담사 문답지",
-      "x": 5848,
-      "y": 1123,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "informationId": "minutes",
-      "informationFields": [
-        "description"
-      ]
-    },
-    {
-      "id": "run_sound",
-      "kind": 0,
-      "title": "상담 원본 B면 · 대조하기(인사팀 녹음 사본)",
-      "x": 6294,
-      "y": 355,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "command": {
-        "targetId": "tape",
-        "templateKey": "compare(Document:)",
-        "argumentIds": [
-          "cassette"
-        ]
-      }
-    },
-    {
-      "id": "sound",
-      "kind": 1,
-      "title": "응답 · 상담 원본 B면 · 대조하기(인사팀 녹음 사본)",
-      "x": 6740,
-      "y": 355,
-      "editorWidth": 398,
-      "editorHeight": 208,
-      "priority": 0,
-      "response": {
-        "result": {
-          "kind": 3,
-          "text": "[[splice|C-83 대조표]] / 의자 다리 긁히는 소리까지 일치. C-83 시작점이 B면 031입니다. 바로 앞 질문은 복사되지 않았습니다.",
-          "label": "[[splice|C-83 대조표]] / 의자 다리 긁히는 소리까지 일치. C-83 시작점이 B면 031입니다. 바로 앞 질문은 복사되지 않았습니다."
-        },
-        "onReport": {
-          "triggers": [],
-          "quests": []
-        }
-      }
-    },
-    {
-      "id": "info_splice",
-      "kind": 7,
-      "title": "C-83 대조표",
-      "x": 7186,
-      "y": 355,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "informationId": "splice",
-      "informationFields": [
-        "description"
-      ]
-    },
-    {
-      "id": "run_soundBack",
-      "kind": 0,
-      "title": "인사팀 녹음 사본 · 대조하기(상담 원본 B면)",
-      "x": 6294,
-      "y": 505,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "command": {
-        "targetId": "cassette",
-        "templateKey": "compare(Document:)",
-        "argumentIds": [
-          "tape"
-        ]
-      }
-    },
-    {
-      "id": "soundBack",
-      "kind": 1,
-      "title": "응답 · 인사팀 녹음 사본 · 대조하기(상담 원본 B면)",
-      "x": 6740,
-      "y": 609,
-      "editorWidth": 398,
-      "editorHeight": 208,
-      "priority": 0,
-      "response": {
-        "result": {
-          "kind": 3,
-          "text": "[[splice|C-83 대조표]] / 의자 다리 긁히는 소리까지 일치. C-83 시작점이 B면 031입니다. 바로 앞 질문은 복사되지 않았습니다.",
-          "label": "[[splice|C-83 대조표]] / 의자 다리 긁히는 소리까지 일치. C-83 시작점이 B면 031입니다. 바로 앞 질문은 복사되지 않았습니다."
-        },
-        "onReport": {
-          "triggers": [],
-          "quests": []
-        }
-      }
-    },
-    {
-      "id": "run_paper",
-      "kind": 0,
-      "title": "상담사 문답지 · 대조하기(인사팀 녹음 사본)",
-      "x": 6294,
-      "y": 655,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "command": {
-        "targetId": "minutes",
-        "templateKey": "compare(Document:)",
-        "argumentIds": [
-          "cassette"
-        ]
-      }
-    },
-    {
-      "id": "paper",
-      "kind": 1,
-      "title": "응답 · 상담사 문답지 · 대조하기(인사팀 녹음 사본)",
-      "x": 6740,
-      "y": 863,
-      "editorWidth": 398,
-      "editorHeight": 208,
-      "priority": 0,
-      "response": {
-        "result": {
-          "kind": 3,
-          "text": "[[splice|C-83 대조표]] / 문답지 두 번째 답과 일치. C-83에 대응하는 질문이 들어 있지 않습니다.",
-          "label": "[[splice|C-83 대조표]] / 문답지 두 번째 답과 일치. C-83에 대응하는 질문이 들어 있지 않습니다."
-        },
-        "onReport": {
-          "triggers": [],
-          "quests": []
-        }
-      }
-    },
-    {
-      "id": "run_paperBack",
-      "kind": 0,
-      "title": "인사팀 녹음 사본 · 대조하기(상담사 문답지)",
-      "x": 6294,
-      "y": 805,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "command": {
-        "targetId": "cassette",
-        "templateKey": "compare(Document:)",
-        "argumentIds": [
-          "minutes"
-        ]
-      }
-    },
-    {
-      "id": "paperBack",
-      "kind": 1,
-      "title": "응답 · 인사팀 녹음 사본 · 대조하기(상담사 문답지)",
-      "x": 6740,
-      "y": 1117,
-      "editorWidth": 398,
-      "editorHeight": 208,
-      "priority": 0,
-      "response": {
-        "result": {
-          "kind": 3,
-          "text": "[[splice|C-83 대조표]] / 문답지 두 번째 답과 일치. C-83에 대응하는 질문이 들어 있지 않습니다.",
-          "label": "[[splice|C-83 대조표]] / 문답지 두 번째 답과 일치. C-83에 대응하는 질문이 들어 있지 않습니다."
-        },
-        "onReport": {
-          "triggers": [],
-          "quests": []
-        }
-      }
+      },
+      "phase": "02  사라진 질문"
     },
     {
       "id": "run_clerk",
       "kind": 0,
       "title": "라일 모건 · 제시하기(녹음 인수 쪽지)",
-      "x": 3618,
-      "y": 915,
+      "x": 5410,
+      "y": 217,
       "editorWidth": 302,
       "editorHeight": 104,
       "command": {
@@ -1146,35 +1219,30 @@
         "argumentIds": [
           "receipt"
         ]
-      }
+      },
+      "phase": "02  사라진 질문"
     },
     {
-      "id": "clerk",
-      "kind": 1,
-      "title": "응답 · 라일 모건 · 제시하기(녹음 인수 쪽지)",
-      "x": 4064,
-      "y": 1123,
-      "editorWidth": 398,
-      "editorHeight": 208,
-      "priority": 0,
-      "response": {
-        "result": {
-          "kind": 3,
-          "text": "제가 가끔 수신 도장을 거꾸로 찍어요. 이게 제 겁니다. 복사실 쪽에 붙여 두는 종이에는 시작이랑 끝 번호까지 있어요.",
-          "label": "제가 가끔 수신 도장을 거꾸로 찍어요. 이게 제 겁니다. 복사실 쪽에 붙여 두는 종이에는 시작이랑 끝 번호까지 있어요."
-        },
-        "onReport": {
-          "triggers": [],
-          "quests": []
-        }
-      }
+      "id": "run_travel",
+      "kind": 0,
+      "title": "보관소 근무표 · 읽기",
+      "x": 5410,
+      "y": 379,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "roster",
+        "templateKey": "read()",
+        "argumentIds": []
+      },
+      "phase": "02  사라진 질문"
     },
     {
       "id": "page2",
       "kind": 11,
       "title": "원본 대조",
-      "x": 942,
-      "y": 505,
+      "x": 5410,
+      "y": 541,
       "editorWidth": 334,
       "editorHeight": 184,
       "reportOrder": 2,
@@ -1237,247 +1305,372 @@
               }
             ]
           }
-        ]
-      }
+        ],
+        "lead": "복사실이 질문을 뺀 이유는 상담사와 복사 담당자가 알고 있습니다."
+      },
+      "phase": "02  사라진 질문"
     },
     {
-      "id": "run_copies",
+      "id": "run_dictate",
       "kind": 0,
-      "title": "커리어 센터 · 살펴보기",
-      "x": 2280,
-      "y": 915,
+      "title": "아이리스 벨 · 제시하기(보관소 근무표)",
+      "x": 5410,
+      "y": 783,
       "editorWidth": 302,
       "editorHeight": 104,
       "command": {
-        "targetId": "center",
-        "templateKey": "look()",
-        "argumentIds": []
-      }
-    },
-    {
-      "id": "copies",
-      "kind": 1,
-      "title": "응답 · 커리어 센터 · 살펴보기",
-      "x": 2726,
-      "y": 1123,
-      "editorWidth": 398,
-      "editorHeight": 208,
-      "priority": 0,
-      "response": {
-        "result": {
-          "kind": 3,
-          "text": "복사실에서 C-83 [[order|복사 작업표]]를 받았습니다. 구간 지정과 복사 둘 다 [[Finn|핀 애벗]] 한 명이 서명했습니다.",
-          "label": "복사실에서 C-83 [[order|복사 작업표]]를 받았습니다. 구간 지정과 복사 둘 다 [[Finn|핀 애벗]] 한 명이 서명했습니다."
-        },
-        "onReport": {
-          "triggers": [],
-          "quests": []
-        }
-      }
-    },
-    {
-      "id": "info_order",
-      "kind": 7,
-      "title": "복사 작업표",
-      "x": 3172,
-      "y": 1215,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "informationId": "order",
-      "informationFields": [
-        "description"
-      ]
-    },
-    {
-      "id": "info_Finn",
-      "kind": 7,
-      "title": "핀 애벗",
-      "x": 3172,
-      "y": 1365,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "informationId": "Finn",
-      "informationFields": [
-        "occupation"
-      ]
-    },
-    {
-      "id": "run_account",
-      "kind": 0,
-      "title": "핀 애벗 · 제시하기(복사 작업표)",
-      "x": 3618,
-      "y": 1215,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "command": {
-        "targetId": "Finn",
+        "targetId": "Iris",
         "templateKey": "present(Document:)",
         "argumentIds": [
-          "order"
+          "roster"
         ]
-      }
+      },
+      "phase": "02  사라진 질문"
     },
     {
-      "id": "account",
+      "id": "counter",
       "kind": 1,
-      "title": "응답 · 핀 애벗 · 제시하기(복사 작업표)",
-      "x": 4064,
-      "y": 1377,
+      "title": "응답 · 커리어 센터 · 진입하기",
+      "x": 5882,
+      "y": 55,
+      "editorWidth": 398,
+      "editorHeight": 210,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "상담실 두 곳, 복사실 한 곳. 반납함에서 [[booking|상담 예약표]]를 찾았습니다. 기록 담당 [[Iris|아이리스 벨]]이 근무 중입니다.",
+          "label": "상담실 두 곳, 복사실 한 곳. 반납함에서 [[booking|상담 예약표]]를 찾았습니다. 기록 담당 [[Iris|아이리스 벨]]이 근무 중입니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "02  사라진 질문"
+    },
+    {
+      "id": "clerk",
+      "kind": 1,
+      "title": "응답 · 라일 모건 · 제시하기(녹음 인수 쪽지)",
+      "x": 5882,
+      "y": 323,
       "editorWidth": 398,
       "editorHeight": 208,
       "priority": 0,
       "response": {
         "result": {
           "kind": 3,
-          "text": "네, 저예요. 한 면 전체를 보내면 다른 분들 상담까지 다 들어가잖아요. 거절하신 분들은 바로 다음 날 아침에 후임을 구해야 합니다.",
-          "label": "네, 저예요. 한 면 전체를 보내면 다른 분들 상담까지 다 들어가잖아요. 거절하신 분들은 바로 다음 날 아침에 후임을 구해야 합니다."
+          "text": "제가 가끔 수신 도장을 거꾸로 찍어요. 이게 제 겁니다. 복사실 쪽에 붙여 두는 종이에는 시작이랑 끝 번호까지 있어요.",
+          "label": "제가 가끔 수신 도장을 거꾸로 찍어요. 이게 제 겁니다. 복사실 쪽에 붙여 두는 종이에는 시작이랑 끝 번호까지 있어요."
         },
         "onReport": {
           "triggers": [],
           "quests": []
         }
-      }
+      },
+      "phase": "02  사라진 질문"
     },
     {
-      "id": "run_queue",
-      "kind": 0,
-      "title": "라일 모건 · 제시하기(복사 작업표)",
-      "x": 3618,
-      "y": 1365,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "command": {
-        "targetId": "Lyle",
-        "templateKey": "present(Document:)",
-        "argumentIds": [
-          "order"
-        ]
-      }
-    },
-    {
-      "id": "queue",
+      "id": "travel",
       "kind": 1,
-      "title": "응답 · 라일 모건 · 제시하기(복사 작업표)",
-      "x": 4064,
-      "y": 1631,
+      "title": "응답 · 보관소 근무표 · 읽기",
+      "x": 5882,
+      "y": 589,
       "editorWidth": 398,
-      "editorHeight": 208,
+      "editorHeight": 210,
       "priority": 0,
       "response": {
         "result": {
           "kind": 3,
-          "text": "신청부터 한 사람은 따로 확인해야죠. 잠시만요. N-6, 여기 [[voucher|접수 전표]]요. 녹취 확인으로 체크했고, 접수 도장은 6일입니다.",
-          "label": "신청부터 한 사람은 따로 확인해야죠. 잠시만요. N-6, 여기 [[voucher|접수 전표]]요. 녹취 확인으로 체크했고, 접수 도장은 6일입니다."
+          "text": "야간 기록조 N-6와 N-2. 두 사람 비상 연락처에 같은 동료 [[Owen|오언 리]]가 기재돼 있습니다. 뒷면에 [[commute|야간조 통근 안내]]가 붙어 있습니다.",
+          "label": "야간 기록조 N-6와 N-2. 두 사람 비상 연락처에 같은 동료 [[Owen|오언 리]]가 기재돼 있습니다. 뒷면에 [[commute|야간조 통근 안내]]가 붙어 있습니다."
         },
         "onReport": {
           "triggers": [],
           "quests": []
         }
-      }
+      },
+      "phase": "02  사라진 질문"
     },
     {
-      "id": "info_voucher",
+      "id": "dictate",
+      "kind": 1,
+      "title": "응답 · 아이리스 벨 · 제시하기(보관소 근무표)",
+      "x": 5882,
+      "y": 857,
+      "editorWidth": 398,
+      "editorHeight": 210,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "주말에 줄이 두 개죠? N-2가 손을 다쳤거든요. 대타 기간을 물어봤어요. [[minutes|이건 제가 그때 받아 적은 거예요]]. 야간은 계속하겠다고 했어요.",
+          "label": "주말에 줄이 두 개죠? N-2가 손을 다쳤거든요. 대타 기간을 물어봤어요. [[minutes|이건 제가 그때 받아 적은 거예요]]. 야간은 계속하겠다고 했어요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "02  사라진 질문"
+    },
+    {
+      "id": "info_booking",
       "kind": 7,
-      "title": "후임 배정 전표",
-      "x": 4510,
-      "y": 1631,
+      "title": "상담 예약표",
+      "x": 6354,
+      "y": 55,
       "editorWidth": 302,
       "editorHeight": 104,
-      "informationId": "voucher",
+      "informationId": "booking",
       "informationFields": [
         "description"
-      ]
+      ],
+      "phase": "02  사라진 질문"
     },
     {
-      "id": "run_dates",
-      "kind": 0,
-      "title": "핀 애벗 · 제시하기(후임 배정 전표)",
-      "x": 4956,
-      "y": 1365,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "command": {
-        "targetId": "Finn",
-        "templateKey": "present(Document:)",
-        "argumentIds": [
-          "voucher"
-        ]
-      }
-    },
-    {
-      "id": "dates",
-      "kind": 1,
-      "title": "응답 · 핀 애벗 · 제시하기(후임 배정 전표)",
-      "x": 5402,
-      "y": 1377,
-      "editorWidth": 398,
-      "editorHeight": 208,
-      "priority": 0,
-      "response": {
-        "result": {
-          "kind": 3,
-          "text": "6일이요? 그때는 애가 열이 나서 일찍 나갔는데. 아침에 대체 건만 올려놓고… 잠깐, 혹시 수당까지 도로 내야 합니까?",
-          "label": "6일이요? 그때는 애가 열이 나서 일찍 나갔는데. 아침에 대체 건만 올려놓고… 잠깐, 혹시 수당까지 도로 내야 합니까?"
-        },
-        "onReport": {
-          "triggers": [],
-          "quests": []
-        }
-      }
-    },
-    {
-      "id": "run_money",
-      "kind": 0,
-      "title": "커리어 센터 · 확보하기",
-      "x": 4510,
-      "y": 1781,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "command": {
-        "targetId": "center",
-        "templateKey": "secure()",
-        "argumentIds": []
-      }
-    },
-    {
-      "id": "money",
-      "kind": 1,
-      "title": "응답 · 커리어 센터 · 확보하기",
-      "x": 4956,
-      "y": 1781,
-      "editorWidth": 398,
-      "editorHeight": 208,
-      "priority": 0,
-      "response": {
-        "result": {
-          "kind": 3,
-          "text": "[[commission|재알선 정산서]] 원본 확보. N-6 교체 소개 수당 45달러, 수령 핀 애벗. 정산일은 8일입니다.",
-          "label": "[[commission|재알선 정산서]] 원본 확보. N-6 교체 소개 수당 45달러, 수령 핀 애벗. 정산일은 8일입니다."
-        },
-        "onReport": {
-          "triggers": [],
-          "quests": []
-        }
-      }
-    },
-    {
-      "id": "info_commission",
+      "id": "info_minutes",
       "kind": 7,
-      "title": "재알선 정산서",
-      "x": 5402,
-      "y": 1781,
+      "title": "상담사 문답지",
+      "x": 6354,
+      "y": 217,
       "editorWidth": 302,
       "editorHeight": 104,
-      "informationId": "commission",
+      "informationId": "minutes",
       "informationFields": [
         "description"
-      ]
+      ],
+      "phase": "02  사라진 질문"
+    },
+    {
+      "id": "run_original",
+      "kind": 0,
+      "title": "아이리스 벨 · 제시하기(상담 예약표)",
+      "x": 6826,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Iris",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "booking"
+        ]
+      },
+      "phase": "02  사라진 질문"
+    },
+    {
+      "id": "run_paper",
+      "kind": 0,
+      "title": "상담사 문답지 · 대조하기(인사팀 녹음 사본)",
+      "x": 6826,
+      "y": 217,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "minutes",
+        "templateKey": "compare(Document:)",
+        "argumentIds": [
+          "cassette"
+        ]
+      },
+      "phase": "02  사라진 질문"
+    },
+    {
+      "id": "run_paperBack",
+      "kind": 0,
+      "title": "인사팀 녹음 사본 · 대조하기(상담사 문답지)",
+      "x": 6826,
+      "y": 379,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "cassette",
+        "templateKey": "compare(Document:)",
+        "argumentIds": [
+          "minutes"
+        ]
+      },
+      "phase": "02  사라진 질문"
+    },
+    {
+      "id": "original",
+      "kind": 1,
+      "title": "응답 · 아이리스 벨 · 제시하기(상담 예약표)",
+      "x": 7298,
+      "y": 55,
+      "editorWidth": 398,
+      "editorHeight": 210,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "장판 깐 날이네요. 의자를 같이 들고 나왔으니까. [[tape|B면]]을 028부터 틀어 볼게요. “토요일 당번 대신 서 주시는 건 언제까지 가능하세요?” “이번 달까지만 하겠습니다.”",
+          "label": "장판 깐 날이네요. 의자를 같이 들고 나왔으니까. [[tape|B면]]을 028부터 틀어 볼게요. “토요일 당번 대신 서 주시는 건 언제까지 가능하세요?” “이번 달까지만 하겠습니다.”"
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "02  사라진 질문"
+    },
+    {
+      "id": "paper",
+      "kind": 1,
+      "title": "응답 · 상담사 문답지 · 대조하기(인사팀 녹음 사본)",
+      "x": 7298,
+      "y": 323,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[splice|C-83 대조표]] / 문답지 두 번째 답과 일치. C-83에 대응하는 질문이 들어 있지 않습니다.",
+          "label": "[[splice|C-83 대조표]] / 문답지 두 번째 답과 일치. C-83에 대응하는 질문이 들어 있지 않습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "02  사라진 질문"
+    },
+    {
+      "id": "paperBack",
+      "kind": 1,
+      "title": "응답 · 인사팀 녹음 사본 · 대조하기(상담사 문답지)",
+      "x": 7298,
+      "y": 589,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[splice|C-83 대조표]] / 문답지 두 번째 답과 일치. C-83에 대응하는 질문이 들어 있지 않습니다.",
+          "label": "[[splice|C-83 대조표]] / 문답지 두 번째 답과 일치. C-83에 대응하는 질문이 들어 있지 않습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "02  사라진 질문"
+    },
+    {
+      "id": "info_tape",
+      "kind": 7,
+      "title": "상담 원본 B면",
+      "x": 7770,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "tape",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "02  사라진 질문"
+    },
+    {
+      "id": "run_sound",
+      "kind": 0,
+      "title": "상담 원본 B면 · 대조하기(인사팀 녹음 사본)",
+      "x": 8242,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "tape",
+        "templateKey": "compare(Document:)",
+        "argumentIds": [
+          "cassette"
+        ]
+      },
+      "phase": "02  사라진 질문"
+    },
+    {
+      "id": "run_soundBack",
+      "kind": 0,
+      "title": "인사팀 녹음 사본 · 대조하기(상담 원본 B면)",
+      "x": 8242,
+      "y": 217,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "cassette",
+        "templateKey": "compare(Document:)",
+        "argumentIds": [
+          "tape"
+        ]
+      },
+      "phase": "02  사라진 질문"
+    },
+    {
+      "id": "sound",
+      "kind": 1,
+      "title": "응답 · 상담 원본 B면 · 대조하기(인사팀 녹음 사본)",
+      "x": 8714,
+      "y": 55,
+      "editorWidth": 398,
+      "editorHeight": 210,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[splice|C-83 대조표]] / 의자 다리 긁히는 소리까지 일치. C-83 시작점이 B면 031입니다. 바로 앞 질문은 복사되지 않았습니다.",
+          "label": "[[splice|C-83 대조표]] / 의자 다리 긁히는 소리까지 일치. C-83 시작점이 B면 031입니다. 바로 앞 질문은 복사되지 않았습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "02  사라진 질문"
+    },
+    {
+      "id": "soundBack",
+      "kind": 1,
+      "title": "응답 · 인사팀 녹음 사본 · 대조하기(상담 원본 B면)",
+      "x": 8714,
+      "y": 323,
+      "editorWidth": 398,
+      "editorHeight": 210,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[splice|C-83 대조표]] / 의자 다리 긁히는 소리까지 일치. C-83 시작점이 B면 031입니다. 바로 앞 질문은 복사되지 않았습니다.",
+          "label": "[[splice|C-83 대조표]] / 의자 다리 긁히는 소리까지 일치. C-83 시작점이 B면 031입니다. 바로 앞 질문은 복사되지 않았습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "02  사라진 질문"
+    },
+    {
+      "id": "info_splice",
+      "kind": 7,
+      "title": "C-83 대조표",
+      "x": 9186,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "splice",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "02  사라진 질문"
     },
     {
       "id": "run_restore",
       "kind": 0,
       "title": "준 박 · 제시하기(C-83 대조표)",
-      "x": 7632,
+      "x": 9658,
       "y": 55,
       "editorWidth": 302,
       "editorHeight": 104,
@@ -1487,16 +1680,17 @@
         "argumentIds": [
           "splice"
         ]
-      }
+      },
+      "phase": "02  사라진 질문"
     },
     {
       "id": "restore",
       "kind": 1,
       "title": "응답 · 준 박 · 제시하기(C-83 대조표)",
-      "x": 8078,
+      "x": 10130,
       "y": 55,
       "editorWidth": 398,
-      "editorHeight": 208,
+      "editorHeight": 210,
       "priority": 0,
       "response": {
         "result": {
@@ -1513,74 +1707,60 @@
           ],
           "quests": []
         }
-      }
+      },
+      "phase": "02  사라진 질문"
+    },
+    {
+      "id": "sleep",
+      "kind": 1,
+      "title": "응답 · 준 박 · 대화하기",
+      "x": 10602,
+      "y": 55,
+      "editorWidth": 398,
+      "editorHeight": 210,
+      "priority": 6,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "내일 출근하려고 시계를 맞춰 놨는데, 방금 밑에서 탈수기가 멎으니까 잠이 확 깨네요. 저… 제 목소리로 된 그거, 회사에 한 부 더 있나요?",
+          "label": "내일 출근하려고 시계를 맞춰 놨는데, 방금 밑에서 탈수기가 멎으니까 잠이 확 깨네요. 저… 제 목소리로 된 그거, 회사에 한 부 더 있나요?"
+        }
+      },
+      "phase": "02  사라진 질문"
     },
     {
       "id": "info_Owen",
       "kind": 7,
       "title": "오언 리",
-      "x": 8524,
-      "y": 55,
+      "x": 10602,
+      "y": 323,
       "editorWidth": 302,
       "editorHeight": 104,
       "informationId": "Owen",
       "informationFields": [
         "occupation"
-      ]
+      ],
+      "phase": "02  사라진 질문"
     },
     {
       "id": "info_commute",
       "kind": 7,
       "title": "야간조 통근 안내",
-      "x": 8524,
-      "y": 205,
+      "x": 10602,
+      "y": 485,
       "editorWidth": 302,
       "editorHeight": 104,
       "informationId": "commute",
       "informationFields": [
         "description"
-      ]
-    },
-    {
-      "id": "run_travel",
-      "kind": 0,
-      "title": "보관소 근무표 · 읽기",
-      "x": 3618,
-      "y": 1515,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "command": {
-        "targetId": "roster",
-        "templateKey": "read()",
-        "argumentIds": []
-      }
-    },
-    {
-      "id": "travel",
-      "kind": 1,
-      "title": "응답 · 보관소 근무표 · 읽기",
-      "x": 4064,
-      "y": 1885,
-      "editorWidth": 398,
-      "editorHeight": 208,
-      "priority": 0,
-      "response": {
-        "result": {
-          "kind": 3,
-          "text": "야간 기록조 N-6와 N-2. 두 사람 비상 연락처에 같은 동료 [[Owen|오언 리]]가 기재돼 있습니다. 뒷면에 [[commute|야간조 통근 안내]]가 붙어 있습니다.",
-          "label": "야간 기록조 N-6와 N-2. 두 사람 비상 연락처에 같은 동료 [[Owen|오언 리]]가 기재돼 있습니다. 뒷면에 [[commute|야간조 통근 안내]]가 붙어 있습니다."
-        },
-        "onReport": {
-          "triggers": [],
-          "quests": []
-        }
-      }
+      ],
+      "phase": "02  사라진 질문"
     },
     {
       "id": "run_cinema",
       "kind": 0,
       "title": "오언 리 · 대화하기",
-      "x": 8970,
+      "x": 11074,
       "y": 55,
       "editorWidth": 302,
       "editorHeight": 104,
@@ -1588,16 +1768,17 @@
         "targetId": "Owen",
         "templateKey": "talk()",
         "argumentIds": []
-      }
+      },
+      "phase": "02  사라진 질문"
     },
     {
       "id": "cinema",
       "kind": 1,
       "title": "응답 · 오언 리 · 대화하기",
-      "x": 9416,
+      "x": 11546,
       "y": 55,
       "editorWidth": 398,
-      "editorHeight": 208,
+      "editorHeight": 210,
       "priority": 0,
       "response": {
         "result": {
@@ -1609,30 +1790,1177 @@
           "triggers": [],
           "quests": []
         }
-      }
+      },
+      "phase": "02  사라진 질문"
     },
     {
       "id": "info_stop",
       "kind": 7,
       "title": "동료의 정류장 진술",
-      "x": 9862,
+      "x": 12018,
       "y": 55,
       "editorWidth": 302,
       "editorHeight": 104,
       "informationId": "stop",
       "informationFields": [
         "description"
-      ]
+      ],
+      "phase": "02  사라진 질문"
+    },
+    {
+      "id": "run_copies",
+      "kind": 0,
+      "title": "커리어 센터 · 살펴보기",
+      "x": 12658,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "center",
+        "templateKey": "look()",
+        "argumentIds": []
+      },
+      "phase": "03  지켜진 규정"
+    },
+    {
+      "id": "run_package",
+      "kind": 0,
+      "title": "라일 모건 · 제시하기(인사팀 녹음 사본)",
+      "x": 12658,
+      "y": 217,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Lyle",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "cassette"
+        ]
+      },
+      "phase": "03  지켜진 규정"
+    },
+    {
+      "id": "run_policy",
+      "kind": 0,
+      "title": "아이리스 벨 · 제시하기(C-83 대조표)",
+      "x": 12658,
+      "y": 379,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Iris",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "splice"
+        ]
+      },
+      "phase": "03  지켜진 규정"
+    },
+    {
+      "id": "run_envelope",
+      "kind": 0,
+      "title": "라일 모건 · 제시하기(C-83 대조표)",
+      "x": 12658,
+      "y": 541,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Lyle",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "splice"
+        ]
+      },
+      "phase": "03  지켜진 규정"
+    },
+    {
+      "id": "copies",
+      "kind": 1,
+      "title": "응답 · 커리어 센터 · 살펴보기",
+      "x": 13130,
+      "y": 55,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "복사실에서 C-83 [[order|복사 작업표]]를 받았습니다. 구간 지정과 복사 둘 다 [[Finn|핀 애벗]] 한 명이 서명했습니다.",
+          "label": "복사실에서 C-83 [[order|복사 작업표]]를 받았습니다. 구간 지정과 복사 둘 다 [[Finn|핀 애벗]] 한 명이 서명했습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "03  지켜진 규정"
+    },
+    {
+      "id": "package",
+      "kind": 1,
+      "title": "응답 · 라일 모건 · 제시하기(인사팀 녹음 사본)",
+      "x": 13130,
+      "y": 321,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "케이스에 붙은 딱지는 저희가 붙였어요. 앞에 뭐라고 쓰여 왔느냐고요? 뜯기 전에 [[cover|봉투 앞면]]을 복사해 두는 게 규칙입니다.",
+          "label": "케이스에 붙은 딱지는 저희가 붙였어요. 앞에 뭐라고 쓰여 왔느냐고요? 뜯기 전에 [[cover|봉투 앞면]]을 복사해 두는 게 규칙입니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "03  지켜진 규정"
+    },
+    {
+      "id": "policy",
+      "kind": 1,
+      "title": "응답 · 아이리스 벨 · 제시하기(C-83 대조표)",
+      "x": 13130,
+      "y": 587,
+      "editorWidth": 398,
+      "editorHeight": 230,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "제가 질문한 부분은 원래 빼요. 앞에 애가 다친 얘기가 있거든요. [[office|복사 규정]] 한번 보세요. 대신 무슨 대답인지 기호를 꼭 써 줘야 해요. [[codes|토요일 대타]]는 끝에 S가 붙어요.",
+          "label": "제가 질문한 부분은 원래 빼요. 앞에 애가 다친 얘기가 있거든요. [[office|복사 규정]] 한번 보세요. 대신 무슨 대답인지 기호를 꼭 써 줘야 해요. [[codes|토요일 대타]]는 끝에 S가 붙어요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "03  지켜진 규정"
+    },
+    {
+      "id": "envelope",
+      "kind": 1,
+      "title": "응답 · 라일 모건 · 제시하기(C-83 대조표)",
+      "x": 13130,
+      "y": 875,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "앞뒤를 잘랐다고요? 저희는 봉투에 적힌 번호대로 분류해요. 그날 찍은 [[cover|봉투 사본]]을 찾았어요.",
+          "label": "앞뒤를 잘랐다고요? 저희는 봉투에 적힌 번호대로 분류해요. 그날 찍은 [[cover|봉투 사본]]을 찾았어요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "03  지켜진 규정"
+    },
+    {
+      "id": "info_order",
+      "kind": 7,
+      "title": "복사 작업표",
+      "x": 13602,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "order",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "03  지켜진 규정"
+    },
+    {
+      "id": "info_Finn",
+      "kind": 7,
+      "title": "핀 애벗",
+      "x": 13602,
+      "y": 217,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "Finn",
+      "informationFields": [
+        "occupation"
+      ],
+      "phase": "03  지켜진 규정"
+    },
+    {
+      "id": "info_cover",
+      "kind": 7,
+      "title": "인계 봉투 앞면",
+      "x": 13602,
+      "y": 379,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "cover",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "03  지켜진 규정"
+    },
+    {
+      "id": "run_policyOther",
+      "kind": 0,
+      "title": "아이리스 벨 · 제시하기(복사 작업표)",
+      "x": 14074,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Iris",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "order"
+        ]
+      },
+      "phase": "03  지켜진 규정"
+    },
+    {
+      "id": "run_account",
+      "kind": 0,
+      "title": "핀 애벗 · 제시하기(복사 작업표)",
+      "x": 14074,
+      "y": 217,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Finn",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "order"
+        ]
+      },
+      "phase": "03  지켜진 규정"
+    },
+    {
+      "id": "policyOther",
+      "kind": 1,
+      "title": "응답 · 아이리스 벨 · 제시하기(복사 작업표)",
+      "x": 14546,
+      "y": 55,
+      "editorWidth": 398,
+      "editorHeight": 210,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[office|이 규정]]은 제가 썼어요. 상담 내용을 일터에 보내지 말자고요. [[codes|자리 번호]]만 보내도 어느 시간을 줄이는지 알 수 있잖아요.",
+          "label": "[[office|이 규정]]은 제가 썼어요. 상담 내용을 일터에 보내지 말자고요. [[codes|자리 번호]]만 보내도 어느 시간을 줄이는지 알 수 있잖아요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "03  지켜진 규정"
+    },
+    {
+      "id": "account",
+      "kind": 1,
+      "title": "응답 · 핀 애벗 · 제시하기(복사 작업표)",
+      "x": 14546,
+      "y": 323,
+      "editorWidth": 398,
+      "editorHeight": 210,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "제가 잘랐어요. 남의 집 애 얘기까지 회사에 보낼 수는 없잖아요. 벨 선생님이 복사 요령을 가르쳐 주셨어요. 저 아직 [[training|연습했던 종이]]도 갖고 있어요.",
+          "label": "제가 잘랐어요. 남의 집 애 얘기까지 회사에 보낼 수는 없잖아요. 벨 선생님이 복사 요령을 가르쳐 주셨어요. 저 아직 [[training|연습했던 종이]]도 갖고 있어요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "03  지켜진 규정"
+    },
+    {
+      "id": "info_office",
+      "kind": 7,
+      "title": "상담 녹음 분리 규정",
+      "x": 15018,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "office",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "03  지켜진 규정"
+    },
+    {
+      "id": "info_codes",
+      "kind": 7,
+      "title": "주말 업무 코드표",
+      "x": 15018,
+      "y": 217,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "codes",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "03  지켜진 규정"
+    },
+    {
+      "id": "info_training",
+      "kind": 7,
+      "title": "복사실 연습지",
+      "x": 15018,
+      "y": 379,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "training",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "03  지켜진 규정"
+    },
+    {
+      "id": "classification",
+      "kind": 11,
+      "title": "인사팀이 받은 것",
+      "x": 15490,
+      "y": 55,
+      "editorWidth": 334,
+      "editorHeight": 184,
+      "reportOrder": 3,
+      "reportPage": {
+        "id": "classification",
+        "title": "인사팀이 받은 것",
+        "questions": [
+          {
+            "id": "classificationQ1",
+            "prompt": "질문이 사본에서 빠진 이유를 설명하는 문서는 무엇입니까?",
+            "slots": [
+              {
+                "id": "classificationQ1S1",
+                "label": "",
+                "alternatives": [
+                  {
+                    "entityId": "office",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ]
+                  }
+                ],
+                "corrections": [
+                  {
+                    "entityId": "splice",
+                    "message": "어느 대목이 빠졌는지는 맞습니다. 복사실에서 지켜야 하는 절차를 확인하십시오."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "classificationQ2",
+            "prompt": "거절한 근무의 종류가 처음 달라진 구간을 짚으십시오.",
+            "slots": [
+              {
+                "id": "classificationQ2S1",
+                "label": "상담실 분류",
+                "alternatives": [
+                  {
+                    "entityId": "codes",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ]
+                  },
+                  {
+                    "entityId": "wrongTag",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ]
+                  }
+                ],
+                "corrections": [
+                  {
+                    "entityId": "roster",
+                    "message": "근무표만으로는 보충 근무를 어떻게 표기하는지 알 수 없습니다."
+                  }
+                ]
+              },
+              {
+                "id": "classificationQ2S2",
+                "label": "복사실 기재",
+                "alternatives": [
+                  {
+                    "entityId": "order",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ]
+                  }
+                ],
+                "corrections": [
+                  {
+                    "entityId": "training",
+                    "message": "같은 직원이 만든 종이지만 C-83을 복사한 작업이 아닙니다."
+                  }
+                ]
+              },
+              {
+                "id": "classificationQ2S3",
+                "label": "수신 전 상태",
+                "alternatives": [
+                  {
+                    "entityId": "cover",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ]
+                  }
+                ],
+                "corrections": [
+                  {
+                    "entityId": "receipt",
+                    "message": "이 종이에 인수 시간은 있어도 봉투에 적힌 기호는 없습니다."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "lead": "복사 작업표에 적힌 자리로 다음 사람이 언제 신청했는지 확인할 수 있습니다."
+      },
+      "phase": "03  지켜진 규정"
+    },
+    {
+      "id": "run_tag",
+      "kind": 0,
+      "title": "복사 작업표 · 대조하기(주말 업무 코드표)",
+      "x": 15490,
+      "y": 297,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "order",
+        "templateKey": "compare(Document:)",
+        "argumentIds": [
+          "codes"
+        ]
+      },
+      "phase": "03  지켜진 규정"
+    },
+    {
+      "id": "run_tagBack",
+      "kind": 0,
+      "title": "주말 업무 코드표 · 대조하기(복사 작업표)",
+      "x": 15490,
+      "y": 459,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "codes",
+        "templateKey": "compare(Document:)",
+        "argumentIds": [
+          "order"
+        ]
+      },
+      "phase": "03  지켜진 규정"
+    },
+    {
+      "id": "run_practice",
+      "kind": 0,
+      "title": "아이리스 벨 · 제시하기(복사실 연습지)",
+      "x": 15490,
+      "y": 621,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Iris",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "training"
+        ]
+      },
+      "phase": "03  지켜진 규정"
+    },
+    {
+      "id": "tag",
+      "kind": 1,
+      "title": "응답 · 복사 작업표 · 대조하기(주말 업무 코드표)",
+      "x": 15962,
+      "y": 55,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "두 번호를 나란히 옮겼습니다. [[wrongTag|같은 구간의 작업 기호]]입니다. 끝 문자만 없어졌다면 남아야 할 번호가 다릅니다.",
+          "label": "두 번호를 나란히 옮겼습니다. [[wrongTag|같은 구간의 작업 기호]]입니다. 끝 문자만 없어졌다면 남아야 할 번호가 다릅니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "03  지켜진 규정"
+    },
+    {
+      "id": "tagBack",
+      "kind": 1,
+      "title": "응답 · 주말 업무 코드표 · 대조하기(복사 작업표)",
+      "x": 15962,
+      "y": 321,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "두 번호를 나란히 옮겼습니다. [[wrongTag|같은 구간의 작업 기호]]입니다. 끝 문자만 없어졌다면 남아야 할 번호가 다릅니다.",
+          "label": "두 번호를 나란히 옮겼습니다. [[wrongTag|같은 구간의 작업 기호]]입니다. 끝 문자만 없어졌다면 남아야 할 번호가 다릅니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "03  지켜진 규정"
+    },
+    {
+      "id": "practice",
+      "kind": 1,
+      "title": "응답 · 아이리스 벨 · 제시하기(복사실 연습지)",
+      "x": 15962,
+      "y": 587,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "맞아요. 붉은 S가 복사기에 안 나왔죠. 그런데 2를 어떻게 복사하면 6이 되죠? 그날은 제가 N-2를 두 번이나 받아 적었어요.",
+          "label": "맞아요. 붉은 S가 복사기에 안 나왔죠. 그런데 2를 어떻게 복사하면 6이 되죠? 그날은 제가 N-2를 두 번이나 받아 적었어요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "03  지켜진 규정"
+    },
+    {
+      "id": "info_wrongTag",
+      "kind": 7,
+      "title": "두 분류 기호의 대조",
+      "x": 16434,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "wrongTag",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "03  지켜진 규정"
+    },
+    {
+      "id": "run_queue",
+      "kind": 0,
+      "title": "라일 모건 · 제시하기(복사 작업표)",
+      "x": 17074,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Lyle",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "order"
+        ]
+      },
+      "phase": "04  하루 느린 도장"
+    },
+    {
+      "id": "queue",
+      "kind": 1,
+      "title": "응답 · 라일 모건 · 제시하기(복사 작업표)",
+      "x": 17546,
+      "y": 55,
+      "editorWidth": 398,
+      "editorHeight": 210,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "교체가 잡혀 있으면 결원 통보를 확인하죠. 여기 [[voucher|311번]]이요. 신청받은 사람이 애벗 씨네요. 다음 사람은 [[Mae|메이 진]] 씨고요.",
+          "label": "교체가 잡혀 있으면 결원 통보를 확인하죠. 여기 [[voucher|311번]]이요. 신청받은 사람이 애벗 씨네요. 다음 사람은 [[Mae|메이 진]] 씨고요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "04  하루 느린 도장"
+    },
+    {
+      "id": "info_voucher",
+      "kind": 7,
+      "title": "후임 배정 전표",
+      "x": 18018,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "voucher",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "04  하루 느린 도장"
+    },
+    {
+      "id": "info_Mae",
+      "kind": 7,
+      "title": "메이 진",
+      "x": 18018,
+      "y": 217,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "Mae",
+      "informationFields": [
+        "occupation"
+      ],
+      "phase": "04  하루 느린 도장"
+    },
+    {
+      "id": "run_dates",
+      "kind": 0,
+      "title": "핀 애벗 · 제시하기(후임 배정 전표)",
+      "x": 18490,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Finn",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "voucher"
+        ]
+      },
+      "phase": "04  하루 느린 도장"
+    },
+    {
+      "id": "run_clock",
+      "kind": 0,
+      "title": "라일 모건 · 제시하기(후임 배정 전표)",
+      "x": 18490,
+      "y": 217,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Lyle",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "voucher"
+        ]
+      },
+      "phase": "04  하루 느린 도장"
+    },
+    {
+      "id": "stamp",
+      "kind": 11,
+      "title": "접수 순서",
+      "x": 18490,
+      "y": 379,
+      "editorWidth": 334,
+      "editorHeight": 198,
+      "reportOrder": 4,
+      "reportPage": {
+        "id": "stamp",
+        "title": "접수 순서",
+        "questions": [
+          {
+            "id": "stampQ1",
+            "prompt": "311번의 접수 날짜를 그대로 믿을 수 없는 이유는 무엇입니까?",
+            "slots": [
+              {
+                "id": "stampQ1S1",
+                "label": "",
+                "alternatives": [
+                  {
+                    "entityId": "stampTest",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ]
+                  }
+                ],
+                "corrections": [
+                  {
+                    "entityId": "voucher",
+                    "message": "그 날짜를 찍은 도장이 정확했는지 따질 독립 자료가 필요합니다."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "stampQ2",
+            "prompt": "311번이 실제로 접수된 시각의 범위를 정하십시오.",
+            "slots": [
+              {
+                "id": "stampQ2S1",
+                "label": "신청인이 적은 시각",
+                "alternatives": [
+                  {
+                    "entityId": "stub",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ]
+                  }
+                ],
+                "corrections": [
+                  {
+                    "entityId": "errand",
+                    "message": "버스에 탄 시각입니다. 접수창구에서 신청인이 직접 쓴 시간을 확인하십시오."
+                  }
+                ]
+              },
+              {
+                "id": "stampQ2S2",
+                "label": "창구가 닫힌 시각",
+                "alternatives": [
+                  {
+                    "entityId": "shiftSlip",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "stampQ3",
+            "prompt": "이후 준의 답변을 처음 녹음한 시각을 어디서 확인할 수 있습니까?",
+            "slots": [
+              {
+                "id": "stampQ3S1",
+                "label": "",
+                "alternatives": [
+                  {
+                    "entityId": "booking",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ]
+                  },
+                  {
+                    "entityId": "minutes",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ]
+                  }
+                ],
+                "corrections": [
+                  {
+                    "entityId": "tape",
+                    "message": "테이프 카운터의 숫자는 시각이 아닙니다. 상담실의 당일 기록을 확인하십시오."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "lead": "후임의 부본에는 거절 확인 표시가 남아 있습니다. 처음 신청받은 직원에게 보여 줄 수 있습니다."
+      },
+      "phase": "04  하루 느린 도장"
+    },
+    {
+      "id": "run_copy",
+      "kind": 0,
+      "title": "메이 진 · 제시하기(후임 배정 전표)",
+      "x": 18490,
+      "y": 635,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Mae",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "voucher"
+        ]
+      },
+      "phase": "04  하루 느린 도장"
+    },
+    {
+      "id": "run_wages",
+      "kind": 0,
+      "title": "메이 진 · 대화하기",
+      "x": 18490,
+      "y": 797,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Mae",
+        "templateKey": "talk()",
+        "argumentIds": []
+      },
+      "phase": "04  하루 느린 도장"
+    },
+    {
+      "id": "dates",
+      "kind": 1,
+      "title": "응답 · 핀 애벗 · 제시하기(후임 배정 전표)",
+      "x": 18962,
+      "y": 55,
+      "editorWidth": 398,
+      "editorHeight": 210,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "6일이면 애가 열이 나서 제가 결근했어요. 진 씨한테도 그다음 날 오시라고 했거든요. 그 도장 갖고 얘기할 거면 [[stampTest|수리한 사람]]부터 불러 주세요.",
+          "label": "6일이면 애가 열이 나서 제가 결근했어요. 진 씨한테도 그다음 날 오시라고 했거든요. 그 도장 갖고 얘기할 거면 [[stampTest|수리한 사람]]부터 불러 주세요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "04  하루 느린 도장"
+    },
+    {
+      "id": "clock",
+      "kind": 1,
+      "title": "응답 · 라일 모건 · 제시하기(후임 배정 전표)",
+      "x": 18962,
+      "y": 323,
+      "editorWidth": 398,
+      "editorHeight": 210,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "그때 고무인 날짜가 안 넘어갔어요. [[stampTest|수리비 받은 기사]]가 바로 앞 번호예요. 제 서랍엔 그날 문을 닫으면서 쓴 [[shiftSlip|인계 쪽지]]도 있습니다.",
+          "label": "그때 고무인 날짜가 안 넘어갔어요. [[stampTest|수리비 받은 기사]]가 바로 앞 번호예요. 제 서랍엔 그날 문을 닫으면서 쓴 [[shiftSlip|인계 쪽지]]도 있습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "04  하루 느린 도장"
+    },
+    {
+      "id": "copy",
+      "kind": 1,
+      "title": "응답 · 메이 진 · 제시하기(후임 배정 전표)",
+      "x": 18962,
+      "y": 591,
+      "editorWidth": 398,
+      "editorHeight": 210,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "여기 있죠. [[stub|노란 장]]은 제가 갖는 거랬어요. 언제든 나올 수 있냐고 하길래 분까지 적었어요. 그 위쪽 거절 표시엔 제가 펜 댄 적 없어요.",
+          "label": "여기 있죠. [[stub|노란 장]]은 제가 갖는 거랬어요. 언제든 나올 수 있냐고 하길래 분까지 적었어요. 그 위쪽 거절 표시엔 제가 펜 댄 적 없어요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "04  하루 느린 도장"
+    },
+    {
+      "id": "wages",
+      "kind": 1,
+      "title": "응답 · 메이 진 · 대화하기",
+      "x": 18962,
+      "y": 859,
+      "editorWidth": 398,
+      "editorHeight": 210,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "네, 첫날부터 나갈 수 있다고 했어요. 면접인 줄 알았는데 비상구 위치부터 알려 주더라고요. 버스 타고 오라던 날 [[errand|표]]도 갖고 있어요.",
+          "label": "네, 첫날부터 나갈 수 있다고 했어요. 면접인 줄 알았는데 비상구 위치부터 알려 주더라고요. 버스 타고 오라던 날 [[errand|표]]도 갖고 있어요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "04  하루 느린 도장"
+    },
+    {
+      "id": "info_stampTest",
+      "kind": 7,
+      "title": "수리 기사의 접수증",
+      "x": 19434,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "stampTest",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "04  하루 느린 도장"
+    },
+    {
+      "id": "info_stub",
+      "kind": 7,
+      "title": "신청인 보관용 부본",
+      "x": 19434,
+      "y": 217,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "stub",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "04  하루 느린 도장"
+    },
+    {
+      "id": "info_errand",
+      "kind": 7,
+      "title": "후임의 버스표",
+      "x": 19434,
+      "y": 379,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "errand",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "04  하루 느린 도장"
+    },
+    {
+      "id": "run_cross",
+      "kind": 0,
+      "title": "라일 모건 · 제시하기(수리 기사의 접수증)",
+      "x": 19906,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Lyle",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "stampTest"
+        ]
+      },
+      "phase": "04  하루 느린 도장"
+    },
+    {
+      "id": "run_jobLoss",
+      "kind": 0,
+      "title": "준 박 · 제시하기(신청인 보관용 부본)",
+      "x": 19906,
+      "y": 217,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "June",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "stub"
+        ]
+      },
+      "phase": "04  하루 느린 도장"
+    },
+    {
+      "id": "cross",
+      "kind": 1,
+      "title": "응답 · 라일 모건 · 제시하기(수리 기사의 접수증)",
+      "x": 20378,
+      "y": 55,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "기사는 날짜를 고치고 저는 셔터를 내렸어요. 그날 마지막 번호가 312였다는 건 [[shiftSlip|인계 쪽지]]에 써 뒀죠.",
+          "label": "기사는 날짜를 고치고 저는 셔터를 내렸어요. 그날 마지막 번호가 312였다는 건 [[shiftSlip|인계 쪽지]]에 써 뒀죠."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "04  하루 느린 도장"
+    },
+    {
+      "id": "jobLoss",
+      "kind": 1,
+      "title": "응답 · 준 박 · 제시하기(신청인 보관용 부본)",
+      "x": 20378,
+      "y": 321,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "그 자리 받으신 분도 야간만 되나 봐요. 사장님이 제 방 보러 한 분 더 오신댔는데. 그분 성이 진인가요?",
+          "label": "그 자리 받으신 분도 야간만 되나 봐요. 사장님이 제 방 보러 한 분 더 오신댔는데. 그분 성이 진인가요?"
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "04  하루 느린 도장"
+    },
+    {
+      "id": "info_shiftSlip",
+      "kind": 7,
+      "title": "당직 인계 쪽지",
+      "x": 20850,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "shiftSlip",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "04  하루 느린 도장"
+    },
+    {
+      "id": "run_tease",
+      "kind": 0,
+      "title": "핀 애벗 · 제시하기(당직 인계 쪽지)",
+      "x": 21322,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Finn",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "shiftSlip"
+        ]
+      },
+      "phase": "04  하루 느린 도장"
+    },
+    {
+      "id": "tease",
+      "kind": 1,
+      "title": "응답 · 핀 애벗 · 제시하기(당직 인계 쪽지)",
+      "x": 21794,
+      "y": 55,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "다음 날 오실 분 표를 미리 뽑아 두기도 해요. 제 것 말고 손님이 가져간 장도 있죠. 시간이 다르면 저한테 뭐라고 하세요.",
+          "label": "다음 날 오실 분 표를 미리 뽑아 두기도 해요. 제 것 말고 손님이 가져간 장도 있죠. 시간이 다르면 저한테 뭐라고 하세요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "04  하루 느린 도장"
+    },
+    {
+      "id": "run_contract",
+      "kind": 0,
+      "title": "핀 애벗 · 제시하기(신청인 보관용 부본)",
+      "x": 22434,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Finn",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "stub"
+        ]
+      },
+      "phase": "05  거절보다 빨랐던 후임"
+    },
+    {
+      "id": "contract",
+      "kind": 1,
+      "title": "응답 · 핀 애벗 · 제시하기(신청인 보관용 부본)",
+      "x": 22906,
+      "y": 55,
+      "editorWidth": 398,
+      "editorHeight": 210,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "저도 미리 사람을 알아놔야죠. 녹음은 오후에 오니까 아침에 칸부터 채워요. 회사가 언제 제 돈을 주는지 아세요? [[payRule|제 계약서]]에 써 있어요.",
+          "label": "저도 미리 사람을 알아놔야죠. 녹음은 오후에 오니까 아침에 칸부터 채워요. 회사가 언제 제 돈을 주는지 아세요? [[payRule|제 계약서]]에 써 있어요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "05  거절보다 빨랐던 후임"
+    },
+    {
+      "id": "run_money",
+      "kind": 0,
+      "title": "커리어 센터 · 확보하기",
+      "x": 23378,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "center",
+        "templateKey": "secure()",
+        "argumentIds": []
+      },
+      "phase": "05  거절보다 빨랐던 후임"
+    },
+    {
+      "id": "info_payRule",
+      "kind": 7,
+      "title": "교체 계약서",
+      "x": 23378,
+      "y": 217,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "payRule",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "05  거절보다 빨랐던 후임"
     },
     {
       "id": "page3",
       "kind": 11,
       "title": "책임과 이득",
-      "x": 1388,
-      "y": 719,
+      "x": 23378,
+      "y": 379,
       "editorWidth": 334,
-      "editorHeight": 184,
-      "reportOrder": 3,
+      "editorHeight": 198,
+      "reportOrder": 5,
       "reportPage": {
         "id": "page3",
         "title": "책임과 이득",
@@ -1659,25 +2987,28 @@
           },
           {
             "id": "question17",
-            "prompt": "단순한 착오로 보기 어려운 이유는 무엇입니까?",
+            "prompt": "실제 답변을 받기 전에 본인 거절을 확인했다고 기록한 근거는 무엇입니까?",
             "slots": [
               {
                 "id": "answer17",
                 "alternatives": [
                   {
-                    "entityId": "voucher",
+                    "entityId": "stub",
                     "fields": [
                       {
                         "code": "description"
                       }
-                    ],
-                    "acceptedTrigger": ""
+                    ]
                   }
                 ],
                 "corrections": [
                   {
                     "entityId": "order",
                     "message": "담당자는 확인했습니다. 교체 절차가 언제 시작됐는지 확인하십시오."
+                  },
+                  {
+                    "entityId": "voucher",
+                    "message": "날짜 도장이 어긋났습니다. 거절 표시와 실제 작성 시각이 함께 남은 장을 제출하십시오."
                   }
                 ]
               }
@@ -1704,24 +3035,88 @@
             ]
           }
         ]
-      }
+      },
+      "phase": "05  거절보다 빨랐던 후임"
     },
     {
-      "id": "sleep",
+      "id": "money",
       "kind": 1,
-      "title": "응답 · 준 박 · 대화하기",
-      "x": 8523,
-      "y": 359,
+      "title": "응답 · 커리어 센터 · 확보하기",
+      "x": 23850,
+      "y": 55,
       "editorWidth": 398,
-      "editorHeight": 220,
-      "priority": 6,
+      "editorHeight": 208,
+      "priority": 0,
       "response": {
         "result": {
           "kind": 3,
-          "text": "내일 출근하려고 시계를 맞춰 놨는데, 방금 밑에서 탈수기가 멎으니까 잠이 확 깨네요. 저… 제 목소리로 된 그거, 회사에 한 부 더 있나요?",
-          "label": "내일 출근하려고 시계를 맞춰 놨는데, 방금 밑에서 탈수기가 멎으니까 잠이 확 깨네요. 저… 제 목소리로 된 그거, 회사에 한 부 더 있나요?"
+          "text": "[[commission|재알선 정산서]] 원본 확보. N-6 교체 소개 수당 45달러, 수령 핀 애벗. 정산일은 8일입니다.",
+          "label": "[[commission|재알선 정산서]] 원본 확보. N-6 교체 소개 수당 45달러, 수령 핀 애벗. 정산일은 8일입니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
         }
-      }
+      },
+      "phase": "05  거절보다 빨랐던 후임"
+    },
+    {
+      "id": "info_commission",
+      "kind": 7,
+      "title": "재알선 정산서",
+      "x": 24322,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "commission",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "05  거절보다 빨랐던 후임"
+    },
+    {
+      "id": "run_aftermath",
+      "kind": 0,
+      "title": "메이 진 · 제시하기(재알선 정산서)",
+      "x": 24794,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Mae",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "commission"
+        ]
+      },
+      "phase": "05  거절보다 빨랐던 후임"
+    },
+    {
+      "id": "aftermath",
+      "kind": 1,
+      "title": "응답 · 메이 진 · 제시하기(재알선 정산서)",
+      "x": 25266,
+      "y": 55,
+      "editorWidth": 398,
+      "editorHeight": 210,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "돈을 받은 사람이 제 이름을 잘못 쓴 줄 알았어요. 저한테 온 건 근무 시작일도 없는 종이 한 장뿐이거든요. 다음 빈자리가 나면 불러 준대요.",
+          "label": "돈을 받은 사람이 제 이름을 잘못 쓴 줄 알았어요. 저한테 온 건 근무 시작일도 없는 종이 한 장뿐이거든요. 다음 빈자리가 나면 불러 준대요."
+        },
+        "onReport": {
+          "triggers": [
+            {
+              "id": "mae.informed",
+              "value": true
+            }
+          ],
+          "quests": []
+        }
+      },
+      "phase": "05  거절보다 빨랐던 후임"
     }
   ],
   "links": [
@@ -2078,16 +3473,316 @@
       "from": "cinema"
     },
     {
-      "to": "page3",
-      "from": "page2"
-    },
-    {
       "to": "sleep",
       "from": "run_work"
     },
     {
       "to": "sleep",
       "from": "restore"
+    },
+    {
+      "to": "run_moving",
+      "from": "info_June"
+    },
+    {
+      "to": "run_moving",
+      "from": "info_job"
+    },
+    {
+      "to": "moving",
+      "from": "run_moving"
+    },
+    {
+      "to": "info_rent",
+      "from": "moving"
+    },
+    {
+      "to": "run_habit",
+      "from": "info_Lyle"
+    },
+    {
+      "to": "run_habit",
+      "from": "info_rent"
+    },
+    {
+      "to": "habit",
+      "from": "run_habit"
+    },
+    {
+      "to": "page2",
+      "from": "listen"
+    },
+    {
+      "to": "run_policy",
+      "from": "info_Iris"
+    },
+    {
+      "to": "run_policy",
+      "from": "info_splice"
+    },
+    {
+      "to": "policy",
+      "from": "run_policy"
+    },
+    {
+      "to": "info_office",
+      "from": "policy"
+    },
+    {
+      "to": "info_codes",
+      "from": "policy"
+    },
+    {
+      "to": "run_policyOther",
+      "from": "info_Iris"
+    },
+    {
+      "to": "run_policyOther",
+      "from": "info_order"
+    },
+    {
+      "to": "policyOther",
+      "from": "run_policyOther"
+    },
+    {
+      "to": "info_office",
+      "from": "policyOther"
+    },
+    {
+      "to": "info_codes",
+      "from": "policyOther"
+    },
+    {
+      "to": "run_package",
+      "from": "info_Lyle"
+    },
+    {
+      "to": "run_package",
+      "from": "info_cassette"
+    },
+    {
+      "to": "package",
+      "from": "run_package"
+    },
+    {
+      "to": "info_cover",
+      "from": "package"
+    },
+    {
+      "to": "run_envelope",
+      "from": "info_Lyle"
+    },
+    {
+      "to": "run_envelope",
+      "from": "info_splice"
+    },
+    {
+      "to": "envelope",
+      "from": "run_envelope"
+    },
+    {
+      "to": "info_cover",
+      "from": "envelope"
+    },
+    {
+      "to": "info_training",
+      "from": "account"
+    },
+    {
+      "to": "run_practice",
+      "from": "info_Iris"
+    },
+    {
+      "to": "run_practice",
+      "from": "info_training"
+    },
+    {
+      "to": "practice",
+      "from": "run_practice"
+    },
+    {
+      "to": "run_tag",
+      "from": "info_order"
+    },
+    {
+      "to": "run_tag",
+      "from": "info_codes"
+    },
+    {
+      "to": "tag",
+      "from": "run_tag"
+    },
+    {
+      "to": "info_wrongTag",
+      "from": "tag"
+    },
+    {
+      "to": "run_tagBack",
+      "from": "info_codes"
+    },
+    {
+      "to": "run_tagBack",
+      "from": "info_order"
+    },
+    {
+      "to": "tagBack",
+      "from": "run_tagBack"
+    },
+    {
+      "to": "info_wrongTag",
+      "from": "tagBack"
+    },
+    {
+      "to": "classification",
+      "from": "page2"
+    },
+    {
+      "to": "classification",
+      "from": "info_office"
+    },
+    {
+      "to": "info_Mae",
+      "from": "queue"
+    },
+    {
+      "to": "info_stampTest",
+      "from": "dates"
+    },
+    {
+      "to": "run_clock",
+      "from": "info_Lyle"
+    },
+    {
+      "to": "run_clock",
+      "from": "info_voucher"
+    },
+    {
+      "to": "clock",
+      "from": "run_clock"
+    },
+    {
+      "to": "info_stampTest",
+      "from": "clock"
+    },
+    {
+      "to": "info_shiftSlip",
+      "from": "clock"
+    },
+    {
+      "to": "run_cross",
+      "from": "info_Lyle"
+    },
+    {
+      "to": "run_cross",
+      "from": "info_stampTest"
+    },
+    {
+      "to": "cross",
+      "from": "run_cross"
+    },
+    {
+      "to": "info_shiftSlip",
+      "from": "cross"
+    },
+    {
+      "to": "run_wages",
+      "from": "info_Mae"
+    },
+    {
+      "to": "wages",
+      "from": "run_wages"
+    },
+    {
+      "to": "info_errand",
+      "from": "wages"
+    },
+    {
+      "to": "run_copy",
+      "from": "info_Mae"
+    },
+    {
+      "to": "run_copy",
+      "from": "info_voucher"
+    },
+    {
+      "to": "copy",
+      "from": "run_copy"
+    },
+    {
+      "to": "info_stub",
+      "from": "copy"
+    },
+    {
+      "to": "run_contract",
+      "from": "info_Finn"
+    },
+    {
+      "to": "run_contract",
+      "from": "info_stub"
+    },
+    {
+      "to": "contract",
+      "from": "run_contract"
+    },
+    {
+      "to": "info_payRule",
+      "from": "contract"
+    },
+    {
+      "to": "run_tease",
+      "from": "info_Finn"
+    },
+    {
+      "to": "run_tease",
+      "from": "info_shiftSlip"
+    },
+    {
+      "to": "tease",
+      "from": "run_tease"
+    },
+    {
+      "to": "run_jobLoss",
+      "from": "info_June"
+    },
+    {
+      "to": "run_jobLoss",
+      "from": "info_stub"
+    },
+    {
+      "to": "jobLoss",
+      "from": "run_jobLoss"
+    },
+    {
+      "to": "page3",
+      "from": "stamp"
+    },
+    {
+      "to": "stamp",
+      "from": "classification"
+    },
+    {
+      "to": "stamp",
+      "from": "info_voucher"
+    },
+    {
+      "to": "page3",
+      "from": "contract"
+    },
+    {
+      "to": "run_money",
+      "from": "contract"
+    },
+    {
+      "to": "run_aftermath",
+      "from": "info_Mae"
+    },
+    {
+      "to": "run_aftermath",
+      "from": "info_commission"
+    },
+    {
+      "to": "aftermath",
+      "from": "run_aftermath"
     }
   ]
 }

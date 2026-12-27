@@ -17,7 +17,7 @@ namespace Codetective.Tests.Operations
         {
             scenario = AssetDatabase.LoadAssetAtPath<KernelScenarioDefinition>("Assets/1_Core/Operations/ClinicScenario.asset");
             game = scenario.CreateRuntime();
-            EntityAssetTests.FinishTutorialAndReceiveFirstMission(game);
+            EntityAssetTests.FinishTutorialAndReceiveFirstMission(game, signOath: !explore);
             const string mail = "government-first-mission";
             game.ReadMail(mail);
             Assert.That(game.ReportForMail(mail), Is.Null);
@@ -83,47 +83,143 @@ namespace Codetective.Tests.Operations
             Assert.That(game.TerminalConsoleTranscript().Content.Spans.Select(s => s.Id), Does.Contain("terms"));
             Act("Maggie", "질문하기", "GlobalMindFair");
             Act("invite", "읽기");
-            Submit("c01", "VictorHale", "terms", "terms");
+            Submit("c01", "VictorHale", "terms", "hall");
+            Assert.That(game.GetCaseReport("c01").waiting, Is.True);
+            Assert.That(game.GetCaseReport("c01").lead, Does.Contain("접수 직원"));
+            Assert.That(game.Execute("화면.수사기록(1)").Message, Does.Not.Contain("주최 측은 어떻게"));
             Act("hall", "진입하기");
             Act("Chloe", "질문하기", "VictorHale");
-            Act("Chloe", "제시하기", "OfficialAttendance");
+            if (!alternate) Act("Chloe", "제시하기", "OfficialAttendance");
             Act("Evelyn", "제시하기", "OfficialAttendance");
+            Act("Rachel", "질문하기", "VictorHale");
             if (alternate)
             {
                 Act("hall", "살펴보기");
                 Act("photo", "읽기");
             }
-            else
-            {
-                Act("Rachel", "질문하기", "VictorHale");
-                Act("Rachel", "제시하기", "badge");
-            }
+            else Act("Rachel", "제시하기", "badge");
             Submit("c01", alternate ? "terms" : "badge", "OfficialAttendance", alternate ? "rules" : "wardNote");
+            if (alternate)
+            {
+                CaseReportView receipt = game.GetCaseReport("c01");
+                Assert.That(receipt.waiting, Is.True);
+                Assert.That(receipt.questions, Is.Empty);
+                Assert.That(receipt.lead, Does.Contain("우산"));
+                Reload();
+                Assert.That(game.GetCaseReport("c01").lead, Is.EqualTo(receipt.lead));
+                Act("Chloe", "제시하기", "OfficialAttendance");
+            }
+            Assert.That(game.GetCaseReport("c01").pageId, Is.EqualTo("departure"));
+            Assert.That(game.GetCaseReport("c01").lead, Is.Null.Or.Empty);
+            Act("Maggie", "제시하기", "cab");
+            Act("Rachel", "제시하기", "cab");
+            if (explore)
+            {
+                Act("Evelyn", "제시하기", "cab");
+                Act("cab", "읽기");
+                Act("Chloe", "제시하기", "freightSlip");
+                Act("badge", "대조하기", "cab");
+                Act("cab", "대조하기", "badge");
+                Act("Maggie", "제시하기", "photo");
+                Act("Rachel", "제시하기", "photo");
+            }
+            Submit("c01", alternate ? "tie" : "duplicate", "freightSlip", alternate ? "print64" : "route");
             Act("demo", "살펴보기");
             Act("h17", "읽기");
+            if (alternate) Act("garage", "살펴보기");
+            else Act("Daniel", "대화하기");
+            if (alternate) Act("Evelyn", "제시하기", "h17");
+            else Act("annex", "살펴보기");
+            if (explore)
+            {
+                Act("tare", "대조하기", "scale");
+                Act("scale", "대조하기", "tare");
+                Act("scale", "대조하기", "h17");
+                Act("h17", "대조하기", "scale");
+            }
             Assert.That(game.IsDiscovered("rescue"), Is.False);
+            var order = game.GetCaseReport("c01");
+            game.SetCaseReportAnswer("c01", order.pageId, order.questions[1].slots[0].id, "garage");
+            game.SetCaseReportAnswer("c01", order.pageId, order.questions[1].slots[1].id, "h17");
+            Assert.That(game.SubmitCaseReportPage("c01", order.pageId).feedback, Does.Contain("목소리"));
+            Assert.That(game.GetTrigger("hale.truckFirst"), Is.False);
+            Submit("c01", explore ? "weight" : "tare", "scale", alternate ? "garage" : "annex", "callSheet");
+            Assert.That(game.GetCaseReport("c01").waiting, Is.True);
+            if (alternate)
+            {
+                Reload();
+                Assert.That(game.GetTrigger("hale.truckFirst"), Is.True);
+                Act("garage", "확보하기");
+                Assert.That(game.IsDiscovered("rescue"), Is.False);
+                if (explore) Act("Ives", "제시하기", "scale");
+                else Act("Ives", "대화하기");
+            }
+            else
+            {
+                Act("tare", "대조하기", "scale");
+                Assert.That(game.IsDiscovered("Ives"), Is.False);
+            }
             Act("annex", "진입하기");
-            Submit("c01", alternate ? "photo" : "route", "rescue");
+            Submit("c01", alternate ? "sealRoll" : "weight", "rescue");
             Act("Maggie", "제시하기", "rescue");
             if (explore) Act("Maggie", "대화하기");
             Act("VictorHale", "대화하기");
             Act("Daniel", "제시하기", "rescue");
+            Assert.That(game.IsDiscovered("wire"), Is.False);
+            Act("annex", alternate ? "확보하기" : "살펴보기");
+            if (explore)
+            {
+                Act("Ives", "제시하기", "walkout");
+                Act("garage", "진입하기");
+            }
+            else if (alternate) Act("garage", "진입하기");
+            else Act("Rachel", "제시하기", "walkout");
+            if (explore)
+            {
+                Act("Daniel", "제시하기", "deliveryLog");
+                Act("Maggie", "제시하기", "walkout");
+            }
+            Submit("c01", "walkout", "latch", "Daniel", explore ? "cbLog" : "deliveryLog");
+            Act("Daniel", "제시하기", "latch");
             if (alternate) Act("Reed", "질문하기", "Daniel");
             else Act("Daniel", "질문하기", "VictorHale");
             Act("Reed", "제시하기", "wire");
+            Act("Maggie", "제시하기", "wire");
             if (explore) Act("VictorHale", "제시하기", "bank");
-            Submit("c01", alternate ? "danielWord" : "victorWord", "bank", alternate ? "reedMemo" : "sale");
+            Submit("c01", "feeGuide", "invoice", "bank");
+            Act("Maggie", "제시하기", "invoice");
+            if (alternate)
+            {
+                Act("VictorHale", "제시하기", "invoice");
+                Act("Maggie", "제시하기", "sample");
+            }
+            else Act("Reed", "제시하기", "sample");
+            if (explore)
+            {
+                Act("VictorHale", "제시하기", "sample");
+                Act("Maggie", "제시하기", "collection");
+            }
+            Submit("c01", "danielWord", "collection", alternate ? "reedMemo" : "sale");
+        }
+
+        private void AwaitWalkIn(string id)
+        {
+            game.Tick(.05);
+            if (game.CurrentAppointment == null && game.Minute > ClinicHours.LunchStart - 8 && game.Minute < ClinicHours.LunchEnd)
+                game.Tick(ClinicHours.LunchEnd - game.Minute + .05);
+            if (game.CurrentAppointment == null && game.NextAppointment?.startMinute - game.Minute < 8)
+                game.WaitForNextAppointment();
+            if (game.CurrentAppointment != null && !game.CurrentAppointment.id.StartsWith("walkin:"))
+            {
+                CompleteVisit();
+                game.Tick(.05);
+            }
+            Assert.That(game.CurrentAppointment?.id, Is.EqualTo("walkin:" + id), game.ClockText);
         }
 
         private void Visit(string id, bool slow = false)
         {
-            game.Tick(.05);
-            if (game.CurrentAppointment == null && game.NextAppointment?.startMinute - game.Minute < 8)
-            {
-                game.WaitForNextAppointment();
-                CompleteVisit();
-            }
-            Assert.That(game.CurrentAppointment?.id, Is.EqualTo("walkin:" + id), game.ClockText);
+            AwaitWalkIn(id);
             CompleteVisit(slow);
         }
 
@@ -163,9 +259,11 @@ namespace Codetective.Tests.Operations
             Accept("c02");
             Act("June", "대화하기");
             Act("Lyle", "대화하기");
+            Act("cassette", "읽기");
             if (explore)
             {
-                Act("cassette", "읽기");
+                Act("June", "제시하기", "job");
+                Act("Lyle", "제시하기", "rent");
                 Act("June", "제시하기", "cassette");
                 Act("Lyle", "제시하기", "receipt");
                 Act("roster", "읽기");
@@ -184,26 +282,58 @@ namespace Codetective.Tests.Operations
             Submit("c02", alternate ? "minutes" : "tape", "splice");
             Act("center", "살펴보기");
             Act("Finn", "제시하기", "order");
+            Act("Iris", "제시하기", alternate ? "order" : "splice");
+            Act("Lyle", "제시하기", alternate ? "cassette" : "splice");
+            if (explore)
+            {
+                Act("Iris", "제시하기", "training");
+                Act("codes", "대조하기", "order");
+                Act("order", "대조하기", "codes");
+            }
+            Submit("c02", "office", explore ? "wrongTag" : "codes", "order", "cover");
             Act("Lyle", "제시하기", "order");
             Act("Finn", "제시하기", "voucher");
+            Act("Lyle", "제시하기", alternate ? "stampTest" : "voucher");
+            Act("Mae", "대화하기");
+            Act("Mae", "제시하기", "voucher");
+            if (explore)
+            {
+                Act("Finn", "제시하기", "shiftSlip");
+                Act("June", "제시하기", "stub");
+            }
+            Submit("c02", "stampTest", "stub", "shiftSlip", alternate ? "minutes" : "booking");
+            Act("Finn", "제시하기", "stub");
             Act("center", "확보하기");
+            if (alternate) Act("Mae", "제시하기", "commission");
             Act("June", "제시하기", "splice");
             Act("June", "대화하기");
             Assert.That(game.TerminalConsoleTranscript().Text, Does.Contain("탈수기가 멎으니까"));
             Act("Owen", "대화하기");
             Assert.That(game.TerminalConsoleTranscript().Text, Does.Contain("제분소 앞"));
-            Submit("c02", "order", "voucher", "commission");
+            var final = game.GetCaseReport("c02");
+            game.SetCaseReportAnswer("c02", final.pageId, final.questions[1].slots[0].id, "voucher");
+            Assert.That(game.SubmitCaseReportPage("c02", final.pageId).feedback, Does.Contain("도장"));
+            Submit("c02", "order", "stub", "commission");
         }
 
         private void Third()
         {
             Visit("theatreSteps");
+            Visit(alternate ? "maeTold" : "maeWait");
             Accept("c03");
             Act("Owen", "대화하기");
             Act("Owen", "제시하기", "flood");
             Submit("c03", "confession", "step");
             Act("theatre", "살펴보기");
             Act("theatre", "진입하기");
+            Act("bag", "읽기");
+            if (explore)
+            {
+                Act("Owen", "제시하기", "headline");
+                Act("Ben", "제시하기", "step");
+                Act("Owen", "제시하기", "cord");
+                Act("Nora", "제시하기", "cord");
+            }
             Act("bag", "대조하기", "ledger");
             if (explore) Act("ledger", "대조하기", "bag");
             Act("Owen", "제시하기", "bag");
@@ -219,17 +349,33 @@ namespace Codetective.Tests.Operations
                 Act("therapy", "읽기");
             }
             Submit("c03", "match", alternate ? "film" : "chart");
+            if (alternate) Act("Ben", "제시하기", "bag");
+            Submit("c03", "headline", "nail", alternate ? "take" : "cord");
             Act("Nora", "제시하기", "note");
             Act("Ben", "대화하기");
+            if (alternate) Act("Ben", "제시하기", "attest");
+            else Act("theatre", "확보하기");
+            Submit("c03", "attest", "clockIn", alternate ? "match" : "payStub");
+            Assert.That(game.GetCaseReport("c03").IsFinal, Is.False);
+            Act("Nora", "제시하기", "payStub");
+            if (explore)
+            {
+                Act("Nora", "제시하기", "clockIn");
+                Act("Mira", "제시하기", "bill");
+                Act("Owen", "제시하기", "therapy");
+                Act("Nora", "제시하기", "therapy");
+                Act("confession", "대조하기", "therapy");
+                Act("therapy", "대조하기", "confession");
+            }
             const string noticeId = "case.supplement.mail";
             const string nextCase = "case.c04.mail";
             string CaseEntry() => game.Execute("화면.수사기록()").Message.Split('\n').Single(line => line.StartsWith("CASE 03"));
             bool Delivered(string id) => game.Inbox(Mailbox.Kernel).Any(mail => mail.id == id);
 
             Assert.That(game.GetCaseReport("c03").IsFinal, Is.True);
-            Submit("c03", alternate ? "attest" : "note", "note");
+            Submit("c03", "Nora", "note");
             var original = game.ReviewedAnswers("c03").Select(row => row.Answer).ToArray();
-            Assert.That(original, Has.Length.EqualTo(6));
+            Assert.That(original, Has.Length.EqualTo(12));
             Reload();
             Assert.That(game.GetCaseReport("c03").completed, Is.True);
             Assert.That(CaseEntry(), Does.EndWith("종결"));
@@ -254,6 +400,17 @@ namespace Codetective.Tests.Operations
             Act("Mira", "제시하기", "outbox");
             Act("Allen", "제시하기", "outbox");
             Act("manifest", "읽기");
+            if (!alternate || explore)
+            {
+                Act("Mira", "제시하기", "therapy");
+                Act("Allen", "제시하기", "releaseScope");
+                Act("Allen", "제시하기", "fax");
+            }
+            if (alternate)
+            {
+                Act("Allen", "제시하기", "handover");
+                Act("Mira", "제시하기", "leaf");
+            }
             CaseReportView report = game.GetCaseReport("supplement");
             game.SetCaseReportAnswer("supplement", report.pageId, report.questions[0].slots[0].id, "register");
             Assert.That(game.SubmitCaseReportPage("supplement", report.pageId).accepted, Is.False);
@@ -263,13 +420,13 @@ namespace Codetective.Tests.Operations
             Assert.That(game.ReportForMail(noticeId).questions[0].slots[0].selectedEntityId, Is.EqualTo("register"));
             Assert.That(CaseEntry(), Does.Contain("최종 보고서 반려"));
             Assert.That(Delivered(nextCase), Is.False);
-            Submit("supplement", alternate ? "register" : "export", alternate ? "handover" : "fax");
+            Submit("supplement", alternate ? "register" : "export", alternate ? "handover" : "fax", "releaseScope", "leaf");
             Assert.That(Delivered(nextCase), Is.True);
             Assert.That(CaseEntry(), Does.EndWith("종결"));
             Assert.That(game.ReviewedAnswers("c03").Select(row => row.Answer), Is.EqualTo(original));
-            Assert.That(game.ReviewedAnswers("supplement").Count(), Is.EqualTo(2));
+            Assert.That(game.ReviewedAnswers("supplement").Count(), Is.EqualTo(4));
             Assert.That(game.GetTrigger("records.full"), Is.EqualTo(alternate));
-            Assert.That(game.ReviewedAnswers("c01").Count(), Is.EqualTo(11));
+            Assert.That(game.ReviewedAnswers("c01").Count(), Is.EqualTo(25));
             Assert.That(game.ReviewedAnswers("c01").First().Details, Does.Contain("Meridian"));
             if (alternate) Assert.That(game.Inbox(Mailbox.Clinic).Any(m => m.id == "dispatch-03"), Is.True);
             else Visit("returnVisit");
@@ -288,6 +445,22 @@ namespace Codetective.Tests.Operations
             if (alternate) Act("Ray", "제시하기", "city");
             else Act("bus", "살펴보기");
             Submit("c04", alternate ? "signed" : "voices", alternate ? "charter" : "copyJ");
+            Act("Holt", "제시하기", alternate ? "copyJ" : "vacancy");
+            if (alternate)
+            {
+                Act("Ray", "제시하기", "vacancy");
+                Act("Lena", "제시하기", "prepaid");
+            }
+            else Act("Lena", "제시하기", "vacancy");
+            if (explore)
+            {
+                Act("Lena", "제시하기", "city");
+                Act("Ray", "제시하기", "closing");
+                Act("hold", "대조하기", "vacancy");
+                Act("vacancy", "대조하기", "hold");
+                Act("Lena", "제시하기", "bedOffer");
+            }
+            Submit("c04", "vacancy", explore ? "prepaid" : alternate ? "auditBed" : "hold", "closing");
             if (!alternate) Act("bus", "이송하기");
             Act("headOffice", "진입하기");
             Act("Holt", "제시하기", "change");
@@ -303,12 +476,24 @@ namespace Codetective.Tests.Operations
             Assert.That(game.GetTrigger("transfer.late"), Is.EqualTo(alternate));
             Submit("c04", alternate ? "admission" : "approval", "broadcast");
             Act("broadcast", "전송하기");
+            Assert.That(game.IsDiscovered("repeal"), Is.False);
+            if (alternate)
+            {
+                Act("headOffice", "확보하기");
+                Act("Holt", "제시하기", "acks");
+            }
+            else Act("Ray", "제시하기", "acks");
+            Act("acks", "읽기");
+            Act("Sol", "대화하기");
+            Submit("c04", "acks", "relay", "Sol", "southern");
+            Assert.That(game.GetCaseReport("c04").waiting, Is.True);
+            Act("Sol", "제시하기", "broadcast");
             Act("Lena", "대화하기");
             Submit("c04", alternate ? "arrival" : "received", "repeal");
             Assert.That(game.Execute("화면.수사기록()").Message, Does.Not.Contain("05"));
             Assert.That(game.Inbox(Mailbox.Kernel).Any(m => m.id == "case.c05.mail"), Is.False);
             Visit(alternate ? "lateFamily" : "earlyFamily", alternate);
-            Assert.That(game.CurrentAppointment.id, Is.EqualTo("walkin:lastCaller"));
+            AwaitWalkIn("lastCaller");
             Reload();
             Visit("lastCaller");
         }
@@ -319,9 +504,11 @@ namespace Codetective.Tests.Operations
             Act("notebook", "읽기");
             Act("directory", "읽기");
             Assert.That(game.Execute("화면.수사기록(1)").LinkedContent.Spans.Select(s => s.Id), Does.Contain("h17"));
-            Act("manifest", "대조하기", "h17");
+            if (alternate) Act("manifest", "대조하기", "scale");
+            else Act("manifest", "대조하기", "h17");
             if (explore)
             {
+                Act("scale", "대조하기", "manifest");
                 Act("h17", "대조하기", "manifest");
                 Act("notebook", "살펴보기");
                 Act("press", "살펴보기");
@@ -331,9 +518,23 @@ namespace Codetective.Tests.Operations
             game.SetCaseReportAnswer("c05", page.pageId, page.questions[2].slots[0].id, "water");
             Assert.That(game.SubmitCaseReportPage("c05", page.pageId).feedback, Does.Contain("치환문"));
             Assert.That(game.Execute("최종위치 = water").Success, Is.True);
-            Submit("c05", "west", alternate ? "stop" : "commute", "water");
+            Submit("c05", alternate ? "secondLoad" : "west", alternate ? "stop" : "commute", "water");
             Act("water", "진입하기");
             Act("window", "살펴보기");
+            if (alternate) Act("bed", "읽기");
+            else Act("window", "확보하기");
+            if (explore)
+            {
+                Act("platform", "대조하기", "bed");
+                Act("bed", "대조하기", "platform");
+            }
+            if (alternate) Act("waiting", "진입하기");
+            else
+            {
+                Act("platform", "읽기");
+                Act("waiting", "살펴보기");
+            }
+            Submit("c05", alternate ? "glass" : "linen", "lift", alternate ? "list" : "wrist");
             Act("window", "진입하기");
             Act("sequence", "읽기");
             if (explore)
@@ -344,10 +545,17 @@ namespace Codetective.Tests.Operations
                 Act("archiveK", "대조하기", "caseLog");
                 Act("caseLog", "읽기");
                 Submit("personal", "self", "prison", "caseLog");
+                Act("archiveK", "대조하기", "prison");
+                Act("prison", "대조하기", "archiveK");
+                Act("archiveK", "읽기");
+                Act("caseLog", "대조하기", "mission");
+                Act("appointmentLetter", "읽기");
+                Assert.That(game.KnownSummary("oathDeclined"), Does.Contain("송신 n"));
+                Assert.That(game.IsDiscovered("oathAccepted"), Is.False);
+                Submit("personal", "transfer", "oathDeclined");
             }
             if (!alternate)
             {
-                Act("waiting", "살펴보기");
                 Act("waiting", "이송하기");
                 Act("imprint", "살펴보기");
                 Act("imprint", "확보하기");
@@ -360,8 +568,33 @@ namespace Codetective.Tests.Operations
                 Assert.That(game.SetCaseReportAnswer("personal", personal.pageId, personal.questions[2].slots[0].id, "appointmentLetter"), Is.True);
                 Assert.That(game.SubmitCaseReportPage("personal", personal.pageId).feedback, Does.Contain("부임 장소"));
                 Submit("personal", "self", "mission", "caseLog");
+                Act("mission", "대조하기", "caseLog");
+                Act("appointmentLetter", "읽기");
+                Assert.That(game.KnownSummary("oathAccepted"), Does.Contain("송신 y"));
+                Assert.That(game.IsDiscovered("oathDeclined"), Is.False);
+                Submit("personal", "prior", "oathAccepted");
             }
-            Submit("c05", alternate ? "list" : "wrist", "sequence", alternate ? "seal" : "meeting");
+            Submit("c05", "waiting", "sequence", alternate ? "seal" : "meeting");
+            if (!explore) Act("imprint", "진입하기");
+            if (alternate) Act("sequence", "대조하기", "therapy");
+            else Act("Park", "제시하기", "therapy");
+            if (explore)
+            {
+                Act("therapy", "대조하기", "sequence");
+                Act("manifest", "대조하기", "sequence");
+            }
+            if (alternate)
+            {
+                Act("sequence", "대조하기", "charter");
+                Act("sequence", "대조하기", "manifest");
+            }
+            else
+            {
+                Act("charter", "대조하기", "sequence");
+                Act("vault", "진입하기");
+            }
+            Act("wash", "살펴보기");
+            Submit("c05", "baseline", "chorus", "network", "pledgeList", "signal");
             if (alternate)
             {
                 if (explore)
@@ -385,6 +618,7 @@ namespace Codetective.Tests.Operations
                 Act("Sage", "체포하기");
                 Act("vault", "확보하기");
             }
+            if (explore) Act("wash", "살펴보기");
             Act("wash", "중단하기");
             Submit("c05", "lock", alternate ? "idle" : "scientist", alternate ? "microfilm" : "book", "custody");
             Reload();
@@ -395,6 +629,24 @@ namespace Codetective.Tests.Operations
             Assert.That(game.Execute("Park.체포하기()").Success, Is.False);
             Assert.That(game.Execute("hq.사격요청(Park)").Success, Is.False);
             Visit(alternate ? "shortShift" : "newShift");
+        }
+
+        [Test]
+        public void IsolatedPersonalRecordDoesNotInventThePlayersOath()
+        {
+            var definition = AssetDatabase.LoadAssetAtPath<KernelScenarioDefinition>("Assets/1_Core/Operations/ClinicScenario.asset");
+            var personal = definition.ReadCaseDocuments().Single(document => document.id == "personal");
+            game = ClinicScenario.Create();
+            CodeCaseCompiler.Install(game, new[] { personal }, isolatedPreview: true);
+            game.ReadMail(CodeCaseCompiler.EntryId(personal));
+            Act("archiveK", "대조하기", "caseLog");
+            Act("archiveK", "읽기");
+            Submit("personal", "self", "mission", "caseLog");
+            Act("appointmentLetter", "읽기");
+            Assert.That(game.IsDiscovered("oathBlank"), Is.True);
+            Assert.That(game.IsDiscovered("oathDeclined") || game.IsDiscovered("oathAccepted"), Is.False);
+            Act("mission", "대조하기", "caseLog");
+            Submit("personal", "prior", "oathBlank");
         }
 
         [Test]
@@ -433,8 +685,8 @@ namespace Codetective.Tests.Operations
                 CodeCaseCompiler.Install(isolated, new[] { document }, isolatedPreview: true);
                 isolated.ReadMail(CodeCaseCompiler.EntryId(document));
             }
-            Assert.That(pages, Is.EqualTo(19));
-            Assert.That(slots, Is.EqualTo(47));
+            Assert.That(pages, Is.EqualTo(32));
+            Assert.That(slots, Is.EqualTo(94));
             var appointments = definition.storyVisits.Single().plan.appointments;
             var draft = CodeCaseConsultationGraph.CreateDraft(appointments, "사건 내방");
             var firstVisit = draft.nodes.Single(n => n.consultationKey == "nightwork" && n.kind == CaseNodeKind.Conversation);
@@ -484,8 +736,10 @@ namespace Codetective.Tests.Operations
             Assert.That(game.Data["신고인"].value.id, Is.EqualTo("Maggie"));
             Act("Maggie", "질문하기", "VictorHale");
             Assert.That(game.IsDiscovered("terms"), Is.True);
+            Act("Maggie", "질문하기", "GlobalMindFair");
+            Act("invite", "읽기");
             Reload();
-            Submit("c01", "VictorHale", "terms", "terms");
+            Submit("c01", "VictorHale", "terms", "hall");
         }
 
         [TestCase(false, false, false)]

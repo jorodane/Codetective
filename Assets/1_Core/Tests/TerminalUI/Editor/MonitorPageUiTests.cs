@@ -1380,16 +1380,16 @@ namespace Codetective.Terminal.Tests.UI
                 readDiscoveries = new[] { evidence.Id }, choices = new[] { new MailChoice { id = "begin", label = "착수" } }
             });
             CaseReportPage nextPage = Page("second", "Hidden follow-up question", "secondSlot");
+            CaseReportPage firstPage = Page("first", "First public question", "firstSlot");
+            firstPage.lead = "Visit the witness again";
             if (waitForCheckpoint)
                 nextPage.start = new StoryCondition { triggersOn = new[] { "ui-report.next-checkpoint" } };
             runtime.RegisterCaseReport(new CaseReportDefinition
             {
                 caseId = caseId, mailId = messageId, title = "Case report",
                 start = new StoryCondition { checks = new[] { new CaseCheck { kind = CaseCheckKind.MailChoice, subject = messageId, field = "begin" } } },
-                pages = new[]
-                {
-                    Page("first", "First public question", "firstSlot"), nextPage
-                }
+                objectIds = new[] { evidence.Id },
+                pages = new[] { firstPage, nextPage }
             });
             terminal.SetInteractionEnabled(true);
             host.ShowPage("mail");
@@ -1405,23 +1405,32 @@ namespace Codetective.Terminal.Tests.UI
             Assert.That(overlay.GetComponentsInChildren<Text>().Any(text => text.text.Contains("최종")), Is.False);
             Assert.That(overlay.GetComponentsInChildren<Text>().Any(text => text.text.Contains("First public question")), Is.True);
             Assert.That(overlay.GetComponentsInChildren<Text>().Any(text => text.text.Contains("Hidden follow-up question")), Is.False);
+            Assert.That(overlay.GetComponentsInChildren<Text>().Any(text => text.text.Contains(firstPage.lead)), Is.False);
+            Text preview = overlay.Find("ReportMaterialDetail").GetComponentInChildren<Text>();
+            ExecuteEvents.Execute(MaterialButton().gameObject, new PointerEventData(EventSystem.current), ExecuteEvents.pointerEnterHandler);
+            Assert.That(preview.text, Does.Contain("Report witness record").And.Not.Contain("Confirmed"));
             MaterialButton().onClick.Invoke();
             SubmitButton("이 페이지 제출").onClick.Invoke();
             Assert.That(runtime.GetCaseReport(caseId).pageNumber, Is.EqualTo(1));
 
             runtime.Observe(new ObservationDefinition { subjectId = evidence.Id, field = "description", useCurrentField = true });
+            Invoke(mail, "Refresh", false);
+            Assert.That(preview.text, Does.Contain("Confirmed"));
             SubmitButton("이 페이지 제출").onClick.Invoke();
             Assert.That(runtime.GetCaseReport(caseId).pageNumber, Is.EqualTo(2));
             if (waitForCheckpoint)
             {
                 Assert.That(runtime.GetCaseReport(caseId).waiting, Is.True);
                 Assert.That(overlay.GetComponentsInChildren<Text>().Any(text => text.text.Contains("Hidden follow-up question")), Is.False);
-                Assert.That(overlay.GetComponentsInChildren<Text>().Any(text => text.text.Contains("다음 답안 대기")), Is.True);
+                Assert.That(overlay.GetComponentsInChildren<Text>().Any(text => text.text == "제출 완료"), Is.True);
+                Assert.That(overlay.GetComponentsInChildren<Text>().Any(text => text.text.Contains(firstPage.lead)), Is.True);
+                Assert.That(overlay.GetComponentsInChildren<Text>().Any(text => text.text.Contains("다음 답안")), Is.False);
                 Assert.That(overlay.GetComponentsInChildren<Button>().Any(button => button.GetComponentInChildren<Text>().text == "최종 제출"), Is.False);
                 runtime.SetTrigger("ui-report.next-checkpoint", true);
                 Invoke(mail, "Refresh", false);
             }
             Assert.That(overlay.GetComponentsInChildren<Text>().Any(text => text.text.Contains("Hidden follow-up question")), Is.True);
+            Assert.That(overlay.GetComponentsInChildren<Text>().Any(text => text.text.Contains(firstPage.lead)), Is.False);
             Assert.That(overlay.GetComponentsInChildren<Text>().Any(text => text.text.Contains("First public question")), Is.False);
             Assert.That(overlay.GetComponentsInChildren<Text>().Any(text => text.text.StartsWith("최종 보고서")), Is.True);
             MaterialButton().onClick.Invoke();

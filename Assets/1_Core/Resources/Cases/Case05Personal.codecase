@@ -130,6 +130,111 @@
           }
         }
       ]
+    },
+    {
+      "id": "oathAccepted",
+      "schema": "Document",
+      "label": "서명 확인 회신",
+      "names": [
+        {
+          "language": 1,
+          "name": "서명확인회신"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "임명 후 최초 연결. 작전 참여 및 기밀 유지. 송신 y. “서명을 확인했습니다. 작전 참여 동의를 기록했습니다.”",
+            "label": "임명 후 최초 연결. 작전 참여 및 기밀 유지. 송신 y. “서명을 확인했습니다. 작전 참여 동의를 기록했습니다.”"
+          }
+        }
+      ]
+    },
+    {
+      "id": "oathDeclined",
+      "schema": "Document",
+      "label": "미동의 회신",
+      "names": [
+        {
+          "language": 1,
+          "name": "미동의회신"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "임명 후 최초 연결. 작전 참여 및 기밀 유지. 송신 n. “동의하지 않으신 것으로 기록했습니다. 안내를 계속하겠습니다.”",
+            "label": "임명 후 최초 연결. 작전 참여 및 기밀 유지. 송신 n. “동의하지 않으신 것으로 기록했습니다. 안내를 계속하겠습니다.”"
+          }
+        }
+      ]
+    },
+    {
+      "id": "oathBlank",
+      "schema": "Document",
+      "label": "보관용 서약서",
+      "names": [
+        {
+          "language": 1,
+          "name": "보관용서약서"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "작전 참여 시 Kernel의 성실한 임무 수행과 정보 누출 방지 의무. 이전 연결의 응답 기록은 남아 있지 않다.",
+            "label": "작전 참여 시 Kernel의 성실한 임무 수행과 정보 누출 방지 의무. 이전 연결의 응답 기록은 남아 있지 않다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "prior",
+      "schema": "Document",
+      "label": "시간순으로 놓은 두 장",
+      "names": [
+        {
+          "language": 1,
+          "name": "시간순으로놓은두장"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "잠입 명령서 부기 “귀환 후”. NSF 처치 03시 17분. 구조대를 맞은 비상등 03시 19분. 귀환 절차는 구조 이후 시작.",
+            "label": "잠입 명령서 부기 “귀환 후”. NSF 처치 03시 17분. 구조대를 맞은 비상등 03시 19분. 귀환 절차는 구조 이후 시작."
+          }
+        }
+      ]
+    },
+    {
+      "id": "transfer",
+      "schema": "Document",
+      "label": "보호소의 첫 인계증",
+      "names": [
+        {
+          "language": 1,
+          "name": "보호소의첫인계증"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "K-001. 03시 19분. 제2관찰실에서 인계. 처치 완료 표시, 보호소 귀환 절차 개시. 성명 대신 새 호출명을 적음.",
+            "label": "K-001. 03시 19분. 제2관찰실에서 인계. 처치 완료 표시, 보호소 귀환 절차 개시. 성명 대신 새 호출명을 적음."
+          }
+        }
+      ]
     }
   ],
   "nodes": [
@@ -156,225 +261,45 @@
         },
         "body": "수신인 본인만 열람 가능합니다.\n\n기록 복구에 사용할 [[archiveK|구출 대상 명단]]을 찾았습니다. 실험 일지는 이미 보신 [[caseLog|문서]]와 같습니다.\n\n이 양식은 이 컴퓨터에 남습니다. 본부로 전송하지 않습니다.\n\n로컬 보관함에 남은 가장 오래된 메일은 [[appointmentLetter|Kernel 임명 및 접속 안내]]입니다.",
         "profileId": "kernel"
-      }
+      },
+      "phase": "01  내 이름이 없는 칸"
     },
     {
       "id": "info_archiveK",
       "kind": 7,
       "title": "구출 대상 명단",
-      "x": 496,
+      "x": 522,
       "y": 55,
       "editorWidth": 302,
       "editorHeight": 104,
       "informationId": "archiveK",
       "informationFields": [
         "description"
-      ]
+      ],
+      "phase": "01  내 이름이 없는 칸"
     },
     {
       "id": "info_caseLog",
       "kind": 7,
       "title": "옛 실험 일지",
-      "x": 496,
-      "y": 205,
+      "x": 522,
+      "y": 217,
       "editorWidth": 302,
       "editorHeight": 104,
       "informationId": "caseLog",
       "informationFields": [
         "description"
-      ]
-    },
-    {
-      "id": "run_same",
-      "kind": 0,
-      "title": "구출 대상 명단 · 대조하기(옛 실험 일지)",
-      "x": 942,
-      "y": 55,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "command": {
-        "targetId": "archiveK",
-        "templateKey": "compare(Document:)",
-        "argumentIds": [
-          "caseLog"
-        ]
-      }
-    },
-    {
-      "id": "same",
-      "kind": 1,
-      "title": "응답 · 구출 대상 명단 · 대조하기(옛 실험 일지)",
-      "x": 1388,
-      "y": 55,
-      "editorWidth": 398,
-      "editorHeight": 208,
-      "priority": 0,
-      "response": {
-        "result": {
-          "kind": 3,
-          "text": "[[self|피험자 번호 대조]] / K-001. 구출 대상의 보호소 호출명은 Kernel. 본명 칸은 지워져 있습니다.",
-          "label": "[[self|피험자 번호 대조]] / K-001. 구출 대상의 보호소 호출명은 Kernel. 본명 칸은 지워져 있습니다."
-        },
-        "onReport": {
-          "triggers": [],
-          "quests": []
-        }
-      }
-    },
-    {
-      "id": "info_self",
-      "kind": 7,
-      "title": "피험자 번호 대조",
-      "x": 1834,
-      "y": 55,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "informationId": "self",
-      "informationFields": [
-        "description"
-      ]
-    },
-    {
-      "id": "run_sameBack",
-      "kind": 0,
-      "title": "옛 실험 일지 · 대조하기(구출 대상 명단)",
-      "x": 942,
-      "y": 205,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "command": {
-        "targetId": "caseLog",
-        "templateKey": "compare(Document:)",
-        "argumentIds": [
-          "archiveK"
-        ]
-      }
-    },
-    {
-      "id": "sameBack",
-      "kind": 1,
-      "title": "응답 · 옛 실험 일지 · 대조하기(구출 대상 명단)",
-      "x": 1388,
-      "y": 309,
-      "editorWidth": 398,
-      "editorHeight": 208,
-      "priority": 0,
-      "response": {
-        "result": {
-          "kind": 3,
-          "text": "[[self|피험자 번호 대조]] / K-001. 구출 대상의 보호소 호출명은 Kernel. 본명 칸은 지워져 있습니다.",
-          "label": "[[self|피험자 번호 대조]] / K-001. 구출 대상의 보호소 호출명은 Kernel. 본명 칸은 지워져 있습니다."
-        },
-        "onReport": {
-          "triggers": [],
-          "quests": []
-        }
-      }
-    },
-    {
-      "id": "run_oldJob",
-      "kind": 0,
-      "title": "구출 대상 명단 · 읽기",
-      "x": 942,
-      "y": 355,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "command": {
-        "targetId": "archiveK",
-        "templateKey": "read()",
-        "argumentIds": []
-      }
-    },
-    {
-      "id": "oldJob",
-      "kind": 1,
-      "title": "응답 · 구출 대상 명단 · 읽기",
-      "x": 1388,
-      "y": 563,
-      "editorWidth": 398,
-      "editorHeight": 208,
-      "priority": 0,
-      "response": {
-        "result": {
-          "kind": 3,
-          "text": "[[mission|잠입 명령서]] / 정부 특수 에이전트. NSF 잠입. 귀환 뒤 기억을 지우는 데 동의했다는 문장이 있습니다. 서명 쪽은 없습니다.",
-          "label": "[[mission|잠입 명령서]] / 정부 특수 에이전트. NSF 잠입. 귀환 뒤 기억을 지우는 데 동의했다는 문장이 있습니다. 서명 쪽은 없습니다."
-        },
-        "onReport": {
-          "triggers": [],
-          "quests": []
-        }
-      }
-    },
-    {
-      "id": "info_mission",
-      "kind": 7,
-      "title": "잠입 명령서",
-      "x": 1834,
-      "y": 563,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "informationId": "mission",
-      "informationFields": [
-        "description"
-      ]
-    },
-    {
-      "id": "run_detention",
-      "kind": 0,
-      "title": "옛 실험 일지 · 읽기",
-      "x": 942,
-      "y": 505,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "command": {
-        "targetId": "caseLog",
-        "templateKey": "read()",
-        "argumentIds": []
-      }
-    },
-    {
-      "id": "detention",
-      "kind": 1,
-      "title": "응답 · 옛 실험 일지 · 읽기",
-      "x": 1388,
-      "y": 817,
-      "editorWidth": 398,
-      "editorHeight": 208,
-      "priority": 0,
-      "response": {
-        "result": {
-          "kind": 3,
-          "text": "03시 17분 제2관찰실. 씻음 성공 · 들어감 미실시. 뒷표지에 [[prison|체포 당시 내부 기록]]이 끼워져 있습니다. 시술 동의란에는 아무 글씨도 없습니다.",
-          "label": "03시 17분 제2관찰실. 씻음 성공 · 들어감 미실시. 뒷표지에 [[prison|체포 당시 내부 기록]]이 끼워져 있습니다. 시술 동의란에는 아무 글씨도 없습니다."
-        },
-        "onReport": {
-          "triggers": [],
-          "quests": []
-        }
-      }
-    },
-    {
-      "id": "info_prison",
-      "kind": 7,
-      "title": "체포 당시 내부 기록",
-      "x": 1834,
-      "y": 817,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "informationId": "prison",
-      "informationFields": [
-        "description"
-      ]
+      ],
+      "phase": "01  내 이름이 없는 칸"
     },
     {
       "id": "page1",
       "kind": 11,
       "title": "신원 대조",
-      "x": 496,
-      "y": 355,
+      "x": 522,
+      "y": 379,
       "editorWidth": 334,
-      "editorHeight": 184,
+      "editorHeight": 198,
       "reportOrder": 1,
       "reportPage": {
         "id": "page1",
@@ -456,20 +381,654 @@
             ]
           }
         ]
-      }
+      },
+      "phase": "01  내 이름이 없는 칸"
     },
     {
       "id": "info_appointmentLetter",
       "kind": 7,
       "title": "임명 메일",
-      "x": 496,
-      "y": 580,
+      "x": 522,
+      "y": 635,
       "editorWidth": 302,
       "editorHeight": 104,
       "informationId": "appointmentLetter",
       "informationFields": [
         "description"
-      ]
+      ],
+      "phase": "01  내 이름이 없는 칸"
+    },
+    {
+      "id": "run_oldJob",
+      "kind": 0,
+      "title": "구출 대상 명단 · 읽기",
+      "x": 994,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "archiveK",
+        "templateKey": "read()",
+        "argumentIds": []
+      },
+      "phase": "01  내 이름이 없는 칸"
+    },
+    {
+      "id": "run_same",
+      "kind": 0,
+      "title": "구출 대상 명단 · 대조하기(옛 실험 일지)",
+      "x": 994,
+      "y": 217,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "archiveK",
+        "templateKey": "compare(Document:)",
+        "argumentIds": [
+          "caseLog"
+        ]
+      },
+      "phase": "01  내 이름이 없는 칸"
+    },
+    {
+      "id": "run_sameBack",
+      "kind": 0,
+      "title": "옛 실험 일지 · 대조하기(구출 대상 명단)",
+      "x": 994,
+      "y": 379,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "caseLog",
+        "templateKey": "compare(Document:)",
+        "argumentIds": [
+          "archiveK"
+        ]
+      },
+      "phase": "01  내 이름이 없는 칸"
+    },
+    {
+      "id": "run_detention",
+      "kind": 0,
+      "title": "옛 실험 일지 · 읽기",
+      "x": 994,
+      "y": 541,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "caseLog",
+        "templateKey": "read()",
+        "argumentIds": []
+      },
+      "phase": "01  내 이름이 없는 칸"
+    },
+    {
+      "id": "oldJob",
+      "kind": 1,
+      "title": "응답 · 구출 대상 명단 · 읽기",
+      "x": 1466,
+      "y": 55,
+      "editorWidth": 398,
+      "editorHeight": 210,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[mission|잠입 명령서]] / 정부 특수 에이전트. NSF 잠입. 귀환 뒤 기억을 지우는 데 동의했다는 문장이 있습니다. 서명 쪽은 없습니다.",
+          "label": "[[mission|잠입 명령서]] / 정부 특수 에이전트. NSF 잠입. 귀환 뒤 기억을 지우는 데 동의했다는 문장이 있습니다. 서명 쪽은 없습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "01  내 이름이 없는 칸"
+    },
+    {
+      "id": "same",
+      "kind": 1,
+      "title": "응답 · 구출 대상 명단 · 대조하기(옛 실험 일지)",
+      "x": 1466,
+      "y": 323,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[self|피험자 번호 대조]] / K-001. 구출 대상의 보호소 호출명은 Kernel. 본명 칸은 지워져 있습니다.",
+          "label": "[[self|피험자 번호 대조]] / K-001. 구출 대상의 보호소 호출명은 Kernel. 본명 칸은 지워져 있습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "01  내 이름이 없는 칸"
+    },
+    {
+      "id": "sameBack",
+      "kind": 1,
+      "title": "응답 · 옛 실험 일지 · 대조하기(구출 대상 명단)",
+      "x": 1466,
+      "y": 589,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[self|피험자 번호 대조]] / K-001. 구출 대상의 보호소 호출명은 Kernel. 본명 칸은 지워져 있습니다.",
+          "label": "[[self|피험자 번호 대조]] / K-001. 구출 대상의 보호소 호출명은 Kernel. 본명 칸은 지워져 있습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "01  내 이름이 없는 칸"
+    },
+    {
+      "id": "detention",
+      "kind": 1,
+      "title": "응답 · 옛 실험 일지 · 읽기",
+      "x": 1466,
+      "y": 855,
+      "editorWidth": 398,
+      "editorHeight": 210,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "03시 17분 제2관찰실. 씻음 성공 · 들어감 미실시. 뒷표지에 [[prison|체포 당시 내부 기록]]이 끼워져 있습니다. 시술 동의란에는 아무 글씨도 없습니다.",
+          "label": "03시 17분 제2관찰실. 씻음 성공 · 들어감 미실시. 뒷표지에 [[prison|체포 당시 내부 기록]]이 끼워져 있습니다. 시술 동의란에는 아무 글씨도 없습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "01  내 이름이 없는 칸"
+    },
+    {
+      "id": "info_mission",
+      "kind": 7,
+      "title": "잠입 명령서",
+      "x": 1938,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "mission",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "01  내 이름이 없는 칸"
+    },
+    {
+      "id": "info_self",
+      "kind": 7,
+      "title": "피험자 번호 대조",
+      "x": 1938,
+      "y": 217,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "self",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "01  내 이름이 없는 칸"
+    },
+    {
+      "id": "info_prison",
+      "kind": 7,
+      "title": "체포 당시 내부 기록",
+      "x": 1938,
+      "y": 379,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "prison",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "01  내 이름이 없는 칸"
+    },
+    {
+      "id": "accepted",
+      "kind": 2,
+      "title": "kernel.oath.accepted",
+      "x": 2578,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "condition": {
+        "kind": 0,
+        "subject": "kernel.oath.accepted",
+        "negate": false
+      },
+      "phase": "02  서명란"
+    },
+    {
+      "id": "declined",
+      "kind": 2,
+      "title": "kernel.oath.declined",
+      "x": 2578,
+      "y": 217,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "condition": {
+        "kind": 0,
+        "subject": "kernel.oath.declined",
+        "negate": false
+      },
+      "phase": "02  서명란"
+    },
+    {
+      "id": "signing",
+      "kind": 11,
+      "title": "서명란",
+      "x": 2578,
+      "y": 379,
+      "editorWidth": 334,
+      "editorHeight": 184,
+      "reportOrder": 2,
+      "reportPage": {
+        "id": "signing",
+        "title": "서명란",
+        "questions": [
+          {
+            "id": "signingQ1",
+            "prompt": "기록에 남은 처치와 귀환 중 어느 쪽이 먼저였습니까?",
+            "slots": [
+              {
+                "id": "signingQ1S1",
+                "label": "시각을 비교한 기록",
+                "alternatives": [
+                  {
+                    "entityId": "prior",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ]
+                  },
+                  {
+                    "entityId": "transfer",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ]
+                  }
+                ],
+                "corrections": [
+                  {
+                    "entityId": "mission",
+                    "message": "명령서에는 예정이 적혀 있습니다. 실험 일지의 시각을 나란히 놓아 보십시오."
+                  },
+                  {
+                    "entityId": "caseLog",
+                    "message": "처치 시각은 있습니다. 잠입 명령서나 인계 시점과 대조하십시오."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "signingQ2",
+            "prompt": "지금 쓰는 호출명으로 처음 받은 서약은 무엇에 관한 것이었습니까?",
+            "slots": [
+              {
+                "id": "signingQ2S1",
+                "label": "처음 연결했을 때의 기록",
+                "alternatives": [
+                  {
+                    "entityId": "oathAccepted",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ]
+                  },
+                  {
+                    "entityId": "oathDeclined",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ]
+                  },
+                  {
+                    "entityId": "oathBlank",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ]
+                  }
+                ],
+                "corrections": [
+                  {
+                    "entityId": "appointmentLetter",
+                    "message": "메일의 확인을 눌렀을 때 연결이 시작됐습니다. 그때 오간 통화 기록이 메일에 딸려 있습니다."
+                  },
+                  {
+                    "entityId": "mission",
+                    "message": "기록된 호출명이 다릅니다. 상담소에서 받은 임명 메일을 열어 보십시오."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "phase": "02  서명란"
+    },
+    {
+      "id": "run_replay",
+      "kind": 0,
+      "title": "Kernel 임명 및 접속 안내 · 읽기",
+      "x": 2578,
+      "y": 621,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "appointmentLetter",
+        "templateKey": "read()",
+        "argumentIds": []
+      },
+      "phase": "02  서명란"
+    },
+    {
+      "id": "run_earlier",
+      "kind": 0,
+      "title": "잠입 명령서 · 대조하기(옛 실험 일지)",
+      "x": 2578,
+      "y": 783,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "mission",
+        "templateKey": "compare(Document:)",
+        "argumentIds": [
+          "caseLog"
+        ]
+      },
+      "phase": "02  서명란"
+    },
+    {
+      "id": "run_earlierBack",
+      "kind": 0,
+      "title": "옛 실험 일지 · 대조하기(잠입 명령서)",
+      "x": 2578,
+      "y": 945,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "caseLog",
+        "templateKey": "compare(Document:)",
+        "argumentIds": [
+          "mission"
+        ]
+      },
+      "phase": "02  서명란"
+    },
+    {
+      "id": "run_returning",
+      "kind": 0,
+      "title": "체포 당시 내부 기록 · 대조하기(구출 대상 명단)",
+      "x": 2578,
+      "y": 1107,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "prison",
+        "templateKey": "compare(Document:)",
+        "argumentIds": [
+          "archiveK"
+        ]
+      },
+      "phase": "02  서명란"
+    },
+    {
+      "id": "run_returningBack",
+      "kind": 0,
+      "title": "구출 대상 명단 · 대조하기(체포 당시 내부 기록)",
+      "x": 2578,
+      "y": 1269,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "archiveK",
+        "templateKey": "compare(Document:)",
+        "argumentIds": [
+          "prison"
+        ]
+      },
+      "phase": "02  서명란"
+    },
+    {
+      "id": "signed",
+      "kind": 1,
+      "title": "응답 · Kernel 임명 및 접속 안내 · 읽기",
+      "x": 3050,
+      "y": 55,
+      "editorWidth": 398,
+      "editorHeight": 250,
+      "priority": 5,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "사무국 / 귀하는 Kernel로서 성실히 임무를 수행하고 심각한 정보 누출을 막는 데 적극적으로 임할 것을 맹세합니까?\nKernel > y\n사무국 / [[oathAccepted|서명을 확인했습니다. 작전 참여 동의를 기록했습니다.]]",
+          "label": "사무국 / 귀하는 Kernel로서 성실히 임무를 수행하고 심각한 정보 누출을 막는 데 적극적으로 임할 것을 맹세합니까?\nKernel > y\n사무국 / [[oathAccepted|서명을 확인했습니다. 작전 참여 동의를 기록했습니다.]]"
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "02  서명란"
+    },
+    {
+      "id": "refused",
+      "kind": 1,
+      "title": "응답 · Kernel 임명 및 접속 안내 · 읽기",
+      "x": 3050,
+      "y": 363,
+      "editorWidth": 398,
+      "editorHeight": 250,
+      "priority": 6,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "사무국 / 귀하는 Kernel로서 성실히 임무를 수행하고 심각한 정보 누출을 막는 데 적극적으로 임할 것을 맹세합니까?\nKernel > n\n사무국 / [[oathDeclined|동의하지 않으신 것으로 기록했습니다. 안내를 계속하겠습니다.]]",
+          "label": "사무국 / 귀하는 Kernel로서 성실히 임무를 수행하고 심각한 정보 누출을 막는 데 적극적으로 임할 것을 맹세합니까?\nKernel > n\n사무국 / [[oathDeclined|동의하지 않으신 것으로 기록했습니다. 안내를 계속하겠습니다.]]"
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "02  서명란"
+    },
+    {
+      "id": "replay",
+      "kind": 1,
+      "title": "응답 · Kernel 임명 및 접속 안내 · 읽기",
+      "x": 3050,
+      "y": 671,
+      "editorWidth": 398,
+      "editorHeight": 210,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "첫 연결 / 작전에 참여하기에 앞서 서약서에 전자 서명을 받겠습니다.\n[[oathBlank|서식]]이 남아 있습니다. 회신 내역은 복원되지 않았습니다.",
+          "label": "첫 연결 / 작전에 참여하기에 앞서 서약서에 전자 서명을 받겠습니다.\n[[oathBlank|서식]]이 남아 있습니다. 회신 내역은 복원되지 않았습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "02  서명란"
+    },
+    {
+      "id": "earlier",
+      "kind": 1,
+      "title": "응답 · 잠입 명령서 · 대조하기(옛 실험 일지)",
+      "x": 3050,
+      "y": 939,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "명령서의 “귀환 후”에 밑줄이 그어져 있습니다. 실험 일지에 적힌 시각과 함께 [[prior|시간순으로 놓았습니다]].",
+          "label": "명령서의 “귀환 후”에 밑줄이 그어져 있습니다. 실험 일지에 적힌 시각과 함께 [[prior|시간순으로 놓았습니다]]."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "02  서명란"
+    },
+    {
+      "id": "earlierBack",
+      "kind": 1,
+      "title": "응답 · 옛 실험 일지 · 대조하기(잠입 명령서)",
+      "x": 3050,
+      "y": 1205,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "명령서의 “귀환 후”에 밑줄이 그어져 있습니다. 실험 일지에 적힌 시각과 함께 [[prior|시간순으로 놓았습니다]].",
+          "label": "명령서의 “귀환 후”에 밑줄이 그어져 있습니다. 실험 일지에 적힌 시각과 함께 [[prior|시간순으로 놓았습니다]]."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "02  서명란"
+    },
+    {
+      "id": "returning",
+      "kind": 1,
+      "title": "응답 · 체포 당시 내부 기록 · 대조하기(구출 대상 명단)",
+      "x": 3050,
+      "y": 1471,
+      "editorWidth": 398,
+      "editorHeight": 210,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "보안실이 기록한 이송 목적지와 구출 장소가 같습니다. 보호소가 귀환 절차를 시작하며 남긴 [[transfer|인계증]] 아래에 지금 쓰는 호출명이 있습니다.",
+          "label": "보안실이 기록한 이송 목적지와 구출 장소가 같습니다. 보호소가 귀환 절차를 시작하며 남긴 [[transfer|인계증]] 아래에 지금 쓰는 호출명이 있습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "02  서명란"
+    },
+    {
+      "id": "returningBack",
+      "kind": 1,
+      "title": "응답 · 구출 대상 명단 · 대조하기(체포 당시 내부 기록)",
+      "x": 3050,
+      "y": 1739,
+      "editorWidth": 398,
+      "editorHeight": 210,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "보안실이 기록한 이송 목적지와 구출 장소가 같습니다. 보호소가 귀환 절차를 시작하며 남긴 [[transfer|인계증]] 아래에 지금 쓰는 호출명이 있습니다.",
+          "label": "보안실이 기록한 이송 목적지와 구출 장소가 같습니다. 보호소가 귀환 절차를 시작하며 남긴 [[transfer|인계증]] 아래에 지금 쓰는 호출명이 있습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "02  서명란"
+    },
+    {
+      "id": "info_oathAccepted",
+      "kind": 7,
+      "title": "서명 확인 회신",
+      "x": 3522,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "oathAccepted",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "02  서명란"
+    },
+    {
+      "id": "info_oathDeclined",
+      "kind": 7,
+      "title": "미동의 회신",
+      "x": 3522,
+      "y": 217,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "oathDeclined",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "02  서명란"
+    },
+    {
+      "id": "info_oathBlank",
+      "kind": 7,
+      "title": "보관용 서약서",
+      "x": 3522,
+      "y": 379,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "oathBlank",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "02  서명란"
+    },
+    {
+      "id": "info_prior",
+      "kind": 7,
+      "title": "시간순으로 놓은 두 장",
+      "x": 3522,
+      "y": 541,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "prior",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "02  서명란"
+    },
+    {
+      "id": "info_transfer",
+      "kind": 7,
+      "title": "보호소의 첫 인계증",
+      "x": 3522,
+      "y": 703,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "transfer",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "02  서명란"
     }
   ],
   "links": [
@@ -544,6 +1103,130 @@
     {
       "from": "mail",
       "to": "info_appointmentLetter"
+    },
+    {
+      "to": "signing",
+      "from": "page1"
+    },
+    {
+      "to": "run_replay",
+      "from": "info_appointmentLetter"
+    },
+    {
+      "to": "run_replay",
+      "from": "page1"
+    },
+    {
+      "to": "replay",
+      "from": "run_replay"
+    },
+    {
+      "to": "info_oathBlank",
+      "from": "replay"
+    },
+    {
+      "to": "signed",
+      "from": "run_replay"
+    },
+    {
+      "to": "signed",
+      "from": "accepted"
+    },
+    {
+      "to": "info_oathAccepted",
+      "from": "signed"
+    },
+    {
+      "to": "refused",
+      "from": "run_replay"
+    },
+    {
+      "to": "refused",
+      "from": "declined"
+    },
+    {
+      "to": "info_oathDeclined",
+      "from": "refused"
+    },
+    {
+      "to": "run_earlier",
+      "from": "info_mission"
+    },
+    {
+      "to": "run_earlier",
+      "from": "info_caseLog"
+    },
+    {
+      "to": "run_earlier",
+      "from": "page1"
+    },
+    {
+      "to": "earlier",
+      "from": "run_earlier"
+    },
+    {
+      "to": "info_prior",
+      "from": "earlier"
+    },
+    {
+      "to": "run_earlierBack",
+      "from": "info_caseLog"
+    },
+    {
+      "to": "run_earlierBack",
+      "from": "info_mission"
+    },
+    {
+      "to": "run_earlierBack",
+      "from": "page1"
+    },
+    {
+      "to": "earlierBack",
+      "from": "run_earlierBack"
+    },
+    {
+      "to": "info_prior",
+      "from": "earlierBack"
+    },
+    {
+      "to": "run_returning",
+      "from": "info_prison"
+    },
+    {
+      "to": "run_returning",
+      "from": "info_archiveK"
+    },
+    {
+      "to": "run_returning",
+      "from": "page1"
+    },
+    {
+      "to": "returning",
+      "from": "run_returning"
+    },
+    {
+      "to": "info_transfer",
+      "from": "returning"
+    },
+    {
+      "to": "run_returningBack",
+      "from": "info_archiveK"
+    },
+    {
+      "to": "run_returningBack",
+      "from": "info_prison"
+    },
+    {
+      "to": "run_returningBack",
+      "from": "page1"
+    },
+    {
+      "to": "returningBack",
+      "from": "run_returningBack"
+    },
+    {
+      "to": "info_transfer",
+      "from": "returningBack"
     }
   ]
 }

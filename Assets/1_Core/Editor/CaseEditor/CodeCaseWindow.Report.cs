@@ -141,6 +141,10 @@ namespace Codetective.CaseEditor
             {
                 ReportText("제목", page.title, value => page.title = value);
                 ReportText("제목 번역 키", page.titleKey, value => page.titleKey = value);
+                EditorGUILayout.LabelField("제출 후 남길 단서 · 다음 양식이 열리기 전까지", EditorStyles.wordWrappedMiniLabel);
+                string lead = EditorGUILayout.TextArea(page.lead ?? "", WrappedTextArea, GUILayout.MinHeight(38));
+                if (lead != (page.lead ?? "")) Change("Edit investigation lead", () => page.lead = lead);
+                ReportText("단서 번역 키", page.leadKey, value => page.leadKey = value);
                 CaseReportQuestion question = DrawReportArray("질문", page.questions, ref reportQuestion,
                     item => string.IsNullOrWhiteSpace(item.prompt) ? item.promptKey : item.prompt,
                     NewReportQuestion, items => Change("Edit report questions", () => page.questions = items));

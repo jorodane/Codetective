@@ -143,7 +143,7 @@ namespace Codetective.Terminal
             }
             if (selected != null && !string.IsNullOrEmpty(runtime.SelectedMailChoice(selected.id))) body += "\n\n답변: " + runtime.SelectedMailChoiceLabel(selected.id);
             CaseReportView report = selected == null ? null : runtime.ReportForMail(selected.id);
-            bool hasReport = report != null;
+            bool hasReport = report != null && (!report.waiting || report.pageNumber > 1);
             bool english = runtime.DisplayLanguage == "en";
             bool returned = report?.additional == true;
             returnNotice.Show(returned, english);
@@ -234,7 +234,7 @@ namespace Codetective.Terminal
         private static string ReportCaption(CaseReportView report, bool english)
         {
             if (report.personal) return english ? "Personal record" : "개인 기록";
-            if (report.waiting) return english ? "Report · Waiting for next stage" : "보고서 · 다음 단계 대기";
+            if (report.waiting) return english ? "Submitted · Review" : "제출 완료 · 기록 열람";
             if (report.completed)
             {
                 if (report.additional) return english ? "Final report · Supplement submitted" : "최종 보고서 · 추가 제출 완료";

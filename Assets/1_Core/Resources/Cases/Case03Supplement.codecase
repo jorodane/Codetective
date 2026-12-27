@@ -216,6 +216,48 @@
           }
         }
       ]
+    },
+    {
+      "id": "releaseScope",
+      "schema": "Document",
+      "label": "환자용 동의서 사본",
+      "names": [
+        {
+          "language": 1,
+          "name": "환자용동의서사본"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "수신자 재단 뇌신경외과 재활팀. 운동 평가표와 회상 문답까지 내부 이용에 동의. 외부 제공란은 비어 있다.",
+            "label": "수신자 재단 뇌신경외과 재활팀. 운동 평가표와 회상 문답까지 내부 이용에 동의. 외부 제공란은 비어 있다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "leaf",
+      "schema": "Document",
+      "label": "연구실의 회람",
+      "names": [
+        {
+          "language": 1,
+          "name": "연구실의회람"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "연구지원실은 다음 달부터 외래 진료에 관여하지 않음. 임상 경과 두 장은 외부 수신인 대장에 기재하라.",
+            "label": "연구지원실은 다음 달부터 외래 진료에 관여하지 않음. 임상 경과 두 장은 외부 수신인 대장에 기재하라."
+          }
+        }
+      ]
     }
   ],
   "nodes": [
@@ -242,362 +284,45 @@
           "quests": []
         },
         "body": "제출하신 자료로는 NSF 뇌신경외과에 대한 행정 조치가 어렵습니다.\n어떻게든 NSF의 활동을 저지하십시오.\n\n[[clinic|재단 뇌신경외과]]의 연구 자료 외부 제공 내역을 추가로 조사하십시오. 서무 담당은 [[Allen|앨런 차]]입니다.\n제출 자료 전부를 신원 대조에 사용합니다."
-      }
+      },
+      "phase": "06  같은 차에 실린 두 종류의 기록"
     },
     {
       "id": "info_clinic",
       "kind": 7,
       "title": "재단 뇌신경외과",
-      "x": 496,
+      "x": 522,
       "y": 55,
       "editorWidth": 302,
       "editorHeight": 104,
       "informationId": "clinic",
       "informationFields": [
         "description"
-      ]
+      ],
+      "phase": "06  같은 차에 실린 두 종류의 기록"
     },
     {
       "id": "info_Allen",
       "kind": 7,
       "title": "앨런 차",
-      "x": 496,
-      "y": 205,
+      "x": 522,
+      "y": 217,
       "editorWidth": 302,
       "editorHeight": 104,
       "informationId": "Allen",
       "informationFields": [
         "occupation"
-      ]
-    },
-    {
-      "id": "run_files",
-      "kind": 0,
-      "title": "앨런 차 · 대화하기",
-      "x": 942,
-      "y": 205,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "command": {
-        "targetId": "Allen",
-        "templateKey": "talk()",
-        "argumentIds": []
-      }
-    },
-    {
-      "id": "files",
-      "kind": 1,
-      "title": "응답 · 앨런 차 · 대화하기",
-      "x": 1388,
-      "y": 205,
-      "editorWidth": 398,
-      "editorHeight": 208,
-      "priority": 0,
-      "response": {
-        "result": {
-          "kind": 3,
-          "text": "이번 달 [[outbox|반출 색인]]입니다. 18호요? [[Mira|폴 선생님]]이 두 분의 [[therapy|경과표]]를 보내셨어요. 병실 비품도 같이 나가서 [[manifest|기기 반출대장]]에 운송 번호가 찍혔습니다.",
-          "label": "이번 달 [[outbox|반출 색인]]입니다. 18호요? [[Mira|폴 선생님]]이 두 분의 [[therapy|경과표]]를 보내셨어요. 병실 비품도 같이 나가서 [[manifest|기기 반출대장]]에 운송 번호가 찍혔습니다."
-        },
-        "onReport": {
-          "triggers": [],
-          "quests": []
-        }
-      }
-    },
-    {
-      "id": "info_outbox",
-      "kind": 7,
-      "title": "문서 반출 색인",
-      "x": 1834,
-      "y": 205,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "informationId": "outbox",
-      "informationFields": [
-        "description"
-      ]
-    },
-    {
-      "id": "info_Mira",
-      "kind": 7,
-      "title": "미라 폴",
-      "x": 1834,
-      "y": 355,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "informationId": "Mira",
-      "informationFields": [
-        "occupation"
-      ]
-    },
-    {
-      "id": "info_therapy",
-      "kind": 7,
-      "title": "두 초진 기록",
-      "x": 1834,
-      "y": 505,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "informationId": "therapy",
-      "informationFields": [
-        "description"
-      ]
-    },
-    {
-      "id": "info_manifest",
-      "kind": 7,
-      "title": "기기 반출대장",
-      "x": 1834,
-      "y": 655,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "informationId": "manifest",
-      "informationFields": [
-        "description"
-      ]
-    },
-    {
-      "id": "run_scope",
-      "kind": 0,
-      "title": "문서 반출 색인 · 읽기",
-      "x": 2280,
-      "y": 205,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "command": {
-        "targetId": "outbox",
-        "templateKey": "read()",
-        "argumentIds": []
-      }
-    },
-    {
-      "id": "scope",
-      "kind": 1,
-      "title": "응답 · 문서 반출 색인 · 읽기",
-      "x": 2726,
-      "y": 205,
-      "editorWidth": 398,
-      "editorHeight": 208,
-      "priority": 0,
-      "response": {
-        "result": {
-          "kind": 3,
-          "text": "복사실이 [[register|전체 발송 대장]]을 준비했습니다. 앞에 두 장만 달라고 하실 수도 있어요. 원무과에서는 이름이 있는 분 전부한테 내선으로 확인을 돌립니다.",
-          "label": "복사실이 [[register|전체 발송 대장]]을 준비했습니다. 앞에 두 장만 달라고 하실 수도 있어요. 원무과에서는 이름이 있는 분 전부한테 내선으로 확인을 돌립니다."
-        },
-        "onReport": {
-          "triggers": [],
-          "quests": []
-        }
-      }
-    },
-    {
-      "id": "info_register",
-      "kind": 7,
-      "title": "전체 발송 대장",
-      "x": 3172,
-      "y": 205,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "informationId": "register",
-      "informationFields": [
-        "description"
-      ]
-    },
-    {
-      "id": "run_limited",
-      "kind": 0,
-      "title": "미라 폴 · 제시하기(문서 반출 색인)",
-      "x": 2280,
-      "y": 355,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "command": {
-        "targetId": "Mira",
-        "templateKey": "present(Document:)",
-        "argumentIds": [
-          "outbox"
-        ]
-      }
-    },
-    {
-      "id": "limited",
-      "kind": 1,
-      "title": "응답 · 미라 폴 · 제시하기(문서 반출 색인)",
-      "x": 2726,
-      "y": 459,
-      "editorWidth": 398,
-      "editorHeight": 208,
-      "priority": 0,
-      "response": {
-        "result": {
-          "kind": 3,
-          "text": "담당자 서명은 빼지 않았어요. 57과 81은 진료번호로 남기고 나머지는 접어 올렸어요. [[export|이 두 장]]이면 발송 건 자체는 보일 겁니다.",
-          "label": "담당자 서명은 빼지 않았어요. 57과 81은 진료번호로 남기고 나머지는 접어 올렸어요. [[export|이 두 장]]이면 발송 건 자체는 보일 겁니다."
-        },
-        "onReport": {
-          "triggers": [],
-          "quests": []
-        }
-      }
-    },
-    {
-      "id": "info_export",
-      "kind": 7,
-      "title": "연구 18호 발췌본",
-      "x": 3172,
-      "y": 459,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "informationId": "export",
-      "informationFields": [
-        "description"
-      ]
-    },
-    {
-      "id": "run_inbox",
-      "kind": 0,
-      "title": "앨런 차 · 제시하기(문서 반출 색인)",
-      "x": 2280,
-      "y": 505,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "command": {
-        "targetId": "Allen",
-        "templateKey": "present(Document:)",
-        "argumentIds": [
-          "outbox"
-        ]
-      }
-    },
-    {
-      "id": "inbox",
-      "kind": 1,
-      "title": "응답 · 앨런 차 · 제시하기(문서 반출 색인)",
-      "x": 2726,
-      "y": 713,
-      "editorWidth": 398,
-      "editorHeight": 208,
-      "priority": 0,
-      "response": {
-        "result": {
-          "kind": 3,
-          "text": "원본은 기사님이 가져가셨고, [[fax|수령 확인 팩스]]가 여기 있어요. 도장이 조금 번졌네요. 활동 본부 연구지원실이라고 읽힙니다.",
-          "label": "원본은 기사님이 가져가셨고, [[fax|수령 확인 팩스]]가 여기 있어요. 도장이 조금 번졌네요. 활동 본부 연구지원실이라고 읽힙니다."
-        },
-        "onReport": {
-          "triggers": [],
-          "quests": []
-        }
-      }
-    },
-    {
-      "id": "info_fax",
-      "kind": 7,
-      "title": "수령 확인 팩스",
-      "x": 3172,
-      "y": 713,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "informationId": "fax",
-      "informationFields": [
-        "description"
-      ]
-    },
-    {
-      "id": "run_truck",
-      "kind": 0,
-      "title": "기기 반출대장 · 읽기",
-      "x": 2280,
-      "y": 655,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "command": {
-        "targetId": "manifest",
-        "templateKey": "read()",
-        "argumentIds": []
-      }
-    },
-    {
-      "id": "truck",
-      "kind": 1,
-      "title": "응답 · 기기 반출대장 · 읽기",
-      "x": 2726,
-      "y": 967,
-      "editorWidth": 398,
-      "editorHeight": 208,
-      "priority": 0,
-      "response": {
-        "result": {
-          "kind": 3,
-          "text": "H-17은 서부 3구 하역. 화물표 옆 봉투에서 [[handover|인계 서명란]] 확보. 임상 자료는 연구지원실, 장비는 서부로 갈라졌습니다.",
-          "label": "H-17은 서부 3구 하역. 화물표 옆 봉투에서 [[handover|인계 서명란]] 확보. 임상 자료는 연구지원실, 장비는 서부로 갈라졌습니다."
-        },
-        "onReport": {
-          "triggers": [],
-          "quests": []
-        }
-      }
-    },
-    {
-      "id": "info_handover",
-      "kind": 7,
-      "title": "인계 서명란",
-      "x": 3172,
-      "y": 967,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "informationId": "handover",
-      "informationFields": [
-        "description"
-      ]
-    },
-    {
-      "id": "run_care",
-      "kind": 0,
-      "title": "미라 폴 · 제시하기(전체 발송 대장)",
-      "x": 3618,
-      "y": 205,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "command": {
-        "targetId": "Mira",
-        "templateKey": "present(Document:)",
-        "argumentIds": [
-          "register"
-        ]
-      }
-    },
-    {
-      "id": "care",
-      "kind": 1,
-      "title": "응답 · 미라 폴 · 제시하기(전체 발송 대장)",
-      "x": 4064,
-      "y": 205,
-      "editorWidth": 398,
-      "editorHeight": 208,
-      "priority": 0,
-      "response": {
-        "result": {
-          "kind": 3,
-          "text": "세 번째 장 맨 위 분 오늘 외출증 받으러 오셨더라고요. 집까지 버스 두 번 갈아타셔야 한대요. 확인 전화가 가면 다시 입원실에서 대기하셔야 합니다.",
-          "label": "세 번째 장 맨 위 분 오늘 외출증 받으러 오셨더라고요. 집까지 버스 두 번 갈아타셔야 한대요. 확인 전화가 가면 다시 입원실에서 대기하셔야 합니다."
-        },
-        "onReport": {
-          "triggers": [],
-          "quests": []
-        }
-      }
+      ],
+      "phase": "06  같은 차에 실린 두 종류의 기록"
     },
     {
       "id": "page1",
       "kind": 11,
       "title": "연구 자료의 외부 제공 내역",
-      "x": 496,
-      "y": 355,
+      "x": 522,
+      "y": 379,
       "editorWidth": 334,
-      "editorHeight": 184,
+      "editorHeight": 198,
       "reportOrder": 1,
       "reportPage": {
         "id": "page1",
@@ -660,9 +385,619 @@
                 ]
               }
             ]
+          },
+          {
+            "id": "consentScope",
+            "prompt": "환자가 동의한 곳과 실제 수신처의 관계를 확인하십시오.",
+            "slots": [
+              {
+                "id": "patientCopy",
+                "label": "동의 범위",
+                "alternatives": [
+                  {
+                    "entityId": "releaseScope",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ]
+                  }
+                ],
+                "corrections": [
+                  {
+                    "entityId": "therapy",
+                    "message": "문답 내용이 환자가 동의한 이용 범위까지 증명하지는 않습니다."
+                  }
+                ]
+              },
+              {
+                "id": "unit",
+                "label": "수신처 소속",
+                "alternatives": [
+                  {
+                    "entityId": "leaf",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ]
+                  }
+                ],
+                "corrections": [
+                  {
+                    "entityId": "fax",
+                    "message": "수신은 확인됩니다. 수신 부서가 병원 소속인지 확인하십시오."
+                  }
+                ]
+              }
+            ]
           }
         ]
-      }
+      },
+      "phase": "06  같은 차에 실린 두 종류의 기록"
+    },
+    {
+      "id": "run_files",
+      "kind": 0,
+      "title": "앨런 차 · 대화하기",
+      "x": 994,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Allen",
+        "templateKey": "talk()",
+        "argumentIds": []
+      },
+      "phase": "06  같은 차에 실린 두 종류의 기록"
+    },
+    {
+      "id": "files",
+      "kind": 1,
+      "title": "응답 · 앨런 차 · 대화하기",
+      "x": 1466,
+      "y": 55,
+      "editorWidth": 398,
+      "editorHeight": 250,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "이번 달 [[outbox|반출 색인]]입니다. [[Mira|폴 선생님]]이 두 분의 [[therapy|경과표]]를 보내셨어요. 비품과 같은 차에 실어서 [[manifest|기기 반출대장]]에도 번호가 있어요. 진료 기록은 본인이 서명해야 해요.",
+          "label": "이번 달 [[outbox|반출 색인]]입니다. [[Mira|폴 선생님]]이 두 분의 [[therapy|경과표]]를 보내셨어요. 비품과 같은 차에 실어서 [[manifest|기기 반출대장]]에도 번호가 있어요. 진료 기록은 본인이 서명해야 해요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "06  같은 차에 실린 두 종류의 기록"
+    },
+    {
+      "id": "info_outbox",
+      "kind": 7,
+      "title": "문서 반출 색인",
+      "x": 1938,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "outbox",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "06  같은 차에 실린 두 종류의 기록"
+    },
+    {
+      "id": "info_Mira",
+      "kind": 7,
+      "title": "미라 폴",
+      "x": 1938,
+      "y": 217,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "Mira",
+      "informationFields": [
+        "occupation"
+      ],
+      "phase": "06  같은 차에 실린 두 종류의 기록"
+    },
+    {
+      "id": "info_therapy",
+      "kind": 7,
+      "title": "두 초진 기록",
+      "x": 1938,
+      "y": 379,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "therapy",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "06  같은 차에 실린 두 종류의 기록"
+    },
+    {
+      "id": "info_manifest",
+      "kind": 7,
+      "title": "기기 반출대장",
+      "x": 1938,
+      "y": 541,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "manifest",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "06  같은 차에 실린 두 종류의 기록"
+    },
+    {
+      "id": "run_scope",
+      "kind": 0,
+      "title": "문서 반출 색인 · 읽기",
+      "x": 2410,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "outbox",
+        "templateKey": "read()",
+        "argumentIds": []
+      },
+      "phase": "06  같은 차에 실린 두 종류의 기록"
+    },
+    {
+      "id": "run_limited",
+      "kind": 0,
+      "title": "미라 폴 · 제시하기(문서 반출 색인)",
+      "x": 2410,
+      "y": 217,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Mira",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "outbox"
+        ]
+      },
+      "phase": "06  같은 차에 실린 두 종류의 기록"
+    },
+    {
+      "id": "run_inbox",
+      "kind": 0,
+      "title": "앨런 차 · 제시하기(문서 반출 색인)",
+      "x": 2410,
+      "y": 379,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Allen",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "outbox"
+        ]
+      },
+      "phase": "06  같은 차에 실린 두 종류의 기록"
+    },
+    {
+      "id": "run_signature",
+      "kind": 0,
+      "title": "미라 폴 · 제시하기(연구실의 회람)",
+      "x": 2410,
+      "y": 541,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Mira",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "leaf"
+        ]
+      },
+      "phase": "06  같은 차에 실린 두 종류의 기록"
+    },
+    {
+      "id": "run_policy",
+      "kind": 0,
+      "title": "미라 폴 · 제시하기(두 초진 기록)",
+      "x": 2410,
+      "y": 703,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Mira",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "therapy"
+        ]
+      },
+      "phase": "06  같은 차에 실린 두 종류의 기록"
+    },
+    {
+      "id": "run_truck",
+      "kind": 0,
+      "title": "기기 반출대장 · 읽기",
+      "x": 2410,
+      "y": 865,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "manifest",
+        "templateKey": "read()",
+        "argumentIds": []
+      },
+      "phase": "06  같은 차에 실린 두 종류의 기록"
+    },
+    {
+      "id": "scope",
+      "kind": 1,
+      "title": "응답 · 문서 반출 색인 · 읽기",
+      "x": 2882,
+      "y": 55,
+      "editorWidth": 398,
+      "editorHeight": 210,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "복사실이 [[register|전체 발송 대장]]을 준비했습니다. 앞에 두 장만 달라고 하실 수도 있어요. 원무과에서는 이름이 있는 분 전부한테 내선으로 확인을 돌립니다.",
+          "label": "복사실이 [[register|전체 발송 대장]]을 준비했습니다. 앞에 두 장만 달라고 하실 수도 있어요. 원무과에서는 이름이 있는 분 전부한테 내선으로 확인을 돌립니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "06  같은 차에 실린 두 종류의 기록"
+    },
+    {
+      "id": "limited",
+      "kind": 1,
+      "title": "응답 · 미라 폴 · 제시하기(문서 반출 색인)",
+      "x": 2882,
+      "y": 323,
+      "editorWidth": 398,
+      "editorHeight": 210,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "담당자 서명은 빼지 않았어요. 57과 81은 진료번호로 남기고 나머지는 접어 올렸어요. [[export|이 두 장]]이면 발송 건 자체는 보일 겁니다.",
+          "label": "담당자 서명은 빼지 않았어요. 57과 81은 진료번호로 남기고 나머지는 접어 올렸어요. [[export|이 두 장]]이면 발송 건 자체는 보일 겁니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "06  같은 차에 실린 두 종류의 기록"
+    },
+    {
+      "id": "inbox",
+      "kind": 1,
+      "title": "응답 · 앨런 차 · 제시하기(문서 반출 색인)",
+      "x": 2882,
+      "y": 591,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "원본은 기사님이 가져가셨고, [[fax|수령 확인 팩스]]가 여기 있어요. 도장이 조금 번졌네요. 활동 본부 연구지원실이라고 읽힙니다.",
+          "label": "원본은 기사님이 가져가셨고, [[fax|수령 확인 팩스]]가 여기 있어요. 도장이 조금 번졌네요. 활동 본부 연구지원실이라고 읽힙니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "06  같은 차에 실린 두 종류의 기록"
+    },
+    {
+      "id": "signature",
+      "kind": 1,
+      "title": "응답 · 미라 폴 · 제시하기(연구실의 회람)",
+      "x": 2882,
+      "y": 857,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "저희 병원으로 쓴 봉투에 저쪽 사람이 수령 도장을 찍었네요. 환자한테 보여 준 건 [[releaseScope|이 양식]]이에요.",
+          "label": "저희 병원으로 쓴 봉투에 저쪽 사람이 수령 도장을 찍었네요. 환자한테 보여 준 건 [[releaseScope|이 양식]]이에요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "06  같은 차에 실린 두 종류의 기록"
+    },
+    {
+      "id": "policy",
+      "kind": 1,
+      "title": "응답 · 미라 폴 · 제시하기(두 초진 기록)",
+      "x": 2882,
+      "y": 1123,
+      "editorWidth": 398,
+      "editorHeight": 210,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "서명은 받았어요. 치료를 계속하려면 어제 어느 정도 걸었는지 다음 선생님이 알아야 하니까요. [[releaseScope|환자에게 드린 장]]이 여기 있어요.",
+          "label": "서명은 받았어요. 치료를 계속하려면 어제 어느 정도 걸었는지 다음 선생님이 알아야 하니까요. [[releaseScope|환자에게 드린 장]]이 여기 있어요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "06  같은 차에 실린 두 종류의 기록"
+    },
+    {
+      "id": "truck",
+      "kind": 1,
+      "title": "응답 · 기기 반출대장 · 읽기",
+      "x": 2882,
+      "y": 1391,
+      "editorWidth": 398,
+      "editorHeight": 210,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "H-17은 서부 3구 하역. 화물표 옆 봉투에서 [[handover|인계 서명란]] 확보. 임상 자료는 연구지원실, 장비는 서부로 갈라졌습니다.",
+          "label": "H-17은 서부 3구 하역. 화물표 옆 봉투에서 [[handover|인계 서명란]] 확보. 임상 자료는 연구지원실, 장비는 서부로 갈라졌습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "06  같은 차에 실린 두 종류의 기록"
+    },
+    {
+      "id": "info_register",
+      "kind": 7,
+      "title": "전체 발송 대장",
+      "x": 3354,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "register",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "06  같은 차에 실린 두 종류의 기록"
+    },
+    {
+      "id": "info_export",
+      "kind": 7,
+      "title": "연구 18호 발췌본",
+      "x": 3354,
+      "y": 217,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "export",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "06  같은 차에 실린 두 종류의 기록"
+    },
+    {
+      "id": "info_fax",
+      "kind": 7,
+      "title": "수령 확인 팩스",
+      "x": 3354,
+      "y": 379,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "fax",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "06  같은 차에 실린 두 종류의 기록"
+    },
+    {
+      "id": "info_releaseScope",
+      "kind": 7,
+      "title": "환자용 동의서 사본",
+      "x": 3354,
+      "y": 541,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "releaseScope",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "06  같은 차에 실린 두 종류의 기록"
+    },
+    {
+      "id": "info_handover",
+      "kind": 7,
+      "title": "인계 서명란",
+      "x": 3354,
+      "y": 703,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "handover",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "06  같은 차에 실린 두 종류의 기록"
+    },
+    {
+      "id": "run_care",
+      "kind": 0,
+      "title": "미라 폴 · 제시하기(전체 발송 대장)",
+      "x": 3826,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Mira",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "register"
+        ]
+      },
+      "phase": "06  같은 차에 실린 두 종류의 기록"
+    },
+    {
+      "id": "run_faxLine",
+      "kind": 0,
+      "title": "앨런 차 · 제시하기(수령 확인 팩스)",
+      "x": 3826,
+      "y": 217,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Allen",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "fax"
+        ]
+      },
+      "phase": "06  같은 차에 실린 두 종류의 기록"
+    },
+    {
+      "id": "run_desk",
+      "kind": 0,
+      "title": "앨런 차 · 제시하기(환자용 동의서 사본)",
+      "x": 3826,
+      "y": 379,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Allen",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "releaseScope"
+        ]
+      },
+      "phase": "06  같은 차에 실린 두 종류의 기록"
+    },
+    {
+      "id": "run_rider",
+      "kind": 0,
+      "title": "앨런 차 · 제시하기(인계 서명란)",
+      "x": 3826,
+      "y": 541,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Allen",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "handover"
+        ]
+      },
+      "phase": "06  같은 차에 실린 두 종류의 기록"
+    },
+    {
+      "id": "care",
+      "kind": 1,
+      "title": "응답 · 미라 폴 · 제시하기(전체 발송 대장)",
+      "x": 4298,
+      "y": 55,
+      "editorWidth": 398,
+      "editorHeight": 210,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "세 번째 장 맨 위 분 오늘 외출증 받으러 오셨더라고요. 집까지 버스 두 번 갈아타셔야 한대요. 확인 전화가 가면 다시 입원실에서 대기하셔야 합니다.",
+          "label": "세 번째 장 맨 위 분 오늘 외출증 받으러 오셨더라고요. 집까지 버스 두 번 갈아타셔야 한대요. 확인 전화가 가면 다시 입원실에서 대기하셔야 합니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "06  같은 차에 실린 두 종류의 기록"
+    },
+    {
+      "id": "faxLine",
+      "kind": 1,
+      "title": "응답 · 앨런 차 · 제시하기(수령 확인 팩스)",
+      "x": 4298,
+      "y": 323,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "받으러 오실 때 아직도 직원 식당에서 밥 잡숴요. [[leaf|인사 발령]]은 지난달에 났는데요.",
+          "label": "받으러 오실 때 아직도 직원 식당에서 밥 잡숴요. [[leaf|인사 발령]]은 지난달에 났는데요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "06  같은 차에 실린 두 종류의 기록"
+    },
+    {
+      "id": "desk",
+      "kind": 1,
+      "title": "응답 · 앨런 차 · 제시하기(환자용 동의서 사본)",
+      "x": 4298,
+      "y": 589,
+      "editorWidth": 398,
+      "editorHeight": 210,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "재활팀이요? 연구실이 아래층에 있을 때 쓰던 서식이네요. 우편은 보내 놓고 수신 도장에 따라 소속을 다시 적어요. 팩스나 서명란을 보여 주세요.",
+          "label": "재활팀이요? 연구실이 아래층에 있을 때 쓰던 서식이네요. 우편은 보내 놓고 수신 도장에 따라 소속을 다시 적어요. 팩스나 서명란을 보여 주세요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "06  같은 차에 실린 두 종류의 기록"
+    },
+    {
+      "id": "rider",
+      "kind": 1,
+      "title": "응답 · 앨런 차 · 제시하기(인계 서명란)",
+      "x": 4298,
+      "y": 857,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "같은 차를 타죠. 병원 사람이었으면 옆칸에 사인했을 거예요. [[leaf|회람]]이 내려와서 나눠 놓은 거예요.",
+          "label": "같은 차를 타죠. 병원 사람이었으면 옆칸에 사인했을 거예요. [[leaf|회람]]이 내려와서 나눠 놓은 거예요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "06  같은 차에 실린 두 종류의 기록"
+    },
+    {
+      "id": "info_leaf",
+      "kind": 7,
+      "title": "연구실의 회람",
+      "x": 4770,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "leaf",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "06  같은 차에 실린 두 종류의 기록"
     }
   ],
   "links": [
@@ -769,6 +1104,78 @@
     {
       "to": "page1",
       "from": "mail"
+    },
+    {
+      "to": "run_policy",
+      "from": "info_Mira"
+    },
+    {
+      "to": "run_policy",
+      "from": "info_therapy"
+    },
+    {
+      "to": "policy",
+      "from": "run_policy"
+    },
+    {
+      "to": "info_releaseScope",
+      "from": "policy"
+    },
+    {
+      "to": "run_desk",
+      "from": "info_Allen"
+    },
+    {
+      "to": "run_desk",
+      "from": "info_releaseScope"
+    },
+    {
+      "to": "desk",
+      "from": "run_desk"
+    },
+    {
+      "to": "run_signature",
+      "from": "info_Mira"
+    },
+    {
+      "to": "signature",
+      "from": "run_signature"
+    },
+    {
+      "to": "info_releaseScope",
+      "from": "signature"
+    },
+    {
+      "to": "run_faxLine",
+      "from": "info_Allen"
+    },
+    {
+      "to": "run_faxLine",
+      "from": "info_fax"
+    },
+    {
+      "to": "faxLine",
+      "from": "run_faxLine"
+    },
+    {
+      "to": "info_leaf",
+      "from": "faxLine"
+    },
+    {
+      "to": "run_rider",
+      "from": "info_Allen"
+    },
+    {
+      "to": "run_rider",
+      "from": "info_handover"
+    },
+    {
+      "to": "rider",
+      "from": "run_rider"
+    },
+    {
+      "to": "info_leaf",
+      "from": "rider"
     }
   ]
 }

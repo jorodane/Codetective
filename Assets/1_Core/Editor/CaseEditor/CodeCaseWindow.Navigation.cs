@@ -67,6 +67,33 @@ namespace Codetective.CaseEditor
         private void DrawGraphBreadcrumbs(Rect area)
         {
             EditorGUI.DrawRect(area, new Color(0.16f, 0.19f, 0.21f));
+            if (!IsStandaloneGraph && !InsideConversation)
+            {
+                float width = Mathf.Min(260, area.width * 0.4f);
+                var button = new Rect(area.xMax - width - 6, area.y + 2, width, area.height - 4);
+                area.width -= width + 10;
+                string currentPhase = Node(selectedNode)?.phase;
+                string caption = string.IsNullOrEmpty(currentPhase) ? "국면으로 이동" : currentPhase;
+                if (GUI.Button(button, new GUIContent(caption, "해당 국면의 노드만 화면에 맞춥니다. 연결과 실행 순서는 그대로 유지됩니다."), EditorStyles.toolbarDropDown))
+                {
+                    var menu = new GenericMenu();
+                    menu.AddItem(new GUIContent("전체 그래프"), false, () => { ClearSelection(); frameGraph = true; Repaint(); });
+                    foreach (var group in GraphNodes().GroupBy(n => n.phase ?? "").OrderBy(g => g.Key, StringComparer.Ordinal))
+                    {
+                        CaseNode[] members = group.ToArray();
+                        string label = (group.Key.Length == 0 ? "미지정" : MenuText(group.Key)) + "  (" + members.Length + ")";
+                        menu.AddItem(new GUIContent(label), currentPhase == group.Key, () =>
+                        {
+                            ClearSelection();
+                            FocusNode(members.OrderBy(n => n.x).ThenBy(n => n.y).First());
+                            focusEntry = frameGraph = false;
+                            FitNodes(members);
+                            Repaint();
+                        });
+                    }
+                    menu.DropDown(button);
+                }
+            }
             var buttonStyle = new GUIStyle(EditorStyles.toolbarButton) { clipping = TextClipping.Clip };
             var currentStyle = new GUIStyle(EditorStyles.miniBoldLabel) { clipping = TextClipping.Clip,
                 alignment = TextAnchor.MiddleLeft };

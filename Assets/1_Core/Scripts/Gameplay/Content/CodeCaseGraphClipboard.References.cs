@@ -105,6 +105,7 @@ namespace Codetective.Gameplay
                     {
                         CaseReportPage page = node.reportPage;
                         Markup(ref page.title); Reference(ref page.titleKey, textKey);
+                        Markup(ref page.lead); Reference(ref page.leadKey, textKey);
                         foreach (CaseReportQuestion question in page.questions ?? Array.Empty<CaseReportQuestion>())
                         {
                             if (question == null) continue;

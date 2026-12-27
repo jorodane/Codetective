@@ -123,6 +123,21 @@ namespace Codetective.Tests
             runtime.Observe(new ObservationDefinition { subjectId = id, field = field, value = value });
 
         [Test]
+        public void ReportMaterialPreviewsOnlyUseCurrentObservationsAndKeepAlternativesVisible()
+        {
+            KernelRuntime runtime = Play(Draft());
+            Start(runtime);
+            var records = runtime.CaseReportDataOptions(CaseId);
+            Assert.That(records.Single(row => row.id == "recordB").inCase, Is.True);
+            Assert.That(records.Single(row => row.id == "decoy").inCase, Is.True);
+            Assert.That(runtime.KnownSummary("recordB"), Is.Empty);
+            Assert.That(runtime.KnownSummary("sealedObject"), Is.Empty);
+            Assert.That(runtime.KnownSummary("decoy"), Is.EqualTo("Confirmed"));
+            Observe(runtime, "recordB", "description", Datum.Text("Copy received by fax"));
+            Assert.That(runtime.KnownSummary("recordB"), Is.EqualTo("Copy received by fax"));
+        }
+
+        [Test]
         public void TheReportOpensAtTheChosenInvestigationStartAndNeverRevealsUnopenedPages()
         {
             KernelRuntime runtime = Play(Draft());
@@ -495,6 +510,11 @@ namespace Codetective.Tests
         {
             CodeCaseDocument source = CheckpointDraft();
             CaseNode[] original = CodeCaseReportGraph.OrderedNodes(source);
+            original[0].phase = "01  접수";
+            original[0].reportPage.lead = "Ask again";
+            original[0].reportPage.leadKey = "receipt.lead";
+            source.translations = source.translations.Append(new TextTranslation
+                { key = "receipt.lead", language = "ko", text = "증인에게 다시 묻는다." }).ToArray();
             string clipboard = CodeCaseGraphClipboard.Copy(source, original.Select(node => node.id));
             var destination = new CodeCaseDocument { id = "otherCase", title = "Other case" };
             Node(destination, "mail", CaseNodeKind.Mail);
@@ -505,6 +525,9 @@ namespace Codetective.Tests
             CaseNode[] copied = CodeCaseReportGraph.OrderedNodes(destination);
             Assert.That(copied.Select(node => node.reportOrder), Is.EqualTo(new[] { 1, 2 }));
             Assert.That(copied.Select(node => node.reportPage.title), Is.EqualTo(original.Select(node => node.reportPage.title)));
+            Assert.That(copied[0].phase, Is.EqualTo(original[0].phase));
+            Assert.That(copied[0].reportPage.lead, Is.EqualTo("Ask again"));
+            Assert.That(destination.translations.Single(t => t.key == copied[0].reportPage.leadKey).text, Is.EqualTo("증인에게 다시 묻는다."));
             Assert.That(copied.Select(node => node.reportPage.id), Is.Not.EqualTo(original.Select(node => node.reportPage.id)));
             for (int i = 0; i < copied.Length; i++)
             {

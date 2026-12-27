@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Codetective.Operations;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace Codetective.Terminal
@@ -68,6 +69,13 @@ namespace Codetective.Terminal
         }
     }
 
+    // Leave the last item on display so its text can be scrolled independently.
+    internal sealed class ReportMaterialHover : MonoBehaviour, IPointerEnterHandler
+    {
+        public Action Inspect;
+        public void OnPointerEnter(PointerEventData eventData) => Inspect?.Invoke();
+    }
+
     /// <summary>Mail attachment showing only the current, unlocked report page.</summary>
     internal sealed class CaseReportMonitorView
     {
@@ -75,14 +83,15 @@ namespace Codetective.Terminal
         private readonly Func<bool> interactive;
         private readonly Action closed;
         private readonly RectTransform root, questions, materials;
-        private readonly Text heading, pageHeading, feedback, questionHeading, materialHeading, review;
+        private readonly Text heading, pageHeading, feedback, questionHeading, materialHeading, review, detail;
         private readonly FinalReportReview finalReview;
-        private readonly Button back, clear, submit;
+        private readonly Button back, clear, submit, changeScope;
         private readonly HashSet<string> rejected = new HashSet<string>(StringComparer.Ordinal);
         private KernelRuntime runtime;
         private string caseId, pageId, selectedSlot, lastLanguage;
         private int lastRevision = -1;
-        private bool lastWaiting;
+        private bool lastWaiting, allCases;
+        private string inspected;
         private (string Id, string Name, string Type)[] lastOptions = Array.Empty<(string, string, string)>();
         private (string Id, string Answer)[] lastAnswers = Array.Empty<(string, string)>();
 
@@ -110,12 +119,27 @@ namespace Codetective.Terminal
             pageHeading.alignment = TextAnchor.MiddleLeft;
             finalReview = new FinalReportReview(root, font, new Vector2(12, -52), 1040, returned: false);
             questionHeading = MonitorWidgets.Label(root, font, new Vector2(12, -96), new Vector2(LeftWidth, 28), "", 20);
-            materialHeading = MonitorWidgets.Label(root, font, new Vector2(642, -96), new Vector2(RightWidth, 28), "", 20);
+            materialHeading = MonitorWidgets.Label(root, font, new Vector2(642, -96), new Vector2(260, 28), "", 20);
+            changeScope = MonitorWidgets.Button(root, font, new Vector2(906, -93), new Vector2(146, 31), "전체 보기", () =>
+            {
+                if (!interactive()) return;
+                allCases = !allCases;
+                materials.anchoredPosition = Vector2.zero;
+                materials.parent.GetComponent<ScrollRect>().StopMovement();
+                Refresh(true);
+            });
+            changeScope.GetComponentInChildren<Text>().fontSize = 18;
             questions = MonitorWidgets.ScrollList("ReportQuestions", "Questions", root, new Vector2(12, -126), new Vector2(LeftWidth, ListHeight));
-            materials = MonitorWidgets.ScrollList("ReportMaterials", "Materials", root, new Vector2(642, -126), new Vector2(RightWidth, ListHeight));
+            materials = MonitorWidgets.ScrollList("ReportMaterials", "Materials", root, new Vector2(642, -126), new Vector2(RightWidth, 270));
+            detail = MonitorWidgets.ScrollText(root, font, new Vector2(642, -402), new Vector2(RightWidth, 124));
+            detail.transform.parent.name = "ReportMaterialDetail";
+            detail.fontSize = 19;
             review = MonitorWidgets.ScrollText(root, font, new Vector2(12, -100), new Vector2(1040, ListHeight + 26));
             review.fontSize = 22;
             feedback = MonitorWidgets.Label(root, font, new Vector2(12, -540), new Vector2(594, 48), "", 20);
+            feedback.resizeTextForBestFit = true;
+            feedback.resizeTextMinSize = 16;
+            feedback.resizeTextMaxSize = 20;
             clear = MonitorWidgets.Button(root, font, new Vector2(616, -540), new Vector2(164, 44), "선택 해제", Clear);
             submit = MonitorWidgets.Button(root, font, new Vector2(790, -540), new Vector2(262, 44), "제출", Submit);
             root.gameObject.SetActive(false);
@@ -130,6 +154,8 @@ namespace Codetective.Terminal
             caseId = id;
             pageId = null;
             selectedSlot = null;
+            allCases = false;
+            inspected = null;
             lastRevision = -1;
             lastWaiting = false;
             rejected.Clear();
@@ -175,31 +201,39 @@ namespace Codetective.Terminal
             heading.text = view.personal ? view.title : form + (string.IsNullOrWhiteSpace(view.title) ? "" : " · " + view.title);
             ButtonText(back, T("닫기", "Close"));
             questionHeading.text = T("질문 / 제출 자료", "QUESTIONS / SUBMISSIONS");
-            materialHeading.text = T("확보한 자료", "ACQUIRED DATA");
+            ButtonText(changeScope, allCases ? T("이 사건만", "This case") : T("전체 보기", "Show all"));
             ButtonText(clear, T("선택 해제", "Clear"));
             ButtonText(submit, view.IsFinal ? T("최종 제출", "Submit final") : view.personal ? T("기록 대조", "Check record") : T("이 페이지 제출", "Submit page"));
             bool ready = !view.completed && !view.waiting;
             questions.parent.gameObject.SetActive(ready);
             materials.parent.gameObject.SetActive(ready);
+            detail.transform.parent.gameObject.SetActive(ready);
+            changeScope.gameObject.SetActive(ready);
             questionHeading.gameObject.SetActive(ready);
             materialHeading.gameObject.SetActive(ready);
             clear.gameObject.SetActive(ready);
             submit.gameObject.SetActive(ready);
-            review.transform.parent.gameObject.SetActive(view.completed);
+            review.transform.parent.gameObject.SetActive(!ready);
             bool showReview = view.completed && view.IsFinal && !view.additional;
             finalReview.Show(showReview, runtime.DisplayLanguage == "en");
             pageHeading.gameObject.SetActive(!showReview);
-            if (view.completed)
+            if (!ready)
             {
-                pageHeading.text = showReview ? "" : view.personal ? T("기록 대조 완료", "Record verified") : T("추가 제출 완료", "Additional report submitted");
+                pageHeading.text = view.waiting ? T("제출 완료", "Submitted") :
+                    showReview ? "" : view.personal ? T("기록 대조 완료", "Record verified") : T("추가 제출 완료", "Additional report submitted");
                 if (force || newPage || languageChanged)
                 {
+                    MonitorWidgets.ClearRows(questions);
+                    MonitorWidgets.ClearRows(materials);
+                    lastOptions = Array.Empty<(string, string, string)>();
+                    lastAnswers = Array.Empty<(string, string)>();
                     float top = showReview ? 52 + FinalReportReview.Height + 12 : 100;
                     RectTransform viewport = (RectTransform)review.transform.parent;
                     viewport.anchoredPosition = new Vector2(12, -top);
                     viewport.sizeDelta = new Vector2(1040, 526 - top);
                     viewport.GetComponent<ScrollRect>().StopMovement();
-                    review.text = string.Join("\n\n", runtime.ReviewedAnswers(caseId).Select(row =>
+                    string lead = string.IsNullOrWhiteSpace(view.lead) ? "" : view.lead + "\n\n";
+                    review.text = lead + string.Join("\n\n", runtime.ReviewedAnswers(caseId).Select(row =>
                         "[" + row.Page + "]  " + row.Question + "\n  → " + row.Answer +
                         (string.IsNullOrWhiteSpace(row.Details) ? "" : "\n      " + row.Details)));
                     review.rectTransform.anchoredPosition = Vector2.zero;
@@ -208,23 +242,15 @@ namespace Codetective.Terminal
                 return;
             }
 
-            if (view.waiting)
-            {
-                // Remove the previous page's actual rows as well as hiding the
-                // lists. Future question data is not requested from the runtime.
-                MonitorWidgets.ClearRows(questions);
-                MonitorWidgets.ClearRows(materials);
-                lastOptions = Array.Empty<(string, string, string)>();
-                lastAnswers = Array.Empty<(string, string)>();
-                pageHeading.text = T("다음 답안 대기", "Awaiting next checkpoint");
-                feedback.text = T("조사를 계속하면 다음 답안이 공개됩니다.", "Continue the investigation to unlock the next page.");
-                return;
-            }
             if (wasWaiting) feedback.text = "";
             pageHeading.text = view.IsFinal || view.personal
                 ? (view.additional ? T("추가 제출 (필수)   ", "Required supplement   ") : "") + view.pageTitle
                 : view.pageNumber + (string.IsNullOrWhiteSpace(view.pageTitle) ? "" : "   " + view.pageTitle);
             CaseReportData[] data = runtime.CaseReportDataOptions(caseId);
+            bool hasLocal = data.Any(item => item.inCase);
+            bool filter = hasLocal && !allCases;
+            changeScope.gameObject.SetActive(hasLocal && data.Any(item => !item.inCase));
+            materialHeading.text = filter ? T("이 사건의 자료", "CASE DATA") : T("확보한 자료", "ACQUIRED DATA");
             CaseReportSlotView[] slots = view.questions.SelectMany(question => question.slots).ToArray();
             var options = data.Select(item => (item.id, item.name, item.type)).ToArray();
             var answers = slots.Select(slot => (slot.id, slot.selectedEntityId)).ToArray();
@@ -232,6 +258,7 @@ namespace Codetective.Terminal
             // player is scrolling through an otherwise unchanged set of observations.
             if (!force && !newPage && !languageChanged && lastOptions.SequenceEqual(options) && lastAnswers.SequenceEqual(answers))
             {
+                Inspect(inspected);
                 UpdateButtons(view);
                 return;
             }
@@ -279,6 +306,8 @@ namespace Codetective.Terminal
             SizeList(questions, LeftWidth, y, questionOffset);
 
             string selectedValue = slots.FirstOrDefault(slot => slot.id == selectedSlot)?.selectedEntityId;
+            Inspect(selectedValue);
+            if (filter) data = data.Where(item => item.inCase).ToArray();
             for (int i = 0; i < data.Length; i++)
             {
                 CaseReportData item = data[i];
@@ -286,6 +315,7 @@ namespace Codetective.Terminal
                 Button row = MonitorWidgets.Button(materials, font, new Vector2(5, -i * 58 - 5), new Vector2(RightWidth - 16, 52),
                     item.name + "  ·  " + item.type, () => Assign(id));
                 row.image.color = selectedValue == id ? MonitorWidgets.SelectedButtonColor : MonitorWidgets.ButtonColor;
+                row.gameObject.AddComponent<ReportMaterialHover>().Inspect = () => Inspect(id);
                 FitRow(row);
             }
             if (data.Length == 0)
@@ -293,6 +323,23 @@ namespace Codetective.Terminal
                     T("확보한 자료가 없습니다.", "No acquired data."), 22);
             SizeList(materials, RightWidth, data.Length * 58 + 10, materialOffset);
             UpdateButtons(view);
+        }
+
+        private void Inspect(string id)
+        {
+            if (runtime == null) return;
+            inspected = id;
+            string value = T("자료에 마우스를 올리면 확인한 내용이 표시됩니다.", "Point at an item to read your findings.");
+            if (!string.IsNullOrEmpty(id))
+            {
+                string summary = runtime.KnownSummary(id);
+                value = runtime.KnownName(id, T("미확인 자료", "Unknown data")) + "\n" + (string.IsNullOrEmpty(summary)
+                    ? T("아직 기록된 설명이 없습니다.", "No description recorded yet.") : summary);
+            }
+            if (detail.text == value) return;
+            detail.text = value;
+            detail.transform.parent.GetComponent<ScrollRect>().StopMovement();
+            detail.rectTransform.anchoredPosition = Vector2.zero;
         }
 
         private void UpdateButtons(CaseReportView view)
@@ -305,9 +352,10 @@ namespace Codetective.Terminal
 
         private static void SizeList(RectTransform list, float width, float height, Vector2 offset)
         {
-            float contentHeight = Mathf.Max(ListHeight, height);
+            float viewport = ((RectTransform)list.parent).rect.height;
+            float contentHeight = Mathf.Max(viewport, height);
             list.sizeDelta = new Vector2(width, contentHeight);
-            list.anchoredPosition = new Vector2(0, Mathf.Clamp(offset.y, 0, contentHeight - ListHeight));
+            list.anchoredPosition = new Vector2(0, Mathf.Clamp(offset.y, 0, contentHeight - viewport));
         }
 
         private static void FitRow(Button row)

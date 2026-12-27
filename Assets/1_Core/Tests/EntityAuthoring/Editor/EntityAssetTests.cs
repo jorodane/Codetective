@@ -338,7 +338,7 @@ namespace Codetective.Tests.Operations
             Assert.That(waitingForCall.TerminalIncomingConnectionId, Is.EqualTo("kernel-onboarding"));
         }
 
-        internal static void FinishTutorialAndReceiveFirstMission(KernelRuntime runtime)
+        internal static void FinishTutorialAndReceiveFirstMission(KernelRuntime runtime, bool signOath = true)
         {
             runtime.ReadMail("government-intro"); runtime.AcceptMail("government-intro"); runtime.EnterTerminalPage("kernel");
             Assert.That(runtime.AcceptTerminalConnection("kernel-onboarding"), Is.True);
@@ -349,7 +349,7 @@ namespace Codetective.Tests.Operations
             {
                 TerminalOnboardingTests.ReadBriefing(runtime);
                 if (runtime.TerminalConversationActive)
-                    Assert.That(runtime.Execute(runtime.TerminalAwaitingAnswer ? "y" : runtime.TerminalExpectedCommand).Success, Is.True);
+                    Assert.That(runtime.Execute(runtime.TerminalAwaitingAnswer ? (signOath ? "y" : "n") : runtime.TerminalExpectedCommand).Success, Is.True);
             }
             Assert.That(runtime.ConversationProgress("kernel-onboarding").phase, Is.EqualTo(TerminalConversationPhase.Completed));
             Assert.That(runtime.Inbox(Mailbox.Kernel).Single().id, Is.EqualTo("government-intro"));

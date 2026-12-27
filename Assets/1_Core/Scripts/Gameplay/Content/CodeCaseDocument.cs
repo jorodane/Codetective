@@ -70,6 +70,8 @@ namespace Codetective.Gameplay
     public sealed class CaseNode
     {
         public string id = "", title = "", titleKey = "";
+        // Authoring bookmark only. Wires determine what a player may see.
+        public string phase = "";
         public CaseNodeKind kind;
         public float x, y;
         public float editorWidth, editorHeight;

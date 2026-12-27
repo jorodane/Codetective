@@ -146,8 +146,8 @@
           "code": "description",
           "value": {
             "kind": 3,
-            "text": "침수 당일 리버 극장에서 사라진 월급 가방을 가져갔다고 진술.",
-            "label": "침수 당일 리버 극장에서 사라진 월급 가방을 가져갔다고 진술."
+            "text": "리버 극장 침수 당일 월급 가방을 감췄다. 가방 끈이 풀려 한 손으로 두 번 감았고 위에서 기사가 문을 잡았다.",
+            "label": "리버 극장 침수 당일 월급 가방을 감췄다. 가방 끈이 풀려 한 손으로 두 번 감았고 위에서 기사가 문을 잡았다."
           }
         }
       ]
@@ -251,8 +251,8 @@
           "code": "description",
           "value": {
             "kind": 3,
-            "text": "6월 14일 타주 성 요셉 병원 입원 예정. 변경 시 접수처 연락.",
-            "label": "6월 14일 타주 성 요셉 병원 입원 예정. 변경 시 접수처 연락."
+            "text": "6월 14일 타주 성 요셉 병원 수술 예정. 오후 3시 예약은 취소선으로 지워짐. 다음 예약일 공란.",
+            "label": "6월 14일 타주 성 요셉 병원 수술 예정. 오후 3시 예약은 취소선으로 지워짐. 다음 예약일 공란."
           }
         }
       ]
@@ -314,8 +314,8 @@
           "code": "description",
           "value": {
             "kind": 3,
-            "text": "물이 차서 제가 2층으로 옮깁니다. 아침에 이대로 나눠 주세요. 출납 노라 웰스.",
-            "label": "물이 차서 제가 2층으로 옮깁니다. 아침에 이대로 나눠 주세요. 출납 노라 웰스."
+            "text": "“물이 차서 제가 위로 옮깁니다. 아침에 이대로 나눠 주세요.” 출납 서명은 땀에 젖어 첫 글자만 남아 있다.",
+            "label": "“물이 차서 제가 위로 옮깁니다. 아침에 이대로 나눠 주세요.” 출납 서명은 땀에 젖어 첫 글자만 남아 있다."
           }
         }
       ]
@@ -335,8 +335,8 @@
           "code": "description",
           "value": {
             "kind": 3,
-            "text": "20시 12분. 노라가 가방을 안고 올라갔다. 손이 모자라 대신 영사실 문을 열어 줬다.",
-            "label": "20시 12분. 노라가 가방을 안고 올라갔다. 손이 모자라 대신 영사실 문을 열어 줬다."
+            "text": "20시 12분. 매표소에서 일하는 사람이 가방을 안고 계단을 올라왔다. 나는 위에서 문을 붙잡았다. 얼굴은 영사실 불빛에 가려졌다.",
+            "label": "20시 12분. 매표소에서 일하는 사람이 가방을 안고 계단을 올라왔다. 나는 위에서 문을 붙잡았다. 얼굴은 영사실 불빛에 가려졌다."
           }
         }
       ]
@@ -382,6 +382,174 @@
           }
         }
       ]
+    },
+    {
+      "id": "headline",
+      "schema": "Document",
+      "label": "지방지 석간",
+      "names": [
+        {
+          "language": 1,
+          "name": "지방지석간"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "6월 15일. 리버 극장 영사실에 미지급 급여가 남았다는 제보로 수색 중. 침수로 이층 출입 통제. 가방은 갈색 가죽.",
+            "label": "6월 15일. 리버 극장 영사실에 미지급 급여가 남았다는 제보로 수색 중. 침수로 이층 출입 통제. 가방은 갈색 가죽."
+          }
+        }
+      ]
+    },
+    {
+      "id": "nail",
+      "schema": "Document",
+      "label": "수리 요청 대장",
+      "names": [
+        {
+          "language": 1,
+          "name": "수리요청대장"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "6월 14일 오전, 맨 위 널판 왼쪽 못 한 개 뽑음. 내일 아침 새 판을 대기로 함. 출납과 영사 담당에게만 통지.",
+            "label": "6월 14일 오전, 맨 위 널판 왼쪽 못 한 개 뽑음. 내일 아침 새 판을 대기로 함. 출납과 영사 담당에게만 통지."
+          }
+        }
+      ]
+    },
+    {
+      "id": "cord",
+      "schema": "Document",
+      "label": "가방 손잡이 감식",
+      "names": [
+        {
+          "language": 1,
+          "name": "가방손잡이감식"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "끈 한쪽 끝에 분필 가루. 끊어진 가죽 손잡이 자리에 표 끊는 끈을 한 손으로 두 번 감음. 자수 전 사진이나 공개 자료에 끈이 찍힌 곳은 없음.",
+            "label": "끈 한쪽 끝에 분필 가루. 끊어진 가죽 손잡이 자리에 표 끊는 끈을 한 손으로 두 번 감음. 자수 전 사진이나 공개 자료에 끈이 찍힌 곳은 없음."
+          }
+        }
+      ]
+    },
+    {
+      "id": "clockIn",
+      "schema": "Document",
+      "label": "극장 인원 점검표",
+      "names": [
+        {
+          "language": 1,
+          "name": "극장인원점검표"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "20시 11분 계단 아래 매표소에 출납 노라 웰스. 영사기사 벤 로는 이층. 다른 직원은 모두 건너편 학교에서 점호를 마침.",
+            "label": "20시 11분 계단 아래 매표소에 출납 노라 웰스. 영사기사 벤 로는 이층. 다른 직원은 모두 건너편 학교에서 점호를 마침."
+          }
+        }
+      ]
+    },
+    {
+      "id": "payStub",
+      "schema": "Document",
+      "label": "출납원의 급여 봉투",
+      "names": [
+        {
+          "language": 1,
+          "name": "출납원의급여봉투"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "R-314 노라 웰스. 병원비 가불한 금액은 공제. 나머지 임금과 본인 서명이 든 봉투도 가방 안에 그대로.",
+            "label": "R-314 노라 웰스. 병원비 가불한 금액은 공제. 나머지 임금과 본인 서명이 든 봉투도 가방 안에 그대로."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bill",
+      "schema": "Document",
+      "label": "재활 외래 영수증",
+      "names": [
+        {
+          "language": 1,
+          "name": "재활외래영수증"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "웰스, 8회. 본인 부담 총 4달러. 교통비 면제. 처치 첫날은 보호자 대필, 여덟째 날은 본인이 신발 끈을 묶고 수납란에 서명.",
+            "label": "웰스, 8회. 본인 부담 총 4달러. 교통비 면제. 처치 첫날은 보호자 대필, 여덟째 날은 본인이 신발 끈을 묶고 수납란에 서명."
+          }
+        }
+      ]
+    },
+    {
+      "id": "chalk",
+      "schema": "Document",
+      "label": "매표소 보수 사진",
+      "names": [
+        {
+          "language": 1,
+          "name": "매표소보수사진"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "계단 난간은 홍수 전날 갈아치움. 새 페인트 대신 흰 분필로 통행 금지선을 그어 둠. 영사실 벽에는 같은 가루가 없음.",
+            "label": "계단 난간은 홍수 전날 갈아치움. 새 페인트 대신 흰 분필로 통행 금지선을 그어 둠. 영사실 벽에는 같은 가루가 없음."
+          }
+        }
+      ]
+    },
+    {
+      "id": "take",
+      "schema": "Document",
+      "label": "영사기사의 미공개 녹음",
+      "names": [
+        {
+          "language": 1,
+          "name": "영사기사의미공개녹음"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "구조대가 도착한 날 벤 로가 남긴 테이프. “위에서 잡아 준 건 문이에요. 아래서는 분필을 묻힌 손으로 표 끈을 두 번 감았습니다.” 경찰 보관. 대여 없음.",
+            "label": "구조대가 도착한 날 벤 로가 남긴 테이프. “위에서 잡아 준 건 문이에요. 아래서는 분필을 묻힌 손으로 표 끈을 두 번 감았습니다.” 경찰 보관. 대여 없음."
+          }
+        }
+      ]
     }
   ],
   "nodes": [
@@ -407,308 +575,53 @@
           "quests": []
         },
         "body": "애시필드 경찰에서 장기 미제 기록을 보냈습니다. [[Owen|오언 리]]가 찾아와 자신이 가져갔다고 합니다.\n\n이전 신고 당시의 [[flood|출동 일지]]와 자수 내용을 확인하십시오."
-      }
+      },
+      "phase": "01  가방을 가져간 사람"
     },
     {
       "id": "info_Owen",
       "kind": 7,
       "title": "오언 리",
-      "x": 496,
+      "x": 522,
       "y": 55,
       "editorWidth": 302,
       "editorHeight": 104,
       "informationId": "Owen",
       "informationFields": [
         "occupation"
-      ]
+      ],
+      "phase": "01  가방을 가져간 사람"
     },
     {
       "id": "info_flood",
       "kind": 7,
       "title": "출동 일지",
-      "x": 496,
-      "y": 205,
+      "x": 522,
+      "y": 217,
       "editorWidth": 302,
       "editorHeight": 104,
       "informationId": "flood",
       "informationFields": [
         "description"
-      ]
+      ],
+      "phase": "01  가방을 가져간 사람"
     },
     {
       "id": "connect",
       "kind": 8,
       "title": "자수자에게 연결",
-      "x": 496,
-      "y": 355,
-      "editorWidth": 302,
-      "editorHeight": 104
-    },
-    {
-      "id": "call",
-      "kind": 9,
-      "title": "오언 리",
-      "x": 942,
-      "y": 355,
+      "x": 522,
+      "y": 379,
       "editorWidth": 302,
       "editorHeight": 104,
-      "contactId": "Owen",
-      "conversationSettings": {
-        "version": 1,
-        "disconnectPolicy": 0,
-        "advanceWithEnter": true,
-        "pauseWorld": true,
-        "introductionTitle": "Case.3",
-        "introductionSubtitle": "영사실에 두고 왔어요"
-      }
-    },
-    {
-      "id": "line1",
-      "kind": 10,
-      "title": "오언 리",
-      "x": 1388,
-      "y": 355,
-      "editorWidth": 394,
-      "editorHeight": 214,
-      "conversationId": "call",
-      "dialogueStep": {
-        "id": "line1",
-        "lines": [
-          {
-            "text": "그때 극장에서 사라진 월급 가방이요. 제가 가져갔어요.",
-            "charactersPerSecond": 34,
-            "pauseAfter": 0.4
-          }
-        ],
-        "onComplete": {
-          "triggers": [],
-          "quests": []
-        },
-        "answers": [],
-        "goal": {
-          "kind": 0
-        }
-      }
-    },
-    {
-      "id": "line2",
-      "kind": 10,
-      "title": "오언 리",
-      "x": 1834,
-      "y": 355,
-      "editorWidth": 394,
-      "editorHeight": 214,
-      "conversationId": "call",
-      "dialogueStep": {
-        "id": "line2",
-        "lines": [
-          {
-            "text": "직원들이 아직도 그 얘기를 한대요. 한 달 치라고요. 그걸 듣고 버스에서 가만히 못 앉아 있겠더라고요.",
-            "charactersPerSecond": 34,
-            "pauseAfter": 0.4
-          }
-        ],
-        "onComplete": {
-          "triggers": [],
-          "quests": []
-        },
-        "answers": [],
-        "goal": {
-          "kind": 0
-        }
-      }
-    },
-    {
-      "id": "run_admit",
-      "kind": 0,
-      "title": "오언 리 · 대화하기",
-      "x": 942,
-      "y": 505,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "command": {
-        "targetId": "Owen",
-        "templateKey": "talk()",
-        "argumentIds": []
-      }
-    },
-    {
-      "id": "admit",
-      "kind": 1,
-      "title": "응답 · 오언 리 · 대화하기",
-      "x": 1388,
-      "y": 615,
-      "editorWidth": 398,
-      "editorHeight": 208,
-      "priority": 0,
-      "response": {
-        "result": {
-          "kind": 3,
-          "text": "[[theatre|리버 극장]]이요. 매표소에 물이 들어올 때 제가 가져갔어요. [[confession|조서]]에 쓰시면 돼요. 열면 끈이 풀려서 두 번 감아 묶었어요.",
-          "label": "[[theatre|리버 극장]]이요. 매표소에 물이 들어올 때 제가 가져갔어요. [[confession|조서]]에 쓰시면 돼요. 열면 끈이 풀려서 두 번 감아 묶었어요."
-        },
-        "onReport": {
-          "triggers": [],
-          "quests": []
-        }
-      }
-    },
-    {
-      "id": "info_theatre",
-      "kind": 7,
-      "title": "리버 극장",
-      "x": 1834,
-      "y": 615,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "informationId": "theatre",
-      "informationFields": [
-        "description"
-      ]
-    },
-    {
-      "id": "info_confession",
-      "kind": 7,
-      "title": "리의 자수 조서",
-      "x": 1834,
-      "y": 765,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "informationId": "confession",
-      "informationFields": [
-        "description"
-      ]
-    },
-    {
-      "id": "run_stairs",
-      "kind": 0,
-      "title": "오언 리 · 제시하기(출동 일지)",
-      "x": 942,
-      "y": 655,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "command": {
-        "targetId": "Owen",
-        "templateKey": "present(Document:)",
-        "argumentIds": [
-          "flood"
-        ]
-      }
-    },
-    {
-      "id": "stairs",
-      "kind": 1,
-      "title": "응답 · 오언 리 · 제시하기(출동 일지)",
-      "x": 1388,
-      "y": 869,
-      "editorWidth": 398,
-      "editorHeight": 208,
-      "priority": 0,
-      "response": {
-        "result": {
-          "kind": 3,
-          "text": "[[step|제가 그려 볼게요]]. 열두 번째가 맨 위예요. 왼쪽을 밟으면 들려요. 그 밑에서 물이 차오르는 소리가 났어요.",
-          "label": "[[step|제가 그려 볼게요]]. 열두 번째가 맨 위예요. 왼쪽을 밟으면 들려요. 그 밑에서 물이 차오르는 소리가 났어요."
-        },
-        "onReport": {
-          "triggers": [],
-          "quests": []
-        }
-      }
-    },
-    {
-      "id": "info_step",
-      "kind": 7,
-      "title": "계단 단면 스케치",
-      "x": 1834,
-      "y": 915,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "informationId": "step",
-      "informationFields": [
-        "description"
-      ]
-    },
-    {
-      "id": "run_payroll",
-      "kind": 0,
-      "title": "리버 극장 · 살펴보기",
-      "x": 2280,
-      "y": 615,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "command": {
-        "targetId": "theatre",
-        "templateKey": "look()",
-        "argumentIds": []
-      }
-    },
-    {
-      "id": "payroll",
-      "kind": 1,
-      "title": "응답 · 리버 극장 · 살펴보기",
-      "x": 2726,
-      "y": 615,
-      "editorWidth": 398,
-      "editorHeight": 208,
-      "priority": 0,
-      "response": {
-        "result": {
-          "kind": 3,
-          "text": "매표소 보관함에 [[ledger|당시 급여 대장]]과 직원 주소록이 있습니다. 출납 [[Nora|노라 웰스]], 영사 [[Ben|벤 로]]. 문은 안쪽에서만 열립니다.",
-          "label": "매표소 보관함에 [[ledger|당시 급여 대장]]과 직원 주소록이 있습니다. 출납 [[Nora|노라 웰스]], 영사 [[Ben|벤 로]]. 문은 안쪽에서만 열립니다."
-        },
-        "onReport": {
-          "triggers": [],
-          "quests": []
-        }
-      }
-    },
-    {
-      "id": "info_ledger",
-      "kind": 7,
-      "title": "당시 급여 대장",
-      "x": 3172,
-      "y": 615,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "informationId": "ledger",
-      "informationFields": [
-        "description"
-      ]
-    },
-    {
-      "id": "info_Nora",
-      "kind": 7,
-      "title": "노라 웰스",
-      "x": 3172,
-      "y": 765,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "informationId": "Nora",
-      "informationFields": [
-        "occupation"
-      ]
-    },
-    {
-      "id": "info_Ben",
-      "kind": 7,
-      "title": "벤 로",
-      "x": 3172,
-      "y": 915,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "informationId": "Ben",
-      "informationFields": [
-        "occupation"
-      ]
+      "phase": "01  가방을 가져간 사람"
     },
     {
       "id": "page1",
       "kind": 11,
       "title": "자수 접수",
-      "x": 496,
-      "y": 505,
+      "x": 522,
+      "y": 541,
       "editorWidth": 334,
       "editorHeight": 184,
       "reportOrder": 1,
@@ -756,374 +669,462 @@
               }
             ]
           }
+        ],
+        "lead": "영사실 계단은 건물 안에서만 손이 닿습니다. 자수자가 그린 맨 위 칸을 확인하십시오."
+      },
+      "phase": "01  가방을 가져간 사람"
+    },
+    {
+      "id": "run_admit",
+      "kind": 0,
+      "title": "오언 리 · 대화하기",
+      "x": 994,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Owen",
+        "templateKey": "talk()",
+        "argumentIds": []
+      },
+      "phase": "01  가방을 가져간 사람"
+    },
+    {
+      "id": "run_stairs",
+      "kind": 0,
+      "title": "오언 리 · 제시하기(출동 일지)",
+      "x": 994,
+      "y": 217,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Owen",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "flood"
         ]
-      }
+      },
+      "phase": "01  가방을 가져간 사람"
+    },
+    {
+      "id": "call",
+      "kind": 9,
+      "title": "오언 리",
+      "x": 994,
+      "y": 379,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "contactId": "Owen",
+      "conversationSettings": {
+        "version": 1,
+        "disconnectPolicy": 0,
+        "advanceWithEnter": true,
+        "pauseWorld": true,
+        "introductionTitle": "Case.3",
+        "introductionSubtitle": "영사실에 두고 왔어요"
+      },
+      "phase": "01  가방을 가져간 사람"
+    },
+    {
+      "id": "admit",
+      "kind": 1,
+      "title": "응답 · 오언 리 · 대화하기",
+      "x": 1466,
+      "y": 55,
+      "editorWidth": 398,
+      "editorHeight": 210,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[theatre|리버 극장]]이요. 매표소에 물이 들어올 때 제가 가져갔어요. [[confession|조서]]에 쓰시면 돼요. 열면 끈이 풀려서 두 번 감아 묶었어요.",
+          "label": "[[theatre|리버 극장]]이요. 매표소에 물이 들어올 때 제가 가져갔어요. [[confession|조서]]에 쓰시면 돼요. 열면 끈이 풀려서 두 번 감아 묶었어요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "01  가방을 가져간 사람"
+    },
+    {
+      "id": "stairs",
+      "kind": 1,
+      "title": "응답 · 오언 리 · 제시하기(출동 일지)",
+      "x": 1466,
+      "y": 323,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[step|제가 그려 볼게요]]. 열두 번째가 맨 위예요. 왼쪽을 밟으면 들려요. 그 밑에서 물이 차오르는 소리가 났어요.",
+          "label": "[[step|제가 그려 볼게요]]. 열두 번째가 맨 위예요. 왼쪽을 밟으면 들려요. 그 밑에서 물이 차오르는 소리가 났어요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "01  가방을 가져간 사람"
+    },
+    {
+      "id": "line1",
+      "kind": 10,
+      "title": "오언 리",
+      "x": 1466,
+      "y": 589,
+      "editorWidth": 394,
+      "editorHeight": 214,
+      "conversationId": "call",
+      "dialogueStep": {
+        "id": "line1",
+        "lines": [
+          {
+            "text": "그때 극장에서 사라진 월급 가방이요. 제가 가져갔어요.",
+            "charactersPerSecond": 34,
+            "pauseAfter": 0.4
+          }
+        ],
+        "onComplete": {
+          "triggers": [],
+          "quests": []
+        },
+        "answers": [],
+        "goal": {
+          "kind": 0
+        }
+      },
+      "phase": "01  가방을 가져간 사람"
+    },
+    {
+      "id": "info_theatre",
+      "kind": 7,
+      "title": "리버 극장",
+      "x": 1938,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "theatre",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "01  가방을 가져간 사람"
+    },
+    {
+      "id": "info_confession",
+      "kind": 7,
+      "title": "리의 자수 조서",
+      "x": 1938,
+      "y": 217,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "confession",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "01  가방을 가져간 사람"
+    },
+    {
+      "id": "info_step",
+      "kind": 7,
+      "title": "계단 단면 스케치",
+      "x": 1938,
+      "y": 379,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "step",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "01  가방을 가져간 사람"
+    },
+    {
+      "id": "line2",
+      "kind": 10,
+      "title": "오언 리",
+      "x": 1938,
+      "y": 541,
+      "editorWidth": 394,
+      "editorHeight": 214,
+      "conversationId": "call",
+      "dialogueStep": {
+        "id": "line2",
+        "lines": [
+          {
+            "text": "직원들이 아직도 그 얘기를 한대요. 한 달 치라고요. 그걸 듣고 버스에서 가만히 못 앉아 있겠더라고요.",
+            "charactersPerSecond": 34,
+            "pauseAfter": 0.4
+          }
+        ],
+        "onComplete": {
+          "triggers": [],
+          "quests": []
+        },
+        "answers": [],
+        "goal": {
+          "kind": 0
+        }
+      },
+      "phase": "01  가방을 가져간 사람"
+    },
+    {
+      "id": "run_payroll",
+      "kind": 0,
+      "title": "리버 극장 · 살펴보기",
+      "x": 2410,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "theatre",
+        "templateKey": "look()",
+        "argumentIds": []
+      },
+      "phase": "01  가방을 가져간 사람"
+    },
+    {
+      "id": "payroll",
+      "kind": 1,
+      "title": "응답 · 리버 극장 · 살펴보기",
+      "x": 2882,
+      "y": 55,
+      "editorWidth": 398,
+      "editorHeight": 230,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "매표소에서 [[ledger|대장]]과 [[headline|다음 날 신문]]을 찾았습니다. 출납은 [[Nora|노라 웰스]], 영사는 [[Ben|벤 로]]. 붉은 펜으로 보수할 곳이 적힌 [[nail|목록]]도 있습니다.",
+          "label": "매표소에서 [[ledger|대장]]과 [[headline|다음 날 신문]]을 찾았습니다. 출납은 [[Nora|노라 웰스]], 영사는 [[Ben|벤 로]]. 붉은 펜으로 보수할 곳이 적힌 [[nail|목록]]도 있습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "01  가방을 가져간 사람"
+    },
+    {
+      "id": "info_ledger",
+      "kind": 7,
+      "title": "당시 급여 대장",
+      "x": 3354,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "ledger",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "01  가방을 가져간 사람"
+    },
+    {
+      "id": "info_Nora",
+      "kind": 7,
+      "title": "노라 웰스",
+      "x": 3354,
+      "y": 217,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "Nora",
+      "informationFields": [
+        "occupation"
+      ],
+      "phase": "01  가방을 가져간 사람"
+    },
+    {
+      "id": "info_Ben",
+      "kind": 7,
+      "title": "벤 로",
+      "x": 3354,
+      "y": 379,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "Ben",
+      "informationFields": [
+        "occupation"
+      ],
+      "phase": "01  가방을 가져간 사람"
+    },
+    {
+      "id": "info_headline",
+      "kind": 7,
+      "title": "지방지 석간",
+      "x": 3354,
+      "y": 541,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "headline",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "01  가방을 가져간 사람"
+    },
+    {
+      "id": "run_leak",
+      "kind": 0,
+      "title": "오언 리 · 제시하기(지방지 석간)",
+      "x": 3826,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Owen",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "headline"
+        ]
+      },
+      "phase": "01  가방을 가져간 사람"
+    },
+    {
+      "id": "run_repairs",
+      "kind": 0,
+      "title": "벤 로 · 제시하기(계단 단면 스케치)",
+      "x": 3826,
+      "y": 217,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Ben",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "step"
+        ]
+      },
+      "phase": "01  가방을 가져간 사람"
+    },
+    {
+      "id": "leak",
+      "kind": 1,
+      "title": "응답 · 오언 리 · 제시하기(지방지 석간)",
+      "x": 4298,
+      "y": 55,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "이 기사도 봤어요. 그래서 경찰서에 갔죠. 그런데 이 사진에는 손잡이가 아직 멀쩡하네요. 그게 떨어져서 허옇게 묻었는데.",
+          "label": "이 기사도 봤어요. 그래서 경찰서에 갔죠. 그런데 이 사진에는 손잡이가 아직 멀쩡하네요. 그게 떨어져서 허옇게 묻었는데."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "01  가방을 가져간 사람"
+    },
+    {
+      "id": "repairs",
+      "kind": 1,
+      "title": "응답 · 벤 로 · 제시하기(계단 단면 스케치)",
+      "x": 4298,
+      "y": 321,
+      "editorWidth": 398,
+      "editorHeight": 210,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "들뜨는 건 맞아요. 문 닫고 제가 못을 반쯤 빼놨어요. 말씀드린 사람은 출납 쪽 한 분이고요. [[nail|수리 대장]] 맨 밑에 있을 겁니다.",
+          "label": "들뜨는 건 맞아요. 문 닫고 제가 못을 반쯤 빼놨어요. 말씀드린 사람은 출납 쪽 한 분이고요. [[nail|수리 대장]] 맨 밑에 있을 겁니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "01  가방을 가져간 사람"
+    },
+    {
+      "id": "info_nail",
+      "kind": 7,
+      "title": "수리 요청 대장",
+      "x": 4770,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "nail",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "01  가방을 가져간 사람"
     },
     {
       "id": "run_search",
       "kind": 0,
       "title": "리버 극장 · 진입하기",
-      "x": 2280,
-      "y": 765,
+      "x": 5410,
+      "y": 55,
       "editorWidth": 302,
       "editorHeight": 104,
       "command": {
         "targetId": "theatre",
         "templateKey": "enter()",
         "argumentIds": []
-      }
+      },
+      "phase": "02  매듭을 아는 손"
     },
     {
       "id": "search",
       "kind": 1,
       "title": "응답 · 리버 극장 · 진입하기",
-      "x": 2726,
-      "y": 869,
+      "x": 5882,
+      "y": 55,
       "editorWidth": 398,
       "editorHeight": 208,
       "priority": 0,
       "response": {
         "result": {
           "kind": 3,
-          "text": "왼쪽 못이 하나 없습니다. 널판 밑에 끈을 두 번 감은 가방이 있습니다. [[bag|회수한 급여 봉투]] 26개, 옆 주머니에 [[note|가방 속 인계 쪽지]] 한 장.",
-          "label": "왼쪽 못이 하나 없습니다. 널판 밑에 끈을 두 번 감은 가방이 있습니다. [[bag|회수한 급여 봉투]] 26개, 옆 주머니에 [[note|가방 속 인계 쪽지]] 한 장."
+          "text": "왼쪽 못이 하나 없습니다. 들춰 보니 가방이 있습니다. [[bag|봉투 26개]], 안주머니에서 [[note|접힌 쪽지]]를 수거합니다.",
+          "label": "왼쪽 못이 하나 없습니다. 들춰 보니 가방이 있습니다. [[bag|봉투 26개]], 안주머니에서 [[note|접힌 쪽지]]를 수거합니다."
         },
         "onReport": {
           "triggers": [],
           "quests": []
         }
-      }
+      },
+      "phase": "02  매듭을 아는 손"
     },
     {
       "id": "info_bag",
       "kind": 7,
       "title": "회수한 급여 봉투",
-      "x": 3172,
-      "y": 1065,
+      "x": 6354,
+      "y": 55,
       "editorWidth": 302,
       "editorHeight": 104,
       "informationId": "bag",
       "informationFields": [
         "description"
-      ]
+      ],
+      "phase": "02  매듭을 아는 손"
     },
     {
       "id": "info_note",
       "kind": 7,
       "title": "가방 속 인계 쪽지",
-      "x": 3172,
-      "y": 1215,
+      "x": 6354,
+      "y": 217,
       "editorWidth": 302,
       "editorHeight": 104,
       "informationId": "note",
       "informationFields": [
         "description"
-      ]
-    },
-    {
-      "id": "run_serial",
-      "kind": 0,
-      "title": "회수한 급여 봉투 · 대조하기(당시 급여 대장)",
-      "x": 3618,
-      "y": 615,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "command": {
-        "targetId": "bag",
-        "templateKey": "compare(Document:)",
-        "argumentIds": [
-          "ledger"
-        ]
-      }
-    },
-    {
-      "id": "serial",
-      "kind": 1,
-      "title": "응답 · 회수한 급여 봉투 · 대조하기(당시 급여 대장)",
-      "x": 4064,
-      "y": 615,
-      "editorWidth": 398,
-      "editorHeight": 208,
-      "priority": 0,
-      "response": {
-        "result": {
-          "kind": 3,
-          "text": "[[match|급여 봉투 감식서]] / 대장의 시작과 끝 번호가 같습니다. 봉투 일부에 연필로 쓴 잔업 날짜도 일치합니다.",
-          "label": "[[match|급여 봉투 감식서]] / 대장의 시작과 끝 번호가 같습니다. 봉투 일부에 연필로 쓴 잔업 날짜도 일치합니다."
-        },
-        "onReport": {
-          "triggers": [],
-          "quests": []
-        }
-      }
-    },
-    {
-      "id": "info_match",
-      "kind": 7,
-      "title": "급여 봉투 감식서",
-      "x": 4510,
-      "y": 615,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "informationId": "match",
-      "informationFields": [
-        "description"
-      ]
-    },
-    {
-      "id": "run_serialBack",
-      "kind": 0,
-      "title": "당시 급여 대장 · 대조하기(회수한 급여 봉투)",
-      "x": 3618,
-      "y": 765,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "command": {
-        "targetId": "ledger",
-        "templateKey": "compare(Document:)",
-        "argumentIds": [
-          "bag"
-        ]
-      }
-    },
-    {
-      "id": "serialBack",
-      "kind": 1,
-      "title": "응답 · 당시 급여 대장 · 대조하기(회수한 급여 봉투)",
-      "x": 4064,
-      "y": 869,
-      "editorWidth": 398,
-      "editorHeight": 208,
-      "priority": 0,
-      "response": {
-        "result": {
-          "kind": 3,
-          "text": "[[match|급여 봉투 감식서]] / 대장의 시작과 끝 번호가 같습니다. 봉투 일부에 연필로 쓴 잔업 날짜도 일치합니다.",
-          "label": "[[match|급여 봉투 감식서]] / 대장의 시작과 끝 번호가 같습니다. 봉투 일부에 연필로 쓴 잔업 날짜도 일치합니다."
-        },
-        "onReport": {
-          "triggers": [],
-          "quests": []
-        }
-      }
-    },
-    {
-      "id": "run_wrist",
-      "kind": 0,
-      "title": "오언 리 · 제시하기(회수한 급여 봉투)",
-      "x": 3618,
-      "y": 915,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "command": {
-        "targetId": "Owen",
-        "templateKey": "present(Document:)",
-        "argumentIds": [
-          "bag"
-        ]
-      }
-    },
-    {
-      "id": "wrist",
-      "kind": 1,
-      "title": "응답 · 오언 리 · 제시하기(회수한 급여 봉투)",
-      "x": 4064,
-      "y": 1123,
-      "editorWidth": 398,
-      "editorHeight": 208,
-      "priority": 0,
-      "response": {
-        "result": {
-          "kind": 3,
-          "text": "제가 묶은 매듭이에요. 한 손으로 하면 저렇게 되거든요. 그 여름엔 팔을 다쳐서… [[plan|그때 입원 날짜]]가 언제였지. 지금도 [[clinic|재단 뇌신경외과]]에서 손을 펴는 연습을 해요.",
-          "label": "제가 묶은 매듭이에요. 한 손으로 하면 저렇게 되거든요. 그 여름엔 팔을 다쳐서… [[plan|그때 입원 날짜]]가 언제였지. 지금도 [[clinic|재단 뇌신경외과]]에서 손을 펴는 연습을 해요."
-        },
-        "onReport": {
-          "triggers": [],
-          "quests": []
-        }
-      }
-    },
-    {
-      "id": "info_plan",
-      "kind": 7,
-      "title": "입원 예정표",
-      "x": 4510,
-      "y": 1123,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "informationId": "plan",
-      "informationFields": [
-        "description"
-      ]
-    },
-    {
-      "id": "info_clinic",
-      "kind": 7,
-      "title": "재단 뇌신경외과",
-      "x": 4510,
-      "y": 1273,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "informationId": "clinic",
-      "informationFields": [
-        "description"
-      ]
-    },
-    {
-      "id": "run_ward",
-      "kind": 0,
-      "title": "재단 뇌신경외과 · 진입하기",
-      "x": 4956,
-      "y": 1273,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "command": {
-        "targetId": "clinic",
-        "templateKey": "enter()",
-        "argumentIds": []
-      }
-    },
-    {
-      "id": "ward",
-      "kind": 1,
-      "title": "응답 · 재단 뇌신경외과 · 진입하기",
-      "x": 5402,
-      "y": 1273,
-      "editorWidth": 398,
-      "editorHeight": 208,
-      "priority": 0,
-      "response": {
-        "result": {
-          "kind": 3,
-          "text": "[[Mira|미라 폴]]이 전원 당시 서류를 찾았습니다. 타주 병원의 [[chart|처치 기록]]에 6월 14일 19시 40분부터 22시 10분까지 본인 서명이 세 번 있습니다.",
-          "label": "[[Mira|미라 폴]]이 전원 당시 서류를 찾았습니다. 타주 병원의 [[chart|처치 기록]]에 6월 14일 19시 40분부터 22시 10분까지 본인 서명이 세 번 있습니다."
-        },
-        "onReport": {
-          "triggers": [],
-          "quests": []
-        }
-      }
-    },
-    {
-      "id": "info_Mira",
-      "kind": 7,
-      "title": "미라 폴",
-      "x": 5848,
-      "y": 1273,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "informationId": "Mira",
-      "informationFields": [
-        "occupation"
-      ]
-    },
-    {
-      "id": "info_chart",
-      "kind": 7,
-      "title": "처치 기록",
-      "x": 5848,
-      "y": 1423,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "informationId": "chart",
-      "informationFields": [
-        "description"
-      ]
-    },
-    {
-      "id": "run_homevideo",
-      "kind": 0,
-      "title": "오언 리 · 제시하기(입원 예정표)",
-      "x": 4956,
-      "y": 1423,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "command": {
-        "targetId": "Owen",
-        "templateKey": "present(Document:)",
-        "argumentIds": [
-          "plan"
-        ]
-      }
-    },
-    {
-      "id": "homevideo",
-      "kind": 1,
-      "title": "응답 · 오언 리 · 제시하기(입원 예정표)",
-      "x": 5402,
-      "y": 1527,
-      "editorWidth": 398,
-      "editorHeight": 208,
-      "priority": 0,
-      "response": {
-        "result": {
-          "kind": 3,
-          "text": "병실에서 동생이 생일 케이크를 쏟았어요. 그걸 [[film|비디오]]로 찍었는데, 잠깐만요. 뒤 벽에 달력이 나오네요. 14일이잖아요.",
-          "label": "병실에서 동생이 생일 케이크를 쏟았어요. 그걸 [[film|비디오]]로 찍었는데, 잠깐만요. 뒤 벽에 달력이 나오네요. 14일이잖아요."
-        },
-        "onReport": {
-          "triggers": [],
-          "quests": []
-        }
-      }
-    },
-    {
-      "id": "info_film",
-      "kind": 7,
-      "title": "병실 녹화본",
-      "x": 5848,
-      "y": 1573,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "informationId": "film",
-      "informationFields": [
-        "description"
-      ]
-    },
-    {
-      "id": "run_time",
-      "kind": 0,
-      "title": "오언 리 · 제시하기(처치 기록)",
-      "x": 6294,
-      "y": 55,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "command": {
-        "targetId": "Owen",
-        "templateKey": "present(Document:)",
-        "argumentIds": [
-          "chart"
-        ]
-      }
-    },
-    {
-      "id": "time",
-      "kind": 1,
-      "title": "응답 · 오언 리 · 제시하기(처치 기록)",
-      "x": 6740,
-      "y": 55,
-      "editorWidth": 398,
-      "editorHeight": 208,
-      "priority": 0,
-      "response": {
-        "result": {
-          "kind": 3,
-          "text": "그럼 이 손은 언제 다친 거예요? 제 말은… 가방을 묶을 때 여기 흰 가루가 묻었던 것까지 생각나는데.",
-          "label": "그럼 이 손은 언제 다친 거예요? 제 말은… 가방을 묶을 때 여기 흰 가루가 묻었던 것까지 생각나는데."
-        },
-        "onReport": {
-          "triggers": [],
-          "quests": []
-        }
-      }
+      ],
+      "phase": "02  매듭을 아는 손"
     },
     {
       "id": "page2",
       "kind": 11,
       "title": "현장 검증",
-      "x": 942,
-      "y": 805,
+      "x": 6354,
+      "y": 379,
       "editorWidth": 334,
       "editorHeight": 184,
       "reportOrder": 2,
@@ -1186,63 +1187,865 @@
               }
             ]
           }
-        ]
-      }
+        ],
+        "lead": "침수 소식이 실린 날의 석간이 극장 매표소에 남아 있습니다."
+      },
+      "phase": "02  매듭을 아는 손"
     },
     {
-      "id": "run_projection",
+      "id": "run_serial",
       "kind": 0,
-      "title": "벤 로 · 대화하기",
-      "x": 3618,
-      "y": 1065,
+      "title": "회수한 급여 봉투 · 대조하기(당시 급여 대장)",
+      "x": 6826,
+      "y": 55,
       "editorWidth": 302,
       "editorHeight": 104,
       "command": {
-        "targetId": "Ben",
-        "templateKey": "talk()",
-        "argumentIds": []
-      }
+        "targetId": "bag",
+        "templateKey": "compare(Document:)",
+        "argumentIds": [
+          "ledger"
+        ]
+      },
+      "phase": "02  매듭을 아는 손"
     },
     {
-      "id": "projection",
+      "id": "run_serialBack",
+      "kind": 0,
+      "title": "당시 급여 대장 · 대조하기(회수한 급여 봉투)",
+      "x": 6826,
+      "y": 217,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "ledger",
+        "templateKey": "compare(Document:)",
+        "argumentIds": [
+          "bag"
+        ]
+      },
+      "phase": "02  매듭을 아는 손"
+    },
+    {
+      "id": "run_wrist",
+      "kind": 0,
+      "title": "오언 리 · 제시하기(회수한 급여 봉투)",
+      "x": 6826,
+      "y": 379,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Owen",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "bag"
+        ]
+      },
+      "phase": "02  매듭을 아는 손"
+    },
+    {
+      "id": "run_knot",
+      "kind": 0,
+      "title": "회수한 급여 봉투 · 읽기",
+      "x": 6826,
+      "y": 541,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "bag",
+        "templateKey": "read()",
+        "argumentIds": []
+      },
+      "phase": "02  매듭을 아는 손"
+    },
+    {
+      "id": "serial",
       "kind": 1,
-      "title": "응답 · 벤 로 · 대화하기",
-      "x": 4064,
-      "y": 1377,
+      "title": "응답 · 회수한 급여 봉투 · 대조하기(당시 급여 대장)",
+      "x": 7298,
+      "y": 55,
       "editorWidth": 398,
       "editorHeight": 208,
       "priority": 0,
       "response": {
         "result": {
           "kind": 3,
-          "text": "[[attest|그날 일]]이라면 노라가 가방을 안고 올라왔죠. 대신 문을 열어 줬어요. 그다음엔 애들 내려보내느라 위를 못 봤습니다.",
-          "label": "[[attest|그날 일]]이라면 노라가 가방을 안고 올라왔죠. 대신 문을 열어 줬어요. 그다음엔 애들 내려보내느라 위를 못 봤습니다."
+          "text": "[[match|급여 봉투 감식서]] / 대장의 시작과 끝 번호가 같습니다. 봉투 일부에 연필로 쓴 잔업 날짜도 일치합니다.",
+          "label": "[[match|급여 봉투 감식서]] / 대장의 시작과 끝 번호가 같습니다. 봉투 일부에 연필로 쓴 잔업 날짜도 일치합니다."
         },
         "onReport": {
           "triggers": [],
           "quests": []
         }
-      }
+      },
+      "phase": "02  매듭을 아는 손"
+    },
+    {
+      "id": "serialBack",
+      "kind": 1,
+      "title": "응답 · 당시 급여 대장 · 대조하기(회수한 급여 봉투)",
+      "x": 7298,
+      "y": 321,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[match|급여 봉투 감식서]] / 대장의 시작과 끝 번호가 같습니다. 봉투 일부에 연필로 쓴 잔업 날짜도 일치합니다.",
+          "label": "[[match|급여 봉투 감식서]] / 대장의 시작과 끝 번호가 같습니다. 봉투 일부에 연필로 쓴 잔업 날짜도 일치합니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "02  매듭을 아는 손"
+    },
+    {
+      "id": "wrist",
+      "kind": 1,
+      "title": "응답 · 오언 리 · 제시하기(회수한 급여 봉투)",
+      "x": 7298,
+      "y": 587,
+      "editorWidth": 398,
+      "editorHeight": 230,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "이렇게 두 번 감으면 한 손으로도 돼요. 그해에 제가 팔을… 잠깐만요. [[plan|수술하려던 날]]은 취소했을 텐데. 지금은 [[clinic|재단 뇌신경외과]]에서 오른손으로 숟가락 드는 연습을 해요.",
+          "label": "이렇게 두 번 감으면 한 손으로도 돼요. 그해에 제가 팔을… 잠깐만요. [[plan|수술하려던 날]]은 취소했을 텐데. 지금은 [[clinic|재단 뇌신경외과]]에서 오른손으로 숟가락 드는 연습을 해요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "02  매듭을 아는 손"
+    },
+    {
+      "id": "knot",
+      "kind": 1,
+      "title": "응답 · 회수한 급여 봉투 · 읽기",
+      "x": 7298,
+      "y": 875,
+      "editorWidth": 398,
+      "editorHeight": 210,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[cord|감식 사진]]입니다. 흰 가루 아래로 떨어진 손잡이와 입장권 묶는 끈이 보입니다. 대장 314번 [[payStub|미지급분]]도 원형대로입니다.",
+          "label": "[[cord|감식 사진]]입니다. 흰 가루 아래로 떨어진 손잡이와 입장권 묶는 끈이 보입니다. 대장 314번 [[payStub|미지급분]]도 원형대로입니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "02  매듭을 아는 손"
+    },
+    {
+      "id": "info_match",
+      "kind": 7,
+      "title": "급여 봉투 감식서",
+      "x": 7770,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "match",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "02  매듭을 아는 손"
+    },
+    {
+      "id": "info_plan",
+      "kind": 7,
+      "title": "입원 예정표",
+      "x": 7770,
+      "y": 217,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "plan",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "02  매듭을 아는 손"
+    },
+    {
+      "id": "info_clinic",
+      "kind": 7,
+      "title": "재단 뇌신경외과",
+      "x": 7770,
+      "y": 379,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "clinic",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "02  매듭을 아는 손"
+    },
+    {
+      "id": "info_cord",
+      "kind": 7,
+      "title": "가방 손잡이 감식",
+      "x": 7770,
+      "y": 541,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "cord",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "02  매듭을 아는 손"
+    },
+    {
+      "id": "info_payStub",
+      "kind": 7,
+      "title": "출납원의 급여 봉투",
+      "x": 7770,
+      "y": 703,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "payStub",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "02  매듭을 아는 손"
+    },
+    {
+      "id": "run_homevideo",
+      "kind": 0,
+      "title": "오언 리 · 제시하기(입원 예정표)",
+      "x": 8242,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Owen",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "plan"
+        ]
+      },
+      "phase": "02  매듭을 아는 손"
+    },
+    {
+      "id": "run_ward",
+      "kind": 0,
+      "title": "재단 뇌신경외과 · 진입하기",
+      "x": 8242,
+      "y": 217,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "clinic",
+        "templateKey": "enter()",
+        "argumentIds": []
+      },
+      "phase": "02  매듭을 아는 손"
+    },
+    {
+      "id": "homevideo",
+      "kind": 1,
+      "title": "응답 · 오언 리 · 제시하기(입원 예정표)",
+      "x": 8714,
+      "y": 55,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "병실에서 동생이 생일 케이크를 쏟았어요. 그걸 [[film|비디오]]로 찍었는데, 잠깐만요. 뒤 벽에 달력이 나오네요. 14일이잖아요.",
+          "label": "병실에서 동생이 생일 케이크를 쏟았어요. 그걸 [[film|비디오]]로 찍었는데, 잠깐만요. 뒤 벽에 달력이 나오네요. 14일이잖아요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "02  매듭을 아는 손"
+    },
+    {
+      "id": "ward",
+      "kind": 1,
+      "title": "응답 · 재단 뇌신경외과 · 진입하기",
+      "x": 8714,
+      "y": 321,
+      "editorWidth": 398,
+      "editorHeight": 210,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[Mira|미라 폴]]이 전원 당시 서류를 찾았습니다. 타주 병원의 [[chart|처치 기록]]에 6월 14일 19시 40분부터 22시 10분까지 본인 서명이 세 번 있습니다.",
+          "label": "[[Mira|미라 폴]]이 전원 당시 서류를 찾았습니다. 타주 병원의 [[chart|처치 기록]]에 6월 14일 19시 40분부터 22시 10분까지 본인 서명이 세 번 있습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "02  매듭을 아는 손"
+    },
+    {
+      "id": "info_film",
+      "kind": 7,
+      "title": "병실 녹화본",
+      "x": 9186,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "film",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "02  매듭을 아는 손"
+    },
+    {
+      "id": "candles",
+      "kind": 1,
+      "title": "응답 · 오언 리 · 대화하기",
+      "x": 9186,
+      "y": 217,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 6,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[film|그 비디오]] 끝까지 보셨어요? 동생이 초를 끄고도 한참을 안 일어나요. 전 제가 못 가게 붙들었나 봐요. 물소리가 난다고.",
+          "label": "[[film|그 비디오]] 끝까지 보셨어요? 동생이 초를 끄고도 한참을 안 일어나요. 전 제가 못 가게 붙들었나 봐요. 물소리가 난다고."
+        }
+      },
+      "phase": "02  매듭을 아는 손"
+    },
+    {
+      "id": "info_Mira",
+      "kind": 7,
+      "title": "미라 폴",
+      "x": 9186,
+      "y": 483,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "Mira",
+      "informationFields": [
+        "occupation"
+      ],
+      "phase": "02  매듭을 아는 손"
+    },
+    {
+      "id": "info_chart",
+      "kind": 7,
+      "title": "처치 기록",
+      "x": 9186,
+      "y": 645,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "chart",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "02  매듭을 아는 손"
+    },
+    {
+      "id": "hands",
+      "kind": 1,
+      "title": "응답 · 오언 리 · 대화하기",
+      "x": 9186,
+      "y": 807,
+      "editorWidth": 398,
+      "editorHeight": 210,
+      "priority": 6,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[chart|서명]] 좀 다시 볼 수 있어요? 왼손으로 썼네요. 저때는 단추도 동생이 채워 줬거든요. 그런데 왜 끈 감는 건 이렇게 쉬웠지.",
+          "label": "[[chart|서명]] 좀 다시 볼 수 있어요? 왼손으로 썼네요. 저때는 단추도 동생이 채워 줬거든요. 그런데 왜 끈 감는 건 이렇게 쉬웠지."
+        }
+      },
+      "phase": "02  매듭을 아는 손"
+    },
+    {
+      "id": "run_time",
+      "kind": 0,
+      "title": "오언 리 · 제시하기(처치 기록)",
+      "x": 9658,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Owen",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "chart"
+        ]
+      },
+      "phase": "02  매듭을 아는 손"
+    },
+    {
+      "id": "time",
+      "kind": 1,
+      "title": "응답 · 오언 리 · 제시하기(처치 기록)",
+      "x": 10130,
+      "y": 55,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "그럼 이 손은 언제 다친 거예요? 제 말은… 가방을 묶을 때 여기 흰 가루가 묻었던 것까지 생각나는데.",
+          "label": "그럼 이 손은 언제 다친 거예요? 제 말은… 가방을 묶을 때 여기 흰 가루가 묻었던 것까지 생각나는데."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "02  매듭을 아는 손"
+    },
+    {
+      "id": "run_sight",
+      "kind": 0,
+      "title": "리버 극장 · 확보하기",
+      "x": 10770,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "theatre",
+        "templateKey": "secure()",
+        "argumentIds": []
+      },
+      "phase": "03  신문에 없는 것"
+    },
+    {
+      "id": "run_light",
+      "kind": 0,
+      "title": "벤 로 · 제시하기(회수한 급여 봉투)",
+      "x": 10770,
+      "y": 217,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Ben",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "bag"
+        ]
+      },
+      "phase": "03  신문에 없는 것"
+    },
+    {
+      "id": "knowledge",
+      "kind": 11,
+      "title": "진술의 출처",
+      "x": 10770,
+      "y": 379,
+      "editorWidth": 334,
+      "editorHeight": 184,
+      "reportOrder": 3,
+      "reportPage": {
+        "id": "knowledge",
+        "title": "진술의 출처",
+        "questions": [
+          {
+            "id": "knowledgeQ1",
+            "prompt": "기사만 읽고도 말할 수 있었던 대목의 출처는 무엇입니까?",
+            "slots": [
+              {
+                "id": "knowledgeQ1S1",
+                "label": "",
+                "alternatives": [
+                  {
+                    "entityId": "headline",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "knowledgeQ2",
+            "prompt": "공개되지 않은 진술을 현장에서 검증한 근거를 붙이십시오.",
+            "slots": [
+              {
+                "id": "knowledgeQ2S1",
+                "label": "계단의 결함",
+                "alternatives": [
+                  {
+                    "entityId": "nail",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ]
+                  }
+                ],
+                "corrections": [
+                  {
+                    "entityId": "step",
+                    "message": "자수자가 그린 그림입니다. 사건 당일에 남긴 별도의 기록이 필요합니다."
+                  }
+                ]
+              },
+              {
+                "id": "knowledgeQ2S2",
+                "label": "손잡이에 남은 것",
+                "alternatives": [
+                  {
+                    "entityId": "cord",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ]
+                  },
+                  {
+                    "entityId": "take",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ]
+                  }
+                ],
+                "corrections": [
+                  {
+                    "entityId": "bag",
+                    "message": "급여 봉투의 일련번호는 확인됩니다. 자수자가 손으로 한 일을 확인하십시오."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "lead": "영사기사는 문을 잡아 준 사람입니다. 그가 직접 본 범위를 들어 보십시오."
+      },
+      "phase": "03  신문에 없는 것"
+    },
+    {
+      "id": "run_muster",
+      "kind": 0,
+      "title": "벤 로 · 제시하기(영사기사의 목격 조서)",
+      "x": 10770,
+      "y": 621,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Ben",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "attest"
+        ]
+      },
+      "phase": "03  신문에 없는 것"
+    },
+    {
+      "id": "sight",
+      "kind": 1,
+      "title": "응답 · 리버 극장 · 확보하기",
+      "x": 11242,
+      "y": 55,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "밀봉한 보관함 안에서 학교 대피소의 [[clockIn|점호 사본]]과 옆집 현상소에 맡긴 [[chalk|보수 사진]]을 회수했습니다.",
+          "label": "밀봉한 보관함 안에서 학교 대피소의 [[clockIn|점호 사본]]과 옆집 현상소에 맡긴 [[chalk|보수 사진]]을 회수했습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "03  신문에 없는 것"
+    },
+    {
+      "id": "light",
+      "kind": 1,
+      "title": "응답 · 벤 로 · 제시하기(회수한 급여 봉투)",
+      "x": 11242,
+      "y": 321,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "계단 올라오는 게 보였어요. 무전기는 그때도 켜져 있었어요. 경찰 보관함에 남아 있는 게 [[take|그 무전 녹음]]이랍니다.",
+          "label": "계단 올라오는 게 보였어요. 무전기는 그때도 켜져 있었어요. 경찰 보관함에 남아 있는 게 [[take|그 무전 녹음]]이랍니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "03  신문에 없는 것"
+    },
+    {
+      "id": "muster",
+      "kind": 1,
+      "title": "응답 · 벤 로 · 제시하기(영사기사의 목격 조서)",
+      "x": 11242,
+      "y": 587,
+      "editorWidth": 398,
+      "editorHeight": 210,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "학교로 건너가서 출근부를 세 번이나 불렀어요. 그땐 위에 저, 아래 출납 한 사람뿐이었죠. [[clockIn|점검표]]에 분 단위로 체크했어요.",
+          "label": "학교로 건너가서 출근부를 세 번이나 불렀어요. 그땐 위에 저, 아래 출납 한 사람뿐이었죠. [[clockIn|점검표]]에 분 단위로 체크했어요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "03  신문에 없는 것"
+    },
+    {
+      "id": "info_chalk",
+      "kind": 7,
+      "title": "매표소 보수 사진",
+      "x": 11714,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "chalk",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "03  신문에 없는 것"
+    },
+    {
+      "id": "info_take",
+      "kind": 7,
+      "title": "영사기사의 미공개 녹음",
+      "x": 11714,
+      "y": 217,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "take",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "03  신문에 없는 것"
+    },
+    {
+      "id": "info_clockIn",
+      "kind": 7,
+      "title": "극장 인원 점검표",
+      "x": 11714,
+      "y": 379,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "clockIn",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "03  신문에 없는 것"
+    },
+    {
+      "id": "run_projection",
+      "kind": 0,
+      "title": "벤 로 · 대화하기",
+      "x": 12354,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Ben",
+        "templateKey": "talk()",
+        "argumentIds": []
+      },
+      "phase": "04  얼굴을 못 본 목격자"
+    },
+    {
+      "id": "run_clerkWord",
+      "kind": 0,
+      "title": "노라 웰스 · 제시하기(극장 인원 점검표)",
+      "x": 12354,
+      "y": 217,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Nora",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "clockIn"
+        ]
+      },
+      "phase": "04  얼굴을 못 본 목격자"
+    },
+    {
+      "id": "projection",
+      "kind": 1,
+      "title": "응답 · 벤 로 · 대화하기",
+      "x": 12826,
+      "y": 55,
+      "editorWidth": 398,
+      "editorHeight": 210,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "제가 문을 열어 줬죠. [[attest|그때 제가 본 것]]까진 말씀드릴게요. 누가 올라왔냐고요? 그날 영사기 전구를 못 끄고 나왔어요. 뒤에서 빛이 와서 사람이 새까맸어요.",
+          "label": "제가 문을 열어 줬죠. [[attest|그때 제가 본 것]]까진 말씀드릴게요. 누가 올라왔냐고요? 그날 영사기 전구를 못 끄고 나왔어요. 뒤에서 빛이 와서 사람이 새까맸어요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "04  얼굴을 못 본 목격자"
+    },
+    {
+      "id": "clerkWord",
+      "kind": 1,
+      "title": "응답 · 노라 웰스 · 제시하기(극장 인원 점검표)",
+      "x": 12826,
+      "y": 323,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "명부에 제가 왜 빠졌는지 아세요? 이름을 불러야 하는 게 저였거든요. 계단에 올라가니 목이 딱 막혀서 무전기에 소리가 안 나왔어요.",
+          "label": "명부에 제가 왜 빠졌는지 아세요? 이름을 불러야 하는 게 저였거든요. 계단에 올라가니 목이 딱 막혀서 무전기에 소리가 안 나왔어요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "04  얼굴을 못 본 목격자"
     },
     {
       "id": "info_attest",
       "kind": 7,
       "title": "영사기사의 목격 조서",
-      "x": 4510,
-      "y": 1423,
+      "x": 13298,
+      "y": 55,
       "editorWidth": 302,
       "editorHeight": 104,
       "informationId": "attest",
       "informationFields": [
         "description"
-      ]
+      ],
+      "phase": "04  얼굴을 못 본 목격자"
+    },
+    {
+      "id": "witnesses",
+      "kind": 11,
+      "title": "영사실 문 앞",
+      "x": 13298,
+      "y": 217,
+      "editorWidth": 334,
+      "editorHeight": 184,
+      "reportOrder": 4,
+      "reportPage": {
+        "id": "witnesses",
+        "title": "영사실 문 앞",
+        "questions": [
+          {
+            "id": "witnessesQ1",
+            "prompt": "얼굴을 보지 못한 목격을 당시 점호 기록과 맞춰 보십시오.",
+            "slots": [
+              {
+                "id": "witnessesQ1S1",
+                "label": "목격 범위",
+                "alternatives": [
+                  {
+                    "entityId": "attest",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "witnessesQ1S2",
+                "label": "계단 아래 남은 사람",
+                "alternatives": [
+                  {
+                    "entityId": "clockIn",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ]
+                  }
+                ],
+                "corrections": [
+                  {
+                    "entityId": "note",
+                    "message": "서명의 첫 글자밖에 읽을 수 없습니다. 당시 직원들의 위치를 확인하십시오."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "witnessesQ2",
+            "prompt": "출납원이 자기 몫보다 더 가져갔다는 추정을 재검토할 근거는 무엇입니까?",
+            "slots": [
+              {
+                "id": "witnessesQ2S1",
+                "label": "",
+                "alternatives": [
+                  {
+                    "entityId": "payStub",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ]
+                  },
+                  {
+                    "entityId": "match",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ]
+                  }
+                ],
+                "corrections": [
+                  {
+                    "entityId": "bill",
+                    "message": "재활비 지출만으로는 봉투에서 돈이 사라졌는지 알 수 없습니다."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "lead": "출납원은 가방에 자기 몫도 있었는지 물었습니다. 본인에게 남은 봉투를 보여 줄 수 있습니다."
+      },
+      "phase": "04  얼굴을 못 본 목격자"
     },
     {
       "id": "run_cashier",
       "kind": 0,
       "title": "노라 웰스 · 제시하기(가방 속 인계 쪽지)",
-      "x": 3618,
-      "y": 1215,
+      "x": 13938,
+      "y": 55,
       "editorWidth": 302,
       "editorHeight": 104,
       "command": {
@@ -1251,22 +2054,74 @@
         "argumentIds": [
           "note"
         ]
-      }
+      },
+      "phase": "05  자기 몫의 봉투"
+    },
+    {
+      "id": "run_both",
+      "kind": 0,
+      "title": "노라 웰스 · 제시하기(가방 손잡이 감식)",
+      "x": 13938,
+      "y": 217,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Nora",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "cord"
+        ]
+      },
+      "phase": "05  자기 몫의 봉투"
+    },
+    {
+      "id": "run_left",
+      "kind": 0,
+      "title": "오언 리 · 제시하기(가방 손잡이 감식)",
+      "x": 13938,
+      "y": 379,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Owen",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "cord"
+        ]
+      },
+      "phase": "05  자기 몫의 봉투"
+    },
+    {
+      "id": "run_consult",
+      "kind": 0,
+      "title": "미라 폴 · 제시하기(가방 속 인계 쪽지)",
+      "x": 13938,
+      "y": 541,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Mira",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "note"
+        ]
+      },
+      "phase": "05  자기 몫의 봉투"
     },
     {
       "id": "cashier",
       "kind": 1,
       "title": "응답 · 노라 웰스 · 제시하기(가방 속 인계 쪽지)",
-      "x": 4064,
-      "y": 1631,
+      "x": 14410,
+      "y": 55,
       "editorWidth": 398,
-      "editorHeight": 208,
+      "editorHeight": 210,
       "priority": 0,
       "response": {
         "result": {
           "kind": 3,
-          "text": "제 글씨 맞아요. 직원들 몫이니까 말려 두려고요. 그다음 날에 극장이 봉쇄됐어요. 저도 그때부터 [[clinic|외래]]를 다녔고요. 찾았다는 전화를 딸애가 먼저 받았대요.",
-          "label": "제 글씨 맞아요. 직원들 몫이니까 말려 두려고요. 그다음 날에 극장이 봉쇄됐어요. 저도 그때부터 [[clinic|외래]]를 다녔고요. 찾았다는 전화를 딸애가 먼저 받았대요."
+          "text": "첫 글자는 제 이름 같아요. 그날 누구 건지 가리지 않고 다 챙기느라… 제 봉투도 거기 있던가요? [[clinic|재단 뇌신경외과]]에서 찾았다는 전화를 딸애가 받았대요.",
+          "label": "첫 글자는 제 이름 같아요. 그날 누구 건지 가리지 않고 다 챙기느라… 제 봉투도 거기 있던가요? [[clinic|재단 뇌신경외과]]에서 찾았다는 전화를 딸애가 받았대요."
         },
         "onReport": {
           "triggers": [
@@ -1277,136 +2132,165 @@
           ],
           "quests": []
         }
-      }
+      },
+      "phase": "05  자기 몫의 봉투"
     },
     {
-      "id": "run_consult",
-      "kind": 0,
-      "title": "미라 폴 · 제시하기(가방 속 인계 쪽지)",
-      "x": 6294,
-      "y": 1215,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "command": {
-        "targetId": "Mira",
-        "templateKey": "present(Document:)",
-        "argumentIds": [
-          "note"
-        ]
-      }
+      "id": "both",
+      "kind": 1,
+      "title": "응답 · 노라 웰스 · 제시하기(가방 손잡이 감식)",
+      "x": 14410,
+      "y": 323,
+      "editorWidth": 398,
+      "editorHeight": 208,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "맨 끈으로는 아파서 입장권 묶는 면 끈을 썼어요. 오른손으로 난간을 잡고 있었거든요. 분필은 손에 한참 남아요. 전 손톱 밑부터 하얘져요.",
+          "label": "맨 끈으로는 아파서 입장권 묶는 면 끈을 썼어요. 오른손으로 난간을 잡고 있었거든요. 분필은 손에 한참 남아요. 전 손톱 밑부터 하얘져요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "05  자기 몫의 봉투"
+    },
+    {
+      "id": "left",
+      "kind": 1,
+      "title": "응답 · 오언 리 · 제시하기(가방 손잡이 감식)",
+      "x": 14410,
+      "y": 589,
+      "editorWidth": 398,
+      "editorHeight": 210,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "전 오른손으로 묶었어요. 아니, 오른손은 깁스했는데. 지금 이렇게 보면 왼손 엄지 밑에 묻어 있어야 되거든요. 아직 거기 가루가 있는 것 같아요.",
+          "label": "전 오른손으로 묶었어요. 아니, 오른손은 깁스했는데. 지금 이렇게 보면 왼손 엄지 밑에 묻어 있어야 되거든요. 아직 거기 가루가 있는 것 같아요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "05  자기 몫의 봉투"
     },
     {
       "id": "consult",
       "kind": 1,
       "title": "응답 · 미라 폴 · 제시하기(가방 속 인계 쪽지)",
-      "x": 6740,
-      "y": 1215,
+      "x": 14410,
+      "y": 857,
       "editorWidth": 398,
-      "editorHeight": 208,
+      "editorHeight": 210,
       "priority": 0,
       "response": {
         "result": {
           "kind": 3,
-          "text": "웰스 씨도 저희 환자예요. 두 분은 만난 적이 없대요. [[therapy|초진 기록 두 장]]에서 같은 문장을 읽었어요. 제가 잘못 옮긴 줄 알고 원본까지 찾아봤습니다.",
-          "label": "웰스 씨도 저희 환자예요. 두 분은 만난 적이 없대요. [[therapy|초진 기록 두 장]]에서 같은 문장을 읽었어요. 제가 잘못 옮긴 줄 알고 원본까지 찾아봤습니다."
+          "text": "저희 병원에선 첫날 환자 말씀을 받아 적어요. 재활 훈련에 쓸 거라서요. 두 분이 만난 적은 없어요. 이게 [[therapy|당시 기록]]입니다.",
+          "label": "저희 병원에선 첫날 환자 말씀을 받아 적어요. 재활 훈련에 쓸 거라서요. 두 분이 만난 적은 없어요. 이게 [[therapy|당시 기록]]입니다."
         },
         "onReport": {
           "triggers": [],
           "quests": []
         }
-      }
+      },
+      "phase": "05  자기 몫의 봉투"
     },
     {
-      "id": "info_therapy",
-      "kind": 7,
-      "title": "두 초진 기록",
-      "x": 7186,
-      "y": 1215,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "informationId": "therapy",
-      "informationFields": [
-        "description"
-      ]
-    },
-    {
-      "id": "run_intake",
+      "id": "run_credit",
       "kind": 0,
-      "title": "두 초진 기록 · 읽기",
-      "x": 7632,
-      "y": 1215,
+      "title": "노라 웰스 · 제시하기(출납원의 급여 봉투)",
+      "x": 14882,
+      "y": 55,
       "editorWidth": 302,
       "editorHeight": 104,
       "command": {
-        "targetId": "therapy",
-        "templateKey": "read()",
-        "argumentIds": []
-      }
+        "targetId": "Nora",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "payStub"
+        ]
+      },
+      "phase": "05  자기 몫의 봉투"
     },
     {
-      "id": "intake",
+      "id": "credit",
       "kind": 1,
-      "title": "응답 · 두 초진 기록 · 읽기",
-      "x": 8078,
-      "y": 1215,
+      "title": "응답 · 노라 웰스 · 제시하기(출납원의 급여 봉투)",
+      "x": 15354,
+      "y": 55,
       "editorWidth": 398,
-      "editorHeight": 208,
+      "editorHeight": 210,
       "priority": 0,
       "response": {
         "result": {
           "kind": 3,
-          "text": "57번 “열두 번째 계단 밑에서 물이 차오르는 소리가 났어요.”\n81번 “열두 번째 계단 밑에서 물이 차오르는 소리가 났어요.”\n두 번째 용지엔 ‘물’ 자에 두 번 줄을 그었습니다.",
-          "label": "57번 “열두 번째 계단 밑에서 물이 차오르는 소리가 났어요.”\n81번 “열두 번째 계단 밑에서 물이 차오르는 소리가 났어요.”\n두 번째 용지엔 ‘물’ 자에 두 번 줄을 그었습니다."
+          "text": "이렇게 남았어요? 어쩐지 가불해 놓고도 돈이 안 들어오더라. 저 [[bill|영수증]] 좀 보세요. 남은 돈이면 저 같은 사람 열 명이 두 달을 더 다녀요.",
+          "label": "이렇게 남았어요? 어쩐지 가불해 놓고도 돈이 안 들어오더라. 저 [[bill|영수증]] 좀 보세요. 남은 돈이면 저 같은 사람 열 명이 두 달을 더 다녀요."
         },
         "onReport": {
           "triggers": [],
           "quests": []
         }
-      }
+      },
+      "phase": "05  자기 몫의 봉투"
+    },
+    {
+      "id": "info_bill",
+      "kind": 7,
+      "title": "재활 외래 영수증",
+      "x": 15826,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "bill",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "05  자기 몫의 봉투"
     },
     {
       "id": "page3",
       "kind": 11,
       "title": "급여 가방 인계",
-      "x": 1388,
-      "y": 1123,
+      "x": 16298,
+      "y": 55,
       "editorWidth": 334,
       "editorHeight": 184,
-      "reportOrder": 3,
+      "reportOrder": 5,
       "reportPage": {
         "id": "page3",
         "title": "급여 가방 인계",
         "questions": [
           {
             "id": "question23",
-            "prompt": "실제로 가방을 옮긴 사람은 누구입니까?",
+            "prompt": "누가 가방을 위층으로 옮겼습니까?",
             "slots": [
               {
                 "id": "answer23",
                 "alternatives": [
                   {
-                    "entityId": "attest",
+                    "entityId": "Nora",
                     "fields": [
                       {
-                        "code": "description"
+                        "code": "occupation"
                       }
-                    ],
-                    "acceptedTrigger": ""
-                  },
-                  {
-                    "entityId": "note",
-                    "fields": [
-                      {
-                        "code": "description"
-                      }
-                    ],
-                    "acceptedTrigger": ""
+                    ]
                   }
                 ],
                 "corrections": [
                   {
                     "entityId": "confession",
                     "message": "진술한 사람이 사건 시각에 어디에 있었는지 검토하십시오."
+                  },
+                  {
+                    "entityId": "Owen",
+                    "message": "가방이 있던 곳은 맞혔습니다. 그 시간에 계단 아래에 있던 사람이 누구인지 대조하십시오."
                   }
                 ]
               }
@@ -1414,7 +2298,7 @@
           },
           {
             "id": "question24",
-            "prompt": "가방을 옮긴 이유는 무엇입니까?",
+            "prompt": "전액을 그대로 둔 이유를 당시 기록으로 확인하십시오.",
             "slots": [
               {
                 "id": "answer24",
@@ -1433,41 +2317,254 @@
             ]
           }
         ]
-      }
+      },
+      "phase": "05  자기 몫의 봉투"
     },
     {
-      "id": "hands",
+      "id": "run_sign",
+      "kind": 0,
+      "title": "미라 폴 · 제시하기(재활 외래 영수증)",
+      "x": 16298,
+      "y": 297,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Mira",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "bill"
+        ]
+      },
+      "phase": "05  자기 몫의 봉투"
+    },
+    {
+      "id": "sign",
       "kind": 1,
-      "title": "응답 · 오언 리 · 대화하기",
-      "x": 5847,
-      "y": 1727,
+      "title": "응답 · 미라 폴 · 제시하기(재활 외래 영수증)",
+      "x": 16770,
+      "y": 55,
       "editorWidth": 398,
-      "editorHeight": 220,
-      "priority": 6,
+      "editorHeight": 230,
+      "priority": 0,
       "response": {
         "result": {
           "kind": 3,
-          "text": "[[chart|서명]] 좀 다시 볼 수 있어요? 왼손으로 썼네요. 저때는 단추도 동생이 채워 줬거든요. 그런데 왜 끈 감는 건 이렇게 쉬웠지.",
-          "label": "[[chart|서명]] 좀 다시 볼 수 있어요? 왼손으로 썼네요. 저때는 단추도 동생이 채워 줬거든요. 그런데 왜 끈 감는 건 이렇게 쉬웠지."
+          "text": "그날은 신발 끈을 묶겠다고 혼자 남았어요. 열두 번째 계단 밑에서 물이 차오르는 소리가 났다고 하면서요. 다른 방에서 그 말을 들은 적이 있어요. [[therapy|두 장]]을 드릴게요.",
+          "label": "그날은 신발 끈을 묶겠다고 혼자 남았어요. 열두 번째 계단 밑에서 물이 차오르는 소리가 났다고 하면서요. 다른 방에서 그 말을 들은 적이 있어요. [[therapy|두 장]]을 드릴게요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
         }
-      }
+      },
+      "phase": "05  자기 몫의 봉투"
     },
     {
-      "id": "candles",
+      "id": "info_therapy",
+      "kind": 7,
+      "title": "두 초진 기록",
+      "x": 17242,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "therapy",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "05  자기 몫의 봉투"
+    },
+    {
+      "id": "run_intake",
+      "kind": 0,
+      "title": "두 초진 기록 · 읽기",
+      "x": 17714,
+      "y": 55,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "therapy",
+        "templateKey": "read()",
+        "argumentIds": []
+      },
+      "phase": "05  자기 몫의 봉투"
+    },
+    {
+      "id": "run_paid",
+      "kind": 0,
+      "title": "오언 리 · 제시하기(두 초진 기록)",
+      "x": 17714,
+      "y": 217,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Owen",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "therapy"
+        ]
+      },
+      "phase": "05  자기 몫의 봉투"
+    },
+    {
+      "id": "run_rope",
+      "kind": 0,
+      "title": "노라 웰스 · 제시하기(두 초진 기록)",
+      "x": 17714,
+      "y": 379,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Nora",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "therapy"
+        ]
+      },
+      "phase": "05  자기 몫의 봉투"
+    },
+    {
+      "id": "run_twoVoices",
+      "kind": 0,
+      "title": "두 초진 기록 · 대조하기(리의 자수 조서)",
+      "x": 17714,
+      "y": 541,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "therapy",
+        "templateKey": "compare(Document:)",
+        "argumentIds": [
+          "confession"
+        ]
+      },
+      "phase": "05  자기 몫의 봉투"
+    },
+    {
+      "id": "run_twoVoicesBack",
+      "kind": 0,
+      "title": "리의 자수 조서 · 대조하기(두 초진 기록)",
+      "x": 17714,
+      "y": 703,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "confession",
+        "templateKey": "compare(Document:)",
+        "argumentIds": [
+          "therapy"
+        ]
+      },
+      "phase": "05  자기 몫의 봉투"
+    },
+    {
+      "id": "intake",
       "kind": 1,
-      "title": "응답 · 오언 리 · 대화하기",
-      "x": 5847,
-      "y": 1997,
+      "title": "응답 · 두 초진 기록 · 읽기",
+      "x": 18186,
+      "y": 55,
       "editorWidth": 398,
-      "editorHeight": 220,
-      "priority": 6,
+      "editorHeight": 210,
+      "priority": 0,
       "response": {
         "result": {
           "kind": 3,
-          "text": "[[film|그 비디오]] 끝까지 보셨어요? 동생이 초를 끄고도 한참을 안 일어나요. 전 제가 못 가게 붙들었나 봐요. 물소리가 난다고.",
-          "label": "[[film|그 비디오]] 끝까지 보셨어요? 동생이 초를 끄고도 한참을 안 일어나요. 전 제가 못 가게 붙들었나 봐요. 물소리가 난다고."
+          "text": "57번 “열두 번째 계단 밑에서 물이 차오르는 소리가 났어요.”\n81번 “열두 번째 계단 밑에서 물이 차오르는 소리가 났어요.”\n두 번째 용지엔 ‘물’ 자에 두 번 줄을 그었습니다.",
+          "label": "57번 “열두 번째 계단 밑에서 물이 차오르는 소리가 났어요.”\n81번 “열두 번째 계단 밑에서 물이 차오르는 소리가 났어요.”\n두 번째 용지엔 ‘물’ 자에 두 번 줄을 그었습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
         }
-      }
+      },
+      "phase": "05  자기 몫의 봉투"
+    },
+    {
+      "id": "paid",
+      "kind": 1,
+      "title": "응답 · 오언 리 · 제시하기(두 초진 기록)",
+      "x": 18186,
+      "y": 323,
+      "editorWidth": 398,
+      "editorHeight": 210,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "이 글씨는 제가 확인하고 줄을 그었어요. “물”이 아니라 “물소리”라고. 발은 젖지 않았거든요. 다른 종이에는 왜 제가 한 말이 그대로 있어요?",
+          "label": "이 글씨는 제가 확인하고 줄을 그었어요. “물”이 아니라 “물소리”라고. 발은 젖지 않았거든요. 다른 종이에는 왜 제가 한 말이 그대로 있어요?"
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "05  자기 몫의 봉투"
+    },
+    {
+      "id": "rope",
+      "kind": 1,
+      "title": "응답 · 노라 웰스 · 제시하기(두 초진 기록)",
+      "x": 18186,
+      "y": 591,
+      "editorWidth": 398,
+      "editorHeight": 210,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "물에 젖지 않게 하려고 꼭대기에 뒀어요. 아래층에선 계속 학교로 건너가라고 했고요. 그 소리만 기억나요. 전 제 이름도 이분한테 처음 듣는데요.",
+          "label": "물에 젖지 않게 하려고 꼭대기에 뒀어요. 아래층에선 계속 학교로 건너가라고 했고요. 그 소리만 기억나요. 전 제 이름도 이분한테 처음 듣는데요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "05  자기 몫의 봉투"
+    },
+    {
+      "id": "twoVoices",
+      "kind": 1,
+      "title": "응답 · 두 초진 기록 · 대조하기(리의 자수 조서)",
+      "x": 18186,
+      "y": 859,
+      "editorWidth": 398,
+      "editorHeight": 210,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "서로 다른 방에서 받아 적은 두 문장입니다. 한 사람은 “물”에 밑줄을 그었고 다른 사람은 “열두 번째”를 숫자로 썼습니다. 어느 쪽도 자수 전에는 경찰에 제출되지 않았습니다.",
+          "label": "서로 다른 방에서 받아 적은 두 문장입니다. 한 사람은 “물”에 밑줄을 그었고 다른 사람은 “열두 번째”를 숫자로 썼습니다. 어느 쪽도 자수 전에는 경찰에 제출되지 않았습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "05  자기 몫의 봉투"
+    },
+    {
+      "id": "twoVoicesBack",
+      "kind": 1,
+      "title": "응답 · 리의 자수 조서 · 대조하기(두 초진 기록)",
+      "x": 18186,
+      "y": 1127,
+      "editorWidth": 398,
+      "editorHeight": 210,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "서로 다른 방에서 받아 적은 두 문장입니다. 한 사람은 “물”에 밑줄을 그었고 다른 사람은 “열두 번째”를 숫자로 썼습니다. 어느 쪽도 자수 전에는 경찰에 제출되지 않았습니다.",
+          "label": "서로 다른 방에서 받아 적은 두 문장입니다. 한 사람은 “물”에 밑줄을 그었고 다른 사람은 “열두 번째”를 숫자로 썼습니다. 어느 쪽도 자수 전에는 경찰에 제출되지 않았습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "05  자기 몫의 봉투"
     }
   ],
   "links": [
@@ -1728,10 +2825,6 @@
       "from": "run_intake"
     },
     {
-      "to": "page3",
-      "from": "page2"
-    },
-    {
       "to": "hands",
       "from": "run_admit"
     },
@@ -1746,6 +2839,262 @@
     {
       "to": "candles",
       "from": "homevideo"
+    },
+    {
+      "to": "info_headline",
+      "from": "payroll"
+    },
+    {
+      "to": "info_nail",
+      "from": "payroll"
+    },
+    {
+      "to": "run_leak",
+      "from": "info_Owen"
+    },
+    {
+      "to": "run_leak",
+      "from": "info_headline"
+    },
+    {
+      "to": "leak",
+      "from": "run_leak"
+    },
+    {
+      "to": "run_repairs",
+      "from": "info_Ben"
+    },
+    {
+      "to": "run_repairs",
+      "from": "info_step"
+    },
+    {
+      "to": "repairs",
+      "from": "run_repairs"
+    },
+    {
+      "to": "info_nail",
+      "from": "repairs"
+    },
+    {
+      "to": "run_knot",
+      "from": "info_bag"
+    },
+    {
+      "to": "knot",
+      "from": "run_knot"
+    },
+    {
+      "to": "info_cord",
+      "from": "knot"
+    },
+    {
+      "to": "info_payStub",
+      "from": "knot"
+    },
+    {
+      "to": "run_light",
+      "from": "info_Ben"
+    },
+    {
+      "to": "run_light",
+      "from": "info_bag"
+    },
+    {
+      "to": "light",
+      "from": "run_light"
+    },
+    {
+      "to": "info_take",
+      "from": "light"
+    },
+    {
+      "to": "run_sight",
+      "from": "info_theatre"
+    },
+    {
+      "to": "run_sight",
+      "from": "search"
+    },
+    {
+      "to": "sight",
+      "from": "run_sight"
+    },
+    {
+      "to": "info_clockIn",
+      "from": "sight"
+    },
+    {
+      "to": "info_chalk",
+      "from": "sight"
+    },
+    {
+      "to": "run_muster",
+      "from": "info_Ben"
+    },
+    {
+      "to": "run_muster",
+      "from": "info_attest"
+    },
+    {
+      "to": "muster",
+      "from": "run_muster"
+    },
+    {
+      "to": "info_clockIn",
+      "from": "muster"
+    },
+    {
+      "to": "page2",
+      "from": "search"
+    },
+    {
+      "to": "knowledge",
+      "from": "page2"
+    },
+    {
+      "to": "knowledge",
+      "from": "info_headline"
+    },
+    {
+      "to": "run_credit",
+      "from": "info_Nora"
+    },
+    {
+      "to": "run_credit",
+      "from": "info_payStub"
+    },
+    {
+      "to": "run_credit",
+      "from": "cashier"
+    },
+    {
+      "to": "credit",
+      "from": "run_credit"
+    },
+    {
+      "to": "info_bill",
+      "from": "credit"
+    },
+    {
+      "to": "run_sign",
+      "from": "info_Mira"
+    },
+    {
+      "to": "run_sign",
+      "from": "info_bill"
+    },
+    {
+      "to": "sign",
+      "from": "run_sign"
+    },
+    {
+      "to": "info_therapy",
+      "from": "sign"
+    },
+    {
+      "to": "run_both",
+      "from": "info_Nora"
+    },
+    {
+      "to": "run_both",
+      "from": "info_cord"
+    },
+    {
+      "to": "both",
+      "from": "run_both"
+    },
+    {
+      "to": "run_left",
+      "from": "info_Owen"
+    },
+    {
+      "to": "run_left",
+      "from": "info_cord"
+    },
+    {
+      "to": "left",
+      "from": "run_left"
+    },
+    {
+      "to": "run_paid",
+      "from": "info_Owen"
+    },
+    {
+      "to": "run_paid",
+      "from": "info_therapy"
+    },
+    {
+      "to": "paid",
+      "from": "run_paid"
+    },
+    {
+      "to": "run_rope",
+      "from": "info_Nora"
+    },
+    {
+      "to": "run_rope",
+      "from": "info_therapy"
+    },
+    {
+      "to": "rope",
+      "from": "run_rope"
+    },
+    {
+      "to": "run_clerkWord",
+      "from": "info_Nora"
+    },
+    {
+      "to": "run_clerkWord",
+      "from": "info_clockIn"
+    },
+    {
+      "to": "clerkWord",
+      "from": "run_clerkWord"
+    },
+    {
+      "to": "run_twoVoices",
+      "from": "info_therapy"
+    },
+    {
+      "to": "run_twoVoices",
+      "from": "info_confession"
+    },
+    {
+      "to": "twoVoices",
+      "from": "run_twoVoices"
+    },
+    {
+      "to": "run_twoVoicesBack",
+      "from": "info_confession"
+    },
+    {
+      "to": "run_twoVoicesBack",
+      "from": "info_therapy"
+    },
+    {
+      "to": "twoVoicesBack",
+      "from": "run_twoVoicesBack"
+    },
+    {
+      "to": "page3",
+      "from": "witnesses"
+    },
+    {
+      "to": "witnesses",
+      "from": "knowledge"
+    },
+    {
+      "to": "witnesses",
+      "from": "projection"
+    },
+    {
+      "to": "page3",
+      "from": "cashier"
+    },
+    {
+      "to": "page3",
+      "from": "info_bill"
     }
   ]
 }

@@ -626,7 +626,11 @@ namespace Codetective.CaseEditor
         private void FrameGraph()
         {
             frameGraph = false;
-            CaseNode[] nodes = GraphNodes().Concat(parentExits.Select(exit => exit.Layout)).Where(CodeCaseGraphLayout.ValidPosition).ToArray();
+            FitNodes(GraphNodes().Concat(parentExits.Select(exit => exit.Layout)).Where(CodeCaseGraphLayout.ValidPosition).ToArray());
+        }
+
+        private void FitNodes(CaseNode[] nodes)
+        {
             if (nodes.Length == 0) { pan = new Vector2(36, 36); zoom = 1; return; }
             Vector2 minimum = new Vector2(nodes.Min(node => GraphNodePosition(node).x), nodes.Min(node => GraphNodePosition(node).y));
             Vector2 maximum = new Vector2(nodes.Max(node => GraphNodePosition(node).x + GraphNodeSize(node).x),
@@ -746,6 +750,7 @@ namespace Codetective.CaseEditor
             { SetStatus("대화 블럭 안에서 단계를 추가하세요.", MessageType.Warning); return; }
             at = FreePosition(at, kind, owner);
             var node = new CaseNode { id = NewId("node"), title = KindName(kind), x = at.x, y = at.y, kind = kind, conversationId = owner };
+            node.phase = unlockFrom?.phase ?? "";
             node.consultationNode = IsConsultationAsset;
             if (node.consultationNode) node.title = "상담 대사";
             CodeCaseConversationGraph.SetScope(node, owner);
@@ -770,7 +775,7 @@ namespace Codetective.CaseEditor
                 {
                     Vector2 location = NextColumn(node);
                     var first = new CaseNode { id = NewId("step"), kind = CaseNodeKind.Dialogue, title = "대사",
-                        conversationId = node.id, x = location.x, y = location.y };
+                        conversationId = node.id, phase = node.phase, x = location.x, y = location.y };
                     first.dialogueStep = CodeCaseConversationGraph.Step(first);
                     document.nodes.Add(first);
                     document.links.Add(new CaseLink { from = node.id, to = first.id });
@@ -778,7 +783,7 @@ namespace Codetective.CaseEditor
                 if (kind == CaseNodeKind.Command)
                 {
                     var response = new CaseNode { id = NewId("node"), kind = CaseNodeKind.Response,
-                        title = "기본 실행안", conversationId = owner };
+                        title = "기본 실행안", phase = node.phase, conversationId = owner };
                     CodeCaseConversationGraph.SetScope(response, owner);
                     Vector2 location = FreePosition(NextColumn(node, owner), CaseNodeKind.Response, owner);
                     response.x = location.x; response.y = location.y;

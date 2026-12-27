@@ -68,8 +68,34 @@ namespace Codetective.CaseEditor
         private GUIStyle WrappedButton => wrappedButton ??= new GUIStyle(GUI.skin.button) { wordWrap = true, stretchWidth = true, fixedHeight = 0 };
         private GUIStyle WrappedTextArea => wrappedTextArea ??= new GUIStyle(EditorStyles.textArea) { wordWrap = true };
 
+        private void DrawPhaseField()
+        {
+            CaseNode[] selection = selectedNodes.Select(Node).Where(n => n != null).ToArray();
+            if (selection.Length == 0) return;
+            string phase = selection[0].phase ?? "";
+            void Assign(string value) => Change("Group investigation phase", () =>
+            {
+                foreach (var member in selection) member.phase = value;
+            });
+            using var row = new EditorGUILayout.HorizontalScope();
+            bool mixed = EditorGUI.showMixedValue;
+            EditorGUI.showMixedValue = selection.Any(n => (n.phase ?? "") != phase);
+            EditorGUI.BeginChangeCheck();
+            string edited = EditorGUILayout.DelayedTextField("국면 · 편집용", phase, GUILayout.MinWidth(0));
+            bool changed = EditorGUI.EndChangeCheck();
+            EditorGUI.showMixedValue = mixed;
+            if (changed) Assign(edited.Trim());
+            if (!GUILayout.Button("선택", EditorStyles.miniButton, GUILayout.Width(40))) return;
+            var menu = new GenericMenu();
+            menu.AddItem(new GUIContent("미지정"), phase.Length == 0, () => Assign(""));
+            foreach (string name in GraphNodes().Select(n => n.phase).Where(s => !string.IsNullOrEmpty(s)).Distinct().OrderBy(s => s))
+                menu.AddItem(new GUIContent(MenuText(name)), name == phase, () => Assign(name));
+            menu.ShowAsContext();
+        }
+
         private void DrawSelectedNode(SerializedProperty content)
         {
+            if (!IsStandaloneGraph && !InsideConversation && selectedNodes.Count > 0) DrawPhaseField();
             if (selectedNodes.Count > 1)
             {
                 EditorGUILayout.LabelField("노드 " + selectedNodes.Count + "개 선택", EditorStyles.boldLabel);

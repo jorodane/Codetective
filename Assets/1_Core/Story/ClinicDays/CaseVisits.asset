@@ -526,3 +526,99 @@ MonoBehaviour:
           - id: last
             sentence: 아무도 안 온 건지, 아직 안 온 건지 모르겠어서 일단 연필로 적었어요.
             motionId: look_down
+      - id: maeTold
+        profileId: Mae
+        patientName: 메이 진
+        title: 일어나지 않아도 되는 시간
+        description: 제 시계가 다섯 시 십 분에 울리거든요.
+        startMinute: 540
+        securityIntervention: 0
+        greeting: 제 시계가 다섯 시 십 분에 울리거든요.
+        farewell: 오늘은 태엽 안 감고 자 볼게요.
+        condition:
+          triggersOn:
+            - cinema.tip
+            - mae.informed
+          triggersOff:
+            - case.c03.resolved
+          quests: []
+        entryLineId: start
+        dialogue:
+          - id: start
+            sentence: 저한테도 수당 얘기를 해 주신 분이 있었어요. 그 덕에 제 통장부터 뒤져 보진 않았어요.
+            motionId: glance_aside
+            nextLineId: room
+          - id: room
+            sentence: 문서 보관소로 나가기로 했던 날부터요. 자다가 일어나 옷을 입으면 그제야 생각나요.
+            motionId: adjust_seat
+            responses:
+              - 언제 연락을 받으셨어요?
+              - 다음 자리가 정해졌나요?
+              - 아침 다섯 시인가요?
+            responseRoutes:
+              - nextLineId: a
+              - nextLineId: b
+              - nextLineId: c
+          - id: a
+            sentence: 그분 덕에 헛걸음은 안 했어요. 먼저 일하던 분도 야간에만 일할 수 있었나 봐요.
+            motionId: quiet_nod
+            nextLineId: last
+          - id: b
+            sentence: 그날 자리만 안 되는 줄 알았어요. 그래서 번호표를 아직 갖고 다녀요.
+            motionId: look_down
+            nextLineId: last
+          - id: c
+            sentence: 저녁이요. 아이 학교 가방에서 빈 도시락 꺼내고 제 걸 싸는 시간이에요.
+            motionId: glance_aside
+            nextLineId: last
+          - id: last
+            sentence: 거기 문에 입간판이 생겼어요. 신규 알선 중지. 제가 받은 건 대기 번호라 신규래요. 311번이면 한참 기다린 건데.
+            motionId: look_down
+      - id: maeWait
+        profileId: Mae
+        patientName: 메이 진
+        title: 일어나지 않아도 되는 시간
+        description: 제 시계가 다섯 시 십 분에 울리거든요.
+        startMinute: 540
+        securityIntervention: 0
+        greeting: 제 시계가 다섯 시 십 분에 울리거든요.
+        farewell: 오늘은 태엽 안 감고 자 볼게요.
+        condition:
+          triggersOn:
+            - cinema.tip
+          triggersOff:
+            - mae.informed
+            - case.c03.resolved
+          quests: []
+        entryLineId: start
+        dialogue:
+          - id: start
+            sentence: 첫날 경비실에서 출입증 받을 때까지도 다들 저더러 어서 오래요. 문에 대니까 불이 빨갛게 켜지더라고요.
+            motionId: glance_aside
+            nextLineId: room
+          - id: room
+            sentence: 문서 보관소로 나가기로 했던 날부터요. 자다가 일어나 옷을 입으면 그제야 생각나요.
+            motionId: adjust_seat
+            responses:
+              - 얼마나 기다리셨어요?
+              - 다음 자리가 정해졌나요?
+              - 아침 다섯 시인가요?
+            responseRoutes:
+              - nextLineId: a
+              - nextLineId: b
+              - nextLineId: c
+          - id: a
+            sentence: 한 시간쯤요. 제 이름이 근무표에서 지워졌다나 봐요. 대신 오신 분은 벌써 안에 계시대요.
+            motionId: quiet_nod
+            nextLineId: last
+          - id: b
+            sentence: 제가 일하기 싫다고 한 건 아니라고 창구에 몇 번을 말했어요. 정말 할 수 있다고요.
+            motionId: look_down
+            nextLineId: last
+          - id: c
+            sentence: 저녁이요. 아이가 방과 후에 집에 와야 그제야 나갈 수 있어요.
+            motionId: glance_aside
+            nextLineId: last
+          - id: last
+            sentence: 거기 문에 입간판이 생겼어요. 신규 알선 중지. 제가 받은 건 대기 번호라 신규래요. 311번이면 한참 기다린 건데.
+            motionId: look_down

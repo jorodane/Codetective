@@ -85,6 +85,7 @@ namespace Codetective.Operations
     [Serializable] public sealed class CaseReportPage
     {
         public string id = "", title = "", titleKey = "";
+        public string lead = "", leadKey = "";
         public CaseReportQuestion[] questions = Array.Empty<CaseReportQuestion>();
         // Compiled from the checkpoint's incoming and outgoing graph wires.
         // Legacy pages have no extra condition or delivery.
@@ -93,7 +94,8 @@ namespace Codetective.Operations
         public ObservationDefinition[] reports = Array.Empty<ObservationDefinition>();
         public CaseReportPage Copy() => new CaseReportPage
         {
-            id = id, title = title, titleKey = titleKey, questions = questions?.Select(question => question?.Copy()).ToArray(),
+            id = id, title = title, titleKey = titleKey, lead = lead, leadKey = leadKey,
+            questions = questions?.Select(question => question?.Copy()).ToArray(),
             start = start?.Copy() ?? new StoryCondition(), discoveries = (discoveries ?? Array.Empty<string>()).ToArray(),
             reports = (reports ?? Array.Empty<ObservationDefinition>()).Select(report => report?.Copy()).ToArray()
         };
@@ -159,7 +161,7 @@ namespace Codetective.Operations
 
     public sealed class CaseReportView
     {
-        public string caseId, title, pageId, pageTitle;
+        public string caseId, title, pageId, pageTitle, lead;
         public int pageNumber, pageCount;
         public bool completed, waiting, personal, additional;
         public bool IsFinal => !personal && !waiting && pageCount > 0 && pageNumber == pageCount;
@@ -169,6 +171,7 @@ namespace Codetective.Operations
     public sealed class CaseReportData
     {
         public string id, name, type;
+        public bool inCase;
     }
 
     public sealed class CaseReportSubmission
@@ -316,6 +319,11 @@ namespace Codetective.Operations
             if (!page.start.Matches(this))
             {
                 view.waiting = true;
+                if (index > 0)
+                {
+                    CaseReportPage receipt = definition.pages[index - 1];
+                    view.lead = Text(receipt.leadKey, receipt.lead);
+                }
                 return view; // Do not expose this checkpoint's questions or title yet.
             }
             view.pageId = page.id;
@@ -346,7 +354,10 @@ namespace Codetective.Operations
                 {
                     string id = progress.submitted[i].answers.First(selection => selection.slotId == slot.id).entityId;
                     bool visible = IsDiscovered(id) && CanLinkObject(id);
-                    yield return (Text(page.titleKey, page.title), Text(question.promptKey, question.prompt),
+                    string prompt = Text(question.promptKey, question.prompt);
+                    string label = Text(slot.labelKey, slot.label);
+                    if (question.slots.Length > 1 && !string.IsNullOrWhiteSpace(label)) prompt += "  ·  " + label;
+                    yield return (Text(page.titleKey, page.title), prompt,
                         visible ? KnownName(id) : "—", visible ? KnownSummary(id) : "");
                 }
             }
@@ -363,9 +374,9 @@ namespace Codetective.Operations
                 return new CaseReportData
                 {
                     id = id, name = KnownName(id, DisplayLanguage == "en" ? "Unknown data" : "미확인 자료"),
-                    type = Text(entity.Schema.LabelKey, entity.Schema.NameFor(Language))
+                    type = Text(entity.Schema.LabelKey, entity.Schema.NameFor(Language)), inCase = local.Contains(id)
                 };
-            }).OrderByDescending(item => local.Contains(item.id)).ThenBy(item => item.name, StringComparer.Ordinal)
+            }).OrderByDescending(item => item.inCase).ThenBy(item => item.name, StringComparer.Ordinal)
                 .ThenBy(item => item.id, StringComparer.Ordinal).ToArray();
         }
 
