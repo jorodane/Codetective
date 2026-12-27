@@ -23,6 +23,7 @@ namespace Codetective.Terminal
         private ScrollRect bodyScroll;
         private Button clinicTab, kernelTab, accept, reportButton;
         private CaseReportMonitorView reportView;
+        private FinalReportReview returnNotice;
         private string listSignature;
         private RectTransform choiceList;
         private readonly List<Button> choiceButtons = new List<Button>();
@@ -62,6 +63,7 @@ namespace Codetective.Terminal
             recipient = HeaderField(header, "받는 사람", -40, 24);
             title = HeaderField(header, "제목", -72, 26);
             date = HeaderField(header, "날짜", -104, 24);
+            returnNotice = new FinalReportReview(transform, font, new Vector2(DetailLeft, -BodyTop), DetailWidth, returned: true);
             detail = MonitorWidgets.ScrollText(transform, font, new Vector2(DetailLeft, -BodyTop), new Vector2(DetailWidth, 624 - BodyTop));
             bodyLinks = ObjectReferenceTextView.Attach(detail, (id, label) =>
             {
@@ -143,15 +145,16 @@ namespace Codetective.Terminal
             CaseReportView report = selected == null ? null : runtime.ReportForMail(selected.id);
             bool hasReport = report != null;
             bool english = runtime.DisplayLanguage == "en";
+            bool returned = report?.additional == true;
+            returnNotice.Show(returned, english);
             reportButton.gameObject.SetActive(hasReport);
             if (hasReport)
             {
                 reportButton.interactable = Interactive;
-                reportButton.GetComponentInChildren<Text>(true).text = report.completed ?
-                    (english ? "Investigation complete" : "조사 완료 · 제출 결과") : report.waiting ?
-                    (english ? "Report · Waiting for next stage" : "보고서 · 다음 단계 대기") : (english ? "Submit investigation report" : "결과물 제출");
+                reportButton.GetComponentInChildren<Text>(true).text = ReportCaption(report, english);
             }
-            bodyLinks.Show(ObjectReferenceText.Parse(RefreshChoices(selected, body, hasReport)), runtime.CanLinkObject);
+            float top = BodyTop + (returned ? FinalReportReview.Height + 8 : 0);
+            bodyLinks.Show(ObjectReferenceText.Parse(RefreshChoices(selected, body, hasReport, top)), runtime.CanLinkObject);
             // Retain the last actually opened mail while switching to Kernel to
             // enter its references; background inbox refreshes must not reveal names.
             if (Interactive)
@@ -228,14 +231,29 @@ namespace Codetective.Terminal
             if (report != null) reportView.Open(runtime, report.caseId);
         }
 
-        private string RefreshChoices(StoryMail selected, string body, bool hasReport)
+        private static string ReportCaption(CaseReportView report, bool english)
+        {
+            if (report.personal) return english ? "Personal record" : "개인 기록";
+            if (report.waiting) return english ? "Report · Waiting for next stage" : "보고서 · 다음 단계 대기";
+            if (report.completed)
+            {
+                if (report.additional) return english ? "Final report · Supplement submitted" : "최종 보고서 · 추가 제출 완료";
+                return english ? "Case solved · Final report" : "조사 완료 · 최종 보고서";
+            }
+            if (!report.IsFinal) return english ? "Submit investigation report" : "결과물 제출";
+            if (report.additional) return english ? "Final report · Additional submission required" : "최종 보고서 · 추가 제출 (필수)";
+            return english ? "Final report" : "최종 보고서";
+        }
+
+        private string RefreshChoices(StoryMail selected, string body, bool hasReport, float top)
         {
             MailChoice[] choices = selected?.choices ?? Array.Empty<MailChoice>();
             choiceList.parent.gameObject.SetActive(choices.Length > 0);
             float reportOffset = hasReport ? 54 : 0;
             ((RectTransform)choiceList.parent).anchoredPosition = new Vector2(DetailLeft, -480 + reportOffset);
             float bottom = choices.Length > 0 ? 466 - reportOffset : selected?.requiresAcceptance == true ? 564 - reportOffset : hasReport ? 564 : 624;
-            bodyScroll.viewport.sizeDelta = new Vector2(DetailWidth, bottom - BodyTop);
+            bodyScroll.viewport.anchoredPosition = new Vector2(DetailLeft, -top);
+            bodyScroll.viewport.sizeDelta = new Vector2(DetailWidth, bottom - top);
             string signature = selected?.id + "|" + string.Join("|", choices.Select(c => c.id));
             if (choiceSignature != signature)
             {

@@ -200,8 +200,10 @@ namespace Codetective.CaseEditor
         {
             if (!document.HasReport) return;
             EditorGUILayout.Space(8);
-            EditorGUILayout.LabelField("조사 보고서", EditorStyles.boldLabel);
             CaseReportView report = preview.GetCaseReport(document.id);
+            string title = report?.personal == true ? "개인 기록" : report?.IsFinal != true ? "조사 보고서" :
+                report.additional ? "최종 보고서 · 추가 제출" : "최종 보고서";
+            EditorGUILayout.LabelField(title, EditorStyles.boldLabel);
             if (report == null)
             {
                 EditorGUILayout.LabelField("조사 착수 대기");
@@ -209,7 +211,7 @@ namespace Codetective.CaseEditor
             }
             if (report.completed)
             {
-                EditorGUILayout.HelpBox("모든 보고서 페이지 승인 · 조사 완료", MessageType.Info);
+                EditorGUILayout.HelpBox(report.personal ? "기록 대조 완료" : report.additional ? "추가 제출 완료" : "조사 완료", MessageType.Info);
                 return;
             }
             if (report.waiting)
@@ -233,11 +235,11 @@ namespace Codetective.CaseEditor
                         PreviewChange(() => preview.SetCaseReportAnswer(document.id, report.pageId, slot.id, ids[selected]));
                 }
             }
-            if (GUILayout.Button(report.pageNumber == report.pageCount ? "보고서 최종 제출" : "이 페이지 제출"))
+            if (GUILayout.Button(report.personal ? "기록 대조" : report.IsFinal ? "최종 제출" : "이 페이지 제출"))
                 PreviewChange(() =>
                 {
                     CaseReportSubmission result = preview.SubmitCaseReportPage(document.id, report.pageId);
-                    LogPreview(result.completed ? "보고서 최종 승인 · 조사 완료" :
+                    LogPreview(result.completed ? title + " 완료" :
                         result.accepted ? "보고서 페이지 승인" :
                         "보고서 제출 실패 · 미충족 제출칸 " + result.rejectedSlots.Length + "  " + result.feedback);
                 });

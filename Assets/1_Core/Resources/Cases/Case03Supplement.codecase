@@ -1,7 +1,7 @@
 {
   "version": 2,
   "id": "supplement",
-  "title": "추가 공문 · 외부 제공 내역",
+  "title": "CASE 03 · 수사 결과 검토 통보",
   "graphLayoutVersion": 1,
   "objects": [
     {
@@ -229,10 +229,11 @@
       "editorHeight": 364,
       "mail": {
         "chapter": 3,
+        "returnedCaseId": "c03",
         "showInIndex": false,
         "day": 1,
         "sender": "비밀 수사 관리국",
-        "subject": "추가 공문 · 외부 제공 내역",
+        "subject": "CASE 03 · 수사 결과 검토 통보",
         "condition": {
           "triggersOn": [
             "ward.request"
@@ -240,7 +241,7 @@
           "triggersOff": [],
           "quests": []
         },
-        "body": "귀하의 조사 결과를 승인합니다. 현재 제출된 자료로는 해당 의료기관의 업무를 정지할 근거가 충분하지 않습니다. 연구 자료의 외부 제공 내역을 추가로 제출하십시오.\n\n[[clinic|재단 뇌신경외과]] 의무과 연락처와 서무 담당 [[Allen|앨런 차]]의 내선입니다. 발송 자료는 첨부한 범위 그대로 신원 대조에 사용합니다.\n\n어떻게든 NSF를 막으십시오."
+        "body": "제출하신 자료로는 NSF 뇌신경외과에 대한 행정 조치가 어렵습니다.\n어떻게든 NSF의 활동을 저지하십시오.\n\n[[clinic|재단 뇌신경외과]]의 연구 자료 외부 제공 내역을 추가로 조사하십시오. 서무 담당은 [[Allen|앨런 차]]입니다.\n제출 자료 전부를 신원 대조에 사용합니다."
       }
     },
     {
@@ -592,7 +593,7 @@
     {
       "id": "page1",
       "kind": 11,
-      "title": "발송 및 수령",
+      "title": "연구 자료의 외부 제공 내역",
       "x": 496,
       "y": 355,
       "editorWidth": 334,
@@ -600,11 +601,11 @@
       "reportOrder": 1,
       "reportPage": {
         "id": "page1",
-        "title": "발송 및 수령",
+        "title": "연구 자료의 외부 제공 내역",
         "questions": [
           {
             "id": "question25",
-            "prompt": "어떤 자료가 시설 밖으로 전달됐습니까?",
+            "prompt": "재단 뇌신경외과에서 어떤 환자 자료를 외부에 제공했습니까?",
             "slots": [
               {
                 "id": "answer25",
@@ -633,7 +634,7 @@
           },
           {
             "id": "question26",
-            "prompt": "어디에서 인수했습니까?",
+            "prompt": "어느 부서에서 이 자료를 인수했습니까?",
             "slots": [
               {
                 "id": "answer26",

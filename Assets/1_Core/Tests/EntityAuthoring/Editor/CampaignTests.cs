@@ -67,6 +67,8 @@ namespace Codetective.Tests.Operations
                 Assert.That(game.SetCaseReportAnswer(code, page.pageId, slots[i].id, answers[i]), Is.True, answers[i]);
             var result = game.SubmitCaseReportPage(code, page.pageId);
             Assert.That(result.accepted, Is.True, page.pageTitle + " / " + string.Join(", ", result.rejectedSlots));
+            Assert.That(page.IsFinal, Is.EqualTo(result.completed && code != "personal"), page.pageTitle);
+            Assert.That(page.additional, Is.EqualTo(code == "supplement"), page.pageTitle);
         }
 
         private void First()
@@ -219,11 +221,33 @@ namespace Codetective.Tests.Operations
             Submit("c03", "match", alternate ? "film" : "chart");
             Act("Nora", "제시하기", "note");
             Act("Ben", "대화하기");
+            const string noticeId = "case.supplement.mail";
+            const string nextCase = "case.c04.mail";
+            string CaseEntry() => game.Execute("화면.수사기록()").Message.Split('\n').Single(line => line.StartsWith("CASE 03"));
+            bool Delivered(string id) => game.Inbox(Mailbox.Kernel).Any(mail => mail.id == id);
+
+            Assert.That(game.GetCaseReport("c03").IsFinal, Is.True);
             Submit("c03", alternate ? "attest" : "note", "note");
+            var original = game.ReviewedAnswers("c03").Select(row => row.Answer).ToArray();
+            Assert.That(original, Has.Length.EqualTo(6));
+            Reload();
+            Assert.That(game.GetCaseReport("c03").completed, Is.True);
+            Assert.That(CaseEntry(), Does.EndWith("종결"));
+            Assert.That(Delivered(noticeId), Is.False);
+            Assert.That(Delivered(nextCase), Is.False);
             Assert.That(game.GetCaseReport("supplement"), Is.Null);
             Visit("returnRequest");
-            game.ReadMail("case.supplement.mail");
+            Assert.That(Delivered(noticeId), Is.True);
+            Assert.That(game.ReportForMail(noticeId), Is.Null);
+            Assert.That(CaseEntry(), Does.EndWith("종결"));
+            StoryMail notice = game.ReadMail(noticeId);
+            Assert.That(notice.subject, Does.Contain("CASE 03").And.Contain("수사 결과 검토 통보"));
+            Assert.That(notice.body, Does.Contain("어떻게든 NSF의 활동을 저지하십시오.").And.Not.Contain("승인합니다"));
+            Assert.That(CaseEntry(), Does.Contain("최종 보고서 반려"));
+            Assert.That(game.ReportForMail(noticeId).title, Is.EqualTo(game.GetCaseReport("c03").title));
+            Assert.That(game.ReportForMail(noticeId).IsFinal, Is.True);
             Assert.That(game.GetCaseReport("c03").completed, Is.True);
+            Assert.That(game.SubmitCaseReportPage("c03", "page3").accepted, Is.False);
             Act("Allen", "대화하기");
             Act("outbox", "읽기");
             if (explore) Act("Mira", "제시하기", "register");
@@ -235,7 +259,15 @@ namespace Codetective.Tests.Operations
             Assert.That(game.SubmitCaseReportPage("supplement", report.pageId).accepted, Is.False);
             Assert.That(game.GetTrigger("records.full"), Is.False);
             Reload();
+            Assert.That(game.ReviewedAnswers("c03").Select(row => row.Answer), Is.EqualTo(original));
+            Assert.That(game.ReportForMail(noticeId).questions[0].slots[0].selectedEntityId, Is.EqualTo("register"));
+            Assert.That(CaseEntry(), Does.Contain("최종 보고서 반려"));
+            Assert.That(Delivered(nextCase), Is.False);
             Submit("supplement", alternate ? "register" : "export", alternate ? "handover" : "fax");
+            Assert.That(Delivered(nextCase), Is.True);
+            Assert.That(CaseEntry(), Does.EndWith("종결"));
+            Assert.That(game.ReviewedAnswers("c03").Select(row => row.Answer), Is.EqualTo(original));
+            Assert.That(game.ReviewedAnswers("supplement").Count(), Is.EqualTo(2));
             Assert.That(game.GetTrigger("records.full"), Is.EqualTo(alternate));
             Assert.That(game.ReviewedAnswers("c01").Count(), Is.EqualTo(11));
             Assert.That(game.ReviewedAnswers("c01").First().Details, Does.Contain("Meridian"));
@@ -363,6 +395,17 @@ namespace Codetective.Tests.Operations
             Assert.That(game.Execute("Park.체포하기()").Success, Is.False);
             Assert.That(game.Execute("hq.사격요청(Park)").Success, Is.False);
             Visit(alternate ? "shortShift" : "newShift");
+        }
+
+        [Test]
+        public void AReturnNoticeRequiresTheActualFinalReceiptEvenIfStoryTriggersAreSet()
+        {
+            Start();
+            game.SetTrigger("ward.request", true);
+            game.SetTrigger("case.c03.resolved", true);
+            Assert.That(game.Inbox(Mailbox.Kernel).Select(m => m.id), Does.Not.Contain("case.supplement.mail"));
+            Assert.Throws<CommandException>(() => game.ReadMail("case.supplement.mail"));
+            Assert.That(game.GetCaseReport("supplement"), Is.Null);
         }
 
         [Test]

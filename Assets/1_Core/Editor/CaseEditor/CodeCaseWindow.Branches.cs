@@ -23,9 +23,11 @@ namespace Codetective.CaseEditor
             Property(mail, "day", "수신일");
             Property(mail, "deliveryId", "기존 발송 설정 ID");
             Property(mail, "chapter", "수사기록 번호");
-            Property(mail, "showInIndex", "수신 전 목록에 표시");
+            bool isReturn = !string.IsNullOrEmpty(node.mail.returnedCaseId);
+            if (!isReturn) Property(mail, "showInIndex", "수신 전 목록에 표시");
             Property(mail, "closeCommandsOnCompletion", "최종 승인 후 명령 종료");
-            Property(mail, "profileId", "개인 기록 프로필 ID");
+            if (!isReturn) Property(mail, "profileId", "개인 기록 프로필 ID");
+            if (isReturn || string.IsNullOrEmpty(node.mail.profileId)) DrawReturnedReport(node.mail);
             if (string.IsNullOrWhiteSpace(node.mail.deliveryId)) Property(mail, "condition", "발송 조건");
             Property(mail, "sender", "보낸 사람");
             Property(mail, "subject", "제목");
@@ -33,6 +35,31 @@ namespace Codetective.CaseEditor
             DrawLinkedText(mail.FindPropertyRelative("body"), 85);
             if (UsesActionFlow) DrawFlowChildren(node, CaseNodeKind.MailChoice, "메일 버튼 추가");
             DrawInformationButton(node);
+        }
+
+        private void DrawReturnedReport(CaseMail mail)
+        {
+            bool linked = !string.IsNullOrEmpty(mail.returnedCaseId);
+            if (linked) EditorGUILayout.HelpBox("원본의 최종 제출과 발송 조건이 모두 충족되면 반려 통보를 보냅니다. 원본의 답안은 보존됩니다.", MessageType.Info);
+            using var row = new EditorGUILayout.HorizontalScope();
+            EditorGUILayout.PrefixLabel("반려할 최종 보고서");
+            if (!GUILayout.Button(linked ? mail.returnedCaseId : "없음", EditorStyles.popup, GUILayout.MinWidth(0))) return;
+            var menu = new GenericMenu();
+            menu.AddItem(new GUIContent("없음"), !linked, () => Change("Clear returned report", () => mail.returnedCaseId = ""));
+            foreach (CodeCaseDocument source in OtherCaseDocuments())
+            {
+                CaseMail entry = source.EntryMail?.mail;
+                if (source.id == document.id || !source.HasReport || entry == null || entry.chapter <= 0 ||
+                    !string.IsNullOrEmpty(entry.profileId) || !string.IsNullOrEmpty(entry.returnedCaseId)) continue;
+                menu.AddItem(new GUIContent(MenuText(source.title) + "  (" + source.id + ")"), mail.returnedCaseId == source.id,
+                    () => Change("Link returned final report", () =>
+                    {
+                        mail.returnedCaseId = source.id;
+                        mail.chapter = entry.chapter;
+                        mail.showInIndex = false;
+                    }));
+            }
+            menu.ShowAsContext();
         }
 
         private void DrawFlowChildren(CaseNode parent, CaseNodeKind kind, string addLabel, bool multiple = true)

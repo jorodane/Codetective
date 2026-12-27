@@ -103,7 +103,7 @@ namespace Codetective.Operations
     public sealed class CaseReportDefinition
     {
         public string caseId, mailId, title;
-        public string profileId;
+        public string profileId, returnedCaseId;
         public int chapter;
         public bool showInIndex;
         public string[] objectIds = Array.Empty<string>();
@@ -113,7 +113,7 @@ namespace Codetective.Operations
 
         internal CaseReportDefinition Copy() => new CaseReportDefinition
         {
-            caseId = caseId, mailId = mailId, title = title, profileId = profileId, start = start.Copy(),
+            caseId = caseId, mailId = mailId, title = title, profileId = profileId, returnedCaseId = returnedCaseId, start = start.Copy(),
             chapter = chapter, showInIndex = showInIndex, objectIds = objectIds.ToArray(),
             pages = pages.Select(page => page.Copy()).ToArray(), onComplete = onComplete.Copy()
         };
@@ -161,7 +161,8 @@ namespace Codetective.Operations
     {
         public string caseId, title, pageId, pageTitle;
         public int pageNumber, pageCount;
-        public bool completed, waiting;
+        public bool completed, waiting, personal, additional;
+        public bool IsFinal => !personal && !waiting && pageCount > 0 && pageNumber == pageCount;
         public CaseReportQuestionView[] questions = Array.Empty<CaseReportQuestionView>();
     }
 
@@ -306,6 +307,7 @@ namespace Codetective.Operations
             var view = new CaseReportView
             {
                 caseId = caseId, title = definition.title, pageCount = definition.pages.Length,
+                personal = !string.IsNullOrEmpty(definition.profileId), additional = !string.IsNullOrEmpty(definition.returnedCaseId),
                 pageNumber = Math.Min(index + 1, definition.pages.Length), completed = index >= definition.pages.Length
             };
             if (view.completed) return view;

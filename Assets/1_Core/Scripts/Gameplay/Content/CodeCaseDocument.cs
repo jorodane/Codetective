@@ -166,6 +166,8 @@ namespace Codetective.Gameplay
         public string deliveryId = "";
         public int chapter;
         public string profileId = "";
+        // A return notice carries a new final form for the same investigation.
+        public string returnedCaseId = "";
         public bool showInIndex;
         public bool closeCommandsOnCompletion;
         public StoryCondition condition = new StoryCondition();

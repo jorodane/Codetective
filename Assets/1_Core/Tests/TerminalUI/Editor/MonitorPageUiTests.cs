@@ -1402,6 +1402,7 @@ namespace Codetective.Terminal.Tests.UI
             report.onClick.Invoke();
             Transform overlay = mail.transform.Find("InvestigationReport");
             Assert.That(overlay.gameObject.activeSelf, Is.True);
+            Assert.That(overlay.GetComponentsInChildren<Text>().Any(text => text.text.Contains("최종")), Is.False);
             Assert.That(overlay.GetComponentsInChildren<Text>().Any(text => text.text.Contains("First public question")), Is.True);
             Assert.That(overlay.GetComponentsInChildren<Text>().Any(text => text.text.Contains("Hidden follow-up question")), Is.False);
             MaterialButton().onClick.Invoke();
@@ -1422,15 +1423,52 @@ namespace Codetective.Terminal.Tests.UI
             }
             Assert.That(overlay.GetComponentsInChildren<Text>().Any(text => text.text.Contains("Hidden follow-up question")), Is.True);
             Assert.That(overlay.GetComponentsInChildren<Text>().Any(text => text.text.Contains("First public question")), Is.False);
+            Assert.That(overlay.GetComponentsInChildren<Text>().Any(text => text.text.StartsWith("최종 보고서")), Is.True);
             MaterialButton().onClick.Invoke();
             SubmitButton("최종 제출").onClick.Invoke();
             Assert.That(runtime.GetCaseReport(caseId).completed, Is.True);
             Assert.That(runtime.GetTrigger("case." + caseId + ".resolved"), Is.True);
+            AssertReview(overlay, "조사 완료");
             Canvas.ForceUpdateCanvases();
             SubmitButton("닫기").onClick.Invoke();
             Assert.That(overlay.gameObject.activeSelf, Is.False);
             Assert.That(report.GetComponentInChildren<Text>().text, Does.Contain("조사 완료"));
 
+            // The bureau's decision is on its own letter. Neither the original
+            // receipt nor its verdict is replaced by the mandatory second form.
+            const string noticeId = "ui-return-notice";
+            runtime.RegisterMail(new StoryMail { id = noticeId, mailbox = Mailbox.Kernel, subject = "수사 결과 검토 통보", body = "추가 조사 지시" });
+            runtime.RegisterCaseReport(new CaseReportDefinition
+            {
+                caseId = "uiReturn", mailId = noticeId, title = "Case report", returnedCaseId = caseId,
+                pages = new[] { Page("third", "New administrative question", "thirdSlot") }
+            });
+            mail.ShowMessage(noticeId);
+            AssertReview(mail.transform, "보고서 반려");
+            Assert.That(report.GetComponentInChildren<Text>().text, Is.EqualTo("최종 보고서 · 추가 제출 (필수)"));
+            RectTransform viewport = Field<ScrollRect>(mail, "bodyScroll").viewport;
+            RectTransform strip = (RectTransform)mail.transform.Find("FinalReportReview");
+            Assert.That(viewport.anchoredPosition.y, Is.LessThan(strip.anchoredPosition.y - strip.rect.height));
+            report.onClick.Invoke();
+            Assert.That(overlay.GetComponentsInChildren<Text>().Any(text => text.text.Contains("New administrative question")), Is.True);
+            Assert.That(overlay.GetComponentsInChildren<Text>().Any(text => text.text.Contains("Hidden follow-up question")), Is.False);
+            MaterialButton().onClick.Invoke();
+            SubmitButton("최종 제출").onClick.Invoke();
+            SubmitButton("닫기").onClick.Invoke();
+            Assert.That(report.GetComponentInChildren<Text>().text, Does.Contain("추가 제출 완료"));
+            mail.ShowMessage(messageId);
+            Assert.That(strip.gameObject.activeSelf, Is.False);
+            Assert.That(viewport.anchoredPosition.y, Is.EqualTo(strip.anchoredPosition.y));
+            report.onClick.Invoke();
+            AssertReview(overlay, "조사 완료");
+            Assert.That(runtime.ReviewedAnswers(caseId).Count(), Is.EqualTo(2));
+
+            void AssertReview(Transform parent, string decision)
+            {
+                string[] labels = parent.Find("FinalReportReview").GetComponentsInChildren<Text>().Select(text => text.text).ToArray();
+                Assert.That(labels.Count(text => text == "충족"), Is.EqualTo(3));
+                Assert.That(labels, Does.Contain(decision));
+            }
             Button SubmitButton(string caption) => overlay.GetComponentsInChildren<Button>()
                 .Single(button => button.GetComponentInChildren<Text>().text == caption);
             Button MaterialButton() => overlay.Find("ReportMaterials").GetComponentsInChildren<Button>()

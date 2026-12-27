@@ -36,6 +36,10 @@ namespace Codetective.Gameplay
             if (document.nodes.Count(node => node.kind == CaseNodeKind.Mail) > 1)
                 throw new CommandException("시작 메일은 하나만 둘 수 있습니다.");
             if (Flow && entryMail == null) throw new CommandException("시작 메일 노드를 지정하세요.");
+            if (!string.IsNullOrEmpty(entryMail?.mail?.returnedCaseId) &&
+                (!document.HasReport || entryMail.mail.chapter <= 0 || !string.IsNullOrEmpty(entryMail.mail.profileId) ||
+                 !CommandParser.IsIdentifier(entryMail.mail.returnedCaseId) || entryMail.mail.returnedCaseId == document.id))
+                throw new CommandException("반려 통보에는 원본 케이스 ID, 수사기록 번호와 별도의 최종 보고서가 필요합니다.");
             if (entryMail != null && document.nodes.Where(node => node.kind == CaseNodeKind.Command)
                 .GroupBy(node => (node.command?.targetId, node.command?.templateKey,
                     Flow ? string.Join("\n", node.command?.argumentIds ?? Array.Empty<string>()) : ""))
@@ -269,7 +273,7 @@ namespace Codetective.Gameplay
                 requireOriginal: !isolatedPreview && (deliveries != null || cases.Length > 1));
             foreach (CodeCaseCompiler plan in cases) plan.InstallFields(runtime);
             beforeRules?.Invoke();
-            foreach (CodeCaseCompiler plan in cases) plan.InstallRules(runtime, deliveries, isolatedPreview);
+            foreach (CodeCaseCompiler plan in cases) plan.InstallRules(runtime, deliveries, isolatedPreview, cases);
             runtime.NotifySchemaChanged();
             foreach (CodeCaseCompiler plan in cases) plan.Seed(runtime);
             if (evaluateOutcomes) runtime.CheckCaseOutcomes();
@@ -311,8 +315,33 @@ namespace Codetective.Gameplay
             }
         }
 
-        private void InstallRules(KernelRuntime runtime, IEnumerable<StoryMail> deliveries, bool isolatedPreview)
+        private CodeCaseCompiler OriginalReport(CodeCaseCompiler[] cases)
         {
+            string id = entryMail?.mail?.returnedCaseId;
+            if (string.IsNullOrEmpty(id)) return null;
+            CodeCaseCompiler original = cases.FirstOrDefault(plan => plan.document.id == id);
+            if (original == null || !original.document.HasReport || original.entryMail?.mail?.chapter != entryMail.mail.chapter ||
+                !string.IsNullOrEmpty(original.entryMail.mail.profileId) || !string.IsNullOrEmpty(original.entryMail.mail.returnedCaseId))
+                throw new CommandException("같은 수사기록 번호의 원본 최종 보고서를 찾을 수 없습니다. " + id);
+            return original;
+        }
+
+        private void RequireFinalReceipt(StoryMail notice)
+        {
+            // Keep the authored delivery condition, including its last (root) check.
+            // A story flag alone cannot stand in for the player's actual submission.
+            notice.condition = notice.condition?.Copy() ?? new StoryCondition();
+            var checks = notice.condition.checks.ToList();
+            int receipt = checks.Count;
+            checks.Add(new CaseCheck { kind = CaseCheckKind.ReportPageSubmitted, subject = document.id,
+                field = reportNodes.Length > 0 ? reportNodes.Last().reportPage.id : document.report.pages.Last().id });
+            if (receipt > 0) checks.Add(new CaseCheck { kind = CaseCheckKind.All, inputs = new[] { receipt - 1, receipt } });
+            notice.condition.checks = checks.ToArray();
+        }
+
+        private void InstallRules(KernelRuntime runtime, IEnumerable<StoryMail> deliveries, bool isolatedPreview, CodeCaseCompiler[] cases)
+        {
+            CodeCaseCompiler original = isolatedPreview ? null : OriginalReport(cases);
             if (document.nodes.Any(node => node.kind == CaseNodeKind.Information && (node.informationFields?.Length ?? 0) > 0))
             {
                 fieldPlan = new CodeCaseBranchPlan(document, runtime);
@@ -360,6 +389,7 @@ namespace Codetective.Gameplay
                 message.day = mail.day;
                 message.dateOnDelivery = mail.chapter > 0;
                 if (string.IsNullOrWhiteSpace(mail.deliveryId) && !isolatedPreview) message.condition = mail.condition ?? new StoryCondition();
+                original?.RequireFinalReceipt(message);
                 message.readDiscoveries = InformationOutputs(entryMail);
                 message.readReports = InformationReports(entryMail, "메일 / " + mail.subject);
                 message.choices = outputs[entryMail.id].Where(node => node.kind == CaseNodeKind.MailChoice).Select(BuildMailChoice).ToArray();
@@ -370,9 +400,9 @@ namespace Codetective.Gameplay
                 if (entryMail == null) throw new CommandException("조사 보고서는 시작 메일이 필요합니다.");
                 runtime.RegisterCaseReport(new CaseReportDefinition
                 {
-                    caseId = document.id, mailId = EntryId(document), title = document.title,
-                    chapter = entryMail.mail.chapter, showInIndex = entryMail.mail.showInIndex,
-                    profileId = entryMail.mail.profileId,
+                    caseId = document.id, mailId = EntryId(document), title = original?.document.title ?? document.title,
+                    chapter = entryMail.mail.chapter, showInIndex = entryMail.mail.showInIndex && string.IsNullOrEmpty(entryMail.mail.returnedCaseId),
+                    profileId = entryMail.mail.profileId, returnedCaseId = entryMail.mail.returnedCaseId,
                     objectIds = document.objects.Select(item => item.id).ToArray(),
                     start = ReportStart(), pages = reportNodes.Length == 0 ? document.report.pages : reportNodes.Select(BuildReportPage).ToArray(),
                     onComplete = document.report?.onComplete ?? new StoryEffects()

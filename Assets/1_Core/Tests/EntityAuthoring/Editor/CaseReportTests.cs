@@ -148,6 +148,44 @@ namespace Codetective.Tests
         }
 
         [Test]
+        public void ReturnNoticeFollowsTheOriginalFinalAndPreservesItsOwnDeliveryCheck()
+        {
+            CodeCaseDocument original = Draft();
+            original.EntryMail.mail.chapter = 2;
+            var supplement = new CodeCaseDocument { id = "returnNotice", title = "Review" };
+            CaseMail notice = Node(supplement, "mail", CaseNodeKind.Mail).mail;
+            notice.returnedCaseId = original.id;
+            notice.chapter = 3;
+            notice.condition.checks = new[] { new CaseCheck { kind = CaseCheckKind.Flag, subject = "review.ready" } };
+            supplement.report.pages = new[] { original.report.pages.Last().Copy() };
+            var batch = new[] { supplement, original };
+            Assert.Throws<CommandException>(() => CodeCaseCompiler.Install(ClinicScenario.Create(), batch));
+            notice.chapter = original.EntryMail.mail.chapter;
+            var runtime = ClinicScenario.Create();
+            CodeCaseCompiler.Install(runtime, batch);
+            Assert.That(notice.condition.checks, Has.Length.EqualTo(1));
+            string mail = CodeCaseCompiler.MailId(supplement.id);
+            Start(runtime);
+            runtime.SetTrigger("review.ready", true);
+            Assert.That(runtime.Execute("interviewee.look()").Success, Is.True);
+            runtime.Tick(1);
+            Set(runtime, "pageOne", "witnessSlot", "interviewee");
+            Set(runtime, "pageOne", "recordSlot", "recordA");
+            Assert.That(runtime.SubmitCaseReportPage(CaseId, "pageOne").accepted, Is.True);
+            Assert.Throws<CommandException>(() => runtime.ReadMail(mail));
+            runtime.SetTrigger("review.ready", false);
+            Set(runtime, "pageTwo", "finalSlot", "sealedObject");
+            Assert.That(runtime.SubmitCaseReportPage(CaseId, "pageTwo").completed, Is.True);
+            Assert.Throws<CommandException>(() => runtime.ReadMail(mail));
+            runtime.SetTrigger("review.ready", true);
+            runtime.ReadMail(mail);
+            Assert.That(runtime.ReportForMail(mail).title, Is.EqualTo(original.title));
+            Assert.That(runtime.ReportForMail(mail).additional, Is.True);
+            Assert.That(runtime.ReportForMail(mail).completed, Is.False);
+            Assert.That(runtime.GetCaseReport(CaseId).completed, Is.True);
+        }
+
+        [Test]
         public void EverySlotRequiresAnAcceptedObjectAndItsActualObservedContents()
         {
             KernelRuntime runtime = Play(Draft());
@@ -329,6 +367,7 @@ namespace Codetective.Tests
             Assert.That(runtime.GetTrigger("next.case.ready"), Is.False);
             CaseReportView pending = runtime.GetCaseReport(CaseId);
             Assert.That(pending.pageNumber, Is.EqualTo(2)); Assert.That(pending.waiting, Is.True);
+            Assert.That(pending.IsFinal, Is.False, "A locked final page must not be announced.");
             Assert.That(pending.pageId, Is.Null.Or.Empty); Assert.That(pending.pageTitle, Is.Null.Or.Empty);
             Assert.That(pending.questions, Is.Empty); Assert.That(runtime.CaseReportDataOptions(CaseId), Is.Empty);
             Assert.That(runtime.SetCaseReportAnswer(CaseId, "pageTwo", "finalSlot", "sealedObject"), Is.False);
@@ -342,6 +381,7 @@ namespace Codetective.Tests
             Assert.That(runtime.Execute("interviewee.look()").Success, Is.True);
             runtime.Tick(1);
             Assert.That(runtime.GetCaseReport(CaseId).waiting, Is.False);
+            Assert.That(runtime.GetCaseReport(CaseId).IsFinal, Is.True);
             Assert.That(runtime.GetCaseReport(CaseId).pageTitle, Is.EqualTo("정황 파악"));
             Set(runtime, "pageTwo", "finalSlot", "sealedObject");
             Assert.That(runtime.SubmitCaseReportPage(CaseId, "pageTwo").completed, Is.True);

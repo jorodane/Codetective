@@ -127,6 +127,9 @@ namespace Codetective.CaseEditor
                 if (GUILayout.Button("답안 페이지 만들기")) Change("Create report page", () => node.reportPage = NewReportPage());
                 return;
             }
+            CaseMail mail = document.EntryMail?.mail;
+            if (order == checkpoints.Length - 1 && string.IsNullOrEmpty(mail?.profileId))
+                EditorGUILayout.LabelField(string.IsNullOrEmpty(mail?.returnedCaseId) ? "최종 보고서" : "최종 보고서 · 추가 제출 (필수)", EditorStyles.boldLabel);
             EditorGUILayout.LabelField("입력 연결 충족 → 답안 승인 → 출력 경로 해금", EditorStyles.wordWrappedLabel);
             DrawReportPage(node.reportPage, node);
             if (GUILayout.Button("답안 제공 경로 검사")) CheckReportPaths();

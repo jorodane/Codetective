@@ -334,12 +334,17 @@ namespace Codetective.Operations
                 CaseReportView view = GetCaseReport(report.caseId);
                 if (chapter == 0)
                 {
-                    if (view != null || report.showInIndex)
-                        lines.Add(report.title + "  ·  " + (view == null ? "대기" : view.completed ? "종결" : "조사 중"));
+                    // A returned final belongs to the original case. Only the opened notice changes its status.
+                    if (!string.IsNullOrEmpty(report.returnedCaseId) && caseReports.ContainsKey(report.returnedCaseId)) continue;
+                    if (view == null && !report.showInIndex) continue;
+                    bool returned = view?.completed == true && caseReports.Values.Any(other => other.returnedCaseId == report.caseId &&
+                        ReportAvailable(other) && !IsCaseReportPageSubmitted(other.caseId, other.pages.Last().id));
+                    string status = view == null ? "대기" : !view.completed ? "조사 중" : returned ? "조사 완료 · 최종 보고서 반려" : "종결";
+                    lines.Add(report.title + "  ·  " + status);
                     continue;
                 }
                 if (report.chapter != chapter || view == null) continue;
-                lines.Add(report.title);
+                lines.Add(view.additional ? "최종 보고서 · 추가 제출" : report.title);
                 foreach (string id in report.objectIds.Where(id => IsDiscovered(id) && CanLinkObject(id)))
                 {
                     lines.Add("[[" + id + "|" + KnownName(id) + "]]  " + KnownSummary(id));

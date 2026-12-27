@@ -27,6 +27,19 @@ namespace Codetective.CaseEditor
             if (!document.objects.Any(item => item.id == "hq"))
                 menu.AddItem(new GUIContent("공유 자료/작전망/지휘소"), false,
                     () => ImportReference(new CaseObject { id = "hq", schema = "Place", label = "지휘소" }));
+            foreach (CodeCaseDocument source in OtherCaseDocuments())
+            {
+                foreach (CaseObject item in source.objects.Where(item => item != null && !item.shared))
+                {
+                    string path = "공유 자료/" + MenuText(source.title) + "/" + MenuText(item.label) + "  (" + item.id + ")";
+                    if (document.objects.Any(existing => existing.id == item.id)) menu.AddDisabledItem(new GUIContent(path));
+                    else menu.AddItem(new GUIContent(path), false, () => ImportReference(item));
+                }
+            }
+        }
+
+        private System.Collections.Generic.IEnumerable<CodeCaseDocument> OtherCaseDocuments()
+        {
             foreach (string guid in AssetDatabase.FindAssets("t:CodeCaseAsset"))
             {
                 if (guid == assetGuid) continue;
@@ -35,12 +48,7 @@ namespace Codetective.CaseEditor
                 CodeCaseDocument source;
                 try { source = asset.Read(); }
                 catch (CommandException) { continue; }
-                foreach (CaseObject item in source.objects.Where(item => item != null && !item.shared))
-                {
-                    string path = "공유 자료/" + MenuText(source.title) + "/" + MenuText(item.label) + "  (" + item.id + ")";
-                    if (document.objects.Any(existing => existing.id == item.id)) menu.AddDisabledItem(new GUIContent(path));
-                    else menu.AddItem(new GUIContent(path), false, () => ImportReference(item));
-                }
+                yield return source;
             }
         }
 
