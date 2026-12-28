@@ -73,6 +73,7 @@ namespace Codetective.Operations
             string image = PhotoFor(photo.Id);
             if (string.IsNullOrWhiteSpace(image)) throw new CommandException("사진 원본을 아직 입수하지 못했습니다.");
             string title = KnownName(photo.Id);
+            CloseRecording();
             ActivePhoto = new PhotoInspection(photo.Id, image, title, photo.PhotoMirrored,
                 Format(LastKnownValue(photo.Id, "description")));
             return Datum.Text((Language == CommandLocale.Korean ? "사진 열람 · " : "Photo · ") + title);

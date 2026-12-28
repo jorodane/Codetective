@@ -39,7 +39,7 @@ namespace Codetective.Operations
             "For example, name the headquarters reference office and enter office.requestCoffee().\n" +
             "Use items with door.open(key) or cover.disassemble(tool).\n" +
             "Use tool = combine(part1, part2) to bind the finished item when the field report arrives.\n" +
-            "Inspect a picture with photo.view().\n" +
+            "Inspect a picture with photo.view(). Review a silent transcript with recording.play().\n" +
             "Protocol editor: protocol recon(Place target) { return target.inspect(); }";
 
         public void Register(Entity entity, params string[] rootAliases) => Register(entity, true, rootAliases);

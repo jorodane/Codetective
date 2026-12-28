@@ -42,6 +42,28 @@ namespace Codetective.Tests
             Assert.That(paste.Links.Any(link => link.from == from && link.to == to), Is.True, from + " -> " + to);
 
         [Test]
+        public void CopyingATapeRemapsItsPrivateSpeakerAndTranscriptTranslation()
+        {
+            var source = Case("original");
+            var speaker = Person(source, "witness");
+            var tape = new CaseObject { id = "tape", label = "사본", schema = "Recording", recording = new[]
+            {
+                new RecordingSegment { seconds = 2.4, speakerId = speaker.id, text = "통화 중", textKey = "voice.line", peaks = "03121" }
+            }};
+            source.objects.Add(tape);
+            source.translations = new[] { Translation("voice.line", "통화 중") };
+            CaseNode info = Node(source, CaseNodeKind.Information, "delivery");
+            info.informationId = tape.id;
+            Wire(source, source.EntryMail, info);
+            var paste = CodeCaseGraphClipboard.PreparePaste(Case("destination"), CodeCaseGraphClipboard.Copy(source, new[] { info.id }), 0, 0);
+            RecordingSegment segment = PastedObject(paste, "사본").recording.Single();
+            Assert.That(segment.speakerId, Is.EqualTo(PastedObject(paste, "witness").id).And.Not.EqualTo(speaker.id));
+            Assert.That(segment.textKey, Is.EqualTo(paste.Translations.Single().key));
+            Assert.That(segment.peaks, Is.EqualTo("03121"));
+            Assert.That(segment.seconds, Is.EqualTo(2.4).Within(0.001));
+        }
+
+        [Test]
         public void CopyContainsOnlySelectionInternalWiresAndReferencedData()
         {
             CodeCaseDocument source = Case("source");

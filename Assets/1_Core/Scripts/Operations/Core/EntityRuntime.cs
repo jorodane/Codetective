@@ -116,6 +116,8 @@ namespace Codetective.Operations
         }
         private Datum Invoke(Entity target, Operation operation, Datum[] arguments, string agent)
         {
+            if (operation.Code == "play" && recordings.ContainsKey(target.Id) && !string.IsNullOrEmpty(agent))
+                throw new CommandException("녹취는 커널에서 직접 열어 주세요.");
             if (target.Kind == DataKind.Photo && operation.Code == "inspectPhoto")
             {
                 if (!string.IsNullOrEmpty(agent)) throw new CommandException("사진은 커널에서 직접 열어 주세요.");
@@ -155,9 +157,11 @@ namespace Codetective.Operations
         private string OperationDenial(Entity target, Operation operation, Dictionary<string, Datum> locals)
         {
             bool photo = target.Kind == DataKind.Photo && operation.Code == "inspectPhoto";
+            bool recording = operation.Code == "play" && target.Schema.Lineage().Any(s => s.Id == "Recording");
+            if (recording && !CanReviewRecording(target.Id)) return "녹취 원본을 아직 입수하지 못했습니다.";
             if (photo && string.IsNullOrEmpty(PhotoFor(target.Id))) return "사진 원본을 아직 입수하지 못했습니다.";
             if (!target.Exposed("function", operation.Code, target.OperationRules(operation)) ||
-                target.CaseActionsOnly && operation.CaseBindings == null && !photo)
+                target.CaseActionsOnly && operation.CaseBindings == null && !photo && !recording)
                 return "현재 제공되지 않는 함수입니다.";
             string denial = target.OperationRules(operation).Select(r => r.Denial(this, locals?.Values, target, true)).FirstOrDefault(d => d != null);
             if (denial != null) return denial;
@@ -216,6 +220,7 @@ namespace Codetective.Operations
                 foreach (CaseOutcome outcome in caseEntry.Value)
                     copy.RegisterCaseOutcome(caseEntry.Key, outcome.id, outcome.priority, outcome.condition, outcome.effects);
             foreach (CaseReportDefinition definition in caseReports.Values) copy.caseReports.Add(definition.caseId, definition.Copy());
+            foreach (var recording in recordings) copy.recordings.Add(recording.Key, recording.Value);
             Texts.CopyTo(copy.Texts); copy.DisplayLanguage = DisplayLanguage;
             foreach (StoryMail message in mail.Values) copy.mail.Add(message.id, message.Copy());
             foreach (var entry in worldSchedule) copy.worldSchedule.Add(entry.Key, entry.Value.Copy());
@@ -265,7 +270,7 @@ namespace Codetective.Operations
                 .ToDictionary(e => e.id, StringComparer.Ordinal);
             savedEntities = savedEntities.Select(e => replacements.TryGetValue(e.id, out EntitySnapshot current) &&
                 e.schemaId != current.schemaId && (Schemas.Require(e.schemaId).IsA(Schemas.Require(current.schemaId)) ||
-                    (e.schemaId == "Document" && current.schemaId == "Photo")) ? current : e)
+                    (e.schemaId == "Document" && (current.schemaId == "Photo" || current.schemaId == "Recording"))) ? current : e)
                 .Concat(scenarioEntityDefaults.Where(e => !savedIds.Contains(e.id))).ToArray();
             var restored = new Dictionary<string, Entity>(StringComparer.Ordinal);
             foreach (EntitySnapshot saved in savedEntities)
@@ -331,6 +336,14 @@ namespace Codetective.Operations
                     if (datum.kind != DataKind.Empty && !Schemas.Accepts(field.Kind, field.SchemaId, datum,
                         id => restored.TryGetValue(id, out Entity target) ? target : null)) throw new CommandException("저장된 변수의 자료형이 다릅니다: " + value.name);
                     entity.SetValue(field.Code, datum);
+                }
+                // Voice descriptions were absent in saves made before silent playback.
+                if (entity.GetVariableDefinition("voice") != null &&
+                    !(saved.values ?? Array.Empty<DataSlot>()).Any(v => v.name == "voice") &&
+                    Entity(saved.id)?.GetVariableDefinition("voice") != null)
+                {
+                    Datum voice = Entity(saved.id).GetValue("voice");
+                    if (voice.kind == DataKind.Text) entity.SetValue("voice", voice);
                 }
                 foreach (EntityChildSnapshot child in saved.children ?? Array.Empty<EntityChildSnapshot>())
                     entity.Children.Add(child.name, restored.TryGetValue(child.id, out Entity target) ? target : throw new CommandException("저장된 개체 참조를 찾을 수 없습니다: " + child.id));

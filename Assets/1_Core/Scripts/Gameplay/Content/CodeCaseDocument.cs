@@ -48,6 +48,7 @@ namespace Codetective.Gameplay
         public string label = "", labelKey = "";
         public bool knownAtStart;
         public bool photoMirrored;
+        public RecordingSegment[] recording = Array.Empty<RecordingSegment>();
         public LocalizedCommandName[] names = Array.Empty<LocalizedCommandName>();
         public CaseField[] fields = Array.Empty<CaseField>();
     }

@@ -29,6 +29,7 @@ namespace Codetective.Terminal
         private bool pageVisible = true;
         private bool restoreCommandFocus;
         private TerminalPhotoView photoView;
+        private TerminalRecordingView recordingView;
         private Button commandAction;
         private Text commandActionLabel;
         private RectTransform draftCheck;
@@ -42,6 +43,8 @@ namespace Codetective.Terminal
             pageVisible = visible;
             if (!visible)
             {
+                Runtime.CloseRecording();
+                if (recordingView != null) recordingView.gameObject.SetActive(false);
                 Runtime.ClosePhoto();
                 if (photoView != null) photoView.gameObject.SetActive(false);
                 restoreCommandFocus = false;
@@ -58,6 +61,7 @@ namespace Codetective.Terminal
             interactionEnabled = enabled;
             if (!enabled)
             {
+                Runtime.ActiveRecording?.Pause();
                 restoreCommandFocus = false;
                 handledInputPrompt = default;
                 ClearConversationDisturbance();
@@ -143,6 +147,7 @@ namespace Codetective.Terminal
         public void AttachRuntime(KernelRuntime runtime)
         {
             if (photoView != null) photoView.gameObject.SetActive(false);
+            if (recordingView != null) recordingView.gameObject.SetActive(false);
             session = new TerminalSession(runtime);
             if (input != null) input.ClearDraft();
             ResetConversationPresentation();
@@ -218,6 +223,16 @@ namespace Codetective.Terminal
 
         private void LateUpdate()
         {
+            if (pageVisible && Runtime.ActiveRecording != null)
+            {
+                if (photoView != null && photoView.gameObject.activeSelf) photoView.gameObject.SetActive(false);
+                if (recordingView == null)
+                    recordingView = TerminalRecordingView.Create(input.transform.parent, transcript.font, CloseRecording);
+                if (!conversationInputLocked) ApplyInputInteraction();
+                recordingView.Show(Runtime, interactionEnabled && Time.timeScale > 0 ? Time.unscaledDeltaTime : 0);
+                return;
+            }
+            if (recordingView != null && recordingView.gameObject.activeSelf) recordingView.gameObject.SetActive(false);
             if (pageVisible && Runtime.ActivePhoto != null)
             {
                 if (photoView == null)
@@ -545,6 +560,21 @@ namespace Codetective.Terminal
             completionEscapeFrame = Time.frameCount;
             DismissCompletions();
             return true;
+        }
+
+        public bool TryCloseRecording()
+        {
+            if (!pageVisible || Runtime.ActiveRecording == null) return false;
+            CloseRecording();
+            return true;
+        }
+
+        private void CloseRecording()
+        {
+            Runtime.CloseRecording();
+            if (recordingView != null) recordingView.gameObject.SetActive(false);
+            ApplyInputInteraction();
+            restoreCommandFocus = true;
         }
 
         public bool TryClosePhoto()

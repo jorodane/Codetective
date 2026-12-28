@@ -152,6 +152,7 @@ namespace Codetective.Operations
             {
                 contentTextVersion = 1,
                 terminalConsole = CaptureConsole(),
+                voiceAliases = voiceAliases.Select(pair => new VoiceAlias { key = pair.Key, name = pair.Value }).ToArray(),
                 commandExecutions = commandExecutions.Capture(),
                 activeTerminalConversation = activeTerminalConversation, terminalConversations = terminalConversationProgress.Values.Select(p => p.Copy()).ToArray(),
                 day = Day, minute = Minute, calendarStart = GameDateTime.From(calendarStart), knowledgeOnlyIds = knowledgeOnly.ToArray(), occurredEventIds = occurredEvents.ToArray(), suspicion = Suspicion, exposure = Exposure,
@@ -201,6 +202,7 @@ namespace Codetective.Operations
         public void Restore(KernelSnapshot snapshot)
         {
             ActivePhoto = null;
+            CloseRecording();
             if (snapshot == null || snapshot.version != 1 || snapshot.day < 1 || snapshot.minute < 540 || snapshot.minute > 1080)
                 throw new CommandException("지원하지 않거나 손상된 저장 데이터입니다.");
             var restoredProtocols = new Dictionary<string, Protocol>(StringComparer.Ordinal);
@@ -264,6 +266,11 @@ namespace Codetective.Operations
             RestoreEvidence(snapshot);
             RestoreKnowledge(snapshot);
             RestoreCaseReports(snapshot);
+            voiceAliases.Clear();
+            foreach (VoiceAlias entry in snapshot.voiceAliases ?? Array.Empty<VoiceAlias>())
+                if (!string.IsNullOrEmpty(entry?.key) && !string.IsNullOrWhiteSpace(entry.name) &&
+                    entry.name.Length <= VoiceAliasLimit && !entry.name.Any(char.IsControl))
+                    voiceAliases[entry.key] = entry.name;
             RestoreConsole(snapshot);
             RestoreTerminalConversations(snapshot);
             commandExecutions.Restore(snapshot.commandExecutions);

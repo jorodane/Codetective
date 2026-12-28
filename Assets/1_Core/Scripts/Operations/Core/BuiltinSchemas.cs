@@ -35,6 +35,7 @@ namespace Codetective.Operations
             }
             registry.Register(new EntitySchema("Thread", "Thread", DataKind.Thread, registry.Require("Person")) { Names = Ko("스레드") });
             registry.Register(new EntitySchema("Tool", "도구", DataKind.Item, registry.Require("Item")) { Names = Ko("도구") });
+            registry.Register(new EntitySchema("Recording", "녹취", DataKind.Document, registry.Require("Document")) { Names = Ko("녹취") });
             PopulateCommon(registry);
             return registry;
         }

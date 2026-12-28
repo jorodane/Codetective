@@ -46,6 +46,9 @@ namespace Codetective.Operations
             Action("Document", "read", "읽기");
             Action("Document", "look", "살펴보기");
             Action("Document", "send", "전송하기");
+            r.Require("Recording").Operations.Add(new Operation { Code = "play", Label = "녹취 확인", Names = Ko("재생하기"),
+                Aliases = new[] { "재생", "녹취확인", "확인하기", "듣기", "review", "view" }, ReturnKind = DataKind.Text,
+                Invoke = call => call.Runtime.OpenRecording(call.Target) });
             Field("Event", "subjects", "관련대상", DataKind.Dictionary, "Dict<Physical,Relationship[]>", Datum.Dict());
             Field("Event", "photo", "현장사진", DataKind.Photo, "Photo"); Field("Event", "time", "발생시각", DataKind.Time, "Time");
             Field("Event", "place", "발생장소", DataKind.Place, "Place"); Field("Event", "content", "내용", DataKind.Text); Field("Event", "note", "비고", DataKind.Text);
@@ -62,6 +65,8 @@ namespace Codetective.Operations
             Action("Tool", "use", "사용하기"); Action("Tool", "use", "사용하기", P("target", "Physical")); Action("Tool", "use", "사용하기", P("targets", "Physical[]"));
             Field("Person", "gender", "성별", DataKind.Text); Field("Person", "age", "연령", DataKind.Number);
             Field("Person", "occupation", "직업", DataKind.Text); Field("Person", "inventory", "소지품", DataKind.Array, "Item[]", Datum.List());
+            r.Require("Person").Variables.Add(new VariableDefinition { Code = "voice", Label = "목소리 특징",
+                Kind = DataKind.Text, Names = Ko("목소리특징") });
             Field("Person", "topics", "질문소재", DataKind.Array, "Keyword[]", Datum.List());
             Action("Person", "talk", "대화하기"); Action("Person", "ask", "질문하기", P("topic", "Keyword"));
             Action("Person", "ask", "질문하기", P("person", "Person"));

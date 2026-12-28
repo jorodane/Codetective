@@ -189,6 +189,12 @@ namespace Codetective.Gameplay
         public void Visit(CaseObject item)
         {
             Markup(ref item.label); Reference(ref item.labelKey, textKey); Names(item.names);
+            foreach (RecordingSegment segment in item.recording ?? Array.Empty<RecordingSegment>())
+                if (segment != null)
+                {
+                    Reference(ref segment.speakerId, objectId);
+                    Reference(ref segment.textKey, textKey);
+                }
             foreach (CaseField field in item.fields ?? Array.Empty<CaseField>())
                 if (field != null) Visit(field.value);
         }

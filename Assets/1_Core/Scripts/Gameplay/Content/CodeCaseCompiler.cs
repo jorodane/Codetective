@@ -310,6 +310,8 @@ namespace Codetective.Gameplay
             foreach (CaseObject item in document.objects.Where(item => !reused.Contains(item.id)))
             {
                 Entity target = RequireObject(runtime, item.id);
+                if (target.Schema.IsA(runtime.Schemas.Require("Recording")) || item.recording?.Length > 0)
+                    runtime.RegisterRecording(item.id, item.recording);
                 foreach (CaseField field in item.fields ?? Array.Empty<CaseField>())
                 {
                     ValidateValue(runtime, field.value);

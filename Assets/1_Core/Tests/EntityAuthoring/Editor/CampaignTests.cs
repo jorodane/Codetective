@@ -165,6 +165,26 @@ namespace Codetective.Tests.Operations
             Assert.That(game.IsDiscovered("deliveryLog") || game.IsDiscovered("cbLog"), Is.False);
         }
 
+        [Test]
+        public void OlderDocumentSaveRetainsItsTapeWithoutGrantingOtherRecordings()
+        {
+            Start();
+            game.Discover("cassette", "이전 저장", true);
+            KernelSnapshot save = game.Capture();
+            save.voiceAliases = null;
+            save.entities.Single(e => e.id == "cassette").schemaId = "Document";
+            EntitySnapshot speaker = save.entities.Single(e => e.id == "June");
+            speaker.values = speaker.values.Where(slot => slot.name != "voice").ToArray();
+            game = scenario.CreateRuntime();
+            game.Restore(save);
+            Assert.That(game.CanReviewRecording("tape"), Is.False);
+            Assert.That(game.IsDiscovered("June"), Is.False);
+            Act("cassette", "재생하기");
+            game.ActiveRecording.Next();
+            Assert.That(game.ActiveRecording.Current.Label, Does.StartWith("젊은 여성"));
+            Assert.That(game.IsDiscovered("June"), Is.False);
+        }
+
         private void InspectFairPhoto(bool numberFirst)
         {
             Assert.That(game.Execute("photo.view()").Success, Is.False);
@@ -295,7 +315,17 @@ namespace Codetective.Tests.Operations
             game.SetCaseReportAnswer("c01", order.pageId, order.questions[1].slots[1].id, "h17");
             Assert.That(game.SubmitCaseReportPage("c01", order.pageId).feedback, Does.Contain("목소리"));
             Assert.That(game.GetTrigger("hale.truckFirst"), Is.False);
-            Submit("c01", explore ? "weight" : "tare", "scale", alternate ? "garage" : "annex", "callSheet");
+            Assert.That(game.CanReviewRecording("extension17"), Is.True);
+            if (explore)
+            {
+                Act("extension17", "재생하기");
+                game.ActiveRecording.Select(3);
+                Assert.That(game.ActiveRecording.Current.Label, Does.Contain("중년 남성").And.Not.Contain("헤일"));
+                Assert.That(game.ActiveRecording.Current.Text, Does.Contain("매기"));
+                Assert.That(game.NameRecordingVoice("전화기에서 먼 쪽"), Is.True);
+                game.CloseRecording();
+            }
+            Submit("c01", explore ? "weight" : "tare", "scale", alternate ? "garage" : "annex", explore ? "extension17" : "callSheet");
             Assert.That(game.GetCaseReport("c01").waiting, Is.True);
             if (alternate)
             {
@@ -413,6 +443,17 @@ namespace Codetective.Tests.Operations
             Act("June", "대화하기");
             Act("Lyle", "대화하기");
             Act("cassette", "읽기");
+            if (!alternate || explore)
+            {
+                Assert.That(game.CanReviewRecording("tape"), Is.False);
+                Act("cassette", "재생");
+                var cut = game.ActiveRecording;
+                cut.Advance(0.9);
+                Assert.That(cut.Current.Label, Does.StartWith("젊은 여성"));
+                Assert.That(game.NameRecordingVoice("거절한 사람?"), Is.True);
+                Reload();
+                Assert.That(game.ActiveRecording, Is.Null);
+            }
             if (explore)
             {
                 Act("June", "제시하기", "job");
@@ -429,6 +470,24 @@ namespace Codetective.Tests.Operations
                 Act("Iris", "제시하기", "booking");
                 Act("cassette", "대조하기", "tape");
                 Act("minutes", "대조하기", "cassette");
+            }
+            if (!alternate || explore)
+            {
+                Act("tape", "재생하기");
+                var source = game.ActiveRecording;
+                Assert.That(source.Current.Text, Does.Contain("토요일"));
+                Assert.That(source.Current.Alias, Is.Empty);
+                source.Next();
+                Assert.That(source.Current.Label, Is.EqualTo("거절한 사람?"));
+                Assert.That(game.NameRecordingVoice("준"), Is.True);
+                Act("cassette", "play");
+                var cut = game.ActiveRecording;
+                cut.Next();
+                Assert.That(cut.Current.Label, Is.EqualTo("준"));
+                Assert.That(cut.Current.Text, Is.EqualTo(source.Current.Text));
+                Assert.That(cut.Current.Peaks, Is.EqualTo(source.Current.Peaks));
+                Assert.That(cut.Lines[2].Peaks, Is.EqualTo(source.Lines[2].Peaks));
+                game.CloseRecording();
             }
             if (alternate) Act("cassette", "대조하기", "minutes");
             else Act("tape", "대조하기", "cassette");
@@ -503,6 +562,7 @@ namespace Codetective.Tests.Operations
             }
             Submit("c03", "match", alternate ? "film" : "chart");
             if (alternate) Act("Ben", "제시하기", "bag");
+            if (alternate) Assert.That(game.CanReviewRecording("take"), Is.True);
             Submit("c03", "headline", "nail", alternate ? "take" : "cord");
             Act("Nora", "제시하기", "note");
             Act("Ben", "대화하기");
@@ -627,6 +687,7 @@ namespace Codetective.Tests.Operations
             Act("Ray", "대화하기");
             Assert.That(game.TerminalConsoleTranscript().Text, Does.Contain("베개에서 빠진 깃털"));
             Assert.That(game.GetTrigger("transfer.late"), Is.EqualTo(alternate));
+            Assert.That(game.CanReviewRecording("admission"), Is.True);
             Submit("c04", alternate ? "admission" : "approval", "broadcast");
             Act("broadcast", "전송하기");
             Assert.That(game.IsDiscovered("repeal"), Is.False);
@@ -727,6 +788,7 @@ namespace Codetective.Tests.Operations
                 Assert.That(game.IsDiscovered("oathDeclined"), Is.False);
                 Submit("personal", "prior", "oathAccepted");
             }
+            if (!alternate) Assert.That(game.CanReviewRecording("meeting"), Is.True);
             Submit("c05", "waiting", "sequence", alternate ? "seal" : "meeting");
             if (!explore) Act("imprint", "진입하기");
             if (alternate) Act("sequence", "대조하기", "therapy");

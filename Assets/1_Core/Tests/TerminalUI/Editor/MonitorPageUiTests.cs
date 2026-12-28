@@ -38,6 +38,50 @@ namespace Codetective.Terminal.Tests.UI
         }
         [TearDown] public void Cleanup() { if (canvas != null) Object.DestroyImmediate(canvas); }
         [Test]
+        public void SilentRecordingUsesTheKernelAndReleasesInputAfterCloseOrPageChange()
+        {
+            runtime.Register(new Entity("tape", "시험 녹취", runtime.Schemas.Require("Recording")));
+            runtime.RegisterRecording("tape", new[]
+            {
+                new RecordingSegment { text = "여보세요?", voiceTag = "line" },
+                new RecordingSegment { kind = RecordingPart.Silence, seconds = 1 },
+                new RecordingSegment { text = "들리세요?", voiceTag = "line" }
+            });
+            terminal.SetInteractionEnabled(true);
+            host.ShowPage("kernel");
+            Assert.That(runtime.Execute("tape.재생하기()").Success, Is.True);
+            Invoke(terminal, "LateUpdate");
+            Transform panel = host.CurrentPage.transform.Find("RecordingReview");
+            Assert.That(panel.gameObject.activeSelf, Is.True);
+            Assert.That(input.interactable, Is.False);
+            Assert.That(panel.GetComponentInChildren<AudioSource>(true), Is.Null);
+            Assert.That(panel.Find("Waveform").GetComponent<CanvasRenderer>(), Is.Not.Null);
+            var alias = panel.Find("VoiceAlias").GetComponent<MonitorNoteInput>();
+            Button Control(string name) => panel.GetComponentsInChildren<Button>(true).Single(b => b.name == name);
+            Control("재생").onClick.Invoke();
+            Assert.That(runtime.ActiveRecording.Playing, Is.False);
+            alias.text = "교환원?";
+            Control("이름 적용").onClick.Invoke();
+            Control("다음 구간").onClick.Invoke();
+            Assert.That(alias.gameObject.activeSelf, Is.False);
+            Control("끝").onClick.Invoke();
+            Assert.That(alias.text, Is.EqualTo("교환원?"));
+            Control("원래대로").onClick.Invoke();
+            Control("이전 구간").onClick.Invoke();
+            Control("처음").onClick.Invoke();
+            Assert.That(alias.text, Is.Empty);
+            Assert.That(terminal.TryCloseRecording(), Is.True);
+            Assert.That(input.interactable, Is.True);
+            Assert.That(panel.gameObject.activeSelf, Is.False);
+            Assert.That(terminal.TryCloseRecording(), Is.False);
+            Assert.That(runtime.Execute("tape.play()").Success, Is.True);
+            Invoke(terminal, "LateUpdate");
+            host.ShowPage("mail");
+            Assert.That(runtime.ActiveRecording, Is.Null);
+            Assert.That(panel.gameObject.activeSelf, Is.False);
+        }
+
+        [Test]
         public void KernelOpensThePhotoOnItsOwnScreenAndRestoresInputWhenClosed()
         {
             var photo = new Entity("booth", "Booth", runtime.Schemas.Require("Photo")) { PhotoMirrored = true };

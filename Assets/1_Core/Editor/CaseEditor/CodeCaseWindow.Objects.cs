@@ -33,7 +33,7 @@ namespace Codetective.CaseEditor
                 {
                     string path = "공유 자료/" + MenuText(source.title) + "/" + MenuText(item.label) + "  (" + item.id + ")";
                     if (document.objects.Any(existing => existing.id == item.id)) menu.AddDisabledItem(new GUIContent(path));
-                    else menu.AddItem(new GUIContent(path), false, () => ImportReference(item));
+                    else menu.AddItem(new GUIContent(path), false, () => ImportReference(item, source));
                 }
             }
         }
@@ -52,12 +52,27 @@ namespace Codetective.CaseEditor
             }
         }
 
-        private void ImportReference(CaseObject source)
+        private void ImportReference(CaseObject source, CodeCaseDocument owner = null)
         {
-            CaseObject item = JsonUtility.FromJson<CaseObject>(JsonUtility.ToJson(source));
-            item.shared = true;
-            item.knownAtStart = false;
-            Change("Reference campaign object", () => document.objects.Add(item));
+            CaseObject SharedCopy(CaseObject original)
+            {
+                CaseObject copy = JsonUtility.FromJson<CaseObject>(JsonUtility.ToJson(original));
+                copy.shared = true;
+                copy.knownAtStart = false;
+                return copy;
+            }
+            CaseObject item = SharedCopy(source);
+            // An isolated preview has no preceding chapter to resolve the private voice references.
+            string[] speakers = (item.recording ?? Array.Empty<RecordingSegment>())
+                .Where(s => s != null && s.kind == RecordingPart.Speech && !string.IsNullOrEmpty(s.speakerId))
+                .Select(s => s.speakerId).Distinct().ToArray();
+            CaseObject[] missing = owner?.objects.Where(o => speakers.Contains(o.id) && BranchPlan.Object(o.id) == null)
+                .Select(SharedCopy).ToArray() ?? Array.Empty<CaseObject>();
+            Change("Reference campaign object", () =>
+            {
+                document.objects.AddRange(missing);
+                document.objects.Add(item);
+            });
             if (dataType != AllData) dataType = item.schema;
             search = "";
             SelectObject(item);
@@ -102,6 +117,7 @@ namespace Codetective.CaseEditor
                 return;
             }
 
+            if (schema.IsA(BranchPlan.Schemas.Require("Recording"))) DrawRecording(item);
             EditorGUILayout.Space(5);
             CaseField[] authored = item.fields ?? Array.Empty<CaseField>();
             foreach (VariableDefinition field in schema.EffectiveVariables.Where(field => field.Getter == null).OrderBy(IsNarrative))

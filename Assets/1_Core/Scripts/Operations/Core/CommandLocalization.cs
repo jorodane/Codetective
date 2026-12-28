@@ -95,7 +95,8 @@ namespace Codetective.Operations
             "예를 들어 지휘소 참조에 본부라는 이름을 붙인 뒤 본부.커피요청()을 보낼 수 있습니다.\n" +
             "물건에 맞는 도구를 지정합니다. 예) 문.열기(열쇠), 덮개.분해하기(도구)\n" +
             "이름 = 조합(부품1, 부품2)로 완성품을 저장합니다. 현장 보고 후 이름을 사용할 수 있습니다.\n" +
-            "사진.살펴보기()로 사진을 열어 확대하고 원하는 곳을 조사합니다.\n\n" + ExampleProtocol : Help)) + "\n\n" + ScreenHelp;
+            "사진.살펴보기()로 사진을 열어 확대하고 원하는 곳을 조사합니다.\n" +
+            "녹취.재생하기()로 소리 없이 파형과 대사를 확인하고 목소리에 이름을 붙입니다.\n\n" + ExampleProtocol : Help)) + "\n\n" + ScreenHelp;
         public string StartupGuide => Language == CommandLocale.Korean ?
             "참조 뒤에 마침표를 입력하면 권한 목록을 볼 수 있습니다.\n도움말로 명령 형식을 확인할 수 있습니다." :
             "Add a dot after a reference to see its available commands.\nType help to see command syntax.";

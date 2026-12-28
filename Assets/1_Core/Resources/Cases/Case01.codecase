@@ -57,6 +57,14 @@
             "kind": 2,
             "number": 48
           }
+        },
+        {
+          "code": "voice",
+          "value": {
+            "kind": 3,
+            "text": "중년 남성 · 숨이 조금 가쁨",
+            "label": "중년 남성 · 숨이 조금 가쁨"
+          }
         }
       ]
     },
@@ -541,6 +549,14 @@
             "kind": 2,
             "number": 36
           }
+        },
+        {
+          "code": "voice",
+          "value": {
+            "kind": 3,
+            "text": "낮은 남성 목소리",
+            "label": "낮은 남성 목소리"
+          }
         }
       ]
     },
@@ -926,6 +942,66 @@
             "text": "12시 06분. 보관실 내선 17에서 감도 시험 요청. 작업자 목소리 뒤로 “매기 씨한테 내 서류 좀”. 12시 20분 재호출 무응답.",
             "label": "12시 06분. 보관실 내선 17에서 감도 시험 요청. 작업자 목소리 뒤로 “매기 씨한테 내 서류 좀”. 12시 20분 재호출 무응답."
           }
+        }
+      ]
+    },
+    {
+      "id": "extension17",
+      "schema": "Recording",
+      "label": "내선 17번 시험 녹취",
+      "names": [
+        {
+          "language": 1,
+          "name": "내선17번시험녹취"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "12시 06분. 별관 보관실에서 교환대로 건 감도 시험 전화. 12시 20분 재호출 기록에는 응답이 없다.",
+            "label": "12시 06분. 별관 보관실에서 교환대로 건 감도 시험 전화. 12시 20분 재호출 기록에는 응답이 없다."
+          }
+        }
+      ],
+      "recording": [
+        {
+          "seconds": 2.4,
+          "text": "교환입니다. 몇 번에서 거셨어요?",
+          "voiceTag": "교환대"
+        },
+        {
+          "seconds": 2.7,
+          "text": "십칠 번이요. 여기서도 들립니까?",
+          "speakerId": "Daniel"
+        },
+        {
+          "kind": 1,
+          "seconds": 1.3,
+          "text": "수화기에서 멀어지는 바퀴 소리.",
+          "peaks": "011234543238762132310"
+        },
+        {
+          "seconds": 2.9,
+          "text": "잠깐, 그거 내 거예요. 매기 씨한테 내 서류 좀…",
+          "speakerId": "VictorHale"
+        },
+        {
+          "seconds": 1.7,
+          "text": "아뇨, 이건 빈 거예요.",
+          "speakerId": "Daniel"
+        },
+        {
+          "seconds": 2.6,
+          "text": "둘 다 들려요. 수화기 좀 내려놓아 보세요.",
+          "voiceTag": "교환대"
+        },
+        {
+          "kind": 1,
+          "seconds": 1.0,
+          "text": "수화기가 단단한 곳에 부딪힌다.",
+          "peaks": "009810000250000"
         }
       ]
     },
@@ -3213,8 +3289,8 @@
       "response": {
         "result": {
           "kind": 3,
-          "text": "내선 번호가 기기 번호랑 같아서 자꾸 엉뚱한 데 전화해요. 보관실에서 전화 온 건 맞아요. [[callSheet|교환대 메모]]요? 글씨가 작아도 읽으실 만할 거예요.",
-          "label": "내선 번호가 기기 번호랑 같아서 자꾸 엉뚱한 데 전화해요. 보관실에서 전화 온 건 맞아요. [[callSheet|교환대 메모]]요? 글씨가 작아도 읽으실 만할 거예요."
+          "text": "내선 번호가 기기 번호랑 같아서 자꾸 엉뚱한 데 전화해요. [[callSheet|교환대 메모]]요? 글씨가 작죠. 감도 시험이라 [[extension17|녹취]]도 남아 있을 거예요.",
+          "label": "내선 번호가 기기 번호랑 같아서 자꾸 엉뚱한 데 전화해요. [[callSheet|교환대 메모]]요? 글씨가 작죠. 감도 시험이라 [[extension17|녹취]]도 남아 있을 거예요."
         },
         "onReport": {
           "triggers": [],
@@ -3386,6 +3462,14 @@
                         "code": "description"
                       }
                     ]
+                  },
+                  {
+                    "entityId": "extension17",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ]
                   }
                 ],
                 "corrections": [
@@ -3493,8 +3577,8 @@
       "response": {
         "result": {
           "kind": 3,
-          "text": "한쪽에 기기 한 대를 세워 놓은 만큼 먼지가 비어 있습니다. 문패에는 내선 17. 교환원이 돌려준 [[callSheet|통화 기록]]을 보냅니다.",
-          "label": "한쪽에 기기 한 대를 세워 놓은 만큼 먼지가 비어 있습니다. 문패에는 내선 17. 교환원이 돌려준 [[callSheet|통화 기록]]을 보냅니다."
+          "text": "한쪽에 기기 한 대를 세워 놓은 만큼 먼지가 비어 있습니다. 문패에는 내선 17. 교환원이 돌려준 [[callSheet|통화 기록]]과 [[extension17|감도 시험 녹취]]를 보냅니다.",
+          "label": "한쪽에 기기 한 대를 세워 놓은 만큼 먼지가 비어 있습니다. 문패에는 내선 17. 교환원이 돌려준 [[callSheet|통화 기록]]과 [[extension17|감도 시험 녹취]]를 보냅니다."
         },
         "onReport": {
           "triggers": [],
@@ -3600,6 +3684,20 @@
       "editorWidth": 302,
       "editorHeight": 104,
       "informationId": "callSheet",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "04  두 상자"
+    },
+    {
+      "id": "info_extension17",
+      "kind": 7,
+      "title": "내선 17번 시험 녹취",
+      "x": 14714,
+      "y": 703,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "extension17",
       "informationFields": [
         "description"
       ],
@@ -3939,6 +4037,10 @@
                   },
                   {
                     "entityId": "callSheet",
+                    "message": "목소리의 시각을 알 수 있습니다. 그 뒤에 실제로 실어 간 기기 수를 확인해야 합니다."
+                  },
+                  {
+                    "entityId": "extension17",
                     "message": "목소리의 시각을 알 수 있습니다. 그 뒤에 실제로 실어 간 기기 수를 확인해야 합니다."
                   }
                 ]
@@ -7456,6 +7558,14 @@
     {
       "to": "thumb",
       "from": "run_image"
+    },
+    {
+      "to": "info_extension17",
+      "from": "switchboard"
+    },
+    {
+      "to": "info_extension17",
+      "from": "intercom"
     }
   ]
 }

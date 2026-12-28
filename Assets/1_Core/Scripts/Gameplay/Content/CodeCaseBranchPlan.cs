@@ -55,6 +55,7 @@ namespace Codetective.Gameplay
 
         public static IEnumerable<Operation> Templates(EntitySchema schema) =>
             schema?.EffectiveOperations.Where(operation => !operation.Property && !operation.Variadic &&
+                !(operation.Code == "play" && schema.Lineage().Any(parent => parent.Id == "Recording")) &&
                 operation.Parameters.All(parameter => CanBindObject(parameter)) && (schema.Kind != DataKind.Thread || !operation.DispatchToThread))
             ?? Enumerable.Empty<Operation>();
 

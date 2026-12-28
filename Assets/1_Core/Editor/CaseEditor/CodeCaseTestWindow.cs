@@ -191,10 +191,52 @@ namespace Codetective.CaseEditor
                 if (GUILayout.Button("초기화")) StartPreview();
             }
             if (preview.ActivePhoto != null) DrawPhotoTest(preview.ActivePhoto);
+            if (preview.ActiveRecording != null) DrawRecordingTest(preview.ActiveRecording);
             DrawReportTest();
             DrawNodeChecks();
             EditorGUILayout.Space(6);
             foreach (string line in testLog) EditorGUILayout.LabelField(line, EditorStyles.wordWrappedLabel);
+        }
+
+        private double lastPlaybackTime;
+        private RecordingPlayback lastRecording;
+        private void Update()
+        {
+            RecordingPlayback track = preview?.ActiveRecording;
+            double now = EditorApplication.timeSinceStartup;
+            if (track != null && track == lastRecording && track.Playing)
+            {
+                track.Advance(now - lastPlaybackTime);
+                Repaint();
+            }
+            lastPlaybackTime = now;
+            lastRecording = track;
+        }
+
+        private void DrawRecordingTest(RecordingPlayback track)
+        {
+            EditorGUILayout.LabelField(track.Title + "   " + RecordingPlayback.Clock(track.Position) + " / " +
+                RecordingPlayback.Clock(track.Duration), EditorStyles.boldLabel);
+            RecordingPreview.Draw(track.Lines.Select(line => line.End).ToArray(), track.Lines.Select(line => line.Peaks).ToArray(),
+                track.Index, track.Position, (index, _) => { track.Select(index); Repaint(); });
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                if (GUILayout.Button("처음")) track.First();
+                if (GUILayout.Button("이전 구간")) track.Previous();
+                if (GUILayout.Button(track.Playing ? "일시정지" : "재생")) { GUI.FocusControl(null); track.Toggle(); }
+                if (GUILayout.Button("다음 구간")) track.Next();
+                if (GUILayout.Button("끝")) track.End();
+                if (GUILayout.Button("닫기")) preview.CloseRecording();
+            }
+            RecordingLine line = track.Current;
+            EditorGUILayout.LabelField(line.Label + "  /  " + line.Text, EditorStyles.wordWrappedLabel);
+            if (line.HasVoice)
+            {
+                GUI.SetNextControlName("RecordingAlias");
+                string alias = EditorGUILayout.TextField("이름 · " + line.Feature, line.Alias);
+                if (GUI.GetNameOfFocusedControl() == "RecordingAlias") track.Pause();
+                if (alias != line.Alias) preview.NameRecordingVoice(alias);
+            }
         }
 
         private void DrawPhotoTest(PhotoInspection photo)

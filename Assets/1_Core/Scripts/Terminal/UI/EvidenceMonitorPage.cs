@@ -41,11 +41,12 @@ namespace Codetective.Terminal
         {
             status = MonitorWidgets.Label(transform, font, new Vector2(28, -90), new Vector2(840, 44), "", 28);
             MonitorWidgets.Button(transform, font, new Vector2(900, -90), new Vector2(192, 44), "명령창으로", () => host.ShowPage("kernel"));
-            string[] labels = { "전체", "도구", "문서·사진", "단서·진술", "기타" };
+            string[] labels = { "전체", "도구", "문서·사진·녹취", "단서·진술", "기타" };
             for (int i = 0; i < labels.Length; i++)
             {
                 int index = i;
-                filters.Add(MonitorWidgets.Button(transform, font, new Vector2(28 + i * 148, -152), new Vector2(136, 40), labels[i], () => ChangeFilter(index)));
+                filters.Add(MonitorWidgets.Button(transform, font, new Vector2(28 + i * 148 + (i > 2 ? 28 : 0), -152),
+                    new Vector2(i == 2 ? 164 : 136, 40), labels[i], () => ChangeFilter(index)));
             }
             search = SingleLine(new Vector2(792, -152), new Vector2(300, 40), "자료 검색");
             search.onValueChanged.AddListener(_ => Refresh());
@@ -62,8 +63,9 @@ namespace Codetective.Terminal
             inspect = MonitorWidgets.Button(transform, font, new Vector2(472, -212), new Vector2(200, 44), "사진 살펴보기", () =>
             {
                 if (!Interactive || selectedId == null) return;
-                string command = CommandObjectReference.Write(selectedId) + ".inspectPhoto()";
-                var result = runtime.ExecuteLinkedInput(command, runtime.KnownName(selectedId) + ".살펴보기()");
+                bool recording = runtime.CanReviewRecording(selectedId);
+                string command = CommandObjectReference.Write(selectedId) + (recording ? ".play()" : ".inspectPhoto()");
+                var result = runtime.ExecuteLinkedInput(command, runtime.KnownName(selectedId) + (recording ? ".재생하기()" : ".살펴보기()"));
                 if (result.Success) host.ShowPage("kernel");
                 else feedback.text = result.Message;
             });
@@ -133,8 +135,10 @@ namespace Codetective.Terminal
             if (selected != null && runtime.Entity(selected.Id) != null) viewer.Show(runtime.ViewData(selected.Id), acquisition, host.EvidencePhotoFor(selected.Id));
             else viewer.Clear(selected == null ? (all.Count == 0 ? "아직 확보한 자료가 없습니다.\n\n상담 단서, 신문 기사, 조사 결과와 전달받은 도구가 여기에 등록됩니다." : "조건에 맞는 자료가 없습니다.") :
                 selected.Name + "\n\n분류: " + runtime.TypeName(selected.Value) + "\n" + acquisition + "\n\n" + selected.Description);
-            bool canInspect = selected?.Value.kind == DataKind.Photo && runtime.CanLinkObject(selected.Id) &&
+            bool recording = runtime.CanReviewRecording(selected?.Id);
+            bool canInspect = recording || selected?.Value.kind == DataKind.Photo && runtime.CanLinkObject(selected.Id) &&
                 !string.IsNullOrEmpty(runtime.ViewData(selected.Id).PhotoId);
+            inspect.GetComponentInChildren<Text>(true).text = recording ? "녹취 확인" : "사진 살펴보기";
             inspect.gameObject.SetActive(canInspect);
             inspect.interactable = Interactive;
             if (canInspect) photo.enabled = false;
