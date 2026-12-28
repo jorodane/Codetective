@@ -38,6 +38,38 @@ namespace Codetective.Terminal.Tests.UI
         }
         [TearDown] public void Cleanup() { if (canvas != null) Object.DestroyImmediate(canvas); }
         [Test]
+        public void KernelOpensThePhotoOnItsOwnScreenAndRestoresInputWhenClosed()
+        {
+            var photo = new Entity("booth", "Booth", runtime.Schemas.Require("Photo")) { PhotoMirrored = true };
+            photo.SetValue("image", Datum.Text("CasePhotos/FairNoon"));
+            runtime.Register(photo);
+            terminal.SetInteractionEnabled(true);
+            host.ShowPage("kernel");
+            Assert.That(runtime.Execute("booth.view()").Success, Is.True);
+            Invoke(terminal, "LateUpdate");
+            Transform panel = host.CurrentPage.transform.Find("PhotoInspection");
+            Assert.That(panel.gameObject.activeSelf, Is.True);
+            Assert.That(input.interactable, Is.False);
+            RawImage screen = panel.GetComponentInChildren<RawImage>();
+            Assert.That(screen.texture, Is.Not.Null);
+            if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
+            {
+                Assert.That(screen.enabled, Is.True);
+                Assert.That(screen.material.GetVector("_PhotoGrid").x, Is.GreaterThan(0));
+                Assert.That(screen.uvRect.width, Is.LessThan(0));
+                panel.GetComponentsInChildren<Button>().Single(b => b.name == "좌우 반전").onClick.Invoke();
+                Assert.That(screen.uvRect.width, Is.GreaterThan(0));
+                panel.GetComponentsInChildren<Button>().Single(b => b.name == "+").onClick.Invoke();
+                Assert.That(screen.uvRect.width, Is.LessThan(1));
+            }
+            Assert.That(terminal.TryClosePhoto(), Is.True);
+            Assert.That(runtime.ActivePhoto, Is.Null);
+            Assert.That(input.interactable, Is.True);
+            Assert.That(panel.gameObject.activeSelf, Is.False);
+            Assert.That(terminal.TryClosePhoto(), Is.False);
+        }
+
+        [Test]
         public void CompletedCallKeepsTheFarewellAndLeaveButtonAcrossTabChanges()
         {
             runtime.RegisterTerminalConversation(new TerminalConversationDefinition

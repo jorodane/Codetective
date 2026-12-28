@@ -118,7 +118,9 @@ namespace Codetective.Operations
             agent.Frames.Add(new ProtocolFrame { Protocol = protocol, Locals = Bind(protocol, new[] { Reference(target) }.Concat(arguments).ToArray(), agent.CipherTable) });
             agent.Delay = -1; agent.State = AgentState.Executing; agent.Message = target.Label + " / " + operation.NameFor(Language);
             Report(threadId + " / 명령 송신: " + agent.Message);
-            return Datum.Ref(DataKind.Task, threadId, agent.Message);
+            Datum task = Datum.Ref(DataKind.Task, threadId, agent.Message);
+            task.dispatchesCombination = operation.Code == "combine";
+            return task;
         }
 
         internal (Operation, Invocation) DescribeDispatch(Invocation command, string action)

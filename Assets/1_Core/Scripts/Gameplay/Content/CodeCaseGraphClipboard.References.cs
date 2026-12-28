@@ -139,6 +139,7 @@ namespace Codetective.Gameplay
                     if (node.response != null)
                     {
                         CaseResponse response = node.response;
+                        Reference(ref response.productId, objectId);
                         Visit(response.result); Ids(response.argumentIds); Ids(response.discoveries);
                         foreach (ObservationDefinition report in response.reports ?? Array.Empty<ObservationDefinition>()) Visit(report);
                         foreach (OperationFieldWrite field in response.writes ?? Array.Empty<OperationFieldWrite>())

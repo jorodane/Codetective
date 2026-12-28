@@ -133,6 +133,11 @@ namespace Codetective.CaseEditor
             Datum value = binding?.value ?? field.DefaultValue ?? Datum.Empty;
             string label = field.LabelFor(CommandLocale.Korean);
             if (string.IsNullOrWhiteSpace(label)) label = field.NameFor(CommandLocale.Korean);
+            if (schema.Kind == DataKind.Photo && field.Code == "image")
+            {
+                DrawPhotoAsset(item, value, SetValue);
+                return;
+            }
             if (field.Code == "gender" && type.Kind == DataKind.Text && schema.Lineage().Any(parent => parent.Id == "Person"))
             {
                 using (new EditorGUILayout.HorizontalScope())

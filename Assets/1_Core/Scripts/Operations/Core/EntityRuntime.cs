@@ -116,6 +116,11 @@ namespace Codetective.Operations
         }
         private Datum Invoke(Entity target, Operation operation, Datum[] arguments, string agent)
         {
+            if (target.Kind == DataKind.Photo && operation.Code == "inspectPhoto")
+            {
+                if (!string.IsNullOrEmpty(agent)) throw new CommandException("사진은 커널에서 직접 열어 주세요.");
+                return OpenPhoto(target);
+            }
             if (terminalCommandTrace != null && string.IsNullOrEmpty(agent)) terminalCommandTrace.actions.Add(new TerminalActionProof { targetId = target.Id, operation = operation.Code, arguments = arguments.Length });
             bool fieldAction = operation.DispatchToThread;
             if (fieldAction && string.IsNullOrEmpty(agent) && !DryRun)
@@ -149,8 +154,10 @@ namespace Codetective.Operations
         }
         private string OperationDenial(Entity target, Operation operation, Dictionary<string, Datum> locals)
         {
+            bool photo = target.Kind == DataKind.Photo && operation.Code == "inspectPhoto";
+            if (photo && string.IsNullOrEmpty(PhotoFor(target.Id))) return "사진 원본을 아직 입수하지 못했습니다.";
             if (!target.Exposed("function", operation.Code, target.OperationRules(operation)) ||
-                target.CaseActionsOnly && operation.CaseBindings == null)
+                target.CaseActionsOnly && operation.CaseBindings == null && !photo)
                 return "현재 제공되지 않는 함수입니다.";
             string denial = target.OperationRules(operation).Select(r => r.Denial(this, locals?.Values, target, true)).FirstOrDefault(d => d != null);
             if (denial != null) return denial;
@@ -217,7 +224,7 @@ namespace Codetective.Operations
             {
                 var clone = new Entity(original.Id, original.Label, original.Schema)
                 { Aliases = original.Aliases.ToArray(), Names = original.Names.ToArray(), Access = original.Access, LabelKey = original.LabelKey,
-                    CaseActionsOnly = original.CaseActionsOnly };
+                    CaseActionsOnly = original.CaseActionsOnly, PhotoMirrored = original.PhotoMirrored };
                 clone.Operations.AddRange(original.Operations);
                 foreach (OperationDefinition action in original.CaptureLocalFunctions().Where(f => !string.IsNullOrEmpty(f.CaseNodeId)))
                     clone.AddFunction(action);
@@ -257,7 +264,8 @@ namespace Codetective.Operations
             var replacements = scenarioEntityDefaults.Where(e => Entity(e.id)?.CaseActionsOnly == true)
                 .ToDictionary(e => e.id, StringComparer.Ordinal);
             savedEntities = savedEntities.Select(e => replacements.TryGetValue(e.id, out EntitySnapshot current) &&
-                e.schemaId != current.schemaId && Schemas.Require(e.schemaId).IsA(Schemas.Require(current.schemaId)) ? current : e)
+                e.schemaId != current.schemaId && (Schemas.Require(e.schemaId).IsA(Schemas.Require(current.schemaId)) ||
+                    (e.schemaId == "Document" && current.schemaId == "Photo")) ? current : e)
                 .Concat(scenarioEntityDefaults.Where(e => !savedIds.Contains(e.id))).ToArray();
             var restored = new Dictionary<string, Entity>(StringComparer.Ordinal);
             foreach (EntitySnapshot saved in savedEntities)
@@ -269,6 +277,7 @@ namespace Codetective.Operations
                 {
                     entity.Access = original.Access;
                     entity.CaseActionsOnly = original.CaseActionsOnly;
+                    entity.PhotoMirrored = original.PhotoMirrored;
                     if (legacyText && string.IsNullOrEmpty(entity.LabelKey) && entity.Label == original.Label) entity.LabelKey = original.LabelKey;
                     entity.Viewer = original.Viewer?.Copy();
                     entity.Operations.AddRange(original.Operations);

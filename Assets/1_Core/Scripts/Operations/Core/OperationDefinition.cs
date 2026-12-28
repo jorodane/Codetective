@@ -66,11 +66,14 @@ namespace Codetective.Operations
         public MemberToggle[] memberChanges = Array.Empty<MemberToggle>();
         public string variantId = "";
         public string caseCommandNodeId = "";
+        public PhotoRegion photoRegion;
+        public string inspectedFlag = "";
         public Datum result = Datum.Empty;
         public ActionResponseDefinition Copy() => new ActionResponseDefinition { argumentIds = argumentIds.ToArray(), condition = condition.Copy(), world = world.Select(w => w.Copy()).ToArray(),
             reports = reports.Select(r => r.Copy()).ToArray(), discoveries = discoveries.ToArray(), writes = writes.Select(w => w.Copy()).ToArray(),
             effects = effects.Copy(), onReport = onReport?.Copy() ?? new StoryEffects(), memberChanges = (memberChanges ?? Array.Empty<MemberToggle>()).Select(m => m.Copy()).ToArray(),
-            variantId = variantId, caseCommandNodeId = caseCommandNodeId, result = result.Copy() };
+            variantId = variantId, caseCommandNodeId = caseCommandNodeId, photoRegion = photoRegion,
+            inspectedFlag = inspectedFlag, result = result.Copy() };
         public bool Matches(Invocation call) => condition.Matches(call.Runtime) && world.All(w => w.Matches(call)) && argumentIds.Length <= call.Arguments.Length &&
             argumentIds.Select((id, i) => string.IsNullOrEmpty(id) || call.Arguments[i].id == id).All(v => v);
     }
@@ -163,7 +166,8 @@ namespace Codetective.Operations
         private OperationDefinition SelectResponse(Invocation invocation)
         {
             if (Responses.Length == 0) return this;
-            int index = Array.FindIndex(Responses, response => response.Matches(invocation));
+            int index = Array.FindIndex(Responses, response => response.Matches(invocation) &&
+                (Code != "inspectPhoto" || response.variantId == invocation.PhotoVariant));
             if (index < 0) throw new CommandException("현재 소재/상황에 해당하는 응답이 없습니다.");
             ActionResponseDefinition response = Responses[index];
             var selected = Copy(); selected.Responses = Array.Empty<ActionResponseDefinition>();
@@ -273,7 +277,8 @@ namespace Codetective.Operations
             runtime.ApplyReportEffects(ReportEffects);
             invocation.CompletedContent = () => DescribeContent(invocation);
             Datum value = !string.IsNullOrEmpty(ReturnField) ? target.GetValue(ReturnField) : returned ?? Result.Copy();
-            if (value.kind == DataKind.Text && string.IsNullOrEmpty(ReturnField) && returned == null)
+            if ((value.kind == DataKind.Text || (Code == "combine" && value.kind == DataKind.Item && value.authoredNarrative)) &&
+                string.IsNullOrEmpty(ReturnField) && returned == null)
             {
                 value.authoredNarrative = true;
                 runtime.EncounterTextReferences(runtime.NarrativeText(value), target.Label);

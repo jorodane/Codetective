@@ -267,6 +267,22 @@ namespace Codetective.CaseEditor
             }
             Property(field, "priority", "우선순위");
             SerializedProperty response = field.FindPropertyRelative("response");
+            if (UsesActionFlow && grant != null && BranchPlan.Template(grant)?.Code == "combine")
+            {
+                string[] products = BranchPlan.Children(node).Where(child => child.kind == CaseNodeKind.Information)
+                    .Select(child => child.informationId).Where(id => id != grant.command.targetId &&
+                        !arguments.Contains(id) && BranchPlan.Schema(id)?.Kind == DataKind.Item).Distinct().ToArray();
+                SerializedProperty selected = response.FindPropertyRelative("productId");
+                string[] options = new[] { "" }.Concat(products).ToArray();
+                string automatic = products.Length == 1 ? "자동 · " + BranchPlan.Label(products[0]) :
+                    products.Length == 0 ? "완성품 없음" : "완성품 선택";
+                int current = Array.IndexOf(options, selected.stringValue);
+                int index = EditorGUILayout.Popup("조합 결과", current,
+                    new[] { automatic }.Concat(products.Select(BranchPlan.Label)).ToArray());
+                if (index >= 0 && index != current) selected.stringValue = options[index];
+            }
+            if (UsesActionFlow && grant != null && BranchPlan.Template(grant)?.Code == "inspectPhoto")
+                DrawPhotoRegion(response.FindPropertyRelative("photoRegion"), grant.command.targetId);
             EditorGUILayout.Space(6);
             EditorGUILayout.LabelField("출력", EditorStyles.boldLabel);
             DrawValue(response.FindPropertyRelative("result"));

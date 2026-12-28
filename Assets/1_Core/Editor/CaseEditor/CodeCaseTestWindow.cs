@@ -190,10 +190,52 @@ namespace Codetective.CaseEditor
                     if (GUILayout.Button("기억한 상태로")) PreviewChange(() => preview.Restore(checkpoint));
                 if (GUILayout.Button("초기화")) StartPreview();
             }
+            if (preview.ActivePhoto != null) DrawPhotoTest(preview.ActivePhoto);
             DrawReportTest();
             DrawNodeChecks();
             EditorGUILayout.Space(6);
             foreach (string line in testLog) EditorGUILayout.LabelField(line, EditorStyles.wordWrappedLabel);
+        }
+
+        private void DrawPhotoTest(PhotoInspection photo)
+        {
+            EditorGUILayout.LabelField(photo.Title, EditorStyles.boldLabel);
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                if (GUILayout.Button("−")) photo.ZoomAt(0.8f);
+                if (GUILayout.Button("+")) photo.ZoomAt(1.25f);
+                if (GUILayout.Button("좌우 반전")) photo.Flip();
+                if (GUILayout.Button("처음")) photo.Reset();
+                if (GUILayout.Button("닫기")) preview.ClosePhoto();
+            }
+            var image = Resources.Load<Texture2D>(photo.Image);
+            if (image == null)
+            {
+                EditorGUILayout.HelpBox("원본 사진을 찾을 수 없습니다. " + photo.Image, MessageType.Warning);
+                return;
+            }
+            Rect frame = PhotoPreview.Draw(image, photo.Mirrored, position.width - 40, 420, photo);
+            Event e = Event.current;
+            if (frame.Contains(e.mousePosition))
+            {
+                var point = Rect.PointToNormalized(frame, e.mousePosition);
+                if (e.type == EventType.MouseDown && e.button == 0)
+                {
+                    PreviewChange(() => LogPreview(preview.InspectPhoto(point.x, point.y).Message));
+                    e.Use();
+                }
+                else if (e.type == EventType.ScrollWheel)
+                {
+                    photo.ZoomAt(e.delta.y < 0 ? 1.25f : 0.8f, point.x, point.y);
+                    e.Use(); Repaint();
+                }
+                else if (e.type == EventType.MouseDrag && e.button == 1)
+                {
+                    photo.Pan(e.delta.x / frame.width, e.delta.y / frame.height);
+                    e.Use(); Repaint();
+                }
+            }
+            EditorGUILayout.LabelField(photo.Feedback ?? "", EditorStyles.wordWrappedLabel);
         }
 
         private void DrawReportTest()

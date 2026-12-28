@@ -17,7 +17,7 @@ namespace Codetective.Terminal
         private RectTransform rows;
         private Text status, detail, feedback;
         private MonitorNoteInput search, referenceName;
-        private Button bind;
+        private Button bind, inspect;
         private Image photo;
         private DataViewerView viewer;
         private readonly List<Button> filters = new List<Button>();
@@ -59,6 +59,14 @@ namespace Codetective.Terminal
             photo = MonitorWidgets.Rect("EvidencePhoto", transform, new Vector2(472, -212), new Vector2(200, 250)).gameObject.AddComponent<Image>();
             photo.preserveAspect = true; photo.raycastTarget = false; photo.gameObject.AddComponent<CrtMeshEffect>(); photo.enabled = false;
             viewer = gameObject.AddComponent<DataViewerView>(); viewer.Initialize(detail, photo, host.DataPhotoFor);
+            inspect = MonitorWidgets.Button(transform, font, new Vector2(472, -212), new Vector2(200, 44), "사진 살펴보기", () =>
+            {
+                if (!Interactive || selectedId == null) return;
+                string command = CommandObjectReference.Write(selectedId) + ".inspectPhoto()";
+                var result = runtime.ExecuteLinkedInput(command, runtime.KnownName(selectedId) + ".살펴보기()");
+                if (result.Success) host.ShowPage("kernel");
+                else feedback.text = result.Message;
+            });
             MonitorWidgets.Label(transform, font, new Vector2(472, -612), new Vector2(110, 36), "참조 이름", 22);
             referenceName = SingleLine(new Vector2(590, -608), new Vector2(240, 40), "예: 단서1"); referenceName.characterLimit = 64;
             referenceName.onValueChanged.AddListener(text => { if (selectedId != null) drafts[selectedId] = text; });
@@ -125,7 +133,12 @@ namespace Codetective.Terminal
             if (selected != null && runtime.Entity(selected.Id) != null) viewer.Show(runtime.ViewData(selected.Id), acquisition, host.EvidencePhotoFor(selected.Id));
             else viewer.Clear(selected == null ? (all.Count == 0 ? "아직 확보한 자료가 없습니다.\n\n상담 단서, 신문 기사, 조사 결과와 전달받은 도구가 여기에 등록됩니다." : "조건에 맞는 자료가 없습니다.") :
                 selected.Name + "\n\n분류: " + runtime.TypeName(selected.Value) + "\n" + acquisition + "\n\n" + selected.Description);
-            bool hasImage = photo.enabled;
+            bool canInspect = selected?.Value.kind == DataKind.Photo && runtime.CanLinkObject(selected.Id) &&
+                !string.IsNullOrEmpty(runtime.ViewData(selected.Id).PhotoId);
+            inspect.gameObject.SetActive(canInspect);
+            inspect.interactable = Interactive;
+            if (canInspect) photo.enabled = false;
+            bool hasImage = photo.enabled || canInspect;
             RectTransform descriptionArea = (RectTransform)detail.transform.parent;
             descriptionArea.anchoredPosition = new Vector2(hasImage ? 690 : 472, -212);
             descriptionArea.sizeDelta = new Vector2(hasImage ? 402 : 620, 382);

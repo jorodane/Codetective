@@ -29,6 +29,9 @@ namespace Codetective.Operations
             foreach (string part in new[] { "year", "month", "day", "hour", "minute" })
                 Field("Time", part, part == "year" ? "년" : part == "month" ? "월" : part == "day" ? "일" : part == "hour" ? "시" : "분", DataKind.Number);
             Field("Photo", "image", "이미지", DataKind.Text); Field("Photo", "time", "시간", DataKind.Time, "Time");
+            r.Require("Photo").Operations.Add(new Operation { Code = "inspectPhoto", Label = "사진 열람", Names = Ko("살펴보기"),
+                Aliases = new[] { "보기", "읽기", "view", "read" }, ReturnKind = DataKind.Any,
+                Invoke = call => call.Runtime.OpenPhoto(call.Target) });
             Field("Relationship", "category", "구분", DataKind.Text);
             Field("Place", "items", "물품목록", DataKind.Array, "Item[]", Datum.List());
             Field("Place", "people", "인물목록", DataKind.Array, "Person[]", Datum.List());
@@ -64,6 +67,7 @@ namespace Codetective.Operations
             Action("Person", "ask", "질문하기", P("person", "Person"));
             Action("Person", "ask", "질문하기", P("event", "Event"));
             Action("Person", "present", "제시하기", P("document", "Document"));
+            Action("Person", "present", "제시하기", P("photo", "Photo"));
             Action("Person", "detain", "체포하기");
             Action("Person", "present", "제시하기", P("evidence", "Physical")); Action("Person", "askEvent", "사건질문", P("event", "Event"));
             Action("Person", "checkRelationship", "관계확인", P("other", "Physical")); Action("Person", "checkRelationship", "관계확인", P("first", "Physical"), P("second", "Physical"));

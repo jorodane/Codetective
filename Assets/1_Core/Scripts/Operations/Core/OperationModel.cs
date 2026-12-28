@@ -20,6 +20,8 @@ namespace Codetective.Operations
         public CollectionValue collection;
         // Only a trusted authored action may mark its returned text as narrative.
         public bool authoredNarrative;
+        // Only the assignment that dispatches a recipe should await its item.
+        [NonSerialized] internal bool dispatchesCombination;
         public static Datum List(params Datum[] items) => CollectionValue.Create(DataKind.Array, items);
         public static Datum Dict(params Datum[] keysAndValues) => CollectionValue.Create(DataKind.Dictionary, keysAndValues);
         public Datum[] Elements
@@ -53,6 +55,7 @@ namespace Codetective.Operations
         public int id;
         public string name;
         public string declaredType = "";
+        public bool pendingCombination;
         public Datum value = Datum.Empty;
     }
 
@@ -134,6 +137,7 @@ namespace Codetective.Operations
     {
         public string Id;
         public bool CaseActionsOnly;
+        public bool PhotoMirrored;
         public string Label;
         public string LabelKey = "";
         public DataKind Kind;
@@ -158,6 +162,7 @@ namespace Codetective.Operations
         public Entity Target;
         public Datum[] Arguments;
         public string AgentId;
+        internal string PhotoVariant;
         internal Func<string> CompletedContent;
     }
 

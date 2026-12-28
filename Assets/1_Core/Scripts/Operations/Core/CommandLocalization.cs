@@ -63,6 +63,7 @@ namespace Codetective.Operations
             switch (canonical)
             {
                 case "document": return "문서";
+                case "photo": return "사진";
                 case "evidence": return "증거";
                 case "key": return "열쇠";
                 case "tool": return "도구";
@@ -93,7 +94,8 @@ namespace Codetective.Operations
             "대상. → 현재 권한 목록\n이름 = 대상\n이름.변수 = 값\n이름 = 대상.명령(입력)\n" +
             "예를 들어 지휘소 참조에 본부라는 이름을 붙인 뒤 본부.커피요청()을 보낼 수 있습니다.\n" +
             "물건에 맞는 도구를 지정합니다. 예) 문.열기(열쇠), 덮개.분해하기(도구)\n" +
-            "조합(부품1, 부품2)으로 두 물건을 맞춥니다. 결과는 현장 보고에서 선택합니다.\n\n" + ExampleProtocol : Help)) + "\n\n" + ScreenHelp;
+            "이름 = 조합(부품1, 부품2)로 완성품을 저장합니다. 현장 보고 후 이름을 사용할 수 있습니다.\n" +
+            "사진.살펴보기()로 사진을 열어 확대하고 원하는 곳을 조사합니다.\n\n" + ExampleProtocol : Help)) + "\n\n" + ScreenHelp;
         public string StartupGuide => Language == CommandLocale.Korean ?
             "참조 뒤에 마침표를 입력하면 권한 목록을 볼 수 있습니다.\n도움말로 명령 형식을 확인할 수 있습니다." :
             "Add a dot after a reference to see its available commands.\nType help to see command syntax.";

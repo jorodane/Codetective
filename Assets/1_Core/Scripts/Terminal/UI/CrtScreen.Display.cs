@@ -51,7 +51,7 @@ namespace Codetective.Terminal
             }
             return effect;
         }
-        private void ApplyDisplayParameters(Material material)
+        internal void ApplyDisplayParameters(Material material)
         {
             material.SetVector("_CrtSignal", new Vector4(signalStrength, scanlineOpacity, scanlineCount, syncSlip));
             material.SetFloat("_CrtTime", Application.isPlaying ? Time.unscaledTime : 0);

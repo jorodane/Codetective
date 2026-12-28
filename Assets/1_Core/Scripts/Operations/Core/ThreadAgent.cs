@@ -82,6 +82,7 @@ namespace Codetective.Operations
         {
             ThreadAgent agent = Agent(id);
             if (agent == null) return;
+            ResolveCombinationSlot(id, null);
             agent.State = AgentState.Disconnected;
             agent.Message = "통신 두절";
             Report(id + ": 통신 두절");
@@ -101,6 +102,7 @@ namespace Codetective.Operations
             ThreadAgent agent = Agent(id);
             if (agent == null || agent.State == AgentState.Disconnected) throw new CommandException("Thread와 통신할 수 없습니다.");
             if (agent.SceneAction != null) throw new CommandException("현장 전달 중에는 완료 보고를 기다리세요.");
+            ResolveCombinationSlot(id, null);
             agent.Frames.Clear();
             agent.State = AgentState.Ready;
             agent.Observations.Clear(); agent.Discoveries.Clear(); agent.IdentityHints.Clear(); agent.CipherTable.Clear();
@@ -180,9 +182,23 @@ namespace Codetective.Operations
             else if (finished.ReturnTarget != null) agent.Frames.Last().Locals[finished.ReturnTarget] = value.Copy();
         }
 
+        // Only the original assignment awaits this report. Freeing or overwriting
+        // the slot while the Thread works must not resurrect an old binding.
+        private string ResolveCombinationSlot(string threadId, Datum product)
+        {
+            DataSlot slot = data.Values.FirstOrDefault(s => s.pendingCombination && s.value.kind == DataKind.Task && s.value.id == threadId);
+            if (slot == null) return null;
+            if (product?.kind != DataKind.Item) { Free(slot.name); return null; }
+            Store(slot.name, product);
+            return slot.name;
+        }
+
         private void FinishAgent(ThreadAgent agent, Datum value)
         {
             DeliverAgentKnowledge(agent);
+            Datum narrative = value.authoredNarrative ? value : null;
+            if (value.kind == DataKind.Item && narrative != null) value = Reference(Entity(value.id));
+            string bound = ResolveCombinationSlot(agent.Id, value);
             agent.CommandExecutions.PublishTo(commandExecutions);
             if (dayLedger != null) dayLedger.completedThreadTasks++;
             agent.Frames.Clear();
@@ -198,9 +214,12 @@ namespace Codetective.Operations
             agent.ReportEffects.Clear();
             // A dispatched action returns after the command echo. Preserve clickable spans in
             // the console, without echoing unrelated clinic, system or mail notifications.
-            if (value.kind == DataKind.Text && value.authoredNarrative)
+            if (narrative != null || bound != null)
             {
-                string line = agent.Id + " › " + NarrativeText(value).ToSource();
+                string line = agent.Id + " › ";
+                if (narrative != null) line += NarrativeText(narrative).ToSource();
+                if (bound != null && data.TryGetValue(bound, out DataSlot slot) && slot.value.id == value.id)
+                    line += (narrative == null ? "" : "\n") + bound + " = " + Format(value);
                 RecordGeneral(new TerminalConsoleEntry { text = line, response = true, linked = true });
                 if (TerminalConversationActive)
                     AddConversationLog(Conversation, new TerminalConversationLog { text = line, complete = true, commandResult = true, linkedResult = true });

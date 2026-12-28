@@ -90,6 +90,11 @@ namespace Codetective.Tests.Operations
                 var answer = game.ExecuteLinkedInput(source, source, Screen());
                 Assert.That(answer.Success, Is.True, source + " / " + answer.Message);
                 Assert.That(game.IsDiscovered(result), Is.False, "Wait for the field report");
+                if (result == "flatDriver")
+                {
+                    Assert.That(game.Data["공구"].value.kind, Is.EqualTo(DataKind.Task));
+                    if (alternate) Reload();
+                }
                 game.Tick(1.1);
                 Assert.That(game.IsDiscovered(result), Is.True, result);
             }
@@ -101,6 +106,7 @@ namespace Codetective.Tests.Operations
             Assert.That(game.Execute("guardDoor.open(guardDoor)").Success, Is.False);
             Send("경비실문.열기(경비실열쇠)", "punchClock");
             Assert.That(game.Complete("조합").Any(c => c.Replacement == "조합("), Is.True);
+            Assert.That(game.Complete("공구 = 조").Any(c => c.Replacement == "공구 = 조합("), Is.True);
             Assert.That(game.Execute("combine(flatBit, flatBit)").Success, Is.False);
             Assert.That(game.Execute("combine(flatBit, crossBit)").Success, Is.False);
             Assert.That(game.Execute("combine(flatBit)").Success, Is.False);
@@ -116,7 +122,7 @@ namespace Codetective.Tests.Operations
             {
                 string bind = "자루 = " + CommandObjectReference.Write("driverGrip");
                 Assert.That(game.ExecuteLinkedInput(bind, "자루 = 드라이버손잡이").Success, Is.True);
-                Send("combine(자루, " + CommandObjectReference.Write("flatBit") + ")", "flatDriver");
+                Send("공구 = combine(자루, " + CommandObjectReference.Write("flatBit") + ")", "flatDriver");
                 Assert.That(game.IsDiscovered("crossDriver"), Is.False);
             }
             else
@@ -124,8 +130,12 @@ namespace Codetective.Tests.Operations
                 Send("조합(드라이버손잡이, 드라이버심(+))", "crossDriver");
                 Act("punchClock", "분해하기", "crossDriver");
                 Assert.That(game.IsDiscovered("punchTape"), Is.False);
-                Send("조합(드라이버심(-), 드라이버손잡이)", "flatDriver");
+                Send("공구 = 조합(드라이버심(-), 드라이버손잡이)", "flatDriver");
             }
+            Assert.That(game.Data["공구"].value.id, Is.EqualTo("flatDriver"));
+            Assert.That(game.Data["공구"].value.schemaId, Is.EqualTo("Tool"));
+            Assert.That(game.TerminalConsoleTranscript().Content.Text, Does.Contain("공구 = 일자드라이버"));
+            Assert.That(Screen().Any(link => link.Id == "flatDriver"), Is.True);
             Assert.That(game.IsCompletedCommand("combine(driverGrip, flatBit)"), Is.True);
             Assert.That(game.IsCompletedCommand("flatBit.combine(driverGrip)"), Is.True);
             Assert.That(game.Complete("조합(드라이버심(-), 드라이버손", linkObjects: true, displayedReferences: Screen())
@@ -133,7 +143,16 @@ namespace Codetective.Tests.Operations
             Reload();
             Assert.That(game.IsCompletedCommand("조합(드라이버심(-), 드라이버손잡이)"), Is.True);
             Act("punchClock", "살펴보기");
-            Act("punchClock", "분해하기", "flatDriver");
+            Assert.That(game.Data["공구"].value.id, Is.EqualTo("flatDriver"));
+            Assert.That(game.ExecuteLinkedInput("대상.분해하기(공구)", "대상.분해하기(공구)").Success, Is.True);
+            game.Tick(1.1);
+            Assert.That(game.IsDiscovered("punchTape"), Is.True);
+            Assert.That(game.Execute("임시 = 조합(flatBit, driverGrip)").Success, Is.True);
+            if (alternate) game.Free("임시");
+            else Assert.That(game.Execute("임시 = guardKey").Success, Is.True);
+            game.Tick(1.1);
+            if (alternate) Assert.That(game.Data.ContainsKey("임시"), Is.False);
+            else Assert.That(game.Data["임시"].value.id, Is.EqualTo("guardKey"));
             Act("passLedger", "읽기");
             Act("punchTape", "읽기");
             Assert.That(game.IsDiscovered("gateRecord"), Is.False);
@@ -144,6 +163,65 @@ namespace Codetective.Tests.Operations
             else Act("punchTape", "대조하기", "passLedger");
             Act("Daniel", "제시하기", "gateRecord");
             Assert.That(game.IsDiscovered("deliveryLog") || game.IsDiscovered("cbLog"), Is.False);
+        }
+
+        private void InspectFairPhoto(bool numberFirst)
+        {
+            Assert.That(game.Execute("photo.view()").Success, Is.False);
+            Act("hall", "살펴보기");
+            Assert.That(game.ViewData("photo").PhotoId, Is.EqualTo("CasePhotos/FairNoon"));
+            Act("photo", numberFirst ? "읽기" : "살펴보기");
+            var view = game.ActivePhoto;
+            Assert.That(view.Mirrored, Is.True);
+            Assert.That(game.IsDiscovered("print64"), Is.False);
+            Assert.That(game.InspectPhoto(0.45f, 0.53f).Message, Does.Contain("연필"));
+            Assert.That(game.InspectPhoto(0.10f, 0.06f).Message, Does.Contain("시계"));
+            Assert.That(game.InspectPhoto(0.8f, 0.08f).Message, Does.Contain("간판"));
+            Assert.That(game.InspectPhoto(0.46f, 0.7f).Message, Does.Contain("반창고"));
+            Assert.That(game.IsDiscovered("print64"), Is.False);
+            view.Flip();
+            Assert.That(game.InspectPhoto(0.22f, 0.08f).Message, Does.Contain("HALCYON"));
+            void Inspect(bool badge)
+            {
+                float x = badge ? 0.55f : 0.90f, y = badge ? 0.53f : 0.06f;
+                var response = game.InspectPhoto(x, y);
+                Assert.That(response.Success, Is.True, response.Message);
+                Assert.That(response.Message, Does.Contain(badge ? "64" : "48분"));
+            }
+            Inspect(numberFirst);
+            Assert.That(game.IsDiscovered("print64"), Is.False);
+            game.ClosePhoto();
+            Assert.That(game.InspectPhoto(0.55f, 0.53f).Success, Is.False);
+            Reload();
+            Assert.That(game.ActivePhoto, Is.Null);
+            Assert.That(game.Execute("정오의행사사진.보기()").Success, Is.True);
+            game.ActivePhoto.Flip();
+            Inspect(!numberFirst);
+            Assert.That(game.IsDiscovered("print64"), Is.True);
+            int observations = game.Observations.Count();
+            Inspect(!numberFirst);
+            Assert.That(game.Observations.Count(), Is.EqualTo(observations));
+            game.ClosePhoto();
+        }
+
+        [Test]
+        public void EarlierDocumentSavesCanInspectAReceivedPhotographButNotAnUnseenOne()
+        {
+            Start();
+            void RestoreDocument()
+            {
+                KernelSnapshot saved = game.Capture();
+                saved.entities.Single(e => e.id == "photo").schemaId = "Document";
+                saved.observations = saved.observations.Where(o => o.subjectId != "photo" || o.field != "image").ToArray();
+                game = scenario.CreateRuntime();
+                game.Restore(saved);
+            }
+            RestoreDocument();
+            Assert.That(game.IsDiscovered("photo"), Is.False);
+            game.Discover("photo", "이전 저장", true);
+            RestoreDocument();
+            Assert.That(game.ViewData("photo").PhotoId, Is.EqualTo("CasePhotos/FairNoon"));
+            Assert.That(game.Entity("photo").Kind, Is.EqualTo(DataKind.Photo));
         }
 
         private void First(bool workshop = false)
@@ -169,8 +247,7 @@ namespace Codetective.Tests.Operations
             Act("Rachel", "질문하기", "VictorHale");
             if (alternate)
             {
-                Act("hall", "살펴보기");
-                Act("photo", "읽기");
+                InspectFairPhoto(explore || workshop);
             }
             else Act("Rachel", "제시하기", "badge");
             Submit("c01", alternate ? "terms" : "badge", "OfficialAttendance", alternate ? "rules" : "wardNote");

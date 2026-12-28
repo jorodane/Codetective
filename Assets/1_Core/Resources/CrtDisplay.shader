@@ -4,6 +4,7 @@ Shader "UI/Codetective/CrtDisplay"
     {
         [PerRendererData] _MainTex("Sprite Texture", 2D) = "white" {}
         _Color("Tint", Color) = (1,1,1,1)
+        _PhotoGrid("Monochrome sample grid", Vector) = (0,0,0,0)
         _StencilComp("Stencil Comparison", Float) = 8
         _Stencil("Stencil ID", Float) = 0
         _StencilOp("Stencil Operation", Float) = 0
@@ -48,9 +49,9 @@ Shader "UI/Codetective/CrtDisplay"
             };
             sampler2D _MainTex;
             fixed4 _Color, _TextureSampleAdd;
-            float4 _MainTex_ST, _ClipRect, _CrtSignal, _CrtRight, _CrtStory;
+            float4 _MainTex_ST, _ClipRect, _CrtSignal, _CrtRight, _CrtStory, _PhotoGrid;
             float _CrtTime, _CrtScanSeconds;
-            float bandDistance(float y) { return abs(frac(y + _CrtTime / _CrtScanSeconds + 0.5) - 0.5); }
+            float bandDistance(float y) { return abs(frac(y + _CrtTime / max(1, _CrtScanSeconds) + 0.5) - 0.5); }
             float signalNoise(float2 p) { return frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453); }
             v2f vert(appdata v)
             {
@@ -73,7 +74,26 @@ Shader "UI/Codetective/CrtDisplay"
             }
             fixed4 frag(v2f i) : SV_Target
             {
-                fixed4 color = (tex2D(_MainTex, i.texcoord) + _TextureSampleAdd) * i.color;
+                float2 uv = i.texcoord;
+                if (_PhotoGrid.x > 0) uv = (floor(uv * _PhotoGrid.xy) + 0.5) / _PhotoGrid.xy;
+                fixed4 color = (tex2Dgrad(_MainTex, uv, ddx(i.texcoord), ddy(i.texcoord)) + _TextureSampleAdd) * i.color;
+                if (_PhotoGrid.x > 0)
+                {
+                    // Quantise perceived brightness, not the three colour channels.
+                    float3 rgb = color.rgb;
+                    #ifndef UNITY_COLORSPACE_GAMMA
+                    rgb = LinearToGammaSpace(rgb);
+                    #endif
+                    float light = saturate((dot(rgb, float3(0.299, 0.587, 0.114)) - 0.04) * 1.10);
+                    float2 pixel = floor(uv * _PhotoGrid.xy);
+                    float dither = frac(dot(fmod(pixel, 4.0), float2(0.5, 0.75))) - 0.375;
+                    light = saturate(floor(light * 15.0 + 0.5 + dither) / 15.0);
+                    rgb = lerp(float3(0.025, 0.064, 0.039), float3(0.61, 0.94, 0.68), light);
+                    #ifndef UNITY_COLORSPACE_GAMMA
+                    rgb = GammaToLinearSpace(rgb);
+                    #endif
+                    color.rgb = rgb;
+                }
                 // Fade subpixel scanlines at distant angles to avoid moire and keep text readable.
                 float filtered = saturate(1 - fwidth(i.panel.y) * _CrtSignal.z);
                 float lines = 0.5 + 0.5 * cos(i.panel.y * _CrtSignal.z * 6.2831853);

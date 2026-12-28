@@ -282,6 +282,20 @@ namespace Codetective.Operations
             { worldEvents.Add(item.Copy()); nextWorldEvent = Math.Max(nextWorldEvent, item.number + 1); }
             foreach (ThreadAgent agent in Threads)
                 foreach (ObservationRecord item in agent.Observations) nextObservation = Math.Max(nextObservation, item.number + 1);
+            // Some old photographs were authored as documents. Only migrate a
+            // received copy, never an identity-only mention of a future photo.
+            foreach (EntitySnapshot previous in snapshot.entities ?? Array.Empty<EntitySnapshot>())
+            {
+                if (previous.schemaId != "Document" || Entity(previous.id)?.Kind != DataKind.Photo ||
+                    !IsDiscovered(previous.id) || IsIdentityOnly(previous.id)) continue;
+                var receipt = observations.LastOrDefault(o => o.subjectId == previous.id && o.field == "description");
+                if (receipt == null || observations.Any(o => o.subjectId == previous.id && o.field == "image")) continue;
+                var image = receipt.Copy();
+                image.number = nextObservation++;
+                image.field = "image";
+                image.value = Entity(previous.id).GetValue("image").Copy();
+                observations.Add(image);
+            }
             var previouslyExisting = new HashSet<string>((snapshot.entities ?? Array.Empty<EntitySnapshot>()).Select(e => e.id), StringComparer.Ordinal);
             foreach (DiscoveryRecord initial in scenarioDiscoveryDefaults.Where(d => !previouslyExisting.Contains(d.entityId) && !IsDiscovered(d.entityId)))
                 Discover(initial.entityId, "초기 작전망", true);

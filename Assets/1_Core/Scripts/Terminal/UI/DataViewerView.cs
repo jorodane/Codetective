@@ -22,6 +22,7 @@ namespace Codetective.Terminal
             text.AppendLine("\n" + Escape(acquisition));
             foreach (DataViewerField field in model.Fields)
             {
+                if (model.Kind == DataViewerKind.Photo && field.Code == "image") continue;
                 text.AppendLine("\n<color=#83B69A>" + Escape(field.Label) + "</color>");
                 text.AppendLine(Escape(field.Known ? field.DisplayValue : "[미확인]"));
             }

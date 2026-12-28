@@ -253,6 +253,8 @@ namespace Codetective.Gameplay
                 for (int i = 0; i + 1 < responses.Length; i++)
                 {
                     CaseNode response = responses[i];
+                    if (command.command?.templateKey == "inspectPhoto()" &&
+                        !responses.Skip(i + 1).Any(next => response.response.photoRegion.Covers(next.response.photoRegion))) continue;
                     if (!inputs[response.id].Any(node => node.kind != CaseNodeKind.Command) &&
                         !(response.response.argumentIds ?? Array.Empty<string>()).Any(id => !string.IsNullOrEmpty(id)))
                         warnings.Add(command.DisplayName + " · 우선순위가 높은 기본 실행안이 다음 실행안을 가립니다.");
@@ -298,6 +300,7 @@ namespace Codetective.Gameplay
                 target.LabelKey = item.labelKey ?? "";
                 target.Names = item.names ?? Array.Empty<LocalizedCommandName>();
                 target.CaseActionsOnly = entryMail != null;
+                target.PhotoMirrored = item.photoMirrored;
                 runtime.Register(target, false);
             }
         }
@@ -533,6 +536,34 @@ namespace Codetective.Gameplay
                 response.condition.triggersOff = new[] { "case." + document.id + ".resolved" };
             foreach (string id in response.argumentIds.Where(id => !string.IsNullOrEmpty(id)).Concat(response.discoveries))
                 RequireObject(runtime, id);
+            string code = Flow ? CodeCaseBranchPlan.FindTemplate(owner.Schema, trigger.command.templateKey)?.Code : null;
+            if (code == "combine")
+            {
+                string[] products = response.discoveries.Where(id => id != owner.Id && !response.argumentIds.Contains(id) &&
+                    runtime.Entity(id).Kind == DataKind.Item).ToArray();
+                string product = authored.productId;
+                if (string.IsNullOrEmpty(product) && products.Length == 1) product = products[0];
+                if ((!string.IsNullOrEmpty(product) && !products.Contains(product)) ||
+                    (string.IsNullOrEmpty(product) && products.Length > 1))
+                    throw new CommandException("조합 응답의 정보 획득 노드에서 완성품을 하나 선택하세요. " + node.DisplayName);
+                if (!string.IsNullOrEmpty(product))
+                {
+                    if (response.result.kind != DataKind.Text && response.result.kind != DataKind.Empty && response.result.id != product)
+                        throw new CommandException("조합 응답을 설명 문구 또는 완성품으로 설정하세요. " + node.DisplayName);
+                    Datum item = runtime.Reference(runtime.Entity(product));
+                    item.text = response.result.text;
+                    item.textKey = response.result.textKey;
+                    item.authoredNarrative = !string.IsNullOrEmpty(item.text) || !string.IsNullOrEmpty(item.textKey);
+                    response.result = item;
+                }
+            }
+            if (code == "inspectPhoto")
+            {
+                if (!authored.photoRegion.Valid)
+                    throw new CommandException("사진에서 조사할 영역을 지정하세요. " + node.DisplayName);
+                response.photoRegion = authored.photoRegion;
+                response.inspectedFlag = ReportFlag(document.id, node.id);
+            }
             if (entryMail != null && !Flow) ValidateArguments(runtime, response.argumentIds, parameters, node.DisplayName);
             foreach (ObservationDefinition report in response.reports) ValidateReport(runtime, owner, report);
             foreach (OperationFieldWrite write in response.writes)

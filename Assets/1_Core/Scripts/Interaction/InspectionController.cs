@@ -585,7 +585,7 @@ namespace Codetective.Interaction
             if (NavigationBlocked && !(PresentingOnTerminal && AllowPresentationMenu)) return;
             if (flow.Mode == InspectionMode.Menu)
             { if (!menu.HandleEscape()) Resume(); return; }
-            if (activeTerminal != null && activeTerminal.TryDismissCompletions()) return;
+            if (activeTerminal != null && (activeTerminal.TryClosePhoto() || activeTerminal.TryDismissCompletions())) return;
             if (!PresentingOnTerminal && Carry != null && Carry.HeldItem != null)
             { TextInputFocus.ReleaseAll(); BackHandler?.Invoke(); Carry.PutDown(); return; }
             if (!PresentingOnTerminal)

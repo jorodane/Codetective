@@ -28,6 +28,7 @@ namespace Codetective.Terminal
             (GetComponent<MonitorPageHost>()?.IsCompositionProtected ?? false);
         private bool pageVisible = true;
         private bool restoreCommandFocus;
+        private TerminalPhotoView photoView;
         private Button commandAction;
         private Text commandActionLabel;
         private RectTransform draftCheck;
@@ -41,6 +42,8 @@ namespace Codetective.Terminal
             pageVisible = visible;
             if (!visible)
             {
+                Runtime.ClosePhoto();
+                if (photoView != null) photoView.gameObject.SetActive(false);
                 restoreCommandFocus = false;
                 handledInputPrompt = default;
                 ClearConversationDisturbance();
@@ -139,6 +142,7 @@ namespace Codetective.Terminal
         public void SetDisplayedReferences(string source, IReadOnlyList<DisplayedObjectReference> references) => session.SetDisplayedReferences(source, references);
         public void AttachRuntime(KernelRuntime runtime)
         {
+            if (photoView != null) photoView.gameObject.SetActive(false);
             session = new TerminalSession(runtime);
             if (input != null) input.ClearDraft();
             ResetConversationPresentation();
@@ -214,6 +218,15 @@ namespace Codetective.Terminal
 
         private void LateUpdate()
         {
+            if (pageVisible && Runtime.ActivePhoto != null)
+            {
+                if (photoView == null)
+                    photoView = TerminalPhotoView.Create(input.transform.parent, transcript.font, ClosePhoto);
+                if (!conversationInputLocked) ApplyInputInteraction();
+                photoView.Show(Runtime, GetComponent<MonitorPageHost>());
+                return;
+            }
+            if (photoView != null && photoView.gameObject.activeSelf) photoView.gameObject.SetActive(false);
             UpdateConversationPresentation();
             FocusConversationPrompt();
             RestoreCommandFocus();
@@ -532,6 +545,21 @@ namespace Codetective.Terminal
             completionEscapeFrame = Time.frameCount;
             DismissCompletions();
             return true;
+        }
+
+        public bool TryClosePhoto()
+        {
+            if (!pageVisible || Runtime.ActivePhoto == null) return false;
+            ClosePhoto();
+            return true;
+        }
+
+        private void ClosePhoto()
+        {
+            Runtime.ClosePhoto();
+            if (photoView != null) photoView.gameObject.SetActive(false);
+            ApplyInputInteraction();
+            restoreCommandFocus = true;
         }
 
         private void DismissCompletions()

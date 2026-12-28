@@ -47,6 +47,7 @@ namespace Codetective.Gameplay
         public string schema = "Person";
         public string label = "", labelKey = "";
         public bool knownAtStart;
+        public bool photoMirrored;
         public LocalizedCommandName[] names = Array.Empty<LocalizedCommandName>();
         public CaseField[] fields = Array.Empty<CaseField>();
     }
@@ -181,6 +182,8 @@ namespace Codetective.Gameplay
     public sealed class CaseResponse
     {
         public Datum result = Datum.Text("");
+        public string productId = "";
+        public PhotoRegion photoRegion;
         public string[] argumentIds = Array.Empty<string>();
         public string[] discoveries = Array.Empty<string>();
         public ObservationDefinition[] reports = Array.Empty<ObservationDefinition>();

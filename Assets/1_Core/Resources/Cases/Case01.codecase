@@ -404,7 +404,7 @@
     },
     {
       "id": "photo",
-      "schema": "Document",
+      "schema": "Photo",
       "label": "정오의 행사 사진",
       "names": [
         {
@@ -417,11 +417,20 @@
           "code": "description",
           "value": {
             "kind": 3,
-            "text": "11시 48분. 천막 유리에 파란 집게를 단 남자의 등이 비친다. 사진 뒷면에 볼펜으로 ‘46?’",
-            "label": "11시 48분. 천막 유리에 파란 집게를 단 남자의 등이 비친다. 사진 뒷면에 볼펜으로 ‘46?’"
+            "text": "행사장 유리벽 앞에서 찍은 사진. 뒷면의 연필 메모는 ‘46번? 택시 출발 전인가?’",
+            "label": "행사장 유리벽 앞에서 찍은 사진. 뒷면의 연필 메모는 ‘46번? 택시 출발 전인가?’"
+          }
+        },
+        {
+          "code": "image",
+          "value": {
+            "kind": 3,
+            "text": "CasePhotos/FairNoon",
+            "label": "CasePhotos/FairNoon"
           }
         }
-      ]
+      ],
+      "photoMirrored": true
     },
     {
       "id": "route",
@@ -438,8 +447,8 @@
           "code": "description",
           "value": {
             "kind": 3,
-            "text": "11시 47분. 왼손 엄지에 반창고를 붙인 남자가 파란 집게 64번을 달고 핼시언 시연대로 갔다.",
-            "label": "11시 47분. 왼손 엄지에 반창고를 붙인 남자가 파란 집게 64번을 달고 핼시언 시연대로 갔다."
+            "text": "11시 47분. 엄지에 반창고를 붙인 남자가 64번 명찰을 달고 핼시언 시연대로 갔다.",
+            "label": "11시 47분. 엄지에 반창고를 붙인 남자가 64번 명찰을 달고 핼시언 시연대로 갔다."
           }
         }
       ]
@@ -1112,11 +1121,11 @@
     {
       "id": "print64",
       "schema": "Document",
-      "label": "인화소의 확대 사진",
+      "label": "행사 사진 판독표",
       "names": [
         {
           "language": 1,
-          "name": "인화소의확대사진"
+          "name": "행사사진판독표"
         }
       ],
       "fields": [
@@ -1124,8 +1133,8 @@
           "code": "description",
           "value": {
             "kind": 3,
-            "text": "11시 48분. 거울에 비친 시계 숫자와 함께 뒤집으면 파란 집게 아래 64. 왼손 엄지에 반창고. 핼시언 시연대 앞.",
-            "label": "11시 48분. 거울에 비친 시계 숫자와 함께 뒤집으면 파란 집게 아래 64. 왼손 엄지에 반창고. 핼시언 시연대 앞."
+            "text": "유리벽에 비친 상을 좌우로 뒤집어 판독했다. 벽시계는 11시 48분. 핼시언 시연대 앞에서 약솜을 받는 남자의 가슴에는 64번 명찰이 달려 있다.",
+            "label": "유리벽에 비친 상을 좌우로 뒤집어 판독했다. 벽시계는 11시 48분. 핼시언 시연대 앞에서 약솜을 받는 남자의 가슴에는 64번 명찰이 달려 있다."
           }
         }
       ]
@@ -1661,8 +1670,8 @@
       "response": {
         "result": {
           "kind": 3,
-          "text": "[[VictorHale|헤일]] 씨는 [[MeridianProfileServices|메리디언]] 대표예요. 저희 [[HandsOnBooks|Hands on Books]]가 그 회사를 인수하려고요. [[GlobalMindFair|페어]] 상담석에서 같이 [[terms|제 수첩]]에 서명했어요. 왼손에 반창고를 붙여서 제가 종이를 잡아 줬고요. 그런데 안내 직원 말로는 오늘 안 왔다네요.",
-          "label": "[[VictorHale|헤일]] 씨는 [[MeridianProfileServices|메리디언]] 대표예요. 저희 [[HandsOnBooks|Hands on Books]]가 그 회사를 인수하려고요. [[GlobalMindFair|페어]] 상담석에서 같이 [[terms|제 수첩]]에 서명했어요. 왼손에 반창고를 붙여서 제가 종이를 잡아 줬고요. 그런데 안내 직원 말로는 오늘 안 왔다네요."
+          "text": "[[VictorHale|헤일]] 씨는 [[MeridianProfileServices|메리디언]] 대표예요. 저희 [[HandsOnBooks|Hands on Books]]가 그 회사를 인수하려고요. [[GlobalMindFair|페어]] 상담석에서 같이 [[terms|제 수첩]]에 서명했어요. 엄지에 반창고를 붙여서 제가 종이를 잡아 줬고요. 그런데 안내 직원 말로는 오늘 안 왔다네요.",
+          "label": "[[VictorHale|헤일]] 씨는 [[MeridianProfileServices|메리디언]] 대표예요. 저희 [[HandsOnBooks|Hands on Books]]가 그 회사를 인수하려고요. [[GlobalMindFair|페어]] 상담석에서 같이 [[terms|제 수첩]]에 서명했어요. 엄지에 반창고를 붙여서 제가 종이를 잡아 줬고요. 그런데 안내 직원 말로는 오늘 안 왔다네요."
         },
         "onReport": {
           "triggers": [],
@@ -2018,7 +2027,8 @@
       "editorHeight": 104,
       "informationId": "photo",
       "informationFields": [
-        "description"
+        "description",
+        "image"
       ],
       "phase": "02  축사한 불참자"
     },
@@ -2059,14 +2069,14 @@
     {
       "id": "run_image",
       "kind": 0,
-      "title": "정오의 행사 사진 · 읽기",
+      "title": "정오의 행사 사진 · 살펴보기",
       "x": 5410,
       "y": 379,
       "editorWidth": 302,
       "editorHeight": 104,
       "command": {
         "targetId": "photo",
-        "templateKey": "read()",
+        "templateKey": "inspectPhoto()",
         "argumentIds": []
       },
       "phase": "02  축사한 불참자"
@@ -2105,8 +2115,8 @@
       "response": {
         "result": {
           "kind": 3,
-          "text": "61번 바늘이 손을 찔렀어요. 약통 여는 동안 그분이 오른손으로 종이를 누르고 계셨고요. [[badge|교부표]] 아래 두 줄 보이세요?",
-          "label": "61번 바늘이 손을 찔렀어요. 약통 여는 동안 그분이 오른손으로 종이를 누르고 계셨고요. [[badge|교부표]] 아래 두 줄 보이세요?"
+          "text": "61번 바늘이 손을 찔렀어요. 약통 여는 동안 그분이 다른 손으로 종이를 누르고 계셨고요. [[badge|교부표]] 아래 두 줄 보이세요?",
+          "label": "61번 바늘이 손을 찔렀어요. 약통 여는 동안 그분이 다른 손으로 종이를 누르고 계셨고요. [[badge|교부표]] 아래 두 줄 보이세요?"
         },
         "onReport": {
           "triggers": [],
@@ -2118,21 +2128,28 @@
     {
       "id": "image",
       "kind": 1,
-      "title": "응답 · 정오의 행사 사진 · 읽기",
-      "x": 5882,
-      "y": 589,
+      "title": "판독 · 시각 확인 후 명찰",
+      "x": 6354,
+      "y": 1090,
       "editorWidth": 398,
       "editorHeight": 210,
-      "priority": 0,
+      "priority": 5,
       "response": {
         "result": {
           "kind": 3,
-          "text": "벽시계 숫자도 반대로 찍혀 있습니다. 인화소에서 [[print64|확대 사진]]을 다시 뽑았어요. 집게 아래는 64, 저 건너편이 [[demo|핼시언 시연대]]입니다.",
-          "label": "벽시계 숫자도 반대로 찍혀 있습니다. 인화소에서 [[print64|확대 사진]]을 다시 뽑았어요. 집게 아래는 64, 저 건너편이 [[demo|핼시언 시연대]]입니다."
+          "text": "64번. 11시 48분에 [[demo|핼시언 시연대]] 앞에 있던 사람입니다. [[print64|행사 사진 판독표]]에 두 숫자를 함께 기록했습니다.",
+          "label": "64번. 11시 48분에 [[demo|핼시언 시연대]] 앞에 있던 사람입니다. [[print64|행사 사진 판독표]]에 두 숫자를 함께 기록했습니다."
         },
         "onReport": {
           "triggers": [],
           "quests": []
+        },
+        "photoRegion": {
+          "x": 0.513,
+          "y": 0.462,
+          "width": 0.082,
+          "height": 0.112,
+          "orientation": 2
         }
       },
       "phase": "02  축사한 불참자"
@@ -2274,9 +2291,9 @@
     {
       "id": "info_print64",
       "kind": 7,
-      "title": "인화소의 확대 사진",
-      "x": 6354,
-      "y": 635,
+      "title": "행사 사진 판독표",
+      "x": 6826,
+      "y": 960,
       "editorWidth": 302,
       "editorHeight": 104,
       "informationId": "print64",
@@ -2482,7 +2499,7 @@
       "editorHeight": 104,
       "command": {
         "targetId": "Maggie",
-        "templateKey": "present(Document:)",
+        "templateKey": "present(Photo:)",
         "argumentIds": [
           "photo"
         ]
@@ -2499,7 +2516,7 @@
       "editorHeight": 104,
       "command": {
         "targetId": "Rachel",
-        "templateKey": "present(Document:)",
+        "templateKey": "present(Photo:)",
         "argumentIds": [
           "photo"
         ]
@@ -2732,8 +2749,8 @@
       "response": {
         "result": {
           "kind": 3,
-          "text": "셔츠가 저렇게 벌어졌어요. 상처에서 피가 자꾸 난다고 왼손을 저 뒤로 감추는 바람에요. 사진 찍은 분이 거울 속 시계 좀 봐 달래요.",
-          "label": "셔츠가 저렇게 벌어졌어요. 상처에서 피가 자꾸 난다고 왼손을 저 뒤로 감추는 바람에요. 사진 찍은 분이 거울 속 시계 좀 봐 달래요."
+          "text": "저 양복 기억나요. 헤일 씨가 약솜 가지러 갔을 때 제가 서류를 들고 있었거든요. 그분은 저 앞에서 시계를 몇 번이나 보셨어요.",
+          "label": "저 양복 기억나요. 헤일 씨가 약솜 가지러 갔을 때 제가 서류를 들고 있었거든요. 그분은 저 앞에서 시계를 몇 번이나 보셨어요."
         },
         "onReport": {
           "triggers": [],
@@ -5588,7 +5605,8 @@
         "onReport": {
           "triggers": [],
           "quests": []
-        }
+        },
+        "productId": "flatDriver"
       },
       "phase": "05  닫힌 문과 잠긴 문"
     },
@@ -5627,7 +5645,8 @@
         "onReport": {
           "triggers": [],
           "quests": []
-        }
+        },
+        "productId": "crossDriver"
       },
       "phase": "05  닫힌 문과 잠긴 문"
     },
@@ -5955,6 +5974,238 @@
         }
       },
       "phase": "05  닫힌 문과 잠긴 문"
+    },
+    {
+      "id": "glassNumber",
+      "kind": 1,
+      "title": "판독 · 명찰 번호",
+      "x": 5882,
+      "y": 590,
+      "editorWidth": 398,
+      "editorHeight": 210,
+      "priority": 0,
+      "response": {
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        },
+        "photoRegion": {
+          "x": 0.513,
+          "y": 0.462,
+          "width": 0.082,
+          "height": 0.112,
+          "orientation": 2
+        },
+        "result": {
+          "kind": 3,
+          "text": "가슴에 단 명찰은 64번입니다. 사진 뒤에 적힌 46은 두 자리 순서가 바뀐 셈입니다.",
+          "label": "가슴에 단 명찰은 64번입니다. 사진 뒤에 적힌 46은 두 자리 순서가 바뀐 셈입니다."
+        }
+      },
+      "phase": "02  축사한 불참자"
+    },
+    {
+      "id": "glassTime",
+      "kind": 1,
+      "title": "판독 · 시각",
+      "x": 5882,
+      "y": 840,
+      "editorWidth": 398,
+      "editorHeight": 210,
+      "priority": 0,
+      "response": {
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        },
+        "photoRegion": {
+          "x": 0.825,
+          "y": 0.0,
+          "width": 0.153,
+          "height": 0.122,
+          "orientation": 2
+        },
+        "result": {
+          "kind": 3,
+          "text": "11시 48분. 그 시각에 약솜을 받는 사람은 가슴에 명찰을 달고 있습니다.",
+          "label": "11시 48분. 그 시각에 약솜을 받는 사람은 가슴에 명찰을 달고 있습니다."
+        }
+      },
+      "phase": "02  축사한 불참자"
+    },
+    {
+      "id": "timeAfterNumber",
+      "kind": 1,
+      "title": "판독 · 명찰 확인 후 시각",
+      "x": 6354,
+      "y": 840,
+      "editorWidth": 398,
+      "editorHeight": 210,
+      "priority": 5,
+      "response": {
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        },
+        "photoRegion": {
+          "x": 0.825,
+          "y": 0.0,
+          "width": 0.153,
+          "height": 0.122,
+          "orientation": 2
+        },
+        "result": {
+          "kind": 3,
+          "text": "벽시계는 11시 48분입니다. [[demo|핼시언 시연대]] 앞에 있던 64번의 모습과 함께 [[print64|행사 사진 판독표]]에 남겼습니다.",
+          "label": "벽시계는 11시 48분입니다. [[demo|핼시언 시연대]] 앞에 있던 64번의 모습과 함께 [[print64|행사 사진 판독표]]에 남겼습니다."
+        }
+      },
+      "phase": "02  축사한 불참자"
+    },
+    {
+      "id": "asPrinted",
+      "kind": 1,
+      "title": "판독 · 사진 뒷면의 메모",
+      "x": 5882,
+      "y": 1090,
+      "editorWidth": 398,
+      "editorHeight": 210,
+      "priority": 0,
+      "response": {
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        },
+        "photoRegion": {
+          "x": 0.513,
+          "y": 0.462,
+          "width": 0.082,
+          "height": 0.112,
+          "orientation": 1
+        },
+        "result": {
+          "kind": 3,
+          "text": "연필로 쓴 46과 비슷하지만, 끝자리의 꺾인 획이 이상합니다. 벽시계에도 같은 모양의 숫자가 있습니다.",
+          "label": "연필로 쓴 46과 비슷하지만, 끝자리의 꺾인 획이 이상합니다. 벽시계에도 같은 모양의 숫자가 있습니다."
+        }
+      },
+      "phase": "02  축사한 불참자"
+    },
+    {
+      "id": "glassClock",
+      "kind": 1,
+      "title": "판독 · 벽시계",
+      "x": 5882,
+      "y": 1340,
+      "editorWidth": 398,
+      "editorHeight": 210,
+      "priority": 0,
+      "response": {
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        },
+        "photoRegion": {
+          "x": 0.825,
+          "y": 0.0,
+          "width": 0.153,
+          "height": 0.122,
+          "orientation": 1
+        },
+        "result": {
+          "kind": 3,
+          "text": "시계가 고장 난 걸까요? 숫자 하나가 거꾸로 꺾여 있습니다. 시계 옆 유리 이음매가 보입니다.",
+          "label": "시계가 고장 난 걸까요? 숫자 하나가 거꾸로 꺾여 있습니다. 시계 옆 유리 이음매가 보입니다."
+        }
+      },
+      "phase": "02  축사한 불참자"
+    },
+    {
+      "id": "glassSign",
+      "kind": 1,
+      "title": "판독 · 부스 간판",
+      "x": 5882,
+      "y": 1590,
+      "editorWidth": 398,
+      "editorHeight": 210,
+      "priority": 0,
+      "response": {
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        },
+        "photoRegion": {
+          "x": 0.06,
+          "y": 0.005,
+          "width": 0.343,
+          "height": 0.166,
+          "orientation": 1
+        },
+        "result": {
+          "kind": 3,
+          "text": "간판 글자가 오른쪽에서 왼쪽으로 이어집니다. 두 번째 글자부터는 획도 낯섭니다.",
+          "label": "간판 글자가 오른쪽에서 왼쪽으로 이어집니다. 두 번째 글자부터는 획도 낯섭니다."
+        }
+      },
+      "phase": "02  축사한 불참자"
+    },
+    {
+      "id": "boothSign",
+      "kind": 1,
+      "title": "판독 · 부스 이름",
+      "x": 6354,
+      "y": 1340,
+      "editorWidth": 398,
+      "editorHeight": 210,
+      "priority": 0,
+      "response": {
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        },
+        "photoRegion": {
+          "x": 0.06,
+          "y": 0.005,
+          "width": 0.343,
+          "height": 0.166,
+          "orientation": 2
+        },
+        "result": {
+          "kind": 3,
+          "text": "HALCYON. [[demo|핼시언 시연대]] 간판입니다. 유리 이음매 바로 앞에서 글자가 끊깁니다.",
+          "label": "HALCYON. [[demo|핼시언 시연대]] 간판입니다. 유리 이음매 바로 앞에서 글자가 끊깁니다."
+        }
+      },
+      "phase": "02  축사한 불참자"
+    },
+    {
+      "id": "thumb",
+      "kind": 1,
+      "title": "판독 · 다친 손",
+      "x": 6354,
+      "y": 1590,
+      "editorWidth": 398,
+      "editorHeight": 210,
+      "priority": 0,
+      "response": {
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        },
+        "photoRegion": {
+          "x": 0.448,
+          "y": 0.632,
+          "width": 0.223,
+          "height": 0.2,
+          "orientation": 0
+        },
+        "result": {
+          "kind": 3,
+          "text": "엄지에 반창고를 감았습니다. 흰 조끼 차림의 직원이 약솜을 건네고 있습니다.",
+          "label": "엄지에 반창고를 감았습니다. 흰 조끼 차림의 직원이 약솜을 건네고 있습니다."
+        }
+      },
+      "phase": "02  축사한 불참자"
     }
   ],
   "links": [
@@ -7153,6 +7404,58 @@
     {
       "to": "whyWait",
       "from": "run_whyWait"
+    },
+    {
+      "to": "glassNumber",
+      "from": "run_image"
+    },
+    {
+      "to": "glassTime",
+      "from": "run_image"
+    },
+    {
+      "to": "image",
+      "from": "glassTime"
+    },
+    {
+      "to": "timeAfterNumber",
+      "from": "run_image"
+    },
+    {
+      "to": "timeAfterNumber",
+      "from": "glassNumber"
+    },
+    {
+      "to": "info_print64",
+      "from": "timeAfterNumber"
+    },
+    {
+      "to": "info_demo",
+      "from": "timeAfterNumber"
+    },
+    {
+      "to": "asPrinted",
+      "from": "run_image"
+    },
+    {
+      "to": "glassClock",
+      "from": "run_image"
+    },
+    {
+      "to": "glassSign",
+      "from": "run_image"
+    },
+    {
+      "to": "boothSign",
+      "from": "run_image"
+    },
+    {
+      "to": "info_demo",
+      "from": "boothSign"
+    },
+    {
+      "to": "thumb",
+      "from": "run_image"
     }
   ]
 }

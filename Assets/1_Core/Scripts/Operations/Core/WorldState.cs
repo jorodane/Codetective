@@ -200,6 +200,7 @@ namespace Codetective.Operations
 
         public void Restore(KernelSnapshot snapshot)
         {
+            ActivePhoto = null;
             if (snapshot == null || snapshot.version != 1 || snapshot.day < 1 || snapshot.minute < 540 || snapshot.minute > 1080)
                 throw new CommandException("지원하지 않거나 손상된 저장 데이터입니다.");
             var restoredProtocols = new Dictionary<string, Protocol>(StringComparer.Ordinal);
@@ -271,6 +272,7 @@ namespace Codetective.Operations
             CheckCaseOutcomes();
         }
 
-        private static DataSlot CloneSlot(DataSlot slot) => new DataSlot { id = slot.id, name = slot.name, value = slot.value.Copy(), declaredType = slot.declaredType };
+        private static DataSlot CloneSlot(DataSlot slot) => new DataSlot { id = slot.id, name = slot.name, value = slot.value.Copy(),
+            declaredType = slot.declaredType, pendingCombination = slot.pendingCombination };
     }
 }

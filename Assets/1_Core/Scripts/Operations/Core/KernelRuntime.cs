@@ -38,7 +38,8 @@ namespace Codetective.Operations
             "object. lists currently available commands.\nname = target\nname = object.command(input)\n" +
             "For example, name the headquarters reference office and enter office.requestCoffee().\n" +
             "Use items with door.open(key) or cover.disassemble(tool).\n" +
-            "Use combine(part1, part2) to fit two parts together. Select the result in the field report.\n" +
+            "Use tool = combine(part1, part2) to bind the finished item when the field report arrives.\n" +
+            "Inspect a picture with photo.view().\n" +
             "Protocol editor: protocol recon(Place target) { return target.inspect(); }";
 
         public void Register(Entity entity, params string[] rootAliases) => Register(entity, true, rootAliases);
@@ -111,6 +112,8 @@ namespace Codetective.Operations
                 if (!Accepts(type, value)) throw new CommandException("치환 대상의 자료형이 다릅니다: " + slot.declaredType);
             }
             slot.value = NormalizeReference(value);
+            slot.value.dispatchesCombination = false;
+            slot.pendingCombination = false;
             Revision++;
         }
 
@@ -276,6 +279,8 @@ namespace Codetective.Operations
                 else
                 {
                     Store(statement.Assign, value);
+                    if (value.dispatchesCombination)
+                        data[statement.Assign].pendingCombination = true;
                     if (!string.IsNullOrEmpty(statement.DeclaredType)) data[statement.Assign].declaredType = statement.DeclaredType;
                     if ((value.kind == DataKind.Array || value.kind == DataKind.Dictionary) && !string.IsNullOrEmpty(data[statement.Assign].declaredType))
                         data[statement.Assign].value.schemaId = data[statement.Assign].declaredType;
@@ -599,7 +604,7 @@ namespace Codetective.Operations
             }
             string combine = CommandVocabulary.Match(CommandVocabulary.KeywordName("combine", Language),
                 CommandVocabulary.KeywordNames("combine"), input, composing);
-            if (tutorial == null && equal < 0 && combine != null && IsCombinationName(combine) && CanCombine(locals))
+            if (tutorial == null && combine != null && IsCombinationName(combine) && CanCombine(locals))
                 return CompleteNames().Append(new Completion(combine + (Language == CommandLocale.Korean ?
                     "(물건, 물건) · 부품 조합" : "(Item, Item) · Combine parts"), leading + combine + "(")).ToArray();
             return CompleteNames();
