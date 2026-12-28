@@ -1213,6 +1213,237 @@
           }
         }
       ]
+    },
+    {
+      "id": "guardDoor",
+      "schema": "Item",
+      "label": "경비실문",
+      "names": [
+        {
+          "language": 1,
+          "name": "경비실문"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "별관 통로 맞은편. 문에 작업증 사용 안내가 붙어 있다.",
+            "label": "별관 통로 맞은편. 문에 작업증 사용 안내가 붙어 있다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "guardKey",
+      "schema": "Item",
+      "label": "경비실열쇠",
+      "names": [
+        {
+          "language": 1,
+          "name": "경비실열쇠"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "수위에게 빌린 열쇠. 손잡이의 플라스틱 꼬리표에 ‘경비실’이라고 쓰여 있다.",
+            "label": "수위에게 빌린 열쇠. 손잡이의 플라스틱 꼬리표에 ‘경비실’이라고 쓰여 있다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "punchClock",
+      "schema": "Item",
+      "label": "출입기록계",
+      "names": [
+        {
+          "language": 1,
+          "name": "출입기록계"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "별관 보관실 통로의 작업증 번호와 통과 시각을 종이에 찍는 기계. 발견 당시 종이가 걸려 있었다.",
+            "label": "별관 보관실 통로의 작업증 번호와 통과 시각을 종이에 찍는 기계. 발견 당시 종이가 걸려 있었다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "flatBit",
+      "schema": "Item",
+      "label": "드라이버심(-)",
+      "names": [
+        {
+          "language": 1,
+          "name": "드라이버심(-)"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "공구갑 왼쪽 칸. 끝이 납작하다.",
+            "label": "공구갑 왼쪽 칸. 끝이 납작하다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "driverGrip",
+      "schema": "Item",
+      "label": "드라이버손잡이",
+      "names": [
+        {
+          "language": 1,
+          "name": "드라이버손잡이"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "공구갑 가운데 칸. 심을 갈아 끼워 쓰는 나무 손잡이.",
+            "label": "공구갑 가운데 칸. 심을 갈아 끼워 쓰는 나무 손잡이."
+          }
+        }
+      ]
+    },
+    {
+      "id": "crossBit",
+      "schema": "Item",
+      "label": "드라이버심(+)",
+      "names": [
+        {
+          "language": 1,
+          "name": "드라이버심(+)"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "공구갑 오른쪽 칸. 끝이 십자 모양이다.",
+            "label": "공구갑 오른쪽 칸. 끝이 십자 모양이다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "passLedger",
+      "schema": "Document",
+      "label": "작업증대장",
+      "names": [
+        {
+          "language": 1,
+          "name": "작업증대장"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "오늘 교부한 작업증. 18호 수위, 28호 D. Mercer, 31호 R. Ives. 재교부 및 분실 신고 없음.",
+            "label": "오늘 교부한 작업증. 18호 수위, 28호 D. Mercer, 31호 R. Ives. 재교부 및 분실 신고 없음."
+          }
+        }
+      ]
+    },
+    {
+      "id": "flatDriver",
+      "schema": "Tool",
+      "label": "일자드라이버",
+      "names": [
+        {
+          "language": 1,
+          "name": "일자드라이버"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "공용 손잡이에 납작한 심을 끼운 상태. 필요할 때 다시 맞춰 쓸 수 있다.",
+            "label": "공용 손잡이에 납작한 심을 끼운 상태. 필요할 때 다시 맞춰 쓸 수 있다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "crossDriver",
+      "schema": "Tool",
+      "label": "십자드라이버",
+      "names": [
+        {
+          "language": 1,
+          "name": "십자드라이버"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "공용 손잡이에 십자 심을 끼운 상태. 필요할 때 다시 맞춰 쓸 수 있다.",
+            "label": "공용 손잡이에 십자 심을 끼운 상태. 필요할 때 다시 맞춰 쓸 수 있다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "punchTape",
+      "schema": "Document",
+      "label": "타각지",
+      "names": [
+        {
+          "language": 1,
+          "name": "타각지"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "별관 통로 작업증 기록. 11:58 31 입, 12:03 28 입, 12:06 31 출, 12:11 28 출. 다음 입실은 12:28. 하단에 수위 서명.",
+            "label": "별관 통로 작업증 기록. 11:58 31 입, 12:03 28 입, 12:06 31 출, 12:11 28 출. 다음 입실은 12:28. 하단에 수위 서명."
+          }
+        }
+      ]
+    },
+    {
+      "id": "gateRecord",
+      "schema": "Document",
+      "label": "통로 출입 대조표",
+      "names": [
+        {
+          "language": 1,
+          "name": "통로출입대조표"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "보관실 앞 작업자 통로. 12시 06분 아이브스(31호) 퇴실. 12시 11분 머서(28호) 퇴실. 그 사이 안쪽에 남은 작업증은 28호 하나였다.",
+            "label": "보관실 앞 작업자 통로. 12시 06분 아이브스(31호) 퇴실. 12시 11분 머서(28호) 퇴실. 그 사이 안쪽에 남은 작업증은 28호 하나였다."
+          }
+        }
+      ]
     }
   ],
   "nodes": [
@@ -3613,13 +3844,13 @@
       "x": 17546,
       "y": 55,
       "editorWidth": 398,
-      "editorHeight": 210,
+      "editorHeight": 260,
       "priority": 0,
       "response": {
         "result": {
           "kind": 3,
-          "text": "안쪽에서 구두로 문을 차는 소리가 납니다. 빗장을 풀었습니다. [[VictorHale|빅터 헤일]] 씨 생존 확인. [[rescue|별관 현장 보고]]를 보냅니다.",
-          "label": "안쪽에서 구두로 문을 차는 소리가 납니다. 빗장을 풀었습니다. [[VictorHale|빅터 헤일]] 씨 생존 확인. [[rescue|별관 현장 보고]]를 보냅니다."
+          "text": "안쪽에서 구두로 문을 차는 소리가 납니다. 빗장을 풀었습니다. [[VictorHale|빅터 헤일]] 씨 생존 확인. [[rescue|별관 현장 보고]]를 보냅니다.\n통로 건너편 [[guardDoor|경비실문]]에 ‘작업증을 찍고 드나드십시오’라고 붙어 있습니다.",
+          "label": "안쪽에서 구두로 문을 차는 소리가 납니다. 빗장을 풀었습니다. [[VictorHale|빅터 헤일]] 씨 생존 확인. [[rescue|별관 현장 보고]]를 보냅니다.\n통로 건너편 [[guardDoor|경비실문]]에 ‘작업증을 찍고 드나드십시오’라고 붙어 있습니다."
         },
         "onReport": {
           "triggers": [
@@ -4098,6 +4329,14 @@
                         "code": "description"
                       }
                     ]
+                  },
+                  {
+                    "entityId": "gateRecord",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ]
                   }
                 ],
                 "corrections": [
@@ -4108,6 +4347,14 @@
                   {
                     "entityId": "danielWord",
                     "message": "본인 진술과 별개로 동선을 확인하십시오."
+                  },
+                  {
+                    "entityId": "punchTape",
+                    "message": "통과 시각과 증 번호를 확인했습니다. 그날 어느 작업자에게 발급된 번호입니까?"
+                  },
+                  {
+                    "entityId": "passLedger",
+                    "message": "작업증을 받은 사람은 확인됩니다. 그 증으로 통로를 지난 시각도 확인하십시오."
                   }
                 ]
               }
@@ -5094,6 +5341,620 @@
         }
       },
       "phase": "07  인수에서 뺀 목록"
+    },
+    {
+      "id": "info_guardDoor",
+      "kind": 7,
+      "title": "경비실문",
+      "x": 18018,
+      "y": 1590,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "guardDoor",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "05  닫힌 문과 잠긴 문"
+    },
+    {
+      "id": "run_guardDesk",
+      "kind": 0,
+      "title": "경비실문.살펴보기()",
+      "x": 18490,
+      "y": 1590,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "guardDoor",
+        "templateKey": "look()",
+        "argumentIds": []
+      },
+      "phase": "05  닫힌 문과 잠긴 문"
+    },
+    {
+      "id": "guardDesk",
+      "kind": 1,
+      "title": "응답 · 경비실문.살펴보기()",
+      "x": 18962,
+      "y": 1590,
+      "editorWidth": 398,
+      "editorHeight": 242,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "문은 잠겼습니다. 들것을 따라가던 수위가 허리춤에서 [[guardKey|경비실열쇠]]를 빼 줍니다. “[[guardDoor|경비실문]] 좀 열어 두세요. 교대할 친구가 곧 와요.”",
+          "label": "문은 잠겼습니다. 들것을 따라가던 수위가 허리춤에서 [[guardKey|경비실열쇠]]를 빼 줍니다. “[[guardDoor|경비실문]] 좀 열어 두세요. 교대할 친구가 곧 와요.”"
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "05  닫힌 문과 잠긴 문"
+    },
+    {
+      "id": "info_guardKey",
+      "kind": 7,
+      "title": "경비실열쇠",
+      "x": 19434,
+      "y": 1710,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "guardKey",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "05  닫힌 문과 잠긴 문"
+    },
+    {
+      "id": "run_openGuard",
+      "kind": 0,
+      "title": "경비실문.열기(경비실열쇠)",
+      "x": 19906,
+      "y": 1590,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "guardDoor",
+        "templateKey": "open(Item:)",
+        "argumentIds": [
+          "guardKey"
+        ]
+      },
+      "phase": "05  닫힌 문과 잠긴 문"
+    },
+    {
+      "id": "openGuard",
+      "kind": 1,
+      "title": "응답 · 경비실문.열기(경비실열쇠)",
+      "x": 20378,
+      "y": 1590,
+      "editorWidth": 398,
+      "editorHeight": 242,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[punchClock|출입기록계]]가 헛돕니다. 종이가 덮개 안에 말려 있습니다. 옆에 공구갑이 열려 있습니다.\n[[driverGrip|드라이버손잡이]]  [[flatBit|드라이버심(-)]]  [[crossBit|드라이버심(+)]]\n뚜껑 안쪽에 사용법이 있습니다. ‘조합(심, 손잡이) · 사용 후 심을 빼서 제자리에.’",
+          "label": "[[punchClock|출입기록계]]가 헛돕니다. 종이가 덮개 안에 말려 있습니다. 옆에 공구갑이 열려 있습니다.\n[[driverGrip|드라이버손잡이]]  [[flatBit|드라이버심(-)]]  [[crossBit|드라이버심(+)]]\n뚜껑 안쪽에 사용법이 있습니다. ‘조합(심, 손잡이) · 사용 후 심을 빼서 제자리에.’"
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "05  닫힌 문과 잠긴 문"
+    },
+    {
+      "id": "info_punchClock",
+      "kind": 7,
+      "title": "출입기록계",
+      "x": 20850,
+      "y": 1560,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "punchClock",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "05  닫힌 문과 잠긴 문"
+    },
+    {
+      "id": "info_flatBit",
+      "kind": 7,
+      "title": "드라이버심(-)",
+      "x": 20850,
+      "y": 1850,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "flatBit",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "05  닫힌 문과 잠긴 문"
+    },
+    {
+      "id": "info_driverGrip",
+      "kind": 7,
+      "title": "드라이버손잡이",
+      "x": 20850,
+      "y": 2010,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "driverGrip",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "05  닫힌 문과 잠긴 문"
+    },
+    {
+      "id": "info_crossBit",
+      "kind": 7,
+      "title": "드라이버심(+)",
+      "x": 20850,
+      "y": 2170,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "crossBit",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "05  닫힌 문과 잠긴 문"
+    },
+    {
+      "id": "run_clockCover",
+      "kind": 0,
+      "title": "출입기록계.살펴보기()",
+      "x": 21322,
+      "y": 1560,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "punchClock",
+        "templateKey": "look()",
+        "argumentIds": []
+      },
+      "phase": "05  닫힌 문과 잠긴 문"
+    },
+    {
+      "id": "clockCover",
+      "kind": 1,
+      "title": "응답 · 출입기록계.살펴보기()",
+      "x": 21794,
+      "y": 1560,
+      "editorWidth": 398,
+      "editorHeight": 242,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[punchClock|출입기록계]] 덮개에는 나사가 하나 있습니다. 페인트를 닦아 보니 머리 한가운데 가느다란 홈이 가로로 길게 나 있습니다. 받침 밑에서 [[passLedger|작업증대장]]도 찾았습니다.",
+          "label": "[[punchClock|출입기록계]] 덮개에는 나사가 하나 있습니다. 페인트를 닦아 보니 머리 한가운데 가느다란 홈이 가로로 길게 나 있습니다. 받침 밑에서 [[passLedger|작업증대장]]도 찾았습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "05  닫힌 문과 잠긴 문"
+    },
+    {
+      "id": "info_passLedger",
+      "kind": 7,
+      "title": "작업증대장",
+      "x": 22266,
+      "y": 1560,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "passLedger",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "05  닫힌 문과 잠긴 문"
+    },
+    {
+      "id": "run_fitFlat",
+      "kind": 0,
+      "title": "조합(드라이버심(-), 드라이버손잡이)",
+      "x": 21322,
+      "y": 1850,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "flatBit",
+        "templateKey": "combine(Any:Physical)",
+        "argumentIds": [
+          "driverGrip"
+        ]
+      },
+      "phase": "05  닫힌 문과 잠긴 문"
+    },
+    {
+      "id": "fitFlat",
+      "kind": 1,
+      "title": "응답 · 조합(드라이버심(-), 드라이버손잡이)",
+      "x": 21794,
+      "y": 1850,
+      "editorWidth": 398,
+      "editorHeight": 242,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "납작한 심을 끼우니 손잡이에서 딸깍 소리가 납니다. [[punchClock|출입기록계]]에 [[flatDriver|일자드라이버]]를 쓸 수 있습니다.",
+          "label": "납작한 심을 끼우니 손잡이에서 딸깍 소리가 납니다. [[punchClock|출입기록계]]에 [[flatDriver|일자드라이버]]를 쓸 수 있습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "05  닫힌 문과 잠긴 문"
+    },
+    {
+      "id": "run_fitCross",
+      "kind": 0,
+      "title": "조합(드라이버심(+), 드라이버손잡이)",
+      "x": 21322,
+      "y": 2150,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "crossBit",
+        "templateKey": "combine(Any:Physical)",
+        "argumentIds": [
+          "driverGrip"
+        ]
+      },
+      "phase": "05  닫힌 문과 잠긴 문"
+    },
+    {
+      "id": "fitCross",
+      "kind": 1,
+      "title": "응답 · 조합(드라이버심(+), 드라이버손잡이)",
+      "x": 21794,
+      "y": 2150,
+      "editorWidth": 398,
+      "editorHeight": 242,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "십자 심이 손잡이에 단단히 맞습니다. [[punchClock|출입기록계]]에 [[crossDriver|십자드라이버]]를 쓸 수 있습니다.",
+          "label": "십자 심이 손잡이에 단단히 맞습니다. [[punchClock|출입기록계]]에 [[crossDriver|십자드라이버]]를 쓸 수 있습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "05  닫힌 문과 잠긴 문"
+    },
+    {
+      "id": "info_flatDriver",
+      "kind": 7,
+      "title": "일자드라이버",
+      "x": 22266,
+      "y": 1850,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "flatDriver",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "05  닫힌 문과 잠긴 문"
+    },
+    {
+      "id": "info_crossDriver",
+      "kind": 7,
+      "title": "십자드라이버",
+      "x": 22266,
+      "y": 2150,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "crossDriver",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "05  닫힌 문과 잠긴 문"
+    },
+    {
+      "id": "run_paperJam",
+      "kind": 0,
+      "title": "출입기록계.분해하기(일자드라이버)",
+      "x": 22738,
+      "y": 1850,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "punchClock",
+        "templateKey": "disassemble(Any:Tool)",
+        "argumentIds": [
+          "flatDriver"
+        ]
+      },
+      "phase": "05  닫힌 문과 잠긴 문"
+    },
+    {
+      "id": "paperJam",
+      "kind": 1,
+      "title": "응답 · 출입기록계.분해하기(일자드라이버)",
+      "x": 23210,
+      "y": 1850,
+      "editorWidth": 398,
+      "editorHeight": 242,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "덮개를 들어내니 종이가 두 겹으로 접혀 있습니다. 수위가 아래쪽 여백에 오늘 날짜를 쓰고 서명했습니다. [[punchTape|타각지]]에는 이름 없이 번호만 찍혀 있습니다.\n12:03  28 입    12:06  31 출    12:11  28 출",
+          "label": "덮개를 들어내니 종이가 두 겹으로 접혀 있습니다. 수위가 아래쪽 여백에 오늘 날짜를 쓰고 서명했습니다. [[punchTape|타각지]]에는 이름 없이 번호만 찍혀 있습니다.\n12:03  28 입    12:06  31 출    12:11  28 출"
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "05  닫힌 문과 잠긴 문"
+    },
+    {
+      "id": "run_slipBit",
+      "kind": 0,
+      "title": "출입기록계.분해하기(십자드라이버)",
+      "x": 22738,
+      "y": 2150,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "punchClock",
+        "templateKey": "disassemble(Any:Tool)",
+        "argumentIds": [
+          "crossDriver"
+        ]
+      },
+      "phase": "05  닫힌 문과 잠긴 문"
+    },
+    {
+      "id": "slipBit",
+      "kind": 1,
+      "title": "응답 · 출입기록계.분해하기(십자드라이버)",
+      "x": 23210,
+      "y": 2150,
+      "editorWidth": 398,
+      "editorHeight": 242,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "심 끝이 나사에 닿긴 하는데, 양옆 두 날이 걸려서 들어가지 않습니다. 손잡이에서 심을 뺐습니다. [[driverGrip|드라이버손잡이]]와 [[flatBit|드라이버심(-)]]은 공구갑에 있습니다.",
+          "label": "심 끝이 나사에 닿긴 하는데, 양옆 두 날이 걸려서 들어가지 않습니다. 손잡이에서 심을 뺐습니다. [[driverGrip|드라이버손잡이]]와 [[flatBit|드라이버심(-)]]은 공구갑에 있습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "05  닫힌 문과 잠긴 문"
+    },
+    {
+      "id": "info_punchTape",
+      "kind": 7,
+      "title": "타각지",
+      "x": 23682,
+      "y": 1850,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "punchTape",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "05  닫힌 문과 잠긴 문"
+    },
+    {
+      "id": "run_ledgerNames",
+      "kind": 0,
+      "title": "작업증대장.읽기()",
+      "x": 22738,
+      "y": 1360,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "passLedger",
+        "templateKey": "read()",
+        "argumentIds": []
+      },
+      "phase": "05  닫힌 문과 잠긴 문"
+    },
+    {
+      "id": "ledgerNames",
+      "kind": 1,
+      "title": "응답 · 작업증대장.읽기()",
+      "x": 23210,
+      "y": 1360,
+      "editorWidth": 398,
+      "editorHeight": 242,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "교부란에는 18호 수위, 28호 D. Mercer, 31호 R. Ives. 창구에 돌려준 순서대로 증을 꽂아 두었습니다. 31호 뒤에 28호가 있습니다.",
+          "label": "교부란에는 18호 수위, 28호 D. Mercer, 31호 R. Ives. 창구에 돌려준 순서대로 증을 꽂아 두었습니다. 31호 뒤에 28호가 있습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "05  닫힌 문과 잠긴 문"
+    },
+    {
+      "id": "run_tapeNumbers",
+      "kind": 0,
+      "title": "타각지.읽기()",
+      "x": 24154,
+      "y": 2030,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "punchTape",
+        "templateKey": "read()",
+        "argumentIds": []
+      },
+      "phase": "05  닫힌 문과 잠긴 문"
+    },
+    {
+      "id": "tapeNumbers",
+      "kind": 1,
+      "title": "응답 · 타각지.읽기()",
+      "x": 24626,
+      "y": 2030,
+      "editorWidth": 398,
+      "editorHeight": 242,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "별관 통로 기록입니다. 11:58 31 입, 12:03 28 입, 12:06 31 출, 12:11 28 출. 다음 입실은 12:28입니다. 번호 옆에 성명란은 없습니다.",
+          "label": "별관 통로 기록입니다. 11:58 31 입, 12:03 28 입, 12:06 31 출, 12:11 28 출. 다음 입실은 12:28입니다. 번호 옆에 성명란은 없습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "05  닫힌 문과 잠긴 문"
+    },
+    {
+      "id": "run_matchPass",
+      "kind": 0,
+      "title": "타각지.대조하기(작업증대장)",
+      "x": 24154,
+      "y": 1560,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "punchTape",
+        "templateKey": "compare(Document:)",
+        "argumentIds": [
+          "passLedger"
+        ]
+      },
+      "phase": "05  닫힌 문과 잠긴 문"
+    },
+    {
+      "id": "matchPass",
+      "kind": 1,
+      "title": "응답 · 타각지.대조하기(작업증대장)",
+      "x": 24626,
+      "y": 1560,
+      "editorWidth": 398,
+      "editorHeight": 242,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "31호는 아이브스, 28호는 [[Daniel|머서]]입니다. 수위가 [[gateRecord|통로 출입 대조표]]를 확인하며 연필로 숫자 하나를 고칩니다. “이 친구가 나간 건 육 분이 아니라 십일 분이에요.”",
+          "label": "31호는 아이브스, 28호는 [[Daniel|머서]]입니다. 수위가 [[gateRecord|통로 출입 대조표]]를 확인하며 연필로 숫자 하나를 고칩니다. “이 친구가 나간 건 육 분이 아니라 십일 분이에요.”"
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "05  닫힌 문과 잠긴 문"
+    },
+    {
+      "id": "run_matchTape",
+      "kind": 0,
+      "title": "작업증대장.대조하기(타각지)",
+      "x": 24154,
+      "y": 1280,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "passLedger",
+        "templateKey": "compare(Document:)",
+        "argumentIds": [
+          "punchTape"
+        ]
+      },
+      "phase": "05  닫힌 문과 잠긴 문"
+    },
+    {
+      "id": "matchTape",
+      "kind": 1,
+      "title": "응답 · 작업증대장.대조하기(타각지)",
+      "x": 24626,
+      "y": 1280,
+      "editorWidth": 398,
+      "editorHeight": 242,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "교부 명단에 통과 시각을 옮겨 적었습니다. 아이브스가 나가고 [[Daniel|머서]]가 나가기까지 5분이 비네요. [[gateRecord|통로 출입 대조표]]를 보냅니다.",
+          "label": "교부 명단에 통과 시각을 옮겨 적었습니다. 아이브스가 나가고 [[Daniel|머서]]가 나가기까지 5분이 비네요. [[gateRecord|통로 출입 대조표]]를 보냅니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "05  닫힌 문과 잠긴 문"
+    },
+    {
+      "id": "info_gateRecord",
+      "kind": 7,
+      "title": "통로 출입 대조표",
+      "x": 25098,
+      "y": 1560,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "gateRecord",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "05  닫힌 문과 잠긴 문"
+    },
+    {
+      "id": "run_whyWait",
+      "kind": 0,
+      "title": "대니얼 머서.제시하기(통로 출입 대조표)",
+      "x": 25570,
+      "y": 1560,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "Daniel",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "gateRecord"
+        ]
+      },
+      "phase": "05  닫힌 문과 잠긴 문"
+    },
+    {
+      "id": "whyWait",
+      "kind": 1,
+      "title": "응답 · 대니얼 머서.제시하기(통로 출입 대조표)",
+      "x": 26042,
+      "y": 1560,
+      "editorWidth": 398,
+      "editorHeight": 242,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "그 시계가 한 5분 늦을걸요. 아, 기사 양반도 거기다 찍었어요? 그럼 장갑 찾을 때네요. 문 앞에서 왼짝을 떨어뜨렸거든요.",
+          "label": "그 시계가 한 5분 늦을걸요. 아, 기사 양반도 거기다 찍었어요? 그럼 장갑 찾을 때네요. 문 앞에서 왼짝을 떨어뜨렸거든요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "05  닫힌 문과 잠긴 문"
     }
   ],
   "links": [
@@ -6116,6 +6977,182 @@
     {
       "to": "info_cbLog",
       "from": "cabRadio"
+    },
+    {
+      "to": "info_guardDoor",
+      "from": "found"
+    },
+    {
+      "to": "run_guardDesk",
+      "from": "info_guardDoor"
+    },
+    {
+      "to": "guardDesk",
+      "from": "run_guardDesk"
+    },
+    {
+      "to": "info_guardKey",
+      "from": "guardDesk"
+    },
+    {
+      "to": "run_openGuard",
+      "from": "info_guardDoor"
+    },
+    {
+      "to": "run_openGuard",
+      "from": "info_guardKey"
+    },
+    {
+      "to": "openGuard",
+      "from": "run_openGuard"
+    },
+    {
+      "to": "info_punchClock",
+      "from": "openGuard"
+    },
+    {
+      "to": "info_flatBit",
+      "from": "openGuard"
+    },
+    {
+      "to": "info_driverGrip",
+      "from": "openGuard"
+    },
+    {
+      "to": "info_crossBit",
+      "from": "openGuard"
+    },
+    {
+      "to": "run_clockCover",
+      "from": "info_punchClock"
+    },
+    {
+      "to": "clockCover",
+      "from": "run_clockCover"
+    },
+    {
+      "to": "info_passLedger",
+      "from": "clockCover"
+    },
+    {
+      "to": "run_fitFlat",
+      "from": "info_flatBit"
+    },
+    {
+      "to": "run_fitFlat",
+      "from": "info_driverGrip"
+    },
+    {
+      "to": "fitFlat",
+      "from": "run_fitFlat"
+    },
+    {
+      "to": "run_fitCross",
+      "from": "info_crossBit"
+    },
+    {
+      "to": "run_fitCross",
+      "from": "info_driverGrip"
+    },
+    {
+      "to": "fitCross",
+      "from": "run_fitCross"
+    },
+    {
+      "to": "info_flatDriver",
+      "from": "fitFlat"
+    },
+    {
+      "to": "info_crossDriver",
+      "from": "fitCross"
+    },
+    {
+      "to": "run_paperJam",
+      "from": "info_punchClock"
+    },
+    {
+      "to": "run_paperJam",
+      "from": "info_flatDriver"
+    },
+    {
+      "to": "paperJam",
+      "from": "run_paperJam"
+    },
+    {
+      "to": "run_slipBit",
+      "from": "info_punchClock"
+    },
+    {
+      "to": "run_slipBit",
+      "from": "info_crossDriver"
+    },
+    {
+      "to": "slipBit",
+      "from": "run_slipBit"
+    },
+    {
+      "to": "info_punchTape",
+      "from": "paperJam"
+    },
+    {
+      "to": "run_ledgerNames",
+      "from": "info_passLedger"
+    },
+    {
+      "to": "ledgerNames",
+      "from": "run_ledgerNames"
+    },
+    {
+      "to": "run_tapeNumbers",
+      "from": "info_punchTape"
+    },
+    {
+      "to": "tapeNumbers",
+      "from": "run_tapeNumbers"
+    },
+    {
+      "to": "run_matchPass",
+      "from": "info_punchTape"
+    },
+    {
+      "to": "run_matchPass",
+      "from": "info_passLedger"
+    },
+    {
+      "to": "matchPass",
+      "from": "run_matchPass"
+    },
+    {
+      "to": "run_matchTape",
+      "from": "info_passLedger"
+    },
+    {
+      "to": "run_matchTape",
+      "from": "info_punchTape"
+    },
+    {
+      "to": "matchTape",
+      "from": "run_matchTape"
+    },
+    {
+      "to": "info_gateRecord",
+      "from": "matchPass"
+    },
+    {
+      "to": "info_gateRecord",
+      "from": "matchTape"
+    },
+    {
+      "to": "run_whyWait",
+      "from": "info_Daniel"
+    },
+    {
+      "to": "run_whyWait",
+      "from": "info_gateRecord"
+    },
+    {
+      "to": "whyWait",
+      "from": "run_whyWait"
     }
   ]
 }

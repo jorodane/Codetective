@@ -37,6 +37,8 @@ namespace Codetective.Operations
             "Assign references to existing objects; new/malloc are unavailable.\n" +
             "object. lists currently available commands.\nname = target\nname = object.command(input)\n" +
             "For example, name the headquarters reference office and enter office.requestCoffee().\n" +
+            "Use items with door.open(key) or cover.disassemble(tool).\n" +
+            "Use combine(part1, part2) to fit two parts together. Select the result in the field report.\n" +
             "Protocol editor: protocol recon(Place target) { return target.inspect(); }";
 
         public void Register(Entity entity, params string[] rootAliases) => Register(entity, true, rootAliases);
@@ -44,7 +46,7 @@ namespace Codetective.Operations
         {
             foreach (string alias in entity.AllNames.Concat(rootAliases))
             {
-                if (!CommandParser.IsIdentifier(alias) || CommandVocabulary.IsReservedKeyword(alias) || CommandParser.IsAllocationKeyword(alias) ||
+                if (!(CommandParser.IsIdentifier(alias) || CommandParser.IsPartName(alias)) || CommandVocabulary.IsReservedKeyword(alias) || CommandParser.IsAllocationKeyword(alias) ||
                     data.ContainsKey(alias) || protocols.ContainsKey(alias)) throw new CommandException("객체 이름이 유효하지 않거나 예약된 이름입니다: " + alias);
                 if (roots.TryGetValue(alias, out Entity other) && other != entity) throw new CommandException("객체 별칭이 중복됩니다: " + alias);
             }
@@ -205,7 +207,7 @@ namespace Codetective.Operations
 
         private void RequireLinkedObjects(Expression expression)
         {
-            if (expression.Path != null && (expression.Path.Length > 1 || !protocols.ContainsKey(expression.Path[0])))
+            if (expression.Path != null && !IsCombination(expression) && (expression.Path.Length > 1 || !protocols.ContainsKey(expression.Path[0])))
                 RequireLinkedObject(expression.Path[0]);
             foreach (Expression item in expression.Arguments ?? expression.Elements ?? Enumerable.Empty<Expression>()) RequireLinkedObjects(item);
         }
@@ -293,12 +295,9 @@ namespace Codetective.Operations
                 return RunProtocol(protocol, expression.Arguments.Select(e => Evaluate(e, locals, agent)).ToArray(), agent);
             if (expression.IsCall)
             {
-                if (path.Length < 2) throw new CommandException("알 수 없는 프로토콜/명령입니다: " + path[0]);
-                Entity target = ResolveEntity(path.Take(path.Length - 1).ToArray(), locals);
                 if (IsDayEnded && !DryRun) throw new CommandException("오늘의 업무 시간이 끝났습니다. 다음 날로 진행하세요.");
-                Datum[] args = expression.Arguments.Select(e => Evaluate(e, locals, agent)).ToArray();
-                Operation operation = ResolveOperation(target, path.Last(), args, locals);
-                return ObserveEvidence(Invoke(target, operation, args, agent), locals, agent, true);
+                var call = ResolveAction(expression, locals, agent);
+                return ObserveEvidence(Invoke(call.Target, call.Operation, call.Arguments, agent), locals, agent, true);
             }
             if (path.Length == 1)
             {
@@ -406,10 +405,8 @@ namespace Codetective.Operations
         internal double Duration(Statement statement, Dictionary<string, Datum> locals)
         {
             Expression e = statement.Value;
-            if (!e.IsCall || e.Path.Length < 2) return 0;
-            Entity target = ResolveEntity(e.Path.Take(e.Path.Length - 1).ToArray(), locals);
-            Datum[] arguments = e.Arguments.Select(a => Evaluate(a, locals, executingAgent)).ToArray();
-            return Math.Max(0, ResolveOperation(target, e.Path.Last(), arguments, locals).Minutes);
+            if (!e.IsCall || (e.Path.Length < 2 && !IsCombination(e))) return 0;
+            return Math.Max(0, ResolveAction(e, locals, executingAgent).Operation.Minutes);
         }
 
         public IReadOnlyList<Completion> Complete(string source, bool composing = false, bool linkObjects = false,
@@ -420,8 +417,8 @@ namespace Codetective.Operations
             IReadOnlyList<Completion> candidates = Complete(source, composing, null, linkObjects, displayedReferences);
             Completion screen = ScreenRoot(source, composing);
             if (screen != null) candidates = candidates.Append(screen).ToArray();
-            if (!commandExecutions.Any || string.IsNullOrEmpty(source) || !source.Contains(".")) return candidates;
-            bool insideArguments = source != null && source.LastIndexOf('(') > source.LastIndexOf(')');
+            if (!commandExecutions.Any || string.IsNullOrEmpty(source) || (!source.Contains(".") && !source.Contains("("))) return candidates;
+            bool insideArguments = ArgumentOpening(source) >= 0;
             foreach (Completion candidate in candidates)
             {
                 if (candidate.Replacement.EndsWith("(", StringComparison.Ordinal) || candidate.Replacement.EndsWith(".", StringComparison.Ordinal)) continue;
@@ -430,6 +427,33 @@ namespace Codetective.Operations
             }
             return candidates;
         }
+
+        // A part mark in 조합(드라이버심(-), …) does not terminate the argument list.
+        private static int ArgumentOpening(string input)
+        {
+            for (int i = input.Length - 1; i >= 0; i--)
+            {
+                if (input[i] == '(')
+                {
+                    // Keep the outer completion while a player is typing the sign.
+                    if (i + 2 == input.Length && (input[i + 1] == '-' || input[i + 1] == '+') &&
+                        i > 0 && input.LastIndexOf('(', i - 1) >= 0) continue;
+                    return i;
+                }
+                if (input[i] != ')') continue;
+                if (!CommandParser.PartMarkAt(input, i - 2)) return -1;
+                i -= 2;
+            }
+            return -1;
+        }
+
+        private bool CanCombine(Dictionary<string, Datum> locals) =>
+            (!IsDayEnded || DryRun) && discoveries.Keys.Select(Entity).Any(item =>
+                item?.Kind == DataKind.Item && EntityDenial(item, locals) == null &&
+                item.EffectiveOperations.Any(op => op.Code == "combine" && op.Parameters.Length == 1 &&
+                    OperationDenial(item, op, locals) == null && (op.CaseBindings == null ||
+                    ActiveCaseBindings(op).Any(binding => binding.argumentIds.Length == 1 &&
+                        binding.argumentIds[0] != item.Id && Entity(binding.argumentIds[0])?.Kind == DataKind.Item))));
 
         private IReadOnlyList<Completion> Complete(string source, bool composing, Dictionary<string, Datum> locals, bool linkObjects = false,
             IReadOnlyList<DisplayedObjectReference> displayedReferences = null)
@@ -458,8 +482,8 @@ namespace Codetective.Operations
                         return ValueCompletion(v, leading, memberAccess ? "." : "", linkObjects);
                     }).ToArray();
             }
-            int open = input.LastIndexOf('(');
-            if (open >= 0 && input.LastIndexOf(')') < open)
+            int open = ArgumentOpening(input);
+            if (open >= 0)
             {
                 if (tutorial != null) return Array.Empty<Completion>();
                 int comma = input.LastIndexOf(',');
@@ -468,6 +492,16 @@ namespace Codetective.Operations
                 string before = leading + input.Substring(0, start) + input.Substring(start, input.Substring(start).Length - prefix.Length);
                 Parameter[] expected = { new Parameter("input", DataKind.Any) };
                 HashSet<string> boundArguments = null;
+                string excludedId = null;
+                string[] PreviousIds()
+                {
+                    if (start == open + 1) return Array.Empty<string>();
+                    string prior = "arguments(" + input.Substring(open + 1, start - open - 2) + ")";
+                    if (linkObjects) prior = EncodeDisplayedReferences(prior, displayedReferences, locals);
+                    Expression priorCall = new CommandParser(prior).ReadSingle().Value;
+                    if (linkObjects) foreach (Expression argument in priorCall.Arguments) RequireLinkedObjects(argument);
+                    return priorCall.Arguments.Select(argument => Evaluate(argument, locals, executingAgent, inspectOnly: true).id).ToArray();
+                }
                 try
                 {
                     string callText = input.Substring(0, open).Trim();
@@ -475,6 +509,17 @@ namespace Codetective.Operations
                     string[] call = callText.Split('.').Select(part => part.Trim()).ToArray();
                     int argumentIndex = input.Substring(open + 1).Count(c => c == ',');
                     if (call.Length == 1 && protocols.TryGetValue(call[0], out Protocol p) && argumentIndex < p.Parameters.Length) expected = new[] { p.Parameters[argumentIndex] };
+                    else if (call.Length == 1 && IsCombinationName(call[0]))
+                    {
+                        if (argumentIndex > 1 || !CanCombine(locals)) return Array.Empty<Completion>();
+                        // Offer known items without giving away which pairs fit.
+                        expected = new[] { new Parameter("part", DataKind.Item) };
+                        if (argumentIndex == 1)
+                        {
+                            excludedId = PreviousIds().FirstOrDefault();
+                            if (Entity(excludedId)?.Kind != DataKind.Item) return Array.Empty<Completion>();
+                        }
+                    }
                     else if (call.Length > 1)
                     {
                         if (linkObjects) RequireLinkedObject(call[0]);
@@ -486,11 +531,7 @@ namespace Codetective.Operations
                         {
                             expected = options;
                             boundArguments = new HashSet<string>(StringComparer.Ordinal);
-                            string earlier = start == open + 1 ? "" : input.Substring(open + 1, start - open - 2);
-                            string prior = "arguments(" + earlier + ")";
-                            if (linkObjects) prior = EncodeDisplayedReferences(prior, displayedReferences, locals);
-                            Expression priorCall = new CommandParser(prior).ReadSingle().Value;
-                            string[] previousIds = priorCall.Arguments.Select(argument => Evaluate(argument, locals, executingAgent, inspectOnly: true).id).ToArray();
+                            string[] previousIds = PreviousIds();
                             foreach (Operation action in permitted.Where(o => o.CaseBindings != null))
                                 foreach (ActionResponseDefinition binding in ActiveCaseBindings(action))
                                     if (binding.argumentIds.Length > previousIds.Length && binding.argumentIds.Take(previousIds.Length).SequenceEqual(previousIds))
@@ -499,11 +540,13 @@ namespace Codetective.Operations
                         else if (options.Length > 0) expected = options;
                     }
                 }
+                catch (CommandException) when (IsCombinationName(input.Substring(0, open).Trim())) { return Array.Empty<Completion>(); }
                 catch (CommandException) { }
                 if (boundArguments == null && prefix.Contains(".") && !UsableDisplayedReferences(displayedReferences).Any(r => Prefix(r.Label, prefix, composing)))
                     return Complete(prefix, composing, locals, linkObjects, displayedReferences)
                         .Select(c => new Completion(c.Label, before + c.Replacement, c.DisplayedReference)).ToArray();
                 return AvailableValues(locals, prefix, composing, boundObjects: boundArguments, displayedReferences: displayedReferences).Where(v =>
+                        (excludedId == null || v.Value.id != excludedId) &&
                         (boundArguments?.Contains(v.Value.id) == true || expected.Any(p => Accepts(p, v.Value))) && Prefix(v.Name, prefix, composing))
                     .OrderByDescending(v => v.Name == prefix)
                     .Select(v => ValueCompletion(v, before, "", linkObjects)).ToArray();
@@ -554,6 +597,11 @@ namespace Codetective.Operations
                     return dottedCaption ? CompleteNames(true) : Array.Empty<Completion>();
                 }
             }
+            string combine = CommandVocabulary.Match(CommandVocabulary.KeywordName("combine", Language),
+                CommandVocabulary.KeywordNames("combine"), input, composing);
+            if (tutorial == null && equal < 0 && combine != null && IsCombinationName(combine) && CanCombine(locals))
+                return CompleteNames().Append(new Completion(combine + (Language == CommandLocale.Korean ?
+                    "(물건, 물건) · 부품 조합" : "(Item, Item) · Combine parts"), leading + combine + "(")).ToArray();
             return CompleteNames();
         }
 

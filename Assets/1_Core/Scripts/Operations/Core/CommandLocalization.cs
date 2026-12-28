@@ -23,7 +23,7 @@ namespace Codetective.Operations
         private static readonly Dictionary<string, string[]> Keywords = new Dictionary<string, string[]>(StringComparer.Ordinal)
         {
             { "save", new[] { "저장" } }, { "free", new[] { "삭제", "해제" } }, { "help", new[] { "도움말" } },
-            { "answer", new[] { "대답" } },
+            { "answer", new[] { "대답" } }, { "combine", new[] { "조합" } },
             { "protocol", new[] { "프로토콜" } }, { "return", new[] { "반환" } }, { "code", new[] { "암호", "var", "변수" } },
             { "true", new[] { "참" } }, { "false", new[] { "거짓" } }
         };
@@ -35,7 +35,7 @@ namespace Codetective.Operations
         internal static bool IsReservedKeyword(string word)
         {
             string keyword = Keyword(word);
-            return keyword != null && word != "code" && keyword != "answer";
+            return keyword != null && word != "code" && keyword != "answer" && keyword != "combine";
         }
         public static string KeywordName(string canonical, CommandLocale language) =>
             language == CommandLocale.Korean && Keywords.TryGetValue(canonical, out string[] names) ? names[0] : canonical;
@@ -64,6 +64,9 @@ namespace Codetective.Operations
             {
                 case "document": return "문서";
                 case "evidence": return "증거";
+                case "key": return "열쇠";
+                case "tool": return "도구";
+                case "other": return "상대";
                 case "protocol": return "프로토콜";
                 default: return canonical;
             }
@@ -88,7 +91,9 @@ namespace Codetective.Operations
             "이름 = 대상 : 치환 참조 등록 또는 변경\n색으로 표시된 객체의 이름을 직접 입력하거나, 클릭 또는 권한 목록에서 선택합니다.\n삭제 이름 : 치환 규칙 폐기\n대답 선택지 : 질문에 응답 (선택지만 입력해도 됩니다.)\n도움말 : 명령어 목록\n\n" +
             "기존 개체를 참조해 사용합니다. new/malloc은 지원하지 않습니다.\n" +
             "대상. → 현재 권한 목록\n이름 = 대상\n이름.변수 = 값\n이름 = 대상.명령(입력)\n" +
-            "예를 들어 지휘소 참조에 본부라는 이름을 붙인 뒤 본부.커피요청()을 보낼 수 있습니다.\n\n" + ExampleProtocol : Help)) + "\n\n" + ScreenHelp;
+            "예를 들어 지휘소 참조에 본부라는 이름을 붙인 뒤 본부.커피요청()을 보낼 수 있습니다.\n" +
+            "물건에 맞는 도구를 지정합니다. 예) 문.열기(열쇠), 덮개.분해하기(도구)\n" +
+            "조합(부품1, 부품2)으로 두 물건을 맞춥니다. 결과는 현장 보고에서 선택합니다.\n\n" + ExampleProtocol : Help)) + "\n\n" + ScreenHelp;
         public string StartupGuide => Language == CommandLocale.Korean ?
             "참조 뒤에 마침표를 입력하면 권한 목록을 볼 수 있습니다.\n도움말로 명령 형식을 확인할 수 있습니다." :
             "Add a dot after a reference to see its available commands.\nType help to see command syntax.";

@@ -6,18 +6,57 @@ namespace Codetective.Operations
 {
     public sealed partial class KernelRuntime
     {
-        private Operation ResolveOperation(Entity target, string name, Datum[] arguments, Dictionary<string, Datum> locals)
+        private bool IsCombinationName(string name) => CommandVocabulary.Keyword(name) == "combine" && !protocols.ContainsKey(name);
+        private bool IsCombination(Expression call) => call.IsCall && call.Path.Length == 1 && IsCombinationName(call.Path[0]);
+
+        private (Entity Target, Operation Operation, Datum[] Arguments) ResolveAction(
+            Expression call, Dictionary<string, Datum> locals, string agent, bool inspectOnly = false)
+        {
+            if (IsCombination(call)) return ResolveCombination(call, locals, agent);
+            if (call.Path.Length < 2) throw new CommandException("알 수 없는 프로토콜/명령입니다: " + call.Path[0]);
+            Entity target = ResolveEntity(call.Path.Take(call.Path.Length - 1).ToArray(), locals);
+            Datum[] arguments = call.Arguments.Select(arg => Evaluate(arg, locals, agent, inspectOnly)).ToArray();
+            return (target, ResolveOperation(target, call.Path.Last(), arguments, locals), arguments);
+        }
+
+        // Both spellings dispatch the same authored operation. Try the requested
+        // orientation first, so an explicitly authored reverse recipe still wins.
+        private (Entity Target, Operation Operation, Datum[] Arguments) ResolveCombination(
+            Expression call, Dictionary<string, Datum> locals, string agent)
+        {
+            if (call.Arguments.Count != 2)
+                throw new CommandException(Language == CommandLocale.Korean ? "조합할 물건 두 개를 지정하세요." : "Specify two items to combine.");
+            Datum first = Evaluate(call.Arguments[0], locals, agent, inspectOnly: true);
+            Datum second = Evaluate(call.Arguments[1], locals, agent, inspectOnly: true);
+            if (first.id != second.id && ReferenceTarget(first)?.Kind == DataKind.Item && ReferenceTarget(second)?.Kind == DataKind.Item)
+            {
+                for (int i = 0; i < 2; i++)
+                {
+                    Entity target = ReferenceTarget(i == 0 ? first : second);
+                    Datum[] args = { i == 0 ? second : first };
+                    Operation operation = ResolveOperation(target, "combine", args, locals, optional: true);
+                    if (operation != null) return (target, operation, args);
+                }
+            }
+            throw new CommandException(Language == CommandLocale.Korean ? "지금은 이 두 물건을 조합할 수 없습니다." : "These items cannot be combined right now.");
+        }
+
+        private Operation ResolveOperation(Entity target, string name, Datum[] arguments, Dictionary<string, Datum> locals, bool optional = false)
         {
             Operation[] named = target.EffectiveOperations.Where(o => !o.Property && o.Matches(name)).ToArray();
-            if (named.Length == 0) throw new CommandException("존재하지 않는 호출입니다: " + name);
+            if (!optional && named.Length == 0) throw new CommandException("존재하지 않는 호출입니다: " + name);
             Operation[] typed = named.Where(o => arguments.Length >= o.Parameters.Length && (o.Variadic || arguments.Length == o.Parameters.Length) &&
                 o.Parameters.Select((p, i) => Accepts(p, arguments[i])).All(v => v)).ToArray();
-            if (typed.Length == 0) throw new CommandException("일치하는 입력 자료형/개수의 행동이 없습니다: " + name);
+            if (!optional && typed.Length == 0) throw new CommandException("일치하는 입력 자료형/개수의 행동이 없습니다: " + name);
             Operation[] accessible = typed.Where(o => OperationDenial(target, o, locals) == null).ToArray();
-            if (accessible.Length == 0) { CheckOperationAccess(target, typed[0], locals); throw new CommandException("행동 권한이 없습니다."); }
+            if (!optional && accessible.Length == 0) { CheckOperationAccess(target, typed[0], locals); throw new CommandException("행동 권한이 없습니다."); }
             Operation[] permitted = accessible.Where(operation => operation.CaseBindings == null ||
                 MatchesCaseBinding(operation, target, arguments)).ToArray();
-            if (permitted.Length == 0) throw new CommandException("현재 상황에서 열려 있는 자료 조합이 아닙니다.");
+            if (permitted.Length == 0)
+            {
+                if (optional) return null;
+                throw new CommandException("현재 상황에서 열려 있는 자료 조합이 아닙니다.");
+            }
             // Prefer an overload only when every input is at least as specific. Incomparable
             // signatures stay ambiguous rather than winning by a summed inheritance-depth score.
             bool MoreSpecific(Operation left, Operation right)

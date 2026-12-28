@@ -35,7 +35,8 @@ namespace Codetective.Operations
         public string Signature => Name + "(" + string.Join(", ", Parameters.Select(p => p.TypeName(CommandLocale.English) + " " + p.Name)) + ")";
         public string SignatureFor(CommandLocale language) => Name + "(" + string.Join(", ",
             Parameters.Select(p => p.TypeName(language) + " " + p.Name)) + ")";
-        public IEnumerable<string> CalledProtocols => Body.Select(s => s.Value).Where(e => e.IsCall && e.Path.Length == 1)
+        public IEnumerable<string> CalledProtocols => Body.Select(s => s.Value).Where(e => e.IsCall && e.Path.Length == 1 &&
+                CommandVocabulary.Keyword(e.Path[0]) != "combine")
             .Select(e => e.Path[0]).Distinct();
     }
 
@@ -89,6 +90,7 @@ namespace Codetective.Operations
                 {
                     int start = i++;
                     while (i < source.Length && (char.IsLetterOrDigit(source[i]) || source[i] == '_')) i++;
+                    if (PartMarkAt(source, i)) i += 3;
                     tokens.Add(source.Substring(start, i - start).Normalize(NormalizationForm.FormC));
                     continue;
                 }
@@ -119,6 +121,13 @@ namespace Codetective.Operations
 
         public static bool IsIdentifier(string name) => !string.IsNullOrEmpty(name) &&
             (char.IsLetter(name[0]) || name[0] == '_') && name.All(c => char.IsLetterOrDigit(c) || c == '_');
+
+        // A (+) or (-) suffix is part of a part's printed name, never a call or
+        // an operator. Keep ordinary identifiers (including player aliases) strict.
+        internal static bool PartMarkAt(string text, int i) => i > 0 && i + 2 < text.Length &&
+            text[i] == '(' && (text[i + 1] == '+' || text[i + 1] == '-') && text[i + 2] == ')';
+        internal static bool IsPartName(string name) => !string.IsNullOrEmpty(name) &&
+            PartMarkAt(name, name.Length - 3) && IsIdentifier(name.Substring(0, name.Length - 3));
 
         public static DataKind ParseKind(string name)
         {
@@ -221,7 +230,7 @@ namespace Codetective.Operations
             if (IsIdentifier(Peek) && index + 1 < tokens.Count && (IsIdentifier(tokens[index + 1]) || tokens[index + 1] == "[" || tokens[index + 1] == "<"))
                 statement.DeclaredType = TypeName();
             int start = index;
-            if (IsIdentifier(Peek) || CommandObjectReference.TryRead(Peek, out _))
+            if (IsIdentifier(Peek) || IsPartName(Peek) || CommandObjectReference.TryRead(Peek, out _))
             {
                 var path = new List<string> { PathHead() };
                 while (Match(".")) path.Add(Name());
@@ -284,7 +293,7 @@ namespace Codetective.Operations
             return expression;
         }
 
-        private string PathHead() => CommandObjectReference.TryRead(Peek, out _) ? Take() : Name();
+        private string PathHead() => CommandObjectReference.TryRead(Peek, out _) || IsPartName(Peek) ? Take() : Name();
 
         public static bool IsAllocationKeyword(string name) => name == "new" || name == "malloc" || name == "생성" || name == "메모리할당";
     }

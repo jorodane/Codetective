@@ -34,6 +34,7 @@ namespace Codetective.Operations
             Field("Place", "people", "인물목록", DataKind.Array, "Person[]", Datum.List());
             Field("Place", "connection", "연결된장소", DataKind.Array, "Place[]", Datum.List());
             Action("Place", "enter", "진입하기"); Action("Place", "enter", "진입하기", P("password", "Text")); Action("Place", "enter", "진입하기", P("key", "Physical"));
+            Action("Place", "open", "열기", P("key", "Item"));
             Action("Place", "evacuate", "이송하기");
             Action("Place", "halt", "중단하기");
             Action("Place", "secure", "확보하기");
@@ -52,6 +53,7 @@ namespace Codetective.Operations
             Field("Statement", "content", "내용", DataKind.Text);
             Field("Statement", "subjects", "관련대상", DataKind.Array, "Physical[]", Datum.List());
             Field("Item", "owner", "소유자", DataKind.Person, "Person");
+            Action("Item", "open", "열기", P("key", "Item"));
             Action("Item", "disassemble", "분해"); Action("Item", "disassemble", "분해하기", P("tool", "Tool"));
             Action("Item", "combine", "조합하기", P("other", "Physical")); Action("Item", "combine", "조합하기", P("other", "Physical"), P("tool", "Tool"));
             Action("Tool", "use", "사용하기"); Action("Tool", "use", "사용하기", P("target", "Physical")); Action("Tool", "use", "사용하기", P("targets", "Physical[]"));

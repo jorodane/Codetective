@@ -13,6 +13,9 @@ namespace Codetective.Tests.Operations
         private KernelRuntime game;
         private bool alternate, highRisk, explore;
 
+        [SetUp]
+        public void ResetRoute() => alternate = highRisk = explore = false;
+
         private void Start()
         {
             scenario = AssetDatabase.LoadAssetAtPath<KernelScenarioDefinition>("Assets/1_Core/Operations/ClinicScenario.asset");
@@ -71,7 +74,79 @@ namespace Codetective.Tests.Operations
             Assert.That(page.additional, Is.EqualTo(code == "supplement"), page.pageTitle);
         }
 
-        private void First()
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ToolsAndNumberedPassesCanIndependentlyEstablishWhoStayedInTheCorridor(bool reverse)
+        {
+            alternate = reverse;
+            First(workshop: true);
+        }
+
+        private void InvestigateGuardRoom()
+        {
+            DisplayedObjectReference[] Screen() => DisplayedObjectReference.FromText(game.TerminalConsoleTranscript().Content);
+            void Send(string source, string result)
+            {
+                var answer = game.ExecuteLinkedInput(source, source, Screen());
+                Assert.That(answer.Success, Is.True, source + " / " + answer.Message);
+                Assert.That(game.IsDiscovered(result), Is.False, "Wait for the field report");
+                game.Tick(1.1);
+                Assert.That(game.IsDiscovered(result), Is.True, result);
+            }
+
+            game.Language = CommandLocale.Korean;
+            Assert.That(game.Complete("조합").Any(c => c.Replacement == "조합("), Is.False);
+            Assert.That(game.Execute("combine(flatBit, driverGrip)").Success, Is.False);
+            Act("guardDoor", "살펴보기");
+            Assert.That(game.Execute("guardDoor.open(guardDoor)").Success, Is.False);
+            Send("경비실문.열기(경비실열쇠)", "punchClock");
+            Assert.That(game.Complete("조합").Any(c => c.Replacement == "조합("), Is.True);
+            Assert.That(game.Execute("combine(flatBit, flatBit)").Success, Is.False);
+            Assert.That(game.Execute("combine(flatBit, crossBit)").Success, Is.False);
+            Assert.That(game.Execute("combine(flatBit)").Success, Is.False);
+            Assert.That(game.Execute("combine(flatBit, driverGrip, crossBit)").Success, Is.False);
+            Assert.That(game.ExecuteLinkedInput("조합(드라이버심(-), 드라이버손잡이)", "").Success, Is.False);
+            Assert.That(game.Complete("조합(드라이버심(-", linkObjects: true, displayedReferences: Screen())
+                .Single().DisplayedReference?.Id, Is.EqualTo("flatBit"));
+            var second = game.Complete("조합(드라이버심(-), ", linkObjects: true, displayedReferences: Screen());
+            Assert.That(second.Any(c => c.Replacement.EndsWith(CommandObjectReference.Write("driverGrip"))), Is.True);
+            Assert.That(second.Any(c => c.Replacement.EndsWith(CommandObjectReference.Write("flatBit"))), Is.False);
+            Assert.That(second.Any(c => c.Replacement.EndsWith(CommandObjectReference.Write("crossBit"))), Is.True);
+            if (alternate)
+            {
+                string bind = "자루 = " + CommandObjectReference.Write("driverGrip");
+                Assert.That(game.ExecuteLinkedInput(bind, "자루 = 드라이버손잡이").Success, Is.True);
+                Send("combine(자루, " + CommandObjectReference.Write("flatBit") + ")", "flatDriver");
+                Assert.That(game.IsDiscovered("crossDriver"), Is.False);
+            }
+            else
+            {
+                Send("조합(드라이버손잡이, 드라이버심(+))", "crossDriver");
+                Act("punchClock", "분해하기", "crossDriver");
+                Assert.That(game.IsDiscovered("punchTape"), Is.False);
+                Send("조합(드라이버심(-), 드라이버손잡이)", "flatDriver");
+            }
+            Assert.That(game.IsCompletedCommand("combine(driverGrip, flatBit)"), Is.True);
+            Assert.That(game.IsCompletedCommand("flatBit.combine(driverGrip)"), Is.True);
+            Assert.That(game.Complete("조합(드라이버심(-), 드라이버손", linkObjects: true, displayedReferences: Screen())
+                .Any(c => c.PreviouslyCompleted), Is.True);
+            Reload();
+            Assert.That(game.IsCompletedCommand("조합(드라이버심(-), 드라이버손잡이)"), Is.True);
+            Act("punchClock", "살펴보기");
+            Act("punchClock", "분해하기", "flatDriver");
+            Act("passLedger", "읽기");
+            Act("punchTape", "읽기");
+            Assert.That(game.IsDiscovered("gateRecord"), Is.False);
+            CaseReportView page = game.GetCaseReport("c01");
+            Assert.That(game.SetCaseReportAnswer("c01", page.pageId, page.questions[1].slots[1].id, "punchTape"), Is.True);
+            Assert.That(game.SubmitCaseReportPage("c01", page.pageId).feedback, Does.Contain("작업자"));
+            if (alternate) Act("passLedger", "대조하기", "punchTape");
+            else Act("punchTape", "대조하기", "passLedger");
+            Act("Daniel", "제시하기", "gateRecord");
+            Assert.That(game.IsDiscovered("deliveryLog") || game.IsDiscovered("cbLog"), Is.False);
+        }
+
+        private void First(bool workshop = false)
         {
             Start();
             CaseReportView page = game.GetCaseReport("c01");
@@ -167,7 +242,8 @@ namespace Codetective.Tests.Operations
             Act("Daniel", "제시하기", "rescue");
             Assert.That(game.IsDiscovered("wire"), Is.False);
             Act("annex", alternate ? "확보하기" : "살펴보기");
-            if (explore)
+            if (workshop) InvestigateGuardRoom();
+            else if (explore)
             {
                 Act("Ives", "제시하기", "walkout");
                 Act("garage", "진입하기");
@@ -179,7 +255,7 @@ namespace Codetective.Tests.Operations
                 Act("Daniel", "제시하기", "deliveryLog");
                 Act("Maggie", "제시하기", "walkout");
             }
-            Submit("c01", "walkout", "latch", "Daniel", explore ? "cbLog" : "deliveryLog");
+            Submit("c01", "walkout", "latch", "Daniel", workshop ? "gateRecord" : explore ? "cbLog" : "deliveryLog");
             Act("Daniel", "제시하기", "latch");
             if (alternate) Act("Reed", "질문하기", "Daniel");
             else Act("Daniel", "질문하기", "VictorHale");

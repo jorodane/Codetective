@@ -71,7 +71,8 @@ namespace Codetective.Operations
         {
             if (string.IsNullOrEmpty(source) || references == null || references.Count == 0) return source;
             var names = UsableDisplayedReferences(references)
-                .Where(reference => reference.Label.IndexOfAny(new[] { '=', ';', '(', ')', '[', ']', '{', '}', ',', ':', '\"', '@' }) < 0 &&
+                .Where(reference => CommandParser.IsPartName(reference.Label) ||
+                    reference.Label.IndexOfAny(new[] { '=', ';', '(', ')', '[', ']', '{', '}', ',', ':', '\"', '@' }) < 0 &&
                     !double.TryParse(reference.Label, NumberStyles.Float, CultureInfo.InvariantCulture, out _))
                 .GroupBy(reference => reference.Label, StringComparer.Ordinal).OrderByDescending(group => group.Key.Length).ToArray();
             if (names.Length == 0) return source;

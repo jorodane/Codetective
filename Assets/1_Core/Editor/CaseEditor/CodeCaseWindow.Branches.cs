@@ -203,12 +203,7 @@ namespace Codetective.CaseEditor
 
         private string CallCaption(CaseNode grant, string[] arguments) => CallCaption(grant.command, arguments);
 
-        private string CallCaption(CaseCommand command, string[] arguments)
-        {
-            string name = BranchPlan.Template(command)?.NameFor(CommandLocale.Korean) ?? command.code;
-            return BranchPlan.Label(command.targetId) + "." + name + "(" +
-                string.Join(", ", (arguments ?? Array.Empty<string>()).Select(BranchPlan.Label)) + ")";
-        }
+        private string CallCaption(CaseCommand command, string[] arguments) => BranchPlan.CommandCaption(command, arguments);
 
         private Vector2 NextColumn(CaseNode source, string ownerId = null) =>
             GraphNodePosition(source, ownerId) + new Vector2(GraphNodeSize(source).x + 76, 0);

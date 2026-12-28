@@ -248,6 +248,32 @@ namespace Codetective.Tests.Authoring
         }
 
         [Test]
+        public void EditorOffersOneRecipeForTwoPartsAndKeepsToolUseDirectional()
+        {
+            var document = CaseWithConversation();
+            CaseNode Part(string id, string label)
+            {
+                document.objects.Add(new CaseObject { id = id, label = label, schema = "Item" });
+                return Reveal(document, "info" + id, "intro", id);
+            }
+            var both = new[] { Part("bit", "드라이버심(-)"), Part("grip", "드라이버손잡이") };
+            var catalog = new KernelRuntime();
+            var plan = new CodeCaseBranchPlan(document, catalog);
+            CaseCommand[] actions = plan.UnlockedCommands(both).ToArray();
+            CaseCommand recipe = actions.Single(c => c.code == "combine" && c.argumentIds.Length == 1);
+            Assert.That(plan.CommandCaption(recipe, recipe.argumentIds), Is.EqualTo("조합(드라이버심(-), 드라이버손잡이)"));
+            Assert.That(plan.CommandCaption(recipe, recipe.argumentIds, useIds: true), Is.EqualTo("조합(bit, grip)"));
+            Assert.That(actions.Count(c => c.code == "open"), Is.EqualTo(2));
+            Assert.That(plan.UnlockedCommands(both[0]).Any(c => c.code == "open" && c.targetId == c.argumentIds[0]), Is.False);
+            CaseNode existing = Add(document, CaseNodeKind.Command, "assembled");
+            existing.command = new CaseCommand { templateKey = recipe.templateKey, targetId = "grip", argumentIds = new[] { "bit" } };
+            foreach (var part in both) Wire(document, part.id, existing.id);
+            plan = new CodeCaseBranchPlan(document, catalog);
+            Assert.That(plan.UnlockedCommands(both).Any(c => c.code == "combine" && c.argumentIds.Length == 1), Is.False);
+            Assert.That(plan.UncreatedBranchCount(both[0]).Value, Is.EqualTo(new System.Numerics.BigInteger(plan.UnlockedCommands(both[0]).LongCount())));
+        }
+
+        [Test]
         public void UncreatedBranchCountsMatchEveryAvailableCommandAndShrinkAfterCreation()
         {
             CodeCaseDocument document = CaseWithConversation();

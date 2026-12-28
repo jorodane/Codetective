@@ -202,14 +202,14 @@ namespace Codetective.Operations
         private CommandExecutionRecord FindCommandExecution(string source, bool linkObjects, IReadOnlyList<DisplayedObjectReference> displayedReferences = null)
         {
             if (!commandExecutions.Any || TerminalInputLocked || string.IsNullOrWhiteSpace(source) ||
-                !source.Contains(".") || source.IndexOfAny(new[] { '\r', '\n' }) >= 0) return null;
+                (!source.Contains(".") && !source.Contains("(")) || source.IndexOfAny(new[] { '\r', '\n' }) >= 0) return null;
             try
             {
                 string command = Normalize(source.Trim()).TrimEnd(';').TrimEnd();
                 if (linkObjects) command = EncodeDisplayedReferences(command, displayedReferences);
                 Statement statement = new CommandParser(command).ReadSingle();
                 Expression action = statement.Value;
-                if (action.Path == null || action.Path.Length < 2) return null;
+                if (action.Path == null || (action.Path.Length < 2 && !IsCombination(action))) return null;
                 if (linkObjects)
                 {
                     if (statement.AssignPath != null) RequireLinkedObject(statement.AssignPath[0]);
@@ -221,18 +221,18 @@ namespace Codetective.Operations
                     CheckVariableWrite(ResolveEntity(statement.AssignPath.Take(statement.AssignPath.Length - 1).ToArray(), null),
                         statement.AssignPath.Last(), null);
 
-                Entity target = ResolveEntity(action.Path.Take(action.Path.Length - 1).ToArray(), null);
-                string member = action.Path.Last();
+                Entity target;
                 Datum[] arguments = Array.Empty<Datum>();
                 Operation operation;
                 if (action.IsCall)
                 {
                     if (IsDayEnded) return null;
-                    arguments = action.Arguments.Select(argument => Evaluate(argument, null, null, inspectOnly: true)).ToArray();
-                    operation = ResolveOperation(target, member, arguments, null);
+                    (target, operation, arguments) = ResolveAction(action, null, null, inspectOnly: true);
                 }
                 else
                 {
+                    target = ResolveEntity(action.Path.Take(action.Path.Length - 1).ToArray(), null);
+                    string member = action.Path.Last();
                     if (KnownChildren(target).Any(child => child.Key == member || child.Value.AllNames.Contains(member))) return null;
                     VariableDefinition field = target.FindVariable(member);
                     if (field != null)

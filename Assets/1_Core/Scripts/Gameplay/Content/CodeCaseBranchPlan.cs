@@ -79,6 +79,17 @@ namespace Codetective.Gameplay
             caseText.Resolve(key, catalog.Text(key, fallback), catalog.DisplayLanguage));
         public Operation Template(CaseNode grant) => Template(grant.command);
         public Operation Template(CaseCommand command) => FindTemplate(Schema(command.targetId), command.templateKey);
+        public string CommandCaption(CaseCommand command, string[] arguments, bool useIds = false)
+        {
+            string Name(string id) => useIds ? id : Label(id);
+            Operation template = Template(command);
+            if (template?.Code == "combine" && template.Parameters.Length == 1 && arguments?.Length == 1 &&
+                Schema(command.targetId)?.Kind == DataKind.Item && Schema(arguments[0])?.Kind == DataKind.Item)
+                return "조합(" + Name(command.targetId) + ", " + Name(arguments[0]) + ")";
+            return Name(command.targetId) + "." + (template?.NameFor(CommandLocale.Korean) ?? command.code) + "(" +
+                string.Join(", ", (arguments ?? Array.Empty<string>()).Select(Name)) + ")";
+        }
+
         public IEnumerable<CaseNode> Children(CaseNode node) => outputs[node.id];
         public IEnumerable<CaseNode> Responses(CaseNode grant) => outputs[grant.id].Where(node => node.kind == CaseNodeKind.Response);
         public CaseNode Grant(CaseNode response) => inputs[response.id].FirstOrDefault(node => node.kind == CaseNodeKind.Command);
@@ -230,13 +241,25 @@ namespace Codetective.Gameplay
                     string[][] existing = nodes.Values.Where(node => node.kind == CaseNodeKind.Command &&
                         node.command?.targetId == target.id && node.command.templateKey == template.Key)
                         .Select(node => node.command.argumentIds ?? Array.Empty<string>()).ToArray();
-                    yield return (target, template, ArgumentChoices(template, available, target.id), existing);
+                    string[][] choices = ArgumentChoices(template, available, target.id);
+                    if (target.kind == DataKind.Item && template.Code == "combine" && choices.Length == 1)
+                    {
+                        // A two-item recipe works in both orders. Count and offer it only once,
+                        // even when the file already contains the other orientation.
+                        var reverse = new HashSet<string>(nodes.Values.Where(node => node.kind == CaseNodeKind.Command &&
+                            node.command?.templateKey == template.Key && node.command.argumentIds?.Length == 1 &&
+                            node.command.argumentIds[0] == target.id).Select(node => node.command.targetId), StringComparer.Ordinal);
+                        choices[0] = choices[0].Where(id => Schema(id)?.Kind != DataKind.Item ||
+                            (string.CompareOrdinal(target.id, id) < 0 && !reverse.Contains(id))).ToArray();
+                    }
+                    yield return (target, template, choices, existing);
                 }
         }
 
         private string[][] ArgumentChoices(Operation template, Datum[] available, string owner) =>
             template.Parameters.Select(parameter => available.Where(value =>
-                (value.id != owner || template.Code != "ask" && template.Code != "compare") &&
+                (value.id != owner || template.Code != "ask" && template.Code != "compare" && template.Code != "combine" &&
+                    template.Code != "open" && template.Code != "disassemble" && template.Code != "use") &&
                 catalog.Schemas.Accepts(parameter.Kind, parameter.SchemaId, value, catalog.Entity)).Select(value => value.id).ToArray()).ToArray();
 
         private static BigInteger CountMissingBindings(string[][] choices, string[][] existing, HashSet<string> required)

@@ -292,8 +292,7 @@ namespace Codetective.CaseEditor
         private void DrawTestCommand(CaseNode command, string[] arguments)
         {
             if (GUILayout.Button("테스트 입력에 넣기"))
-                OpenTestWindow(command.command.targetId + "." + BranchPlan.Template(command)?.NameFor(CommandLocale.Korean) + "(" +
-                    string.Join(", ", arguments ?? Array.Empty<string>()) + ")");
+                OpenTestWindow(BranchPlan.CommandCaption(command.command, arguments, useIds: true));
         }
 
         private void DrawCondition(SerializedProperty check)
