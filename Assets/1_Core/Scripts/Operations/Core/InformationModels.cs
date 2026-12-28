@@ -38,8 +38,7 @@ namespace Codetective.Operations
         public IReadOnlyList<ObservationRecord> Records => runtime.Observations;
         public IReadOnlyList<DiscoveryRecord> Discoveries => runtime.Discoveries;
         public IReadOnlyList<EvidenceEntry> Items => runtime.Evidence;
-        public IReadOnlyList<DataSlot> References => runtime.Data.Values.Where(s => runtime.IsPlayerVisible(s.value)).Select(s => new DataSlot { id = s.id, name = s.name,
-            declaredType = s.declaredType, value = s.value.Copy() }).ToArray();
+        public IReadOnlyList<DataSlot> References => runtime.Data.Values.Where(s => runtime.IsPlayerVisible(s.value)).Select(KernelRuntime.CloneSlot).ToArray();
         public Datum Read(string id, string field) => runtime.LastKnownValue(id, field);
         public DataViewerModel View(string id) => runtime.ViewData(id);
     }

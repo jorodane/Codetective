@@ -854,6 +854,26 @@ namespace Codetective.Tests.Operations
         }
 
         [Test]
+        public void LibraryEditsCannotSkipThePracticeStepAndDeletingCountsAsFreeWhenUnlocked()
+        {
+            var tutorial = Definition(TerminalGoalKind.BindReference);
+            tutorial.unlockCommandsByStep = true;
+            tutorial.steps[1].goal = new TerminalCommandGoal { kind = TerminalGoalKind.Free };
+            var game = World(tutorial);
+            Listen(game);
+            string name = game.ConversationProgress(tutorial.id).slotName;
+            game.Store(name, game.Reference(game.Entity("hq")));
+            int id = game.Data[name].id;
+            Assert.Throws<CommandException>(() => game.RenameLibraryVariable(id, "otherName"));
+            Assert.Throws<CommandException>(() => game.DeleteLibraryVariable(id));
+            Assert.That(game.Execute(name + " = hq").Success, Is.True);
+            Listen(game);
+            Assert.That(game.TerminalExpectedGoal, Is.EqualTo(TerminalGoalKind.Free));
+            game.DeleteLibraryVariable(id);
+            Assert.That(game.TerminalConversationCompleted, Is.True);
+        }
+
+        [Test]
         public void ScreenCommandsAreAlwaysAvailableAndDoNotCountAsTutorialDetours()
         {
             TerminalConversationDefinition tutorial = Definition();

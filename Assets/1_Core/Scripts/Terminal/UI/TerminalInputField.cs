@@ -89,9 +89,12 @@ namespace Codetective.Terminal
 
         public InlineCompletion DecodeCompletion(string value, Func<string, string> label) => draft.DecodeCompletion(value, label);
 
-        public bool InsertObjectReference(string id, string label)
+        public bool InsertObjectReference(string id, string label) => !string.IsNullOrEmpty(id) && InsertInDraft(id, label);
+        public bool InsertVariableName(string name) => InsertInDraft(null, name);
+
+        private bool InsertInDraft(string id, string label)
         {
-            if (string.IsNullOrWhiteSpace(label) || string.IsNullOrEmpty(id)) return false;
+            if (string.IsNullOrWhiteSpace(label)) return false;
             CommitComposition();
             draft.Update(text);
             int anchor = Mathf.Clamp(isFocused ? m_CaretSelectPosition : savedAnchor < 0 ? text.Length : savedAnchor, 0, text.Length);

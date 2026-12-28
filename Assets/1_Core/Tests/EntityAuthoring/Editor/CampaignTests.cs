@@ -153,6 +153,16 @@ namespace Codetective.Tests.Operations
             game.Tick(1.1);
             if (alternate) Assert.That(game.Data.ContainsKey("임시"), Is.False);
             else Assert.That(game.Data["임시"].value.id, Is.EqualTo("guardKey"));
+            Assert.That(game.Execute("보관 = 조합(flatBit, driverGrip)").Success, Is.True);
+            int variable = game.Data["보관"].id;
+            int folder = game.CreateLibraryFolder("경비실");
+            game.MoveLibraryVariable(variable, folder);
+            game.RenameLibraryVariable(variable, "예비공구");
+            Reload();
+            game.Tick(1.1);
+            Assert.That(game.Data["예비공구"].folderId, Is.EqualTo(folder));
+            Assert.That(game.Data["예비공구"].value.id, Is.EqualTo("flatDriver"));
+            Assert.That(game.Data.ContainsKey("보관"), Is.False);
             Act("passLedger", "읽기");
             Act("punchTape", "읽기");
             Assert.That(game.IsDiscovered("gateRecord"), Is.False);

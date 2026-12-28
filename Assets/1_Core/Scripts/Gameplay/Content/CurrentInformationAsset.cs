@@ -35,7 +35,7 @@ namespace Codetective.Gameplay
             {
                 string id = reference.target != null ? reference.target.instanceId : reference.informationId;
                 if (!runtime.IsDiscovered(id)) throw new CommandException("치환 참조보다 먼저 대상을 발견해야 합니다: " + id);
-                runtime.Store(reference.name, runtime.Reference(runtime.Entity(id) ?? throw new CommandException("치환 대상이 없습니다: " + id)));
+                runtime.StoreInitialReference(reference.name, runtime.Reference(runtime.Entity(id) ?? throw new CommandException("치환 대상이 없습니다: " + id)));
             }
         }
     }

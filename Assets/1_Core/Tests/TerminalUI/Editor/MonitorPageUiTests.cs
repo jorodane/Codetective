@@ -746,11 +746,15 @@ namespace Codetective.Terminal.Tests.UI
                 var history = new SaveHistory(directory, record => JsonUtility.ToJson(record), json => JsonUtility.FromJson<GameSaveRecord>(json));
                 runtime.Store("record", Datum.Ref(DataKind.Document, "case_record", "사건 기록", "인용: \"단서\"\n두 번째 줄"));
                 runtime.CollectEvidence(runtime.Data["record"].value, "현장 확보");
+                int folder = runtime.CreateLibraryFolder("현장 자료");
+                runtime.MoveLibraryVariable(runtime.Data["record"].id, folder);
                 runtime.Execute("screen.fontSize(32)"); runtime.Execute("screen.textColor(amber)");
                 string console = runtime.TerminalConsoleTranscript().Text;
                 GameSaveSlot older = history.Save(SaveHistory.SlotId(1), JsonUtility.ToJson(runtime.Capture()), GameSaveKind.Manual, runtime.Day, runtime.Minute, "상담 중");
                 runtime.Free("record"); history.Save(SaveHistory.SlotId(2), JsonUtility.ToJson(runtime.Capture()), GameSaveKind.Quick, runtime.Day, runtime.Minute, "정리 중");
                 var restored = ClinicScenario.Create(); restored.Restore(JsonUtility.FromJson<KernelSnapshot>(history.Read(older.Id).snapshot));
+                Assert.That(restored.LibraryFolders.Single().name, Is.EqualTo("현장 자료"));
+                Assert.That(restored.LibraryVariables.Single().folderId, Is.EqualTo(folder));
                 Assert.That(restored.Data["record"].value.id, Is.EqualTo("case_record")); Assert.That(restored.Evidence.Single().Description, Does.Contain("\"단서\"\n두 번째 줄"));
                 Assert.That(history.Slots.Count(s => s.Available), Is.EqualTo(2)); Assert.That(history.Slots[1].Record.kind, Is.EqualTo(GameSaveKind.Quick));
                 Assert.That(restored.TerminalConsoleTranscript().Text, Is.EqualTo(console));
@@ -886,6 +890,119 @@ namespace Codetective.Terminal.Tests.UI
         }
 
         [Test]
+        public void LibraryBrowsesAliasesEditsOneAndCancelsDeletionOnPageChange()
+        {
+            WithEventSystem(events =>
+            {
+                runtime.CollectEvidence(Datum.Ref(DataKind.Document, "case_record", "사건 기록", "조사 기록 내용"));
+                runtime.ReferenceEvidence("case_record", "첫번째");
+                runtime.ReferenceEvidence("case_record", "두번째");
+                runtime.Store("가설", Datum.Text("<의문>"));
+                int second = runtime.Data["두번째"].id;
+                terminal.SetInteractionEnabled(true);
+                host.ShowPage("kernel");
+                input.SetTextWithoutNotify("사본 =");
+                host.ShowPage("library");
+                var page = host.CurrentPage.GetComponent<LibraryMonitorPage>();
+                Button Control(string name) => Field<Button>(page, name);
+                void Click(string field) => Control(field).onClick.Invoke();
+                var rows = Field<Dictionary<int, Button>>(page, "variables");
+                Assert.That(rows.Count, Is.EqualTo(3));
+                rows[second].onClick.Invoke();
+                Assert.That(Field<Text>(page, "detail").text, Does.Contain("조사 기록 내용").And.Contain("첫번째"));
+                var name = Field<MonitorNoteInput>(page, "nameInput");
+                Click("rename"); name.text = "첫번째"; Click("confirm");
+                Assert.That(Field<Text>(page, "error").text, Is.Not.Empty);
+                name.text = "보관본"; Click("confirm");
+                Assert.That(runtime.Data["보관본"].id, Is.EqualTo(second));
+                Click("remove"); Click("cancel");
+                Assert.That(runtime.Data.ContainsKey("보관본"), Is.True);
+                Click("remove"); host.ShowPage("mail"); Click("confirm");
+                Assert.That(runtime.Data.ContainsKey("보관본"), Is.True);
+                host.GoBack(); Click("insert");
+                Assert.That(host.CurrentPage.Id, Is.EqualTo("kernel"));
+                Assert.That(input.text, Is.EqualTo("사본 = 보관본"));
+                Assert.That(input.EncodeReferences(input.text), Is.EqualTo(input.text));
+                host.GoBack(); Click("remove"); Click("confirm");
+                Assert.That(runtime.Evidence.Single().References, Is.EqualTo(new[] { "첫번째" }));
+                Field<MonitorNoteInput>(page, "search").text = "가설";
+                Assert.That(rows.Count, Is.EqualTo(1));
+                Assert.That(Field<Text>(page, "detail").text, Does.Contain("‹의문›"));
+                terminal.AttachRuntime(ClinicScenario.Create());
+                Assert.That(rows, Is.Empty);
+                Assert.That(Field<MonitorNoteInput>(page, "search").text, Is.Empty);
+                Assert.That(Field<Text>(page, "detail").text, Does.Not.Contain("의문"));
+            });
+        }
+
+        [Test]
+        public void LibraryCanFileByPickingAndDraggingAndLosesRestrictedDetailsOnRefresh()
+        {
+            WithEventSystem(events =>
+            {
+                runtime.CollectEvidence(Datum.Ref(DataKind.Document, "record1", "기록", "확인한 내용"));
+                runtime.ReferenceEvidence("record1", "사본");
+                int id = runtime.Data["사본"].id;
+                terminal.SetInteractionEnabled(true); host.ShowPage("library");
+                var page = host.CurrentPage.GetComponent<LibraryMonitorPage>();
+                void Click(string field) => Field<Button>(page, field).onClick.Invoke();
+                page.GetComponentsInChildren<Button>().Single(b => b.name == "+ 새 폴더").onClick.Invoke();
+                Field<MonitorNoteInput>(page, "nameInput").text = "서류"; Click("confirm");
+                int folder = runtime.LibraryFolders.Single().id;
+                Click("move");
+                Field<RectTransform>(page, "destinations").GetComponentsInChildren<Button>()
+                    .Single(b => b.GetComponentInChildren<Text>().text == "서류").onClick.Invoke();
+                Assert.That(runtime.Data["사본"].folderId, Is.EqualTo(folder));
+                var folders = Field<Dictionary<int, Button>>(page, "folders");
+                var rows = Field<Dictionary<int, Button>>(page, "variables");
+                GameObject row = rows[id].gameObject;
+                var drag = new PointerEventData(events) { button = PointerEventData.InputButton.Left, position = Vector2.left * 60,
+                    pointerCurrentRaycast = new RaycastResult { gameObject = folders[0].gameObject } };
+                ExecuteEvents.Execute(row, drag, ExecuteEvents.initializePotentialDrag);
+                ExecuteEvents.Execute(row, drag, ExecuteEvents.beginDragHandler);
+                ExecuteEvents.Execute(row, drag, ExecuteEvents.dragHandler);
+                ExecuteEvents.Execute(row, drag, ExecuteEvents.endDragHandler);
+                Assert.That(runtime.Data["사본"].folderId, Is.Zero);
+                folders[folder].onClick.Invoke();
+                Assert.That(rows, Is.Empty);
+                folders[0].onClick.Invoke();
+                Assert.That(Field<Text>(page, "detail").text, Does.Contain("확인한 내용"));
+                runtime.Entity("record1").SetEntityAccess(PlayerAccess.Internal);
+                Invoke(page, "Refresh");
+                Assert.That(rows, Is.Empty);
+                Assert.That(Field<Text>(page, "detail").text, Does.Not.Contain("확인한 내용"));
+                Assert.That(Field<Button>(page, "remove").interactable, Is.False);
+            });
+        }
+
+        [Test]
+        public void LibraryOpensBothMediaViewersUsingTheSelectedVariableAndPreservesTheDraft()
+        {
+            var photo = new Entity("shot", "행사장", runtime.Schemas.Require("Photo"));
+            photo.SetValue("image", Datum.Text("CasePhotos/FairNoon"));
+            runtime.Register(photo);
+            runtime.Register(new Entity("tape", "시험 녹취", runtime.Schemas.Require("Recording")));
+            runtime.RegisterRecording("tape", new[] { new RecordingSegment { text = "여보세요?", voiceTag = "line" } });
+            runtime.Store("사진본", runtime.Reference(photo));
+            runtime.Store("녹취본", runtime.Reference(runtime.Entity("tape")));
+            terminal.SetInteractionEnabled(true); host.ShowPage("kernel"); input.SetTextWithoutNotify("확인 = ");
+            host.ShowPage("library");
+            var page = host.CurrentPage.GetComponent<LibraryMonitorPage>();
+            Button inspect = Field<Button>(page, "inspect");
+            Assert.That(inspect.gameObject.activeSelf, Is.True);
+            inspect.onClick.Invoke();
+            Assert.That(host.CurrentPage.Id, Is.EqualTo("kernel"));
+            Assert.That(runtime.ActivePhoto?.Id, Is.EqualTo("shot"));
+            host.GoBack();
+            Assert.That(runtime.ActivePhoto, Is.Null);
+            Field<Dictionary<int, Button>>(page, "variables")[runtime.Data["녹취본"].id].onClick.Invoke();
+            Assert.That(inspect.GetComponentInChildren<Text>().text, Is.EqualTo("녹취 확인"));
+            inspect.onClick.Invoke();
+            Assert.That(runtime.ActiveRecording?.Id, Is.EqualTo("tape"));
+            Assert.That(input.text, Is.EqualTo("확인 = "));
+        }
+
+        [Test]
         public void KernelEvidenceBrowserKeepsTheCommandDraftAndReconnectsFreedReferences()
         {
             terminal.SetInteractionEnabled(true); runtime.Store("record", Datum.Ref(DataKind.Document, "case_record", "사건 기록", "조사에서 얻은 상세 기록")); runtime.Free("record");
@@ -893,7 +1010,7 @@ namespace Codetective.Terminal.Tests.UI
             host.ShowPage("kernel"); input.SetTextWithoutNotify("save 작성중");
             host.CurrentPage.GetComponentsInChildren<Button>().Single(b => b.GetComponentInChildren<Text>()?.text == "확보 자료").onClick.Invoke();
             Assert.That(host.CurrentPage.Id, Is.EqualTo("evidence")); Assert.That(host.CurrentMenuId, Is.EqualTo("kernel"));
-            Assert.That(host.NavigationPages.Count, Is.EqualTo(4)); Assert.That(terminal.PageVisible, Is.False);
+            Assert.That(host.NavigationPages.Count, Is.EqualTo(5)); Assert.That(terminal.PageVisible, Is.False);
             EvidenceMonitorPage page = host.CurrentPage.GetComponent<EvidenceMonitorPage>(); page.SelectEvidence("case_record");
             Assert.That(Field<Text>(page, "detail").text, Does.Contain("사건 기록").And.Contain("조사에서 얻은 상세 기록"));
             Field<MonitorNoteInput>(page, "referenceName").text = "caseFile"; Invoke(page, "BindSelected");
@@ -1024,14 +1141,16 @@ namespace Codetective.Terminal.Tests.UI
             Assert.That(Field<MonitorNoteInput>(records, "startInput").text, Is.EqualTo("09:15"));
         }
         [Test]
-        public void HomeAndHeaderShareTheFourMenusAndEachCardOpensItsDestination()
+        public void HomeAndHeaderShareTheFiveMenusAndEachCardOpensItsDestination()
         {
             Assert.That(host.CurrentPage.Id, Is.EqualTo("home")); Assert.That(terminal.PageVisible, Is.False);
             Assert.That(input.isFocused, Is.False);
-            string[] names = { "커널", "상담소", "메일", "스케쥴" };
+            string[] names = { "커널", "상담소", "메일", "스케쥴", "자료실" };
             Assert.That(host.NavigationPages.Select(p => p.Title), Is.EqualTo(names));
             var tabs = Field<Dictionary<string, Button>>(host, "tabs");
             Assert.That(tabs.Values.Select(b => b.GetComponentInChildren<Text>().text), Is.EqualTo(names));
+            var content = Field<RectTransform>(host, "tabContent");
+            Assert.That(content.rect.width, Is.LessThanOrEqualTo(((RectTransform)content.parent).rect.width + 0.01f));
             MonitorPage home = host.CurrentPage; Button[] cards = home.GetComponentsInChildren<Button>(true);
             Assert.That(cards.Select(b => b.GetComponentInChildren<Text>().text), Is.EqualTo(names));
             for (int i = 0; i < cards.Length; i++)
@@ -1057,7 +1176,7 @@ namespace Codetective.Terminal.Tests.UI
             });
         }
         [Test]
-        public void KernelContainsTheOperationsLinkWithoutAddingAFifthHeaderMenu()
+        public void KernelContainsTheOperationsLinkWithoutAddingASeparateHeaderMenu()
         {
             var gameRoot = new GameObject("Operation tools host"); gameRoot.SetActive(false);
             try
@@ -1066,7 +1185,7 @@ namespace Codetective.Terminal.Tests.UI
                 Component game = gameRoot.AddComponent(gameType); SetField(game, "<Runtime>k__BackingField", runtime); SetField(game, "terminalRoot", root.transform);
                 Component ui = gameRoot.GetComponents<Component>().Single(c => c != null && c.GetType().FullName == "Codetective.Gameplay.KernelGameUI");
                 SetField(ui, "game", game); SetField(ui, "font", Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf")); Invoke(ui, "BuildOperationsPage");
-                Assert.That(host.NavigationPages.Count, Is.EqualTo(4));
+                Assert.That(host.NavigationPages.Count, Is.EqualTo(5));
                 host.ShowPage("kernel"); input.SetTextWithoutNotify("save draft");
                 host.CurrentPage.GetComponentsInChildren<Button>().Single(b => b.GetComponentInChildren<Text>()?.text == "작전 도구").onClick.Invoke();
                 Assert.That(host.CurrentPage.Id, Is.EqualTo("operations")); Assert.That(host.CurrentMenuId, Is.EqualTo("kernel"));

@@ -99,9 +99,9 @@ namespace Codetective.Operations
             return slot;
         }
 
-        public void Store(string name, Datum value)
-            => Store(name, value, "명령 결과");
-        private void Store(string name, Datum value, string evidenceSource)
+        public void Store(string name, Datum value) => Store(name, value, false);
+        public void StoreInitialReference(string name, Datum value) => Store(name, value, true);
+        private void Store(string name, Datum value, bool initialReference)
         {
             name = Normalize(name);
             CheckName(name);
@@ -114,6 +114,7 @@ namespace Codetective.Operations
             slot.value = NormalizeReference(value);
             slot.value.dispatchesCombination = false;
             slot.pendingCombination = false;
+            slot.initialReference = initialReference;
             Revision++;
         }
 

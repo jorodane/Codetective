@@ -407,6 +407,21 @@ namespace Codetective.Terminal.Tests
         }
 
         [Test]
+        public void InsertingAVariableKeepsTheNameEditableAndAdjacentCluesLinked()
+        {
+            var draft = new TerminalReferenceDraft();
+            draft.Set(ObjectReferenceText.Parse("조합([[part|심]], [[grip|자루]])"));
+            ObjectReferenceSpan second = draft.Content.Spans[1];
+            int caret = draft.Insert(second.Start, second.End, null, "내손잡이");
+            Assert.That(draft.Content.Text, Is.EqualTo("조합(심, 내손잡이)"));
+            Assert.That(draft.TryDeletion(caret, true, out _), Is.False);
+            Assert.That(draft.Encode(draft.Content.Text), Is.EqualTo("조합(" + CommandObjectReference.Write("part") + ", 내손잡이)"));
+            draft.Update("결과=");
+            draft.Insert(3, 3, null, "내손잡이");
+            Assert.That(draft.Encode(draft.Content.Text), Is.EqualTo("결과= 내손잡이"));
+        }
+
+        [Test]
         public void EditingCaseProseRetainsObjectLinksAndProducesReadableLabels()
         {
             const string source = "[[reporter|매기]]가 현장에서 [[victim|빅터]]를 봤다.";

@@ -48,9 +48,10 @@ namespace Codetective.Terminal
             string text = Content.Text;
             string inserted = start > 0 && text[start - 1] == '=' ? " " + label : label;
             int caret = start + inserted.Length;
-            var span = new ObjectReferenceSpan(caret - label.Length, label.Length, id);
-            var spans = TranslateSpans(start, end, caret - end).Append(span).OrderBy(link => link.Start).ToArray();
-            Set(new ObjectReferenceText(text.Remove(start, end - start).Insert(start, inserted), spans));
+            var spans = TranslateSpans(start, end, caret - end);
+            // Variable names are ordinary editable text. Only an explicit object link carries a fixed ID.
+            if (!string.IsNullOrEmpty(id)) spans = spans.Append(new ObjectReferenceSpan(caret - label.Length, label.Length, id));
+            Set(new ObjectReferenceText(text.Remove(start, end - start).Insert(start, inserted), spans.OrderBy(link => link.Start).ToArray()));
             return caret;
         }
 

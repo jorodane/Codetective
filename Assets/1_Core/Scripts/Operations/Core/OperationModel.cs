@@ -56,6 +56,8 @@ namespace Codetective.Operations
         public string name;
         public string declaredType = "";
         public bool pendingCombination;
+        public bool initialReference;
+        public int folderId;
         public Datum value = Datum.Empty;
     }
 
@@ -245,6 +247,8 @@ namespace Codetective.Operations
         public string[] authorities;
         public DataSlot[] data;
         public int nextDataId;
+        public LibraryFolder[] libraryFolders;
+        public int nextLibraryFolderId;
         public EvidenceRecord[] evidence;
         public int nextEvidenceNumber;
         public string[] protocols;

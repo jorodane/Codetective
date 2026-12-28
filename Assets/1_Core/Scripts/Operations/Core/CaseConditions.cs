@@ -60,7 +60,7 @@ namespace Codetective.Operations
     {
         private readonly Dictionary<string, List<CaseOutcome>> caseOutcomes = new Dictionary<string, List<CaseOutcome>>(StringComparer.Ordinal);
 
-        internal bool HasCaseEvidence(string id) => !string.IsNullOrEmpty(id) && evidence.TryGetValue(id, out EvidenceRecord item) && IsPlayerVisible(item.value);
+        public bool HasCaseEvidence(string id) => !string.IsNullOrEmpty(id) && evidence.TryGetValue(id, out EvidenceRecord item) && IsPlayerVisible(item.value);
 
         internal bool HasCaseObservation(string id, string field, Datum expected)
         {

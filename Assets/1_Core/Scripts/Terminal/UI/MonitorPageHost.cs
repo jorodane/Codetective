@@ -95,7 +95,7 @@ namespace Codetective.Terminal
         public bool CanGoBack => navigation.CanGoBack;
         public Sprite EvidencePhotoFor(string id)
         {
-            if (runtime == null || !runtime.Evidence.Any(e => e.Id == id)) return null;
+            if (runtime == null || !runtime.HasCaseEvidence(id)) return null;
             if (worldDataIds.Contains(id)) return DataPhotoFor(runtime.ViewData(id).PhotoId);
             VisualProfileAsset profile = profiles != null ? profiles.Find(id) : null;
             return profile != null && (profile.availability == null || profile.availability.Matches(runtime)) ? profile.photo : null;
@@ -168,8 +168,12 @@ namespace Codetective.Terminal
                 navigationPages.Add(page);
                 string id = page.Id;
                 int index = tabs.Count;
-                tabs.Add(id, MonitorWidgets.Button(tabContent, Font, new Vector2(index * 140, 0), new Vector2(132, 44), page.Title, () => ShowPage(id)));
-                tabContent.sizeDelta = new Vector2(tabs.Count * 140 - 8, 44);
+                float pitch = Mathf.Max(118, (tabScroll.viewport.rect.width + 8) / 5);
+                Button tab = MonitorWidgets.Button(tabContent, Font, new Vector2(index * pitch, 0), new Vector2(pitch - 8, 44), page.Title, () => ShowPage(id));
+                Text title = tab.GetComponentInChildren<Text>(true);
+                title.resizeTextForBestFit = true; title.resizeTextMinSize = 16; title.resizeTextMaxSize = 22;
+                tabs.Add(id, tab);
+                tabContent.sizeDelta = new Vector2(tabs.Count * pitch - 8, 44);
             }
         }
         private void InitializeContent(MonitorPage page)

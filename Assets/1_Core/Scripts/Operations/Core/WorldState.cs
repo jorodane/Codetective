@@ -173,6 +173,7 @@ namespace Codetective.Operations
                 dayPresentation = dayPresentation.Copy(),
                 dayLedger = CopyLedger(dayLedger), dailyRecords = dailyRecords.Values.Select(r => r.Copy()).ToArray(),
                 data = data.Values.Select(CloneSlot).ToArray(), nextDataId = nextDataId, protocols = protocols.Values.Select(p => p.Source).ToArray(),
+                libraryFolders = LibraryFolders.ToArray(), nextLibraryFolderId = nextLibraryFolderId,
                 evidence = evidence.Values.Select(e => e.Copy()).ToArray(), nextEvidenceNumber = nextEvidenceNumber,
                 discoveries = discoveries.Values.Select(d => d.Copy()).ToArray(), observations = observations.Select(o => o.Copy()).ToArray(),
                 worldEvents = worldEvents.Select(e => e.Copy()).ToArray(),
@@ -260,6 +261,7 @@ namespace Codetective.Operations
                 data.Add(restored.name, restored);
             }
             nextDataId = Math.Max(snapshot.nextDataId, data.Count == 0 ? 1 : data.Values.Max(s => s.id) + 1);
+            RestoreLibraryFolders(snapshot);
             protocols.Clear(); foreach (var pair in restoredProtocols) protocols.Add(pair.Key, pair.Value);
             Threads.Clear(); Threads.AddRange(restoredAgents);
             RestoreReservations(snapshot.confirmedReservations); RestoreClinic(snapshot); RestoreDailyRecord(snapshot);
@@ -279,7 +281,7 @@ namespace Codetective.Operations
             CheckCaseOutcomes();
         }
 
-        private static DataSlot CloneSlot(DataSlot slot) => new DataSlot { id = slot.id, name = slot.name, value = slot.value.Copy(),
-            declaredType = slot.declaredType, pendingCombination = slot.pendingCombination };
+        internal static DataSlot CloneSlot(DataSlot slot) => new DataSlot { id = slot.id, name = slot.name, value = slot.value.Copy(),
+            declaredType = slot.declaredType, pendingCombination = slot.pendingCombination, folderId = slot.folderId, initialReference = slot.initialReference };
     }
 }

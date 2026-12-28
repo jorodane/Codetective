@@ -115,9 +115,20 @@ namespace Codetective.Terminal
         public bool TryInsertObjectReference(string id, string label)
         {
             if (!isActiveAndEnabled || !Runtime.CanLinkObject(id)) return false;
+            return InsertInDraft(() => input.InsertObjectReference(id, label));
+        }
+
+        public bool TryInsertVariableName(string name)
+        {
+            if (!isActiveAndEnabled || !interactionEnabled || !Runtime.Data.TryGetValue(name, out var slot) || !Runtime.IsPlayerVisible(slot.value)) return false;
+            return InsertInDraft(() => input.InsertVariableName(name));
+        }
+
+        private bool InsertInDraft(Func<bool> insert)
+        {
             MonitorPageHost host = GetComponent<MonitorPageHost>();
             if (host != null && (host.SystemMenuVisible || (host.CurrentPage?.Id != "kernel" && !host.TryNavigate("kernel")))) return false;
-            if (!input.InsertObjectReference(id, label)) return false;
+            if (!insert()) return false;
             if (AcceptsInput) input.FocusDraft();
             return true;
         }
