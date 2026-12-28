@@ -22,6 +22,7 @@ namespace Codetective.CaseEditor
         private GUIStyle wrappedButton, contentColumn;
         private readonly List<string> testLog = new List<string>();
 
+        private bool showMap;
         private bool UsesMailGraph => document?.EntryMail != null;
         private bool UsesActionFlow => document?.UsesActionFlow == true;
         private GUIStyle WrappedButton => wrappedButton ??= new GUIStyle(GUI.skin.button) { wordWrap = true, fixedHeight = 0 };
@@ -190,6 +191,11 @@ namespace Codetective.CaseEditor
                     if (GUILayout.Button("기억한 상태로")) PreviewChange(() => preview.Restore(checkpoint));
                 if (GUILayout.Button("초기화")) StartPreview();
             }
+            if (document.objects.Any(o => o.map?.enabled == true))
+            {
+                showMap = EditorGUILayout.Foldout(showMap, "현장 지도 · Thread 배치", true);
+                if (showMap) DrawFieldTest();
+            }
             if (preview.ActivePhoto != null) DrawPhotoTest(preview.ActivePhoto);
             if (preview.ActiveRecording != null) DrawRecordingTest(preview.ActiveRecording);
             DrawReportTest();
@@ -211,6 +217,37 @@ namespace Codetective.CaseEditor
             }
             lastPlaybackTime = now;
             lastRecording = track;
+        }
+
+        private void DrawFieldTest()
+        {
+            var rooms = preview.FieldMap();
+            foreach (var room in rooms)
+            {
+                string stamp = room.Live ? "LIVE" : room.Last == null ? "미답사" :
+                    "D" + room.Last.day + " " + KernelRuntime.TimeOfDay(room.Last.minute);
+                EditorGUILayout.LabelField(room.Label + "  /  " + stamp, EditorStyles.boldLabel);
+                if (room.Last != null)
+                    foreach (var p in room.Last.contacts)
+                        EditorGUILayout.LabelField("   " + p.label + "  (" + p.x + ", " + p.y + ")  " + p.form, EditorStyles.wordWrappedLabel);
+            }
+            foreach (var agent in preview.Threads)
+            {
+                string name = preview.ObjectName(agent.Id);
+                EditorGUILayout.LabelField(name + "  /  " + preview.ThreadStatus(agent), EditorStyles.wordWrappedLabel);
+                if (agent.State != AgentState.Ready) continue;
+                foreach (var room in rooms)
+                {
+                    double minutes = preview.TravelMinutes(agent.Id, room.Id);
+                    if (minutes > 0 && GUILayout.Button(room.Label + " 이동  ·  " + minutes.ToString("0.0") + "분"))
+                        PreviewChange(() =>
+                        {
+                            string cmd = name + ".이동(" + room.Id + ")";
+                            LogPreview("> " + cmd);
+                            LogPreview(preview.Execute(cmd).Message);
+                        });
+                }
+            }
         }
 
         private void DrawRecordingTest(RecordingPlayback track)

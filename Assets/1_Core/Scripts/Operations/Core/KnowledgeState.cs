@@ -202,12 +202,16 @@ namespace Codetective.Operations
             if (entity == null || !IsPlayerVisible(entity)) return Datum.Empty;
             VariableDefinition definition = entity.GetVariableDefinition(field);
             if (definition == null || VariableDenial(entity, definition, null) != null) return Datum.Empty;
+            if (definition.Code == "inventory" && Agent(subjectId) != null && fieldRooms.Count > 0)
+                return Datum.List(ThreadInventory(subjectId).Select(id => Reference(Entity(id))).ToArray());
             ObservationRecord last = observations.Where(o => o.subjectId == subjectId && o.field == definition.Code)
                 .OrderByDescending(ObservationOrder).ThenByDescending(o => o.number).FirstOrDefault();
             return last != null && IsPlayerVisible(last.value) ? last.value.Copy() : Datum.Empty;
         }
         private Datum ReadPlayerField(Entity entity, VariableDefinition field)
         {
+            if (field.Code == "inventory" && Agent(entity.Id) != null && fieldRooms.Count > 0)
+                return LastKnownValue(entity.Id, field.Code);
             if (!string.IsNullOrEmpty(executingAgent)) return entity.GetValue(field.Code);
             if (!observations.Any(o => o.subjectId == entity.Id && o.field == field.Code)) throw new CommandException("아직 보고받지 않은 정보입니다: " + field.Code);
             ObservationRecord last = observations.Where(o => o.subjectId == entity.Id && o.field == field.Code)

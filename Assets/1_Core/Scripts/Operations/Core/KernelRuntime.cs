@@ -37,6 +37,8 @@ namespace Codetective.Operations
             "Assign references to existing objects; new/malloc are unavailable.\n" +
             "object. lists currently available commands.\nname = target\nname = object.command(input)\n" +
             "For example, name the headquarters reference office and enter office.requestCoffee().\n" +
+            "Click a room on the map to insert it. Send thread01.move(place) and check thread01.status.\n" +
+            "Use thread01.pickUp(item), thread01.drop(item) and thread01.inventory to manage items.\n" +
             "Use items with door.open(key) or cover.disassemble(tool).\n" +
             "Use tool = combine(part1, part2) to bind the finished item when the field report arrives.\n" +
             "Inspect a picture with photo.view(). Review a silent transcript with recording.play().\n" +
@@ -218,6 +220,7 @@ namespace Codetective.Operations
 
         private void RequireLinkedObject(string name)
         {
+            if (roots.TryGetValue(name, out Entity thread) && thread.Kind == DataKind.Thread && Agent(thread.Id) != null && IsPlayerVisible(thread)) return;
             if (!data.ContainsKey(name) && (roots.ContainsKey(name) || IsDiscovered(name) && Entity(name) != null))
                 throw new CommandException(Language == CommandLocale.Korean ? "화면에 표시된 이름을 입력하거나 객체 참조를 선택하세요." : "Type a displayed name or select its object reference.");
         }
@@ -408,11 +411,31 @@ namespace Codetective.Operations
             if (denial != null) throw new CommandException(denial);
         }
 
-        internal double Duration(Statement statement, Dictionary<string, Datum> locals)
+        private void PrepareStep(ThreadAgent agent, Statement statement, Dictionary<string, Datum> locals)
         {
             Expression e = statement.Value;
-            if (!e.IsCall || (e.Path.Length < 2 && !IsCombination(e))) return 0;
-            return Math.Max(0, ResolveAction(e, locals, executingAgent).Operation.Minutes);
+            agent.Delay = 0;
+            if (!e.IsCall || (e.Path.Length < 2 && !IsCombination(e))) return;
+            var (target, operation, args) = ResolveAction(e, locals, executingAgent);
+            // A protocol can move its own Thread, then run the next step at the destination.
+            bool relocating = target.Id == agent.Id && operation.Code == "move" && args.Length == 1 && IsMapped(args[0].id);
+            if (relocating || Physical(target, operation, args))
+            {
+                var site = relocating ? (room: args[0].id, holder: agent.Id) : WorkSite(target, operation, args);
+                if (site.holder != "" && site.holder != agent.Id) throw new CommandException("다른 Thread가 물건을 소지하고 있습니다.");
+                if (site.room.Length > 0 && site.room != agent.PlaceId)
+                {
+                    double travel = TravelMinutes(agent.Id, site.room);
+                    if (travel < 0) throw new CommandException("확인된 이동 경로가 없습니다.");
+                    Depart(agent, site.room, travel);
+                    return;
+                }
+                CheckReach(agent, target, operation, args);
+            }
+            else if (target.Kind == DataKind.Place && fieldRooms.Count == 0) agent.Location = target.Label;
+            var call = new Invocation { Runtime = this, Target = target, Arguments = args, AgentId = agent.Id };
+            var variant = operation.CaseBindings?.FirstOrDefault(binding => binding.Matches(call));
+            agent.Delay = variant?.workMinutes > 0 ? variant.workMinutes : Math.Max(0, operation.Minutes);
         }
 
         public IReadOnlyList<Completion> Complete(string source, bool composing = false, bool linkObjects = false,

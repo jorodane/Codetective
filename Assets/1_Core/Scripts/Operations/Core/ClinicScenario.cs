@@ -139,7 +139,7 @@ namespace Codetective.Operations
         private static void DefineThread(EntitySchema schema)
         {
             schema.Operations.Add(new Operation { Code = "status", Label = "현재 상태", Property = true, ReturnKind = DataKind.Text, ReadOnly = true,
-                Invoke = c => c.Runtime.Agent(c.Target.Id) is ThreadAgent a ? Datum.Text(a.State + " / " + a.Message) : Datum.Text("실행 컨텍스트가 없습니다.") });
+                Invoke = c => c.Runtime.Agent(c.Target.Id) is ThreadAgent a ? Datum.Text(c.Runtime.ThreadStatus(a)) : Datum.Text("실행 컨텍스트가 없습니다.") });
             schema.Operations.Add(new Operation { Code = "report", Label = "마지막 보고", Property = true, ReturnKind = DataKind.Any, ReadOnly = true,
                 Access = new AccessRule { TargetCondition = (r, e) => r.Agent(e.Id) is ThreadAgent a && a.Report.kind != DataKind.Empty }, Invoke = c => c.Runtime.Agent(c.Target.Id).Report.Copy() });
             schema.Operations.Add(new Operation { Code = "run", Label = "프로토콜 배정", Aliases = new[] { "프로토콜실행" },

@@ -33,6 +33,7 @@ namespace Codetective.Operations
             if (used <= 0) return;
             budget = 1024; depth = 0;
             double previousMinute = Math.Floor(Minute);
+            RefreshFieldSight();
             foreach (ThreadAgent agent in Threads.ToArray()) TickAgent(agent, 0);
             double remaining = used;
             while (remaining > MinuteEpsilon)
@@ -41,7 +42,9 @@ namespace Codetective.Operations
                 if (NextWorldBoundary > Minute) step = Math.Min(step, NextWorldBoundary - Minute);
                 step = Math.Min(step, remaining); Minute += step; remaining -= step;
                 ApplyWorldSchedule();
+                RefreshFieldSight();
                 foreach (ThreadAgent agent in Threads.ToArray()) TickAgent(agent, step);
+                RefreshFieldSight();
             }
             bool routineVisit = !string.IsNullOrEmpty(ActiveVisit?.episodeId);
             if (!routineVisit && CurrentConsultation != null)
@@ -148,9 +151,12 @@ namespace Codetective.Operations
 
         public KernelSnapshot Capture()
         {
+            RefreshFieldSight();
             return new KernelSnapshot
             {
                 contentTextVersion = 1,
+                fieldObjects = placements.Values.Select(p => p.Copy()).ToArray(),
+                fieldMemory = fieldMemory.Values.Select(o => o.Copy()).ToArray(),
                 terminalConsole = CaptureConsole(),
                 voiceAliases = voiceAliases.Select(pair => new VoiceAlias { key = pair.Key, name = pair.Value }).ToArray(),
                 commandExecutions = commandExecutions.Capture(),
@@ -188,7 +194,7 @@ namespace Codetective.Operations
                 }).ToArray(),
                 agents = Threads.Select(a => new AgentSnapshot
                 {
-                    id = a.Id, state = a.State, message = a.Message, location = a.Location, report = a.Report.Copy(), delay = a.Delay, sceneAction = a.SceneAction,
+                    id = a.Id, state = a.State, message = a.Message, location = a.Location, placeId = a.PlaceId, destinationId = a.DestinationId, report = a.Report.Copy(), delay = a.Delay, sceneAction = a.SceneAction,
                     observations = a.Observations.Select(o => o.Copy()).ToArray(), discoveries = a.Discoveries.ToArray(), identityHints = a.IdentityHints.Select(hint => hint.Copy()).ToArray(),
                     cipherTable = a.CipherTable.Select(p => new DataSlot { name = p.Key, value = p.Value.Copy() }).ToArray(),
                     knowledgeFlags = a.KnowledgeFlags.ToArray(), grantedAuthorities = a.GrantedAuthorities.ToArray(),
@@ -217,6 +223,7 @@ namespace Codetective.Operations
             foreach (AgentSnapshot saved in snapshot.agents ?? Array.Empty<AgentSnapshot>())
             {
                 var agent = new ThreadAgent(saved.id) { State = saved.state, Message = saved.message, Location = saved.location ?? "비공개 대기 지점",
+                    PlaceId = saved.placeId ?? "", DestinationId = saved.destinationId ?? "",
                     Report = saved.report?.Copy() ?? Datum.Empty, Delay = saved.delay, SceneAction = saved.sceneAction };
                 agent.Observations.AddRange((saved.observations ?? Array.Empty<ObservationRecord>()).Select(o => o.Copy()));
                 agent.Discoveries.AddRange(saved.discoveries ?? Array.Empty<string>());
@@ -267,6 +274,7 @@ namespace Codetective.Operations
             RestoreReservations(snapshot.confirmedReservations); RestoreClinic(snapshot); RestoreDailyRecord(snapshot);
             RestoreEvidence(snapshot);
             RestoreKnowledge(snapshot);
+            RestoreFieldMap(snapshot);
             RestoreCaseReports(snapshot);
             voiceAliases.Clear();
             foreach (VoiceAlias entry in snapshot.voiceAliases ?? Array.Empty<VoiceAlias>())

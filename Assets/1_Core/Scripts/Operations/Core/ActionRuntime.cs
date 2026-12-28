@@ -105,7 +105,13 @@ namespace Codetective.Operations
         {
             ThreadAgent agent = Agent(threadId);
             if (agent == null || agent.State != AgentState.Ready) throw new CommandException("활동 가능한 Thread가 아닙니다: " + threadId);
-            Operation operation = ResolveOperation(target, action, arguments, null);
+            return DispatchResolved(threadId, target, ResolveOperation(target, action, arguments, null), arguments);
+        }
+
+        private Datum DispatchResolved(string requested, Entity target, Operation operation, Datum[] arguments)
+        {
+            var (agent, destination, travel) = SelectFieldAgent(requested, target, operation, arguments);
+            string threadId = agent.Id;
             var parameters = operation.Parameters.Select((p, i) => p.TypeName(CommandLocale.English) + " input" + i).ToArray();
             string source = "protocol dispatched(Entity target" + (parameters.Length > 0 ? ", " + string.Join(", ", parameters) : "") +
                 ") { return target." + operation.Code + "(" + string.Join(", ", arguments.Select((a, i) => "input" + i)) + "); }";
@@ -117,6 +123,7 @@ namespace Codetective.Operations
             agent.KnowledgeFlags.Clear(); agent.GrantedAuthorities.Clear();
             agent.Frames.Add(new ProtocolFrame { Protocol = protocol, Locals = Bind(protocol, new[] { Reference(target) }.Concat(arguments).ToArray(), agent.CipherTable) });
             agent.Delay = -1; agent.State = AgentState.Executing; agent.Message = target.Label + " / " + operation.NameFor(Language);
+            if (travel > 0) Depart(agent, destination, travel);
             Report(threadId + " / 명령 송신: " + agent.Message);
             Datum task = Datum.Ref(DataKind.Task, threadId, agent.Message);
             task.dispatchesCombination = operation.Code == "combine";

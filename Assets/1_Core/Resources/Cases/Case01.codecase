@@ -66,7 +66,13 @@
             "label": "중년 남성 · 숨이 조금 가쁨"
           }
         }
-      ]
+      ],
+      "placement": {
+        "placeId": "annex",
+        "x": 29,
+        "y": 65,
+        "appearTrigger": "case.c01.response.found"
+      }
     },
     {
       "id": "GlobalMindFair",
@@ -219,7 +225,19 @@
             "label": "벨웨더주 애시필드. 상담석은 접수대 건너편."
           }
         }
-      ]
+      ],
+      "map": {
+        "enabled": true,
+        "column": 0,
+        "row": 1,
+        "entryMeters": 48,
+        "passages": [
+          {
+            "otherId": "demo",
+            "meters": 42
+          }
+        ]
+      }
     },
     {
       "id": "Chloe",
@@ -247,7 +265,16 @@
             "number": 22
           }
         }
-      ]
+      ],
+      "placement": {
+        "placeId": "hall",
+        "x": 20,
+        "y": 20,
+        "patrolMinutes": 3,
+        "alternateX": 40,
+        "alternateY": 26,
+        "appearTrigger": "case.c01.response.onsite"
+      }
     },
     {
       "id": "Rachel",
@@ -275,7 +302,16 @@
             "number": 28
           }
         }
-      ]
+      ],
+      "placement": {
+        "placeId": "hall",
+        "x": 67,
+        "y": 67,
+        "patrolMinutes": 2,
+        "alternateX": 82,
+        "alternateY": 58,
+        "appearTrigger": "case.c01.response.onsite"
+      }
     },
     {
       "id": "Evelyn",
@@ -480,7 +516,23 @@
             "label": "Halcyon Medical Systems 생체 기록기 시연."
           }
         }
-      ]
+      ],
+      "map": {
+        "enabled": true,
+        "column": 1,
+        "row": 1,
+        "entryMeters": 0,
+        "passages": [
+          {
+            "otherId": "garage",
+            "meters": 72
+          },
+          {
+            "otherId": "annex",
+            "meters": 54
+          }
+        ]
+      }
     },
     {
       "id": "h17",
@@ -522,7 +574,19 @@
             "label": "하역장 옆, 손잡이는 밖에만 있다."
           }
         }
-      ]
+      ],
+      "map": {
+        "enabled": true,
+        "column": 2,
+        "row": 1,
+        "entryMeters": 0,
+        "passages": [
+          {
+            "otherId": "guardPost",
+            "meters": 18
+          }
+        ]
+      }
     },
     {
       "id": "Daniel",
@@ -558,7 +622,16 @@
             "label": "낮은 남성 목소리"
           }
         }
-      ]
+      ],
+      "placement": {
+        "placeId": "demo",
+        "x": 30,
+        "y": 34,
+        "patrolMinutes": 4,
+        "alternateX": 72,
+        "alternateY": 58,
+        "appearTrigger": "case.c01.response.display"
+      }
     },
     {
       "id": "Reed",
@@ -1045,7 +1118,14 @@
             "label": "차량 인계소. 서부행 화물은 이곳에서 운송장을 재발행한다."
           }
         }
-      ]
+      ],
+      "map": {
+        "enabled": true,
+        "column": 1,
+        "row": 2,
+        "entryMeters": 90,
+        "passages": []
+      }
     },
     {
       "id": "latch",
@@ -1234,7 +1314,16 @@
             "label": "W-612 운송 기사"
           }
         }
-      ]
+      ],
+      "placement": {
+        "placeId": "garage",
+        "x": 34,
+        "y": 32,
+        "patrolMinutes": 2,
+        "alternateX": 75,
+        "alternateY": 63,
+        "appearTrigger": "case.c01.response.stopVan"
+      }
     },
     {
       "id": "vanStub",
@@ -1318,7 +1407,16 @@
             "label": "별관 통로 맞은편. 문에 작업증 사용 안내가 붙어 있다."
           }
         }
-      ]
+      ],
+      "placement": {
+        "placeId": "annex",
+        "x": 58,
+        "y": 14,
+        "fixedObject": true,
+        "form": "잠김",
+        "changeTrigger": "case.c01.response.openGuard",
+        "changedForm": "열림"
+      }
     },
     {
       "id": "guardKey",
@@ -1339,7 +1437,13 @@
             "label": "수위에게 빌린 열쇠. 손잡이의 플라스틱 꼬리표에 ‘경비실’이라고 쓰여 있다."
           }
         }
-      ]
+      ],
+      "placement": {
+        "placeId": "annex",
+        "x": 82,
+        "y": 35,
+        "handToThread": true
+      }
     },
     {
       "id": "punchClock",
@@ -1360,7 +1464,16 @@
             "label": "별관 보관실 통로의 작업증 번호와 통과 시각을 종이에 찍는 기계. 발견 당시 종이가 걸려 있었다."
           }
         }
-      ]
+      ],
+      "placement": {
+        "placeId": "guardPost",
+        "x": 24,
+        "y": 31,
+        "fixedObject": true,
+        "form": "덮개 닫힘",
+        "changeTrigger": "case.c01.response.paperJam",
+        "changedForm": "덮개 분리"
+      }
     },
     {
       "id": "flatBit",
@@ -1381,7 +1494,13 @@
             "label": "공구갑 왼쪽 칸. 끝이 납작하다."
           }
         }
-      ]
+      ],
+      "placement": {
+        "placeId": "guardPost",
+        "x": 55,
+        "y": 70,
+        "form": "일자"
+      }
     },
     {
       "id": "driverGrip",
@@ -1402,7 +1521,13 @@
             "label": "공구갑 가운데 칸. 심을 갈아 끼워 쓰는 나무 손잡이."
           }
         }
-      ]
+      ],
+      "placement": {
+        "placeId": "guardPost",
+        "x": 79,
+        "y": 32,
+        "form": "손잡이"
+      }
     },
     {
       "id": "crossBit",
@@ -1423,7 +1548,13 @@
             "label": "공구갑 오른쪽 칸. 끝이 십자 모양이다."
           }
         }
-      ]
+      ],
+      "placement": {
+        "placeId": "guardPost",
+        "x": 82,
+        "y": 78,
+        "form": "십자"
+      }
     },
     {
       "id": "passLedger",
@@ -1529,6 +1660,24 @@
           }
         }
       ]
+    },
+    {
+      "id": "guardPost",
+      "schema": "Place",
+      "label": "경비실",
+      "names": [
+        {
+          "language": 1,
+          "name": "경비실"
+        }
+      ],
+      "map": {
+        "enabled": true,
+        "column": 2,
+        "row": 0,
+        "entryMeters": 0,
+        "passages": []
+      }
     }
   ],
   "nodes": [
@@ -1986,7 +2135,8 @@
       "command": {
         "targetId": "hall",
         "templateKey": "look()",
-        "argumentIds": []
+        "argumentIds": [],
+        "workMinutes": 1.5
       },
       "phase": "02  축사한 불참자"
     },
@@ -5555,8 +5705,8 @@
       "response": {
         "result": {
           "kind": 3,
-          "text": "[[punchClock|출입기록계]]가 헛돕니다. 종이가 덮개 안에 말려 있습니다. 옆에 공구갑이 열려 있습니다.\n[[driverGrip|드라이버손잡이]]  [[flatBit|드라이버심(-)]]  [[crossBit|드라이버심(+)]]\n뚜껑 안쪽에 사용법이 있습니다. ‘조합(심, 손잡이) · 사용 후 심을 빼서 제자리에.’",
-          "label": "[[punchClock|출입기록계]]가 헛돕니다. 종이가 덮개 안에 말려 있습니다. 옆에 공구갑이 열려 있습니다.\n[[driverGrip|드라이버손잡이]]  [[flatBit|드라이버심(-)]]  [[crossBit|드라이버심(+)]]\n뚜껑 안쪽에 사용법이 있습니다. ‘조합(심, 손잡이) · 사용 후 심을 빼서 제자리에.’"
+          "text": "[[guardPost|경비실]] 문을 열었습니다. 안쪽 작업대는 방에 들어가야 손이 닿겠어요.\n[[punchClock|출입기록계]]가 헛돕니다. 종이가 덮개 안에 말려 있습니다. 옆에 공구갑이 열려 있습니다.\n[[driverGrip|드라이버손잡이]]  [[flatBit|드라이버심(-)]]  [[crossBit|드라이버심(+)]]\n뚜껑 안쪽에 사용법이 있습니다. ‘조합(심, 손잡이) · 사용 후 심을 빼서 제자리에.’",
+          "label": "[[guardPost|경비실]] 문을 열었습니다. 안쪽 작업대는 방에 들어가야 손이 닿겠어요.\n[[punchClock|출입기록계]]가 헛돕니다. 종이가 덮개 안에 말려 있습니다. 옆에 공구갑이 열려 있습니다.\n[[driverGrip|드라이버손잡이]]  [[flatBit|드라이버심(-)]]  [[crossBit|드라이버심(+)]]\n뚜껑 안쪽에 사용법이 있습니다. ‘조합(심, 손잡이) · 사용 후 심을 빼서 제자리에.’"
         },
         "onReport": {
           "triggers": [],
@@ -5577,6 +5727,18 @@
       "informationFields": [
         "description"
       ],
+      "phase": "05  닫힌 문과 잠긴 문"
+    },
+    {
+      "id": "info_guardPost",
+      "kind": 7,
+      "title": "경비실",
+      "x": 20850,
+      "y": 1710,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "guardPost",
+      "informationFields": [],
       "phase": "05  닫힌 문과 잠긴 문"
     },
     {
@@ -7566,6 +7728,10 @@
     {
       "to": "info_extension17",
       "from": "intercom"
+    },
+    {
+      "to": "info_guardPost",
+      "from": "openGuard"
     }
   ]
 }

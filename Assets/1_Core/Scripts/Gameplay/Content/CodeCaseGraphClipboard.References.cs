@@ -189,6 +189,15 @@ namespace Codetective.Gameplay
         public void Visit(CaseObject item)
         {
             Markup(ref item.label); Reference(ref item.labelKey, textKey); Names(item.names);
+            if (item.map?.enabled == true)
+                foreach (var exit in item.map.passages ?? Array.Empty<FieldPassage>())
+                    if (exit != null) Reference(ref exit.otherId, objectId);
+            if (item.placement != null)
+            {
+                Reference(ref item.placement.placeId, objectId);
+                Reference(ref item.placement.changeTrigger, signal);
+                Reference(ref item.placement.appearTrigger, signal);
+            }
             foreach (RecordingSegment segment in item.recording ?? Array.Empty<RecordingSegment>())
                 if (segment != null)
                 {

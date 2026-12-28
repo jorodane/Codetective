@@ -60,7 +60,16 @@
             "label": "중년 여성 · 또렷한 발음"
           }
         }
-      ]
+      ],
+      "placement": {
+        "placeId": "center",
+        "x": 25,
+        "y": 30,
+        "patrolMinutes": 3,
+        "alternateX": 65,
+        "alternateY": 25,
+        "appearTrigger": "case.c02.response.counter"
+      }
     },
     {
       "id": "Lyle",
@@ -102,7 +111,16 @@
             "label": "인력 알선 계약직"
           }
         }
-      ]
+      ],
+      "placement": {
+        "placeId": "center",
+        "x": 77,
+        "y": 70,
+        "patrolMinutes": 2,
+        "alternateX": 41,
+        "alternateY": 65,
+        "appearTrigger": "case.c02.response.copies"
+      }
     },
     {
       "id": "Owen",
@@ -144,7 +162,14 @@
             "label": "예약표와 복사 테이프는 한 달 보관한다."
           }
         }
-      ]
+      ],
+      "map": {
+        "enabled": true,
+        "column": 1,
+        "row": 1,
+        "entryMeters": 90,
+        "passages": []
+      }
     },
     {
       "id": "job",

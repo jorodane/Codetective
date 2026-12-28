@@ -339,7 +339,8 @@ namespace Codetective.Gameplay
             {
                 foreach (ThreadAgent agent in r.Threads)
                     text.Append(agent.Id.ToUpperInvariant()).Append("  ").Append(agent.State.ToString().ToUpperInvariant()).Append('\n')
-                        .Append("위치: ").Append(agent.Location).Append("\n프로토콜: ").Append(agent.ProtocolName)
+                        .Append("위치: ").Append(r.ThreadPosition(agent)).Append("\n소지품: ").Append(string.Join(", ", r.ThreadInventory(agent.Id).Select(r.FieldName)))
+                        .Append("\n프로토콜: ").Append(agent.ProtocolName)
                         .Append("\n명령: ").Append(agent.CurrentCommand).Append('\n').Append(agent.Message)
                         .Append("\n마지막 보고: ").Append(agent.Report).Append("\n\n");
             }

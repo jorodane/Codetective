@@ -95,7 +95,16 @@
             "label": "시립 재활원 담당"
           }
         }
-      ]
+      ],
+      "placement": {
+        "placeId": "bus",
+        "x": 30,
+        "y": 60,
+        "patrolMinutes": 3,
+        "alternateX": 51,
+        "alternateY": 32,
+        "appearTrigger": "case.c04.response.consent"
+      }
     },
     {
       "id": "bus",
@@ -116,7 +125,19 @@
             "label": "R-14. 수송 명단에 손목표 번호와 보호자 연락처가 있다."
           }
         }
-      ]
+      ],
+      "map": {
+        "enabled": true,
+        "column": 1,
+        "row": 2,
+        "entryMeters": 60,
+        "passages": [
+          {
+            "otherId": "headOffice",
+            "meters": 132
+          }
+        ]
+      }
     },
     {
       "id": "headOffice",
@@ -137,7 +158,14 @@
             "label": "중앙동 결재실과 별관 임시 병상."
           }
         }
-      ]
+      ],
+      "map": {
+        "enabled": true,
+        "column": 1,
+        "row": 0,
+        "entryMeters": 108,
+        "passages": []
+      }
     },
     {
       "id": "city",

@@ -890,6 +890,51 @@ namespace Codetective.Terminal.Tests.UI
         }
 
         [Test]
+        public void MapKeepsRoomNamesAtLowZoomAndInsertsTheDotIntoTheCurrentDraft()
+        {
+            WithEventSystem(events =>
+            {
+                runtime.CreateInstance("Place", "dock", "부두");
+                runtime.RegisterFieldRoom("dock", "a", new FieldLayout { entryMeters = 60 });
+                runtime.CreateInstance("Person", "worker", "직원");
+                runtime.RegisterFieldObject("worker", new FieldPlacement { placeId = "dock", x = 50, y = 50 });
+                terminal.SetInteractionEnabled(true);
+                host.ShowPage("kernel");
+                input.SetTextWithoutNotify("목격자 =");
+                host.ShowPage("map");
+                var page = host.CurrentPage.GetComponent<FieldMapMonitorPage>();
+                var chart = page.GetComponentInChildren<FieldMapDisplay>();
+                Assert.That(chart.GetComponent<CanvasRenderer>(), Is.Not.Null);
+                Text[] Visible() => chart.GetComponentsInChildren<Text>().Where(t => t.enabled).ToArray();
+                Assert.That(Visible().Any(t => t.text == "직원"), Is.False);
+                PointerEventData Center() => new PointerEventData(events) { button = PointerEventData.InputButton.Left,
+                    position = RectTransformUtility.WorldToScreenPoint(null, chart.rectTransform.TransformPoint(chart.rectTransform.rect.center)) };
+                page.GetComponentsInChildren<Button>().First(b => b.name == "이동").onClick.Invoke();
+                chart.OnPointerClick(Center());
+                Assert.That(runtime.Agent("thread01").Travelling, Is.True);
+                Assert.That(host.CurrentPage.Id, Is.EqualTo("map"));
+                runtime.Tick(1);
+                Invoke(page, "Refresh");
+                var name = Visible().Single(t => t.text == "직원");
+                var room = Visible().Single(t => t.text == "부두");
+                Assert.That(name.rectTransform.anchoredPosition.y, Is.LessThan(chart.rectTransform.rect.center.y));
+                Assert.That(room.color.a, Is.LessThan(name.color.a));
+                var wheel = Center();
+                wheel.scrollDelta = Vector2.down;
+                chart.OnScroll(wheel);
+                Assert.That(Visible().Any(t => t.text == "직원"), Is.False);
+                Assert.That(Visible().Any(t => t.text == "부두"), Is.True);
+                chart.OnPointerMove(Center());
+                Invoke(page, "Describe");
+                Assert.That(Field<Text>(page, "detail").text, Does.Contain("직원").And.Contain("LIVE"));
+                chart.OnPointerClick(Center());
+                Assert.That(host.CurrentPage.Id, Is.EqualTo("kernel"));
+                Assert.That(input.text, Is.EqualTo("목격자 = 직원"));
+                Assert.That(input.EncodeReferences(input.text), Does.Contain(CommandObjectReference.Write("worker")));
+            });
+        }
+
+        [Test]
         public void LibraryBrowsesAliasesEditsOneAndCancelsDeletionOnPageChange()
         {
             WithEventSystem(events =>
@@ -1010,7 +1055,7 @@ namespace Codetective.Terminal.Tests.UI
             host.ShowPage("kernel"); input.SetTextWithoutNotify("save 작성중");
             host.CurrentPage.GetComponentsInChildren<Button>().Single(b => b.GetComponentInChildren<Text>()?.text == "확보 자료").onClick.Invoke();
             Assert.That(host.CurrentPage.Id, Is.EqualTo("evidence")); Assert.That(host.CurrentMenuId, Is.EqualTo("kernel"));
-            Assert.That(host.NavigationPages.Count, Is.EqualTo(5)); Assert.That(terminal.PageVisible, Is.False);
+            Assert.That(host.NavigationPages.Count, Is.EqualTo(6)); Assert.That(terminal.PageVisible, Is.False);
             EvidenceMonitorPage page = host.CurrentPage.GetComponent<EvidenceMonitorPage>(); page.SelectEvidence("case_record");
             Assert.That(Field<Text>(page, "detail").text, Does.Contain("사건 기록").And.Contain("조사에서 얻은 상세 기록"));
             Field<MonitorNoteInput>(page, "referenceName").text = "caseFile"; Invoke(page, "BindSelected");
@@ -1141,11 +1186,11 @@ namespace Codetective.Terminal.Tests.UI
             Assert.That(Field<MonitorNoteInput>(records, "startInput").text, Is.EqualTo("09:15"));
         }
         [Test]
-        public void HomeAndHeaderShareTheFiveMenusAndEachCardOpensItsDestination()
+        public void HomeAndHeaderShareTheSixMenusAndEachCardOpensItsDestination()
         {
             Assert.That(host.CurrentPage.Id, Is.EqualTo("home")); Assert.That(terminal.PageVisible, Is.False);
             Assert.That(input.isFocused, Is.False);
-            string[] names = { "커널", "상담소", "메일", "스케쥴", "자료실" };
+            string[] names = { "커널", "상담소", "메일", "스케쥴", "자료실", "지도" };
             Assert.That(host.NavigationPages.Select(p => p.Title), Is.EqualTo(names));
             var tabs = Field<Dictionary<string, Button>>(host, "tabs");
             Assert.That(tabs.Values.Select(b => b.GetComponentInChildren<Text>().text), Is.EqualTo(names));
@@ -1185,7 +1230,7 @@ namespace Codetective.Terminal.Tests.UI
                 Component game = gameRoot.AddComponent(gameType); SetField(game, "<Runtime>k__BackingField", runtime); SetField(game, "terminalRoot", root.transform);
                 Component ui = gameRoot.GetComponents<Component>().Single(c => c != null && c.GetType().FullName == "Codetective.Gameplay.KernelGameUI");
                 SetField(ui, "game", game); SetField(ui, "font", Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf")); Invoke(ui, "BuildOperationsPage");
-                Assert.That(host.NavigationPages.Count, Is.EqualTo(5));
+                Assert.That(host.NavigationPages.Count, Is.EqualTo(6));
                 host.ShowPage("kernel"); input.SetTextWithoutNotify("save draft");
                 host.CurrentPage.GetComponentsInChildren<Button>().Single(b => b.GetComponentInChildren<Text>()?.text == "작전 도구").onClick.Invoke();
                 Assert.That(host.CurrentPage.Id, Is.EqualTo("operations")); Assert.That(host.CurrentMenuId, Is.EqualTo("kernel"));

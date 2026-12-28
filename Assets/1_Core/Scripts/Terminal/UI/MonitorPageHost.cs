@@ -168,7 +168,7 @@ namespace Codetective.Terminal
                 navigationPages.Add(page);
                 string id = page.Id;
                 int index = tabs.Count;
-                float pitch = Mathf.Max(118, (tabScroll.viewport.rect.width + 8) / 5);
+                float pitch = Mathf.Max(98, (tabScroll.viewport.rect.width + 8) / 6);
                 Button tab = MonitorWidgets.Button(tabContent, Font, new Vector2(index * pitch, 0), new Vector2(pitch - 8, 44), page.Title, () => ShowPage(id));
                 Text title = tab.GetComponentInChildren<Text>(true);
                 title.resizeTextForBestFit = true; title.resizeTextMinSize = 16; title.resizeTextMaxSize = 22;

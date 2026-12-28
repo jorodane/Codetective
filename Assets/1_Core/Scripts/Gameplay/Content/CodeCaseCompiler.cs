@@ -274,6 +274,11 @@ namespace Codetective.Gameplay
             foreach (CodeCaseCompiler plan in cases) plan.DeclareObjects(runtime, true,
                 requireOriginal: !isolatedPreview && (deliveries != null || cases.Length > 1));
             foreach (CodeCaseCompiler plan in cases) plan.InstallFields(runtime);
+            foreach (CodeCaseCompiler plan in cases)
+                foreach (CaseObject item in plan.document.objects.Where(o => !plan.reused.Contains(o.id) && o.map?.enabled == true))
+                    runtime.RegisterFieldRoom(item.id, plan.document.id, item.map);
+            foreach (CodeCaseCompiler plan in cases) plan.InstallMap(runtime);
+            runtime.ValidateFieldMap();
             beforeRules?.Invoke();
             foreach (CodeCaseCompiler plan in cases) plan.InstallRules(runtime, deliveries, isolatedPreview, cases);
             runtime.NotifySchemaChanged();
@@ -302,6 +307,18 @@ namespace Codetective.Gameplay
                 target.CaseActionsOnly = entryMail != null;
                 target.PhotoMirrored = item.photoMirrored;
                 runtime.Register(target, false);
+            }
+        }
+
+        private void InstallMap(KernelRuntime runtime)
+        {
+            foreach (CaseObject item in document.objects.Where(o => !reused.Contains(o.id)))
+            {
+                if (item.map?.enabled == true)
+                    foreach (FieldPassage exit in item.map.passages ?? Array.Empty<FieldPassage>())
+                        runtime.ConnectFieldRooms(item.id, exit?.otherId, exit?.meters ?? 0);
+                if (!string.IsNullOrEmpty(item.placement?.placeId))
+                    runtime.RegisterFieldObject(item.id, item.placement);
             }
         }
 
@@ -520,11 +537,14 @@ namespace Codetective.Gameplay
         private ActionResponseDefinition BuildResponse(KernelRuntime runtime, Entity owner, CaseNode trigger, CaseNode node, OperationInput[] parameters)
         {
             CaseResponse authored = node.response;
+            if (trigger.command.workMinutes < 0 || float.IsNaN(trigger.command.workMinutes) || float.IsInfinity(trigger.command.workMinutes))
+                throw new CommandException("작업 시간은 0 이상의 분 단위입니다. " + trigger.DisplayName);
             StoryEffects onReport = authored.onReport?.Copy() ?? new StoryEffects();
             onReport.triggers = onReport.triggers.Concat(new[] { new TriggerValue { id = ReportFlag(document.id, node.id), value = true } }).ToArray();
             var response = new ActionResponseDefinition
             {
                 variantId = document.id + "." + node.id, condition = Conditions(node),
+                workMinutes = Flow ? trigger.command.workMinutes : 0,
                 caseCommandNodeId = Flow ? document.id + "." + trigger.id : "",
                 argumentIds = (Flow ? trigger.command.argumentIds : authored.argumentIds) ?? Array.Empty<string>(),
                 discoveries = (authored.discoveries ?? Array.Empty<string>()).Concat(InformationOutputs(node)).Distinct(StringComparer.Ordinal).ToArray(),

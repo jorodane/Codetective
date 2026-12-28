@@ -45,7 +45,16 @@
             "label": "리버 극장 출납 직원"
           }
         }
-      ]
+      ],
+      "placement": {
+        "placeId": "theatre",
+        "x": 24,
+        "y": 25,
+        "patrolMinutes": 4,
+        "alternateX": 38,
+        "alternateY": 42,
+        "appearTrigger": "case.c03.response.payroll"
+      }
     },
     {
       "id": "Ben",
@@ -74,7 +83,16 @@
             "label": "중년 남성 · 쉰 목소리"
           }
         }
-      ]
+      ],
+      "placement": {
+        "placeId": "theatre",
+        "x": 70,
+        "y": 60,
+        "patrolMinutes": 2,
+        "alternateX": 80,
+        "alternateY": 37,
+        "appearTrigger": "case.c03.response.payroll"
+      }
     },
     {
       "id": "Mira",
@@ -95,7 +113,16 @@
             "label": "신경 재활 담당의"
           }
         }
-      ]
+      ],
+      "placement": {
+        "placeId": "clinic",
+        "x": 36,
+        "y": 51,
+        "patrolMinutes": 3,
+        "alternateX": 68,
+        "alternateY": 37,
+        "appearTrigger": "case.c03.response.ward"
+      }
     },
     {
       "id": "theatre",
@@ -116,7 +143,19 @@
             "label": "침수 이후 폐관. 수위 흔적은 매표소 창 바로 아래."
           }
         }
-      ]
+      ],
+      "map": {
+        "enabled": true,
+        "column": 0,
+        "row": 1,
+        "entryMeters": 90,
+        "passages": [
+          {
+            "otherId": "clinic",
+            "meters": 180
+          }
+        ]
+      }
     },
     {
       "id": "clinic",
@@ -137,7 +176,14 @@
             "label": "수술 후 재활 외래. 형편에 따라 진료비 감면."
           }
         }
-      ]
+      ],
+      "map": {
+        "enabled": true,
+        "column": 2,
+        "row": 1,
+        "entryMeters": 120,
+        "passages": []
+      }
     },
     {
       "id": "confession",

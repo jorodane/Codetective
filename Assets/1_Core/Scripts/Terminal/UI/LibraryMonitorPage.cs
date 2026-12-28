@@ -275,6 +275,8 @@ namespace Codetective.Terminal
             else
             {
                 string info = "폴더  " + FolderPath(slot.folderId);
+                string location = runtime.FieldLocation(id);
+                if (!string.IsNullOrEmpty(location)) info += "\n" + location;
                 if (heading.text != slot.name) info = slot.name + "\n" + info;
                 if (!string.IsNullOrEmpty(id))
                 {
@@ -284,7 +286,7 @@ namespace Codetective.Terminal
                 if (id != null && runtime.CanLinkObject(id))
                 {
                     var model = runtime.CurrentInformation.View(id);
-                    media |= value.kind == DataKind.Photo && !string.IsNullOrEmpty(model.PhotoId);
+                    media |= value.kind == DataKind.Photo && !string.IsNullOrEmpty(model.PhotoId) || runtime.IsMapped(id);
                     viewer.Show(model, info, media || !string.IsNullOrEmpty(model.PhotoId) ? null : host.EvidencePhotoFor(id));
                     if (media) photo.enabled = false;
                 }
@@ -293,7 +295,7 @@ namespace Codetective.Terminal
             RectTransform viewport = (RectTransform)detail.transform.parent;
             viewport.anchoredPosition = new Vector2(photo.enabled ? 760 : 610, -148);
             viewport.sizeDelta = new Vector2(photo.enabled ? 332 : 482, ListHeight);
-            inspect.GetComponentInChildren<Text>(true).text = recording ? "녹취 확인" : "사진 살펴보기";
+            inspect.GetComponentInChildren<Text>(true).text = runtime.IsMapped(id) ? "지도에서 보기" : recording ? "녹취 확인" : "사진 살펴보기";
             inspect.gameObject.SetActive(media);
             ((RectTransform)insert.transform).sizeDelta = new Vector2(media ? 236 : 482, 44);
             insert.interactable = rename.interactable = slot != null;
@@ -313,6 +315,11 @@ namespace Codetective.Terminal
             if (!Browsing) return;
             DataSlot selected = runtime.LibraryVariables.FirstOrDefault(s => s.id == selectedId);
             if (selected == null || !selected.value.CanReferenceEntity) return;
+            if (runtime.IsMapped(selected.value.id))
+            {
+                if (host.TryNavigate("map")) host.CurrentPage.GetComponent<FieldMapMonitorPage>().FocusRoom(selected.value.id);
+                return;
+            }
             bool recording = runtime.CanReviewRecording(selected.value.id);
             if (!recording && selected.value.kind != DataKind.Photo) return;
             string command = selected.name + (recording ? ".play()" : ".inspectPhoto()");

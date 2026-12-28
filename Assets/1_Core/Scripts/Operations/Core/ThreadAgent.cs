@@ -19,6 +19,10 @@ namespace Codetective.Operations
         public string Message { get; internal set; } = "명령 대기";
         public Datum Report { get; internal set; } = Datum.Empty;
         public string Location { get; internal set; } = "비공개 대기 지점";
+        public string PlaceId { get; internal set; } = "";
+        public string DestinationId { get; internal set; } = "";
+        public bool Travelling => !string.IsNullOrEmpty(DestinationId);
+        public double MinutesLeft => State == AgentState.Executing || State == AgentState.Waiting ? Math.Max(0, Delay) : 0;
         internal readonly List<ProtocolFrame> Frames = new List<ProtocolFrame>();
         internal double Delay = -1;
         internal string SceneAction;
@@ -83,6 +87,8 @@ namespace Codetective.Operations
             ThreadAgent agent = Agent(id);
             if (agent == null) return;
             ResolveCombinationSlot(id, null);
+            RefreshFieldSight();
+            agent.DestinationId = "";
             agent.State = AgentState.Disconnected;
             agent.Message = "통신 두절";
             Report(id + ": 통신 두절");
@@ -109,7 +115,10 @@ namespace Codetective.Operations
             agent.ReportEffects.Clear();
             agent.KnowledgeFlags.Clear(); agent.GrantedAuthorities.Clear();
             agent.CommandExecutions.Clear();
+            agent.DestinationId = "";
+            agent.Delay = -1;
             agent.Message = "복귀 완료";
+            Revision++; RefreshFieldSight();
         }
 
         private void TickAgent(ThreadAgent agent, double minutes)
@@ -117,6 +126,13 @@ namespace Codetective.Operations
             int steps = 0;
             while (agent.State == AgentState.Executing && ++steps <= 1024)
             {
+                if (agent.Travelling)
+                {
+                    if (agent.Delay > minutes + MinuteEpsilon) { agent.Delay -= minutes; return; }
+                    minutes = Math.Max(0, minutes - agent.Delay);
+                    Arrive(agent);
+                    if (agent.State != AgentState.Executing) return;
+                }
                 if (agent.Frames.Count == 0) { FinishAgent(agent, Datum.Empty); return; }
                 ProtocolFrame frame = agent.Frames.Last();
                 if (frame.Cursor >= frame.Protocol.Body.Count) { ReturnFrame(agent, Datum.Empty); continue; }
@@ -128,19 +144,14 @@ namespace Codetective.Operations
                         string previous = executingAgent; executingAgent = agent.Id;
                         try
                         {
-                            agent.Delay = Duration(statement, frame.Locals);
-                            Expression action = statement.Value;
-                            if (action.IsCall && action.Path.Length > 1)
-                            {
-                                Entity target = ResolveEntity(action.Path.Take(action.Path.Length - 1).ToArray(), frame.Locals);
-                                if (target.Kind == DataKind.Place) agent.Location = target.Label;
-                            }
+                            PrepareStep(agent, statement, frame.Locals);
                         }
                         finally { executingAgent = previous; }
+                        if (agent.Travelling) continue;
                         agent.Message = "수행 중: " + agent.CurrentCommand;
                     }
-                    if (agent.Delay > minutes) { agent.Delay -= minutes; return; }
-                    minutes -= agent.Delay;
+                    if (agent.Delay > minutes + MinuteEpsilon) { agent.Delay -= minutes; return; }
+                    minutes = Math.Max(0, minutes - agent.Delay);
                     agent.Delay = -1;
                     Expression call = statement.Value;
                     if (!statement.Return && call.IsCall && call.Path.Length == 1 && protocols.TryGetValue(call.Path[0], out Protocol child))
@@ -158,12 +169,16 @@ namespace Codetective.Operations
                     }
                     budget = 1024; depth = 0;
                     Datum value = ExecuteStatement(statement, frame.Locals, agent.Id);
+                    // A following move can begin in the very same tick. Record the room after
+                    // this step (e.g. picking up a tool) while the Thread is still there.
+                    RefreshFieldSight();
                     frame.Cursor++;
                     if (statement.Return) ReturnFrame(agent, value);
                 }
                 catch (CommandException error)
                 {
-                    agent.Delay = 0; // Retry this step after the commander resolves the exception.
+                    // Re-plan a field assignment after the commander corrects a location or a missing tool.
+                    agent.Delay = fieldRooms.Count > 0 ? -1 : 0;
                     agent.State = AgentState.Waiting;
                     agent.Message = error.Message;
                     Report(agent.Id + " / WAITING: " + error.Message);
@@ -195,6 +210,9 @@ namespace Codetective.Operations
 
         private void FinishAgent(ThreadAgent agent, Datum value)
         {
+            foreach (string id in agent.Discoveries)
+                if (placements.TryGetValue(id, out var p) && p.handToThread && !IsDiscovered(id) && p.placeId == agent.PlaceId)
+                    ReceiveTool(agent, Reference(Entity(id)));
             DeliverAgentKnowledge(agent);
             Datum narrative = value.authoredNarrative ? value : null;
             if (value.kind == DataKind.Item && narrative != null) value = Reference(Entity(value.id));
@@ -224,6 +242,7 @@ namespace Codetective.Operations
                 if (TerminalConversationActive)
                     AddConversationLog(Conversation, new TerminalConversationLog { text = line, complete = true, commandResult = true, linkedResult = true });
             }
+            RefreshFieldSight();
             CheckCaseOutcomes();
             Report(agent.Id + ": " + agent.Message);
         }

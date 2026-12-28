@@ -56,6 +56,7 @@ namespace Codetective.Terminal
                 case "mail": return "커널 메일 · 상담소 메일 · 예약 문의";
                 case "schedule": return "날짜별 예약 · 상담 일정";
                 case "library": return "저장한 변수 · 폴더 정리";
+                case "map": return "현장 지도 · Thread 배치";
                 default: return "열기";
             }
         }

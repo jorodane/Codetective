@@ -104,7 +104,41 @@ namespace Codetective.Tests.Operations
             Assert.That(game.Execute("combine(flatBit, driverGrip)").Success, Is.False);
             Act("guardDoor", "살펴보기");
             Assert.That(game.Execute("guardDoor.open(guardDoor)").Success, Is.False);
+            Assert.That(game.FieldMap().Any(r => r.Id == "guardPost"), Is.False);
+            Assert.That(game.FieldMap().Single(r => r.Id == "annex").Exits.Any(e => e.otherId == ""), Is.True);
+            var operative = game.Threads.Single(t => game.ThreadInventory(t.Id).Contains("guardKey"));
             Send("경비실문.열기(경비실열쇠)", "punchClock");
+            Assert.That(game.FieldMap().Single(r => r.Id == "guardPost").Last, Is.Null);
+            string move = operative.Id + ".이동(" + CommandObjectReference.Write("guardPost") + ")";
+            Assert.That(game.ExecuteLinkedInput(move, move).Success, Is.True);
+            game.Tick(0.31);
+            var workshop = game.FieldMap().Single(r => r.Id == "guardPost");
+            Assert.That(workshop.Live, Is.True);
+            Assert.That(workshop.Label, Is.EqualTo("경비실"));
+            Assert.That(workshop.Last.contacts.Select(c => c.label), Is.EquivalentTo(new[] { "출입기록계", "드라이버심(-)", "드라이버손잡이", "드라이버심(+)" }));
+            if (alternate)
+            {
+                var other = game.Threads.First(t => t != operative && t.State == AgentState.Ready);
+                Assert.That(game.Execute(other.Id + ".이동(guardPost)").Success, Is.True);
+                game.Tick(3);
+                Assert.That(game.Execute(other.Id + ".줍기(driverGrip)").Success, Is.True);
+                Assert.That(game.Execute(operative.Id + ".줍기(flatBit)").Success, Is.True);
+                game.Tick(0.5);
+                Assert.That(game.ThreadInventory(operative.Id), Does.Contain("flatBit"));
+                Assert.That(game.ThreadInventory(other.Id), Does.Contain("driverGrip"));
+                Assert.That(game.Execute("조합(flatBit, driverGrip)").Success, Is.False);
+                Assert.That(game.Execute(other.Id + ".내려놓기(driverGrip)").Success, Is.True);
+                game.Tick(0.5);
+                Assert.That(game.Execute(operative.Id + ".이동(annex)").Success, Is.True);
+                game.Tick(0.3);
+                Assert.That(game.Execute(operative.Id + ".내려놓기(flatBit)").Success, Is.True);
+                game.Tick(0.5);
+                Assert.That(game.Execute("조합(flatBit, driverGrip)").Success, Is.False);
+                Assert.That(game.Execute(operative.Id + ".줍기(flatBit)").Success, Is.True);
+                game.Tick(0.5);
+                Assert.That(game.Execute(operative.Id + ".이동(guardPost)").Success, Is.True);
+                game.Tick(0.3);
+            }
             Assert.That(game.Complete("조합").Any(c => c.Replacement == "조합("), Is.True);
             Assert.That(game.Complete("공구 = 조").Any(c => c.Replacement == "공구 = 조합("), Is.True);
             Assert.That(game.Execute("combine(flatBit, flatBit)").Success, Is.False);
@@ -134,6 +168,7 @@ namespace Codetective.Tests.Operations
             }
             Assert.That(game.Data["공구"].value.id, Is.EqualTo("flatDriver"));
             Assert.That(game.Data["공구"].value.schemaId, Is.EqualTo("Tool"));
+            Assert.That(game.ThreadInventory(operative.Id), Does.Contain("flatDriver"));
             Assert.That(game.TerminalConsoleTranscript().Content.Text, Does.Contain("공구 = 일자드라이버"));
             Assert.That(Screen().Any(link => link.Id == "flatDriver"), Is.True);
             Assert.That(game.IsCompletedCommand("combine(driverGrip, flatBit)"), Is.True);

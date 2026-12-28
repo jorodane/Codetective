@@ -124,12 +124,10 @@ namespace Codetective.Operations
                 return OpenPhoto(target);
             }
             if (terminalCommandTrace != null && string.IsNullOrEmpty(agent)) terminalCommandTrace.actions.Add(new TerminalActionProof { targetId = target.Id, operation = operation.Code, arguments = arguments.Length });
-            bool fieldAction = operation.DispatchToThread;
+            bool fieldAction = operation.DispatchToThread || Physical(target, operation, arguments);
             if (fieldAction && string.IsNullOrEmpty(agent) && !DryRun)
-            {
-                ThreadAgent ready = Threads.FirstOrDefault(t => t.State == AgentState.Ready) ?? throw new CommandException("활동 가능한 Thread가 없습니다.");
-                return DispatchAction(ready.Id, target, operation.Code, arguments);
-            }
+                return DispatchResolved(null, target, operation, arguments);
+            if (!string.IsNullOrEmpty(agent)) CheckReach(Agent(agent), target, operation, arguments);
             Datum result;
             var call = new Invocation { Runtime = this, Target = target, Arguments = arguments, AgentId = agent };
             bool previous = invokingAction; invokingAction = true;
@@ -137,6 +135,7 @@ namespace Codetective.Operations
             finally { invokingAction = previous; }
             if (result.kind != DataKind.Empty && !string.IsNullOrEmpty(operation.ReturnSchemaId) && !Schemas.Accepts(operation.ReturnKind, operation.ReturnSchemaId, result, Entity))
                 throw new CommandException("함수의 반환 자료형이 맞지 않습니다: " + operation.Code);
+            if (operation.Code == "combine" && Physical(target, operation, arguments)) ReceiveTool(Agent(agent), result);
             if (!DryRun && result.kind != DataKind.Task) RememberAction(operation, call);
             return result;
         }
@@ -221,6 +220,8 @@ namespace Codetective.Operations
                     copy.RegisterCaseOutcome(caseEntry.Key, outcome.id, outcome.priority, outcome.condition, outcome.effects);
             foreach (CaseReportDefinition definition in caseReports.Values) copy.caseReports.Add(definition.caseId, definition.Copy());
             foreach (var recording in recordings) copy.recordings.Add(recording.Key, recording.Value);
+            foreach (var room in fieldRooms) copy.fieldRooms.Add(room.Key, room.Value);
+            foreach (var placement in initialPlacements) copy.initialPlacements.Add(placement.Key, placement.Value.Copy());
             Texts.CopyTo(copy.Texts); copy.DisplayLanguage = DisplayLanguage;
             foreach (StoryMail message in mail.Values) copy.mail.Add(message.id, message.Copy());
             foreach (var entry in worldSchedule) copy.worldSchedule.Add(entry.Key, entry.Value.Copy());

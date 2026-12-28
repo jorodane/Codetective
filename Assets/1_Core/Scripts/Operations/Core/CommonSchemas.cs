@@ -86,8 +86,14 @@ namespace Codetective.Operations
                 ("Organization", DataViewerKind.Organization), ("Time", DataViewerKind.Time), ("Relationship", DataViewerKind.Relationship) })
                 r.Require(pair.Item1).Viewer = new DataViewerDefinition { kind = pair.Item2 };
             r.Require("Thread").Operations.Add(new Operation { Code = "move", Names = Ko("이동"), Parameters = new[] { P("place", "Place") },
-                ReturnKind = DataKind.Task, Invoke = c => c.Runtime.DispatchAction(c.Target.Id, c.Runtime.Entity(c.Arguments[0].id), "enter"),
-                RepeatRedirect = c => c.Runtime.DescribeDispatch(c, "enter") });
+                ReturnKind = DataKind.Task, Aliases = new[] { "이동하기" }, Invoke = c => c.Runtime.MoveThread(c.Target.Id, c.Arguments[0].id),
+                RepeatRedirect = c => c.Runtime.IsMapped(c.Arguments[0].id) ? default : c.Runtime.DescribeDispatch(c, "enter") });
+            foreach (bool take in new[] { true, false })
+                r.Require("Thread").Operations.Add(new Operation { Code = take ? "pickUp" : "drop",
+                    Names = Ko(take ? "줍기" : "내려놓기"), Parameters = new[] { P("item", "Item") },
+                    Access = new AccessRule { TargetCondition = (world, thread) => world.HasFieldItems(thread.Id, take) },
+                    // This is a direct order to the named Thread. Physical dispatch binds that holder.
+                    Minutes = 0.5, ReturnKind = DataKind.Text, Invoke = c => c.Runtime.HandleFieldItem(c, take) });
             r.Require("Thread").Operations.Add(new Operation { Code = "ask", Names = Ko("질문하기"), Parameters = new[] { P("person", "Person"), P("topic", "Keyword") },
                 ReturnKind = DataKind.Task, Invoke = c => c.Runtime.DispatchAction(c.Target.Id, c.Runtime.Entity(c.Arguments[0].id), "ask", c.Arguments[1]),
                 RepeatRedirect = c => c.Runtime.DescribeDispatch(c, "ask") });

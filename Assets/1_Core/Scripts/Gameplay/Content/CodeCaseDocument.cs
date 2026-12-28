@@ -48,6 +48,8 @@ namespace Codetective.Gameplay
         public string label = "", labelKey = "";
         public bool knownAtStart;
         public bool photoMirrored;
+        public FieldLayout map;
+        public FieldPlacement placement;
         public RecordingSegment[] recording = Array.Empty<RecordingSegment>();
         public LocalizedCommandName[] names = Array.Empty<LocalizedCommandName>();
         public CaseField[] fields = Array.Empty<CaseField>();
@@ -162,6 +164,7 @@ namespace Codetective.Gameplay
         public bool overrides;
         public bool dispatchToThread;
         public float minutes = 1;
+        public float workMinutes;
     }
 
     [Serializable]

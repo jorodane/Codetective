@@ -188,7 +188,19 @@
             "label": "서부 3구, 차고지 앞. 단층. 제본소 옆 적재함."
           }
         }
-      ]
+      ],
+      "map": {
+        "enabled": true,
+        "column": 0,
+        "row": 0,
+        "entryMeters": 72,
+        "passages": [
+          {
+            "otherId": "water",
+            "meters": 84
+          }
+        ]
+      }
     },
     {
       "id": "water",
@@ -209,7 +221,27 @@
             "label": "서부 3구, 제분소 앞. 강변 취수탑 북쪽의 지하 연결동."
           }
         }
-      ]
+      ],
+      "map": {
+        "enabled": true,
+        "column": 1,
+        "row": 0,
+        "entryMeters": 90,
+        "passages": [
+          {
+            "otherId": "store",
+            "meters": 78
+          },
+          {
+            "otherId": "window",
+            "meters": 30
+          },
+          {
+            "otherId": "waiting",
+            "meters": 60
+          }
+        ]
+      }
     },
     {
       "id": "store",
@@ -230,7 +262,14 @@
             "label": "동부 1구, 제분소 앞. 교량 건너편 출입구."
           }
         }
-      ]
+      ],
+      "map": {
+        "enabled": true,
+        "column": 2,
+        "row": 0,
+        "entryMeters": 72,
+        "passages": []
+      }
     },
     {
       "id": "window",
@@ -251,7 +290,27 @@
             "label": "검사실 맞은편에 유리창. 계단은 승강기 뒤에 있다."
           }
         }
-      ]
+      ],
+      "map": {
+        "enabled": true,
+        "column": 1,
+        "row": 1,
+        "entryMeters": 0,
+        "passages": [
+          {
+            "otherId": "vault",
+            "meters": 18
+          },
+          {
+            "otherId": "wash",
+            "meters": 24
+          },
+          {
+            "otherId": "waiting",
+            "meters": 30
+          }
+        ]
+      }
     },
     {
       "id": "waiting",
@@ -272,7 +331,19 @@
             "label": "이동 환자가 잠시 대기하는 곳. 난간 곁에 이송용 승강기."
           }
         }
-      ]
+      ],
+      "map": {
+        "enabled": true,
+        "column": 2,
+        "row": 1,
+        "entryMeters": 0,
+        "passages": [
+          {
+            "otherId": "imprint",
+            "meters": 42
+          }
+        ]
+      }
     },
     {
       "id": "wash",
@@ -293,7 +364,19 @@
             "label": "씻음 집행반. 급전 차단 뒤에도 예비전원으로 2분간 작동한다."
           }
         }
-      ]
+      ],
+      "map": {
+        "enabled": true,
+        "column": 1,
+        "row": 2,
+        "entryMeters": 0,
+        "passages": [
+          {
+            "otherId": "imprint",
+            "meters": 36
+          }
+        ]
+      }
     },
     {
       "id": "imprint",
@@ -314,7 +397,14 @@
             "label": "들어감 집행반과 재활자료 보관실이 한 층에 있다."
           }
         }
-      ]
+      ],
+      "map": {
+        "enabled": true,
+        "column": 2,
+        "row": 2,
+        "entryMeters": 0,
+        "passages": []
+      }
     },
     {
       "id": "vault",
@@ -335,7 +425,14 @@
             "label": "보안실과 별개로 운영되는 화재 방지 보관실."
           }
         }
-      ]
+      ],
+      "map": {
+        "enabled": true,
+        "column": 0,
+        "row": 1,
+        "entryMeters": 0,
+        "passages": []
+      }
     },
     {
       "id": "Sage",

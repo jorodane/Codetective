@@ -247,6 +247,8 @@ namespace Codetective.Operations
         public string[] authorities;
         public DataSlot[] data;
         public int nextDataId;
+        public FieldPlacement[] fieldObjects;
+        public FieldObservation[] fieldMemory;
         public LibraryFolder[] libraryFolders;
         public int nextLibraryFolderId;
         public EvidenceRecord[] evidence;
@@ -307,6 +309,7 @@ namespace Codetective.Operations
         public AgentState state;
         public string message;
         public string location;
+        public string placeId, destinationId;
         public Datum report;
         public double delay;
         public string sceneAction;

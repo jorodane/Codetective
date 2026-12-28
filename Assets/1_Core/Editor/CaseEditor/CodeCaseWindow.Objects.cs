@@ -117,6 +117,7 @@ namespace Codetective.CaseEditor
                 return;
             }
 
+            DrawFieldMapSettings(item, schema);
             if (schema.IsA(BranchPlan.Schemas.Require("Recording"))) DrawRecording(item);
             EditorGUILayout.Space(5);
             CaseField[] authored = item.fields ?? Array.Empty<CaseField>();
