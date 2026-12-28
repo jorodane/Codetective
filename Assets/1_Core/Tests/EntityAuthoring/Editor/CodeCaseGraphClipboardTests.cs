@@ -64,6 +64,33 @@ namespace Codetective.Tests
         }
 
         [Test]
+        public void CopyingARoomKeepsItsMovingSoundSourceAndRemapsTheTranscript()
+        {
+            var original = Case("original");
+            var speaker = Person(original, "witness");
+            speaker.placement = new FieldPlacement { placeId = "dock" };
+            var room = new CaseObject { id = "dock", label = "부두", schema = "Place",
+                map = new FieldLayout { enabled = true, entryMeters = 60, sounds = new[]
+                {
+                    new FieldSoundCue { sourceId = speaker.id,
+                        segment = new RecordingSegment { speakerId = speaker.id, textKey = "dock.voice", text = "왔어요." } }
+                } } };
+            original.objects.Add(room);
+            original.translations = new[] { Translation("dock.voice", "왔어요.") };
+            var info = Node(original, CaseNodeKind.Information, "arrival");
+            info.informationId = room.id;
+            Wire(original, original.EntryMail, info);
+            var paste = CodeCaseGraphClipboard.PreparePaste(Case("destination"), CodeCaseGraphClipboard.Copy(original, new[] { info.id }), 0, 0);
+            var dock = PastedObject(paste, "부두");
+            var witness = PastedObject(paste, "witness");
+            var cue = dock.map.sounds.Single();
+            Assert.That(cue.sourceId, Is.EqualTo(witness.id).And.Not.EqualTo(speaker.id));
+            Assert.That(cue.segment.speakerId, Is.EqualTo(witness.id));
+            Assert.That(cue.segment.textKey, Is.EqualTo(paste.Translations.Single().key));
+            Assert.That(witness.placement.placeId, Is.EqualTo(dock.id));
+        }
+
+        [Test]
         public void CopyContainsOnlySelectionInternalWiresAndReferencedData()
         {
             CodeCaseDocument source = Case("source");

@@ -19,14 +19,16 @@ namespace Codetective.Operations
 
         internal RecordingSegment Copy() => (RecordingSegment)MemberwiseClone();
 
-        public string Envelope()
+        public string Envelope() => Envelope(text);
+
+        internal string Envelope(string transcript)
         {
             if (kind == RecordingPart.Silence) return "0";
             if (!string.IsNullOrEmpty(peaks)) return peaks;
             // A schematic waveform for scripts without a source clip. Never synthesize sound.
             if (kind == RecordingPart.Sound) return "06354124210";
             string[] pulses = { "14532", "2541", "36853", "25742", "1431" };
-            return string.Concat((text ?? "").Select(c => char.IsWhiteSpace(c) || char.IsPunctuation(c)
+            return string.Concat((transcript ?? "").Select(c => char.IsWhiteSpace(c) || char.IsPunctuation(c)
                 ? "00" : pulses[c % pulses.Length]));
         }
     }
@@ -48,12 +50,14 @@ namespace Codetective.Operations
         public bool HasVoice => VoiceKey != null;
         internal string VoiceKey { get; }
         public string Peaks { get; }
+        public FieldSoundOrigin Origin { get; internal set; }
+        public bool SignalLost { get; internal set; }
 
         internal RecordingLine(RecordingSegment source, double start, string text, string feature, string key, string alias)
         {
             Start = start; End = start + source.seconds;
             Text = text; Feature = feature; VoiceKey = key; Alias = alias;
-            Peaks = source.Envelope();
+            Peaks = source.Envelope(text);
         }
 
         public float Peak(double seconds)
@@ -145,19 +149,46 @@ namespace Codetective.Operations
             for (int i = 0; i < segments.Length; i++)
             {
                 RecordingSegment s = segments[i];
-                string where = id + " / " + (i + 1) + "구간";
-                if (s == null || !Enum.IsDefined(typeof(RecordingPart), s.kind) || !(s.seconds >= 0.1) ||
-                    total + s.seconds > TimeSpan.FromDays(1).TotalSeconds)
-                    throw new CommandException("녹취 구간과 길이를 확인하세요. " + where);
+                ValidateRecordingSegment(s, id + " / " + (i + 1) + "구간");
                 total += s.seconds;
-                if (s.kind != RecordingPart.Silence && string.IsNullOrWhiteSpace(s.text) && string.IsNullOrWhiteSpace(s.textKey))
-                    throw new CommandException("대사 또는 소리 설명을 입력하세요. " + where);
-                if (s.kind == RecordingPart.Speech && !string.IsNullOrEmpty(s.speakerId) && Entity(s.speakerId)?.Schema.IsA(Schemas.Require("Person")) != true)
-                    throw new CommandException("녹취 화자로 인물을 선택하세요. " + where);
-                if (s.peaks?.Any(c => c < '0' || c > '9') == true)
-                    throw new CommandException("파형은 0~9의 높이로 입력하세요. " + where);
+                if (total > TimeSpan.FromDays(1).TotalSeconds)
+                    throw new CommandException("녹취 길이를 확인하세요. " + id);
             }
             recordings.Add(id, segments.Select(s => s.Copy()).ToArray());
+        }
+
+        private void ValidateRecordingSegment(RecordingSegment s, string where)
+        {
+            if (s == null || !Enum.IsDefined(typeof(RecordingPart), s.kind) || !(s.seconds >= 0.1) ||
+                s.seconds > TimeSpan.FromDays(1).TotalSeconds)
+                throw new CommandException("녹취 구간과 길이를 확인하세요. " + where);
+            if (s.kind != RecordingPart.Silence && string.IsNullOrWhiteSpace(s.text) && string.IsNullOrWhiteSpace(s.textKey))
+                throw new CommandException("대사 또는 소리 설명을 입력하세요. " + where);
+            if (s.kind == RecordingPart.Speech && !string.IsNullOrEmpty(s.speakerId) && Entity(s.speakerId)?.Schema.IsA(Schemas.Require("Person")) != true)
+                throw new CommandException("녹취 화자로 인물을 선택하세요. " + where);
+            if (s.peaks?.Any(c => c < '0' || c > '9') == true)
+                throw new CommandException("파형은 0~9의 높이로 입력하세요. " + where);
+        }
+
+        private RecordingLine ReadRecordingLine(RecordingSegment s, string trackId, int i, double start)
+        {
+            bool ko = Language == CommandLocale.Korean;
+            string text = ObjectReferenceText.PlainText(Text(s.textKey, s.text));
+            string key = null, alias = "", feature;
+            if (s.kind == RecordingPart.Speech)
+            {
+                // A local tag can group unknown voices or keep a disguised voice separate.
+                Entity speaker = string.IsNullOrEmpty(s.speakerId) ? null : Entity(s.speakerId);
+                key = !string.IsNullOrWhiteSpace(s.voiceTag) ? "group:" + trackId + ":" + s.voiceTag.Trim() :
+                    speaker == null ? "line:" + trackId + ":" + i : "person:" + speaker.Id;
+                if (voiceAliases.TryGetValue(key, out string note)) alias = note;
+                Datum voice = speaker?.GetValue("voice");
+                feature = voice?.kind == DataKind.Text ? ObjectReferenceText.PlainText(Text(voice.textKey, voice.text)) : "";
+                if (string.IsNullOrWhiteSpace(feature)) feature = ko ? "알 수 없는 목소리" : "Unknown voice";
+            }
+            else if (s.kind == RecordingPart.Sound) feature = ko ? "주변음" : "Ambient sound";
+            else { feature = ko ? "무음" : "Silence"; text = "…"; }
+            return new RecordingLine(s, start, text, feature, key, alias);
         }
 
         public bool CanReviewRecording(string id) => id != null && recordings.ContainsKey(id) && !IsIdentityOnly(id) && CanLinkObject(id);
@@ -177,23 +208,7 @@ namespace Codetective.Operations
             double start = 0;
             for (int i = 0; i < track.Length; i++)
             {
-                RecordingSegment s = track[i];
-                string text = ObjectReferenceText.PlainText(Text(s.textKey, s.text));
-                string key = null, alias = "", feature;
-                if (s.kind == RecordingPart.Speech)
-                {
-                    // A local tag can group unknown voices or keep a disguised voice separate.
-                    Entity speaker = string.IsNullOrEmpty(s.speakerId) ? null : Entity(s.speakerId);
-                    key = !string.IsNullOrWhiteSpace(s.voiceTag) ? "group:" + target.Id + ":" + s.voiceTag.Trim() :
-                        speaker == null ? "line:" + target.Id + ":" + i : "person:" + speaker.Id;
-                    if (voiceAliases.TryGetValue(key, out string note)) alias = note;
-                    Datum voice = speaker?.GetValue("voice");
-                    feature = voice?.kind == DataKind.Text ? ObjectReferenceText.PlainText(Text(voice.textKey, voice.text)) : "";
-                    if (string.IsNullOrWhiteSpace(feature)) feature = ko ? "알 수 없는 목소리" : "Unknown voice";
-                }
-                else if (s.kind == RecordingPart.Sound) feature = ko ? "주변음" : "Ambient sound";
-                else { feature = ko ? "무음" : "Silence"; text = "…"; }
-                lines[i] = new RecordingLine(s, start, text, feature, key, alias);
+                lines[i] = ReadRecordingLine(track[i], target.Id, i, start);
                 start = lines[i].End;
             }
             ClosePhoto();

@@ -236,6 +236,57 @@
             "otherId": "demo",
             "meters": 42
           }
+        ],
+        "sounds": [
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 23,
+              "text": "빗물이 우산 끝에서 철판에 떨어진다.",
+              "peaks": "093100000621000000"
+            },
+            "x": 11,
+            "y": 81
+          },
+          {
+            "segment": {
+              "kind": 0,
+              "seconds": 43,
+              "text": "손잡이 색깔도 적어 놓을까요?",
+              "speakerId": "Chloe"
+            },
+            "sourceId": "Chloe"
+          },
+          {
+            "segment": {
+              "kind": 2,
+              "seconds": 14
+            }
+          },
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 26,
+              "text": "두꺼운 종이를 넘기다 손가락으로 한 장을 되짚는다.",
+              "peaks": "25432112003432"
+            },
+            "sourceId": "Rachel"
+          },
+          {
+            "segment": {
+              "kind": 0,
+              "seconds": 51,
+              "text": "저쪽 줄은 명찰을 반납하실 분만 서 주세요.",
+              "speakerId": "Rachel"
+            },
+            "sourceId": "Rachel"
+          },
+          {
+            "segment": {
+              "kind": 2,
+              "seconds": 20
+            }
+          }
         ]
       }
     },
@@ -531,6 +582,59 @@
             "otherId": "annex",
             "meters": 54
           }
+        ],
+        "sounds": [
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 24,
+              "text": "바퀴 하나가 돌 때마다 짧게 운다.",
+              "peaks": "08210007210006100"
+            },
+            "x": 26,
+            "y": 82
+          },
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 18,
+              "text": "멀티탭의 스위치가 두 번 딸깍거린다.",
+              "peaks": "083002009510"
+            },
+            "x": 75,
+            "y": 15
+          },
+          {
+            "segment": {
+              "kind": 2,
+              "seconds": 18
+            }
+          },
+          {
+            "segment": {
+              "kind": 0,
+              "seconds": 50,
+              "text": "빈 상자는 접어야 차에 다 실립니다.",
+              "speakerId": "Daniel"
+            },
+            "sourceId": "Daniel"
+          },
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 24,
+              "text": "골판지 접히는 소리가 길게 난다.",
+              "peaks": "123684544353221"
+            },
+            "x": 71,
+            "y": 70
+          },
+          {
+            "segment": {
+              "kind": 2,
+              "seconds": 26
+            }
+          }
         ]
       }
     },
@@ -584,6 +688,66 @@
           {
             "otherId": "guardPost",
             "meters": 18
+          }
+        ],
+        "sounds": [
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 21,
+              "text": "금속판을 두 번, 쉬었다가 한 번 두드린다.",
+              "peaks": "094018300000097200"
+            },
+            "x": 29,
+            "y": 65,
+            "stopTrigger": "case.c01.response.found"
+          },
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 22,
+              "text": "문짝 아래로 짧게 공기가 샌다.",
+              "peaks": "012341002432100"
+            },
+            "x": 28,
+            "y": 76
+          },
+          {
+            "segment": {
+              "kind": 2,
+              "seconds": 13
+            }
+          },
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 25,
+              "text": "무언가 딱딱한 것이 문 아랫부분을 긁는다.",
+              "peaks": "0231557612033100"
+            },
+            "x": 29,
+            "y": 65,
+            "stopTrigger": "case.c01.response.found"
+          },
+          {
+            "segment": {
+              "kind": 0,
+              "seconds": 49,
+              "text": "물은 됐습니다. 안경부터 좀 찾아 주시겠어요?",
+              "speakerId": "VictorHale"
+            },
+            "sourceId": "VictorHale"
+          },
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 18,
+              "text": "복도 끝에서 열쇠 꾸러미가 잘게 흔들린다.",
+              "peaks": "018429314300"
+            },
+            "x": 58,
+            "y": 14,
+            "stopTrigger": "case.c01.response.openGuard"
           }
         ]
       }
@@ -1124,7 +1288,44 @@
         "column": 1,
         "row": 2,
         "entryMeters": 90,
-        "passages": []
+        "passages": [],
+        "sounds": [
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 28,
+              "text": "후진 경고음이 울리다 멎는다.",
+              "peaks": "0990009900099000"
+            },
+            "x": 80,
+            "y": 27
+          },
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 30,
+              "text": "비닐을 바싹 잡아당기는 소리.",
+              "peaks": "0123578422023210"
+            },
+            "x": 34,
+            "y": 72
+          },
+          {
+            "segment": {
+              "kind": 0,
+              "seconds": 47,
+              "text": "왕복으로 끊었는데 왜 편도만 쳐 줘요?",
+              "speakerId": "Ives"
+            },
+            "sourceId": "Ives"
+          },
+          {
+            "segment": {
+              "kind": 2,
+              "seconds": 31
+            }
+          }
+        ]
       }
     },
     {
@@ -1676,7 +1877,56 @@
         "column": 2,
         "row": 0,
         "entryMeters": 0,
-        "passages": []
+        "passages": [],
+        "sounds": [
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 29,
+              "text": "모터가 돌고 톱니가 같은 자리에서 세 번 튄다.",
+              "peaks": "133823382338210"
+            },
+            "sourceId": "punchClock",
+            "stopTrigger": "case.c01.response.paperJam"
+          },
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 15,
+              "text": "짧은 경고음 두 번.",
+              "peaks": "088800088800"
+            },
+            "sourceId": "punchClock",
+            "stopTrigger": "case.c01.response.paperJam"
+          },
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 33,
+              "text": "창문 틈으로 차가 물을 가르는 소리가 들린다.",
+              "peaks": "012356675432100"
+            },
+            "x": 91,
+            "y": 19
+          },
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 18,
+              "text": "벽시계의 초침이 또렷하게 들린다.",
+              "peaks": "0600060006000600"
+            },
+            "x": 12,
+            "y": 17,
+            "startTrigger": "case.c01.response.paperJam"
+          },
+          {
+            "segment": {
+              "kind": 2,
+              "seconds": 24
+            }
+          }
+        ]
       }
     }
   ],

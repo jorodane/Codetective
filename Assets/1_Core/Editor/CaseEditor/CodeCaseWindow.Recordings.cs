@@ -89,8 +89,13 @@ namespace Codetective.CaseEditor
                         return;
                     }
             }
-            double duration = EditorGUILayout.DelayedDoubleField("길이 (초)", segment.seconds);
-            if (duration != segment.seconds && duration >= 0.1 && duration <= 86400)
+            DrawSegmentFields(segment);
+        }
+
+        private void DrawSegmentFields(RecordingSegment segment, bool field = false)
+        {
+            double duration = EditorGUILayout.DelayedDoubleField(field ? "길이 (게임 내 초)" : "길이 (초)", segment.seconds);
+            if (duration != segment.seconds && duration >= (field ? 1 : 0.1) && duration <= 86400)
                 Change("Edit recording duration", () => segment.seconds = duration);
             int kind = EditorGUILayout.Popup("종류", (int)segment.kind, RecordingParts);
             if (kind != (int)segment.kind)

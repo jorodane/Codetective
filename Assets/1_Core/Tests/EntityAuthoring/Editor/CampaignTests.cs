@@ -179,6 +179,8 @@ namespace Codetective.Tests.Operations
             Assert.That(game.IsCompletedCommand("조합(드라이버심(-), 드라이버손잡이)"), Is.True);
             Act("punchClock", "살펴보기");
             Assert.That(game.Data["공구"].value.id, Is.EqualTo("flatDriver"));
+            var beforeRepair = game.FieldAudio("guardPost");
+            Assert.That(beforeRepair.Page().Lines.Any(l => l.Origin?.X == 24 && l.Origin.Y == 31), Is.True);
             Assert.That(game.ExecuteLinkedInput("대상.분해하기(공구)", "대상.분해하기(공구)").Success, Is.True);
             game.Tick(1.1);
             Assert.That(game.IsDiscovered("punchTape"), Is.True);
@@ -195,6 +197,9 @@ namespace Codetective.Tests.Operations
             game.RenameLibraryVariable(variable, "예비공구");
             Reload();
             game.Tick(1.1);
+            var afterRepair = game.FieldAudio("guardPost").Page();
+            Assert.That(afterRepair.Lines.Any(l => l.Text.Contains("초침")), Is.True);
+            Assert.That(beforeRepair.Page().Lines.Any(l => l.Text.Contains("초침")), Is.False);
             Assert.That(game.Data["예비공구"].folderId, Is.EqualTo(folder));
             Assert.That(game.Data["예비공구"].value.id, Is.EqualTo("flatDriver"));
             Assert.That(game.Data.ContainsKey("보관"), Is.False);
@@ -918,6 +923,35 @@ namespace Codetective.Tests.Operations
             Assert.That(game.Inbox(Mailbox.Kernel).Select(m => m.id), Does.Not.Contain("case.supplement.mail"));
             Assert.Throws<CommandException>(() => game.ReadMail("case.supplement.mail"));
             Assert.That(game.GetCaseReport("supplement"), Is.Null);
+        }
+
+        [Test]
+        public void TwoRoomsInCaseFiveReceiveThePairedSignalThreeMinutesApart()
+        {
+            var definition = AssetDatabase.LoadAssetAtPath<KernelScenarioDefinition>("Assets/1_Core/Operations/ClinicScenario.asset");
+            var document = definition.ReadCaseDocuments().Single(d => d.id == "c05");
+            var runtime = ClinicScenario.Create();
+            foreach (string id in new[] { "wash", "imprint" })
+            {
+                var layout = document.objects.Single(o => o.id == id).map;
+                // Deploy directly to compare the two authored channels on a shared clock.
+                layout.entryMeters = 60;
+                runtime.CreateInstance("Place", id, id);
+                runtime.RegisterFieldRoom(id, document.id, layout);
+            }
+            runtime.MoveThread("thread01", "wash");
+            runtime.MoveThread("thread02", "imprint");
+            runtime.Tick(7);
+            RecordingLine Switch(string id) => runtime.FieldAudio(id).Page().Lines.Single(l => l.Text.Contains("스위치"));
+            var first = Switch("imprint");
+            var second = Switch("wash");
+            Assert.That(first.Peaks, Is.EqualTo(second.Peaks));
+            Assert.That(second.Origin.Time - first.Origin.Time, Is.EqualTo(180).Within(0.001));
+            Assert.That(first.Origin.RoomId, Is.Not.EqualTo(second.Origin.RoomId));
+            runtime.SetTrigger(CodeCaseCompiler.ReportFlag(document.id, "stopWash"), true);
+            runtime.Tick(6);
+            Assert.That(runtime.FieldAudio("wash").Page().Lines.Any(l => l.Text.Contains("스위치")), Is.False);
+            Assert.That(Switch("imprint").Origin.Time, Is.GreaterThan(second.Origin.Time));
         }
 
         [Test]

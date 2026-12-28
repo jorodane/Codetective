@@ -8,12 +8,14 @@ using UnityEngine.UI;
 namespace Codetective.Terminal
 {
     [DisallowMultipleComponent, RequireComponent(typeof(MonitorPage))]
-    public sealed class FieldMapMonitorPage : MonoBehaviour, IMonitorPageContent
+    public sealed partial class FieldMapMonitorPage : MonoBehaviour, IMonitorPageContent
     {
+        private const int UnitHeight = 96;
+
         private sealed class Unit
         {
             public Button Name, Move;
-            public Text Position, Status, NameLabel, MoveLabel;
+            public Text Position, Status, NameLabel, MoveLabel, Count;
             public Text[] ItemLabels;
             public RectTransform Items;
             public string[] Inventory;
@@ -41,6 +43,7 @@ namespace Codetective.Terminal
             host = GetComponentInParent<MonitorPageHost>();
             terminal = host.GetComponent<TerminalController>();
             if (display == null) Build();
+            ResetReceiver();
             sector = moving = notice = null;
             sectors = Array.Empty<string>();
             display.RoomsOnly = false;
@@ -49,7 +52,7 @@ namespace Codetective.Terminal
             MonitorWidgets.ClearRows(roster);
             roster.anchoredPosition = Vector2.zero;
             foreach (var agent in runtime.Threads) AddUnit(agent.Id);
-            roster.sizeDelta = new Vector2(316, units.Count * 180);
+            roster.sizeDelta = new Vector2(316, units.Count * UnitHeight);
             Refresh();
         }
 
@@ -59,6 +62,7 @@ namespace Codetective.Terminal
         {
             moving = notice = null;
             if (display == null) return;
+            display.TraceSound(null);
             display.ClearHover();
             display.RoomsOnly = false;
         }
@@ -77,6 +81,7 @@ namespace Codetective.Terminal
             }
             if (Time.unscaledTime < nextRefresh) return;
             nextRefresh = Time.unscaledTime + 0.1f;
+            RefreshWave();
             if (moving != null && runtime.Agent(moving)?.State != AgentState.Ready) SelectUnit(null);
             else { Status(); Describe(); }
         }
@@ -112,32 +117,40 @@ namespace Codetective.Terminal
             hint = Label(22, 656, 738, 31, 19);
             hint.color = new Color(0.48f, 0.74f, 0.59f);
             clock = Label(780, 88, 316, 44, 23);
-            roster = MonitorWidgets.ScrollList("ThreadRoster", "Units", transform, new Vector2(780, -146), new Vector2(316, 540));
+            roster = MonitorWidgets.ScrollList("ThreadRoster", "Units", transform, new Vector2(780, -146), new Vector2(316, 3 * UnitHeight));
+            BuildReceiver();
         }
 
         private string ThreadName(string id) => runtime.ObjectName(id);
 
         private void AddUnit(string id)
         {
-            int y = units.Count * 180;
+            int y = units.Count * UnitHeight;
             var unit = new Unit();
             units.Add(id, unit);
-            unit.Name = MonitorWidgets.Button(roster, font, new Vector2(0, -y), new Vector2(211, 40), ThreadName(id), () =>
+            unit.Name = MonitorWidgets.Button(roster, font, new Vector2(0, -y), new Vector2(126, 34), ThreadName(id), () =>
             {
                 if (Interactive) terminal.TryInsertObjectReference(id, ThreadName(id));
             });
-            unit.Move = MonitorWidgets.Button(roster, font, new Vector2(216, -y), new Vector2(100, 40), "이동", () =>
+            unit.Move = MonitorWidgets.Button(roster, font, new Vector2(242, -y), new Vector2(74, 34), "이동", () =>
             {
                 if (Interactive) SelectUnit(moving == id ? null : id);
             });
             unit.NameLabel = unit.Name.GetComponentInChildren<Text>(true);
             unit.MoveLabel = unit.Move.GetComponentInChildren<Text>(true);
-            unit.Position = MonitorWidgets.Label(roster, font, new Vector2(7, -y - 46), new Vector2(305, 30), "", 22);
+            unit.NameLabel.fontSize = unit.MoveLabel.fontSize = 19;
+            unit.Position = MonitorWidgets.Label(roster, font, new Vector2(6, -y - 36), new Vector2(305, 25), "", 20);
             unit.Position.resizeTextForBestFit = true;
-            unit.Position.resizeTextMinSize = 14; unit.Position.resizeTextMaxSize = 22;
-            unit.Status = MonitorWidgets.Label(roster, font, new Vector2(7, -y - 78), new Vector2(305, 28), "", 19);
+            unit.Position.resizeTextMinSize = 14; unit.Position.resizeTextMaxSize = 20;
+            unit.Status = MonitorWidgets.Label(roster, font, new Vector2(129, -y), new Vector2(110, 34), "", 17);
+            unit.Status.alignment = TextAnchor.MiddleCenter;
+            unit.Status.resizeTextForBestFit = true;
+            unit.Status.resizeTextMinSize = 13; unit.Status.resizeTextMaxSize = 17;
             unit.Status.color = new Color(0.51f, 0.75f, 0.63f);
-            unit.Items = MonitorWidgets.ScrollList("Inventory", "Items", roster, new Vector2(0, -y - 107), new Vector2(316, 66));
+            unit.Count = MonitorWidgets.Label(roster, font, new Vector2(6, -y - 61), new Vector2(83, 30), "", 16);
+            unit.Count.color = unit.Status.color;
+            unit.Count.alignment = TextAnchor.MiddleLeft;
+            unit.Items = MonitorWidgets.ScrollList("Inventory", "Items", roster, new Vector2(89, -y - 61), new Vector2(227, 31));
         }
 
         private void Status()
@@ -155,7 +168,8 @@ namespace Codetective.Terminal
                 string state = ready ? "대기" : agent.State == AgentState.Waiting ? "중단" : agent.Travelling ? "이동" :
                     agent.State == AgentState.Executing ? "작업" : "통신 두절";
                 string eta = agent.MinutesLeft > 0 ? "  " + agent.MinutesLeft.ToString("0.0") + "분" : "";
-                unit.Status.text = state + eta + "    /    소지품 " + unit.Inventory.Length;
+                unit.Status.text = state + eta;
+                unit.Count.text = "소지품 " + unit.Inventory.Length;
             }
         }
 
@@ -174,11 +188,11 @@ namespace Codetective.Terminal
             unit.ItemLabels = new Text[items.Length];
             MonitorWidgets.ClearRows(unit.Items);
             unit.Items.anchoredPosition = Vector2.zero;
-            unit.Items.sizeDelta = new Vector2(316, Mathf.Max(66, items.Length * 33));
+            unit.Items.sizeDelta = new Vector2(227, Mathf.Max(31, items.Length * 33 - 2));
             for (int i = 0; i < items.Length; i++)
             {
                 string id = items[i];
-                var button = MonitorWidgets.Button(unit.Items, font, new Vector2(4, -i * 33), new Vector2(308, 31),
+                var button = MonitorWidgets.Button(unit.Items, font, new Vector2(4, -i * 33), new Vector2(223, 31),
                     runtime.FieldName(id), () => { if (Interactive) terminal.TryInsertObjectReference(id, runtime.FieldName(id)); });
                 Text title = unit.ItemLabels[i] = button.GetComponentInChildren<Text>(true);
                 title.resizeTextForBestFit = true;
@@ -191,7 +205,7 @@ namespace Codetective.Terminal
         {
             var rooms = runtime.FieldMap();
             var available = rooms.Select(r => r.Sector).Distinct().ToArray();
-            if (sector == null || !available.Contains(sector) || available.Except(sectors).Any())
+            if (sector == null || !available.Contains(sector) || !Paused && available.Except(sectors).Any())
             {
                 sector = available.LastOrDefault();
                 display.ResetView();
@@ -202,7 +216,9 @@ namespace Codetective.Terminal
             heading.text = sector == null ? "현장 지도" : "현장  " + sector.ToUpperInvariant();
             previous.interactable = index > 0;
             next.interactable = index >= 0 && index < sectors.Length - 1;
-            display.Show(rooms.Where(r => r.Sector == sector).ToArray(), dim);
+            var visible = rooms.Where(r => r.Sector == sector).ToArray();
+            display.Show(visible, dim);
+            SetChannels(visible);
             foreach (var agent in runtime.Threads) Inventory(agent);
             Status();
             Describe();
@@ -223,6 +239,7 @@ namespace Codetective.Terminal
             var room = runtime.FieldMap().FirstOrDefault(r => r.Id == id);
             if (room == null) return;
             sector = room.Sector; notice = room.Label;
+            if (room.Live || room.HasSoundHistory) Tune(id, true);
             display.ResetView(id);
             Refresh();
         }
@@ -238,6 +255,7 @@ namespace Codetective.Terminal
 
         private void Describe()
         {
+            if (DescribeSound()) return;
             var target = display.Hover;
             if (moving != null)
             {
@@ -253,7 +271,9 @@ namespace Codetective.Terminal
             }
             detail.text = target.HasValue ? target.Value.Label + "   /   " + target.Value.Detail :
                 notice ?? "점은 사람, 네모는 물건, T는 현장에 있는 Thread입니다.";
-            hint.text = notice != null && target.HasValue ? notice : "휠 확대 · 축소    드래그 이동    대상 클릭으로 명령창에 넣기";
+            hint.text = notice != null && target.HasValue ? notice :
+                archive != null && !target.HasValue ? "파형에 마우스를 올려 소리 위치 확인    ·    클릭으로 고정" :
+                "휠 확대 · 축소    드래그 이동    대상 클릭으로 명령창에 넣기";
         }
 
         private void SelectTarget(FieldMapDisplay.Target target)

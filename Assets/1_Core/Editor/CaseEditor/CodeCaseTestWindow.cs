@@ -219,6 +219,9 @@ namespace Codetective.CaseEditor
             lastRecording = track;
         }
 
+        private string soundRoom;
+        private int soundIndex, soundBack;
+
         private void DrawFieldTest()
         {
             var rooms = preview.FieldMap();
@@ -230,6 +233,16 @@ namespace Codetective.CaseEditor
                 if (room.Last != null)
                     foreach (var p in room.Last.contacts)
                         EditorGUILayout.LabelField("   " + p.label + "  (" + p.x + ", " + p.y + ")  " + p.form, EditorStyles.wordWrappedLabel);
+                if (room.HasSoundHistory)
+                {
+                    bool open = soundRoom == room.Id;
+                    if (EditorGUILayout.Foldout(open, room.Label + " 현장음", true) != open)
+                    {
+                        soundRoom = open ? null : room.Id;
+                        soundIndex = soundBack = 0;
+                    }
+                    if (soundRoom == room.Id) DrawFieldSoundTest(preview.FieldAudio(room.Id));
+                }
             }
             foreach (var agent in preview.Threads)
             {
@@ -248,6 +261,28 @@ namespace Codetective.CaseEditor
                         });
                 }
             }
+        }
+
+        private void DrawFieldSoundTest(FieldSoundArchive audio)
+        {
+            if (audio == null) return;
+            soundBack = Math.Min(soundBack, audio.MaxBack);
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                using (new EditorGUI.DisabledScope(soundBack == audio.MaxBack))
+                    if (GUILayout.Button("이전", GUILayout.Width(48))) { soundBack++; soundIndex = 0; }
+                GUILayout.Label(FieldSoundArchive.Clock(audio.PageEnd(soundBack)) + "까지");
+                using (new EditorGUI.DisabledScope(soundBack == 0))
+                    if (GUILayout.Button("다음", GUILayout.Width(48))) { soundBack--; soundIndex = 0; }
+            }
+            var lines = audio.Page(soundBack).Lines;
+            soundIndex = Math.Min(soundIndex, lines.Count - 1);
+            RecordingPreview.Draw(lines.Select(l => l.End).ToArray(), lines.Select(l => l.Peaks).ToArray(), soundIndex, 0,
+                (index, _) => { soundIndex = index; Repaint(); });
+            var line = lines[soundIndex];
+            var point = line.Origin;
+            string place = point == null ? "" : FieldSoundArchive.Clock(point.Time) + "  (" + point.X + ", " + point.Y + ")  ";
+            EditorGUILayout.LabelField(place + line.Label + "  " + line.Text, EditorStyles.wordWrappedLabel);
         }
 
         private void DrawRecordingTest(RecordingPlayback track)

@@ -890,6 +890,72 @@ namespace Codetective.Terminal.Tests.UI
         }
 
         [Test]
+        public void MapSoundKeepsTheHeardPositionOnHoldAndReturnsToLiveWithoutOpeningATape()
+        {
+            WithEventSystem(events =>
+            {
+                runtime.CreateInstance("Place", "dock", "부두");
+                runtime.CreateInstance("Person", "worker", "직원");
+                runtime.RegisterFieldRoom("dock", "a", new FieldLayout { entryMeters = 60, sounds = new[]
+                {
+                    new FieldSoundCue { sourceId = "worker", segment = new RecordingSegment
+                        { kind = RecordingPart.Sound, text = "속삭임", seconds = 60 } }
+                } });
+                runtime.RegisterFieldObject("worker", new FieldPlacement { placeId = "dock", x = 20, y = 30 });
+                runtime.CreateInstance("Place", "gate", "정문");
+                runtime.RegisterFieldRoom("gate", "a", new FieldLayout { entryMeters = 60, column = 1, sounds = new[]
+                {
+                    new FieldSoundCue { x = 46, y = 66, segment = new RecordingSegment
+                        { kind = RecordingPart.Sound, text = "빗소리", seconds = 30 } }
+                } });
+                runtime.MoveThread("thread01", "dock");
+                runtime.MoveThread("thread02", "gate");
+                runtime.Tick(21);
+                terminal.SetInteractionEnabled(true);
+                host.ShowPage("map");
+                var page = host.CurrentPage.GetComponent<FieldMapMonitorPage>();
+                var wave = Field<RecordingWaveform>(page, "wave");
+                var display = Field<FieldMapDisplay>(page, "display");
+                FieldSoundOrigin Trace() => Field<FieldSoundOrigin>(display, "trace");
+                Button Control(string name) => Field<Button>(page, name);
+                var rect = wave.rectTransform.rect;
+                var pointer = new PointerEventData(events) { button = PointerEventData.InputButton.Left,
+                    position = RectTransformUtility.WorldToScreenPoint(null, wave.rectTransform.TransformPoint(
+                        new Vector2(rect.xMin + rect.width * 0.9f, rect.center.y))) };
+                wave.OnPointerMove(pointer);
+                Assert.That(Field<Text>(page, "hint").text, Does.Contain("속삭임"));
+                Assert.That(Trace().X, Is.EqualTo(20));
+                wave.OnPointerClick(pointer);
+                wave.OnPointerExit(pointer);
+                Assert.That(Trace().Y, Is.EqualTo(30));
+                runtime.SetFieldPosition("worker", "dock", 77, 81);
+                runtime.Tick(25);
+                Invoke(page, "Refresh");
+                Assert.That(Field<Text>(page, "range").text, Does.EndWith("09:21:00"));
+                Assert.That(Trace().X, Is.EqualTo(20));
+                for (int i = 0; i < 3; i++) Control("older").onClick.Invoke();
+                Assert.That(Control("older").interactable, Is.False);
+                Assert.That(Field<Text>(page, "range").text, Does.EndWith("09:06:00"));
+                Assert.That(Trace(), Is.Null);
+                Control("nextChannel").onClick.Invoke();
+                Assert.That(Field<Text>(page, "range").text, Does.EndWith("09:06:00"));
+                wave.OnPointerMove(pointer);
+                Assert.That(Field<Text>(page, "hint").text, Does.Contain("빗소리"));
+                Assert.That(Trace().RoomId, Is.EqualTo("gate"));
+                wave.OnPointerExit(pointer);
+                Control("priorChannel").onClick.Invoke();
+                Control("pause").onClick.Invoke();
+                Assert.That(Field<Text>(page, "range").text, Does.EndWith("09:46:00"));
+                Assert.That(Control("newer").interactable, Is.False);
+                wave.OnPointerMove(pointer);
+                Assert.That(Trace().X, Is.EqualTo(77));
+                wave.OnPointerExit(pointer);
+                Assert.That(Trace(), Is.Null);
+                Assert.That(runtime.ActiveRecording, Is.Null);
+            });
+        }
+
+        [Test]
         public void MapKeepsRoomNamesAtLowZoomAndInsertsTheDotIntoTheCurrentDraft()
         {
             WithEventSystem(events =>

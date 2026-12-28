@@ -199,6 +199,34 @@
             "otherId": "water",
             "meters": 84
           }
+        ],
+        "sounds": [
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 39,
+              "text": "두꺼운 종이를 재단하는 쇳소리가 난다.",
+              "peaks": "0203972000002972000"
+            },
+            "x": 18,
+            "y": 61
+          },
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 25,
+              "text": "철판이 가볍게 떨린다.",
+              "peaks": "1354532431210"
+            },
+            "x": 82,
+            "y": 26
+          },
+          {
+            "segment": {
+              "kind": 2,
+              "seconds": 32
+            }
+          }
         ]
       }
     },
@@ -240,6 +268,45 @@
             "otherId": "waiting",
             "meters": 60
           }
+        ],
+        "sounds": [
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 28,
+              "text": "물방울이 속이 빈 관 안으로 떨어진다.",
+              "peaks": "093100000621000000"
+            },
+            "x": 16,
+            "y": 64
+          },
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 15,
+              "text": "바닥 아래쪽에서 낮게 두 번 울린다.",
+              "peaks": "088800088800"
+            },
+            "x": 77,
+            "y": 83
+          },
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 30,
+              "text": "관 속에서 작은 목소리들이 겹쳐 들린다.",
+              "peaks": "013221242313210"
+            },
+            "x": 17,
+            "y": 65,
+            "startTrigger": "case.c05.response.inside"
+          },
+          {
+            "segment": {
+              "kind": 2,
+              "seconds": 34
+            }
+          }
         ]
       }
     },
@@ -268,7 +335,35 @@
         "column": 2,
         "row": 0,
         "entryMeters": 72,
-        "passages": []
+        "passages": [],
+        "sounds": [
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 27,
+              "text": "지게차 경고음 세 번.",
+              "peaks": "0880008800088000"
+            },
+            "x": 63,
+            "y": 81
+          },
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 41,
+              "text": "바퀴가 교량 이음매를 밟는 소리가 길게 이어진다.",
+              "peaks": "3363213642216321263210"
+            },
+            "x": 91,
+            "y": 52
+          },
+          {
+            "segment": {
+              "kind": 2,
+              "seconds": 23
+            }
+          }
+        ]
       }
     },
     {
@@ -309,6 +404,45 @@
             "otherId": "waiting",
             "meters": 30
           }
+        ],
+        "sounds": [
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 19,
+              "text": "창틀에 달린 쇠붙이가 가볍게 부딪친다.",
+              "peaks": "083002009510"
+            },
+            "x": 16,
+            "y": 38
+          },
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 34,
+              "text": "옷감이 바람에 나부끼는 소리.",
+              "peaks": "122432122432101"
+            },
+            "x": 20,
+            "y": 34
+          },
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 26,
+              "text": "유리 건너편에서 작은 모터가 움직이다 멈춘다.",
+              "peaks": "013456654100"
+            },
+            "x": 76,
+            "y": 12,
+            "startTrigger": "case.c05.response.chart"
+          },
+          {
+            "segment": {
+              "kind": 2,
+              "seconds": 35
+            }
+          }
         ]
       }
     },
@@ -341,6 +475,51 @@
           {
             "otherId": "imprint",
             "meters": 42
+          }
+        ],
+        "sounds": [
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 22,
+              "text": "난간이 한 번 떨리고 승강기 도착음이 난다.",
+              "peaks": "061000887543100"
+            },
+            "x": 24,
+            "y": 25
+          },
+          {
+            "segment": {
+              "kind": 2,
+              "seconds": 15
+            }
+          },
+          {
+            "segment": {
+              "kind": 0,
+              "seconds": 37,
+              "text": "쉿. 내 번호 부르면 그때 깨워 줘."
+            },
+            "x": 84,
+            "y": 73,
+            "stopTrigger": "case.c05.response.people"
+          },
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 20,
+              "text": "구석에서 플라스틱 띠가 의자에 부딪친다.",
+              "peaks": "073000003510"
+            },
+            "x": 84,
+            "y": 73,
+            "stopTrigger": "case.c05.response.people"
+          },
+          {
+            "segment": {
+              "kind": 2,
+              "seconds": 31
+            }
           }
         ]
       }
@@ -375,6 +554,52 @@
             "otherId": "imprint",
             "meters": 36
           }
+        ],
+        "sounds": [
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 22,
+              "text": "높은 신호음 두 번. 스위치가 내려간다.",
+              "peaks": "08800088000920"
+            },
+            "x": 70,
+            "y": 45,
+            "stopTrigger": "case.c05.response.stopWash"
+          },
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 52,
+              "text": "송풍기가 천천히 속도를 높인다.",
+              "peaks": "011223344556666"
+            },
+            "x": 35,
+            "y": 81,
+            "stopTrigger": "case.c05.response.stopWash"
+          },
+          {
+            "segment": {
+              "kind": 2,
+              "seconds": 160
+            }
+          },
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 38,
+              "text": "배수구 안에서 물이 한꺼번에 빠진다.",
+              "peaks": "256887543221110"
+            },
+            "x": 15,
+            "y": 59
+          },
+          {
+            "segment": {
+              "kind": 2,
+              "seconds": 88
+            }
+          }
         ]
       }
     },
@@ -403,7 +628,53 @@
         "column": 2,
         "row": 2,
         "entryMeters": 0,
-        "passages": []
+        "passages": [],
+        "sounds": [
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 32,
+              "text": "서랍 레일이 끝에 걸리는 소리가 난다.",
+              "peaks": "0123421109500"
+            },
+            "x": 23,
+            "y": 35
+          },
+          {
+            "segment": {
+              "kind": 2,
+              "seconds": 148
+            }
+          },
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 22,
+              "text": "높은 신호음 두 번. 스위치가 올라간다.",
+              "peaks": "08800088000920"
+            },
+            "x": 67,
+            "y": 43,
+            "stopTrigger": "case.c05.response.stopInject"
+          },
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 35,
+              "text": "헤드가 움직이고 테이프가 돌아간다.",
+              "peaks": "082103333232111"
+            },
+            "x": 63,
+            "y": 45,
+            "stopTrigger": "case.c05.response.stopInject"
+          },
+          {
+            "segment": {
+              "kind": 2,
+              "seconds": 123
+            }
+          }
+        ]
       }
     },
     {
@@ -431,7 +702,36 @@
         "column": 0,
         "row": 1,
         "entryMeters": 0,
-        "passages": []
+        "passages": [],
+        "sounds": [
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 27,
+              "text": "방화문 바깥에서 잠금쇠가 맞물린다.",
+              "peaks": "083002009510"
+            },
+            "x": 10,
+            "y": 55
+          },
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 28,
+              "text": "쇠로 된 서랍 안에서 얇은 종이가 바스락거린다.",
+              "peaks": "0135321242120"
+            },
+            "x": 67,
+            "y": 72,
+            "startTrigger": "case.c05.response.log"
+          },
+          {
+            "segment": {
+              "kind": 2,
+              "seconds": 47
+            }
+          }
+        ]
       }
     },
     {

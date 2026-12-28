@@ -40,7 +40,9 @@ namespace Codetective.Operations
             {
                 double step = Threads.Where(a => a.State == AgentState.Executing && a.Delay > 0).Select(a => a.Delay).DefaultIfEmpty(remaining).Min();
                 if (NextWorldBoundary > Minute) step = Math.Min(step, NextWorldBoundary - Minute);
-                step = Math.Min(step, remaining); Minute += step; remaining -= step;
+                step = Math.Min(step, remaining);
+                RecordFieldSounds(step);
+                Minute += step; remaining -= step;
                 ApplyWorldSchedule();
                 RefreshFieldSight();
                 foreach (ThreadAgent agent in Threads.ToArray()) TickAgent(agent, step);
@@ -157,6 +159,7 @@ namespace Codetective.Operations
                 contentTextVersion = 1,
                 fieldObjects = placements.Values.Select(p => p.Copy()).ToArray(),
                 fieldMemory = fieldMemory.Values.Select(o => o.Copy()).ToArray(),
+                fieldSounds = fieldSounds.Values.SelectMany(samples => samples).Select(s => s.Copy()).ToArray(),
                 terminalConsole = CaptureConsole(),
                 voiceAliases = voiceAliases.Select(pair => new VoiceAlias { key = pair.Key, name = pair.Value }).ToArray(),
                 commandExecutions = commandExecutions.Capture(),
@@ -275,6 +278,7 @@ namespace Codetective.Operations
             RestoreEvidence(snapshot);
             RestoreKnowledge(snapshot);
             RestoreFieldMap(snapshot);
+            RestoreFieldSounds(snapshot);
             RestoreCaseReports(snapshot);
             voiceAliases.Clear();
             foreach (VoiceAlias entry in snapshot.voiceAliases ?? Array.Empty<VoiceAlias>())

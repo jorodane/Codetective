@@ -22,6 +22,7 @@ namespace Codetective.Terminal
             internal bool Live;
         }
 
+        private static readonly Vector2[] Axes = { Vector2.left, Vector2.right, Vector2.up, Vector2.down };
         private static readonly Color Signal = new Color(0.36f, 1, 0.59f);
         private static readonly Color Memory = new Color(0.39f, 0.68f, 0.61f);
         private static readonly Color Amber = new Color(1, 0.79f, 0.35f);
@@ -37,6 +38,7 @@ namespace Codetective.Terminal
         private Vector2 pan, pointer, lastDrag;
         private bool over, blink;
         private string focused;
+        private FieldSoundOrigin trace;
         internal float Zoom { get; private set; } = 1;
         internal Target? Hover => highlight < 0 ? (Target?)null : targets[highlight];
         internal Action<Target> Click;
@@ -194,14 +196,50 @@ namespace Codetective.Terminal
                 Kind = Symbol.Entrance, Label = "통로", Detail = "목적지 미확인" });
         }
 
+        private static Vector2 PointInRoom(Rect box, int x, int y, bool person) => new Vector2(
+            Mathf.Lerp(box.xMin + 18, box.xMax - 18, x / 100f),
+            Mathf.Lerp(box.yMin + 26, box.yMax - (person ? 34 : 19), y / 100f));
+
+        private bool SoundPoint(out Vector2 point)
+        {
+            point = default;
+            if (trace == null) return false;
+            foreach (var t in targets)
+                if (t.Kind == Symbol.Room && t.Id == trace.RoomId)
+                {
+                    point = PointInRoom(t.Bounds, trace.X, trace.Y, trace.Person);
+                    return true;
+                }
+            return false;
+        }
+
+        internal void TraceSound(FieldSoundOrigin origin, bool reveal = false)
+        {
+            if (!reveal && trace?.RoomId == origin?.RoomId && trace?.X == origin?.X &&
+                trace?.Y == origin?.Y && trace?.Person == origin?.Person && trace?.Time == origin?.Time) return;
+            trace = origin;
+            // Hover never moves the viewport. Pinning can bring an off-screen point into view.
+            if (reveal && SoundPoint(out Vector2 point))
+            {
+                Vector2 edge = Vector2.one * 34;
+                Vector2 visible = Vector2.Max(edge, Vector2.Min(rectTransform.rect.size - edge, point));
+                if (visible != point)
+                {
+                    pan += visible - point;
+                    ClampPan();
+                    Layout();
+                }
+            }
+            SetVerticesDirty();
+        }
+
         private void AddMarkers(FieldRoomView room, Rect box)
         {
             if (room.Last != null)
             {
                 foreach (FieldContact p in room.Last.contacts)
                 {
-                    Vector2 at = new Vector2(Mathf.Lerp(box.xMin + 18, box.xMax - 18, p.x / 100f),
-                        Mathf.Lerp(box.yMin + 26, box.yMax - (p.person ? 34 : 19), p.y / 100f));
+                    Vector2 at = PointInRoom(box, p.x, p.y, p.person);
                     string form = string.IsNullOrEmpty(p.form) ? "" : p.form + "  /  ";
                     if (!p.person) form += p.portable ? "휴대 가능  /  " : "고정  /  ";
                     var marker = new Target { Bounds = Around(at, 26, 26), Kind = p.person ? Symbol.Person : Symbol.Item,
@@ -269,6 +307,25 @@ namespace Codetective.Terminal
             {
                 var b = selected.Bounds;
                 Frame(mesh, Around(b.center, b.width + 6, b.height + 6), 2.5f, Cursor);
+            }
+            if (SoundPoint(out Vector2 point))
+            {
+                // A separate sight, never a current contact or a clickable identity.
+                Vector2 inset = Vector2.one * 16;
+                Vector2 at = Vector2.Max(inset, Vector2.Min(area.size - inset, point));
+                if (at == point)
+                {
+                    Frame(mesh, Around(point, 36, 36), 2, Amber);
+                    Frame(mesh, Around(point, 7, 7), 2, Amber);
+                    foreach (var axis in Axes) Line(mesh, point + axis * 11, point + axis * 27, Amber);
+                }
+                else
+                {
+                    var dir = (point - at).normalized;
+                    var perpendicular = Vector2.Perpendicular(dir);
+                    Line(mesh, at + dir * 8, at - dir * 5 + perpendicular * 9, Amber);
+                    Line(mesh, at + dir * 8, at - dir * 5 - perpendicular * 9, Amber);
+                }
             }
             Frame(mesh, area, 2, Memory);
         }

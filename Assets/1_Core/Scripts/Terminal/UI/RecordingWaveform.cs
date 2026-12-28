@@ -7,19 +7,24 @@ using UnityEngine.UI;
 namespace Codetective.Terminal
 {
     [RequireComponent(typeof(CanvasRenderer))]
-    public sealed class RecordingWaveform : MaskableGraphic, IPointerClickHandler, IPointerMoveHandler, IPointerExitHandler
+    public sealed class RecordingWaveform : MaskableGraphic, IPointerClickHandler, IPointerMoveHandler, IPointerEnterHandler, IPointerExitHandler
     {
         private RecordingPlayback track;
         private CrtScreen screen;
         private Action<int> select;
         private int selected = -1, hover = -1;
+        private float hoverFraction = -1;
+        internal int HoveredIndex => hover;
+        internal Action HoverChanged;
 
         internal void Bind(RecordingPlayback value, Action<int> onSelect)
         {
             track = value;
-            screen = GetComponentInParent<CrtScreen>();
+            if (screen == null) screen = GetComponentInParent<CrtScreen>(true);
             select = onSelect;
-            selected = hover = -1;
+            selected = -1;
+            // The live trace scrolls beneath the pointer even when the mouse is still.
+            hover = hoverFraction < 0 || track == null ? -1 : track.IndexAt(hoverFraction * track.Duration);
             SetVerticesDirty();
         }
 
@@ -31,13 +36,15 @@ namespace Codetective.Terminal
 
         private int Hit(PointerEventData data)
         {
+            hoverFraction = -1;
             if (track == null) return -1;
             using (new CrtPointerProjection(data, screen))
             {
                 Rect rect = rectTransform.rect;
                 if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(rectTransform, data.position,
                     data.pressEventCamera ?? data.enterEventCamera, out Vector2 local) || !rect.Contains(local)) return -1;
-                return track.IndexAt((local.x - rect.xMin) / rect.width * track.Duration);
+                hoverFraction = (local.x - rect.xMin) / rect.width;
+                return track.IndexAt(hoverFraction * track.Duration);
             }
         }
 
@@ -48,15 +55,28 @@ namespace Codetective.Terminal
             if (index >= 0) select?.Invoke(index);
         }
 
+        public void OnPointerEnter(PointerEventData data) => OnPointerMove(data);
+
         public void OnPointerMove(PointerEventData data)
         {
             int index = Hit(data);
             if (hover == index) return;
             hover = index;
             SetVerticesDirty();
+            HoverChanged?.Invoke();
         }
 
-        public void OnPointerExit(PointerEventData data) { hover = -1; SetVerticesDirty(); }
+        public void OnPointerExit(PointerEventData data)
+        {
+            hoverFraction = -1; hover = -1; SetVerticesDirty();
+            HoverChanged?.Invoke();
+        }
+
+        protected override void OnDisable()
+        {
+            hoverFraction = -1; hover = -1;
+            base.OnDisable();
+        }
 
         // The cursor is a separate image so the CRT only rebuilds the waveform on selection or hover.
         protected override void OnPopulateMesh(VertexHelper mesh)
@@ -90,14 +110,19 @@ namespace Codetective.Terminal
                 Bar(r.xMin + r.width * i / 40, r.yMin, 1, h, grid);
             }
             Bar(r.xMin, r.center.y - 1, r.width, 2, grid);
-            for (float x = 2; x < r.width; x += 4)
+            // The field receiver fits five minutes into a much narrower scope.
+            float step = r.width < 400 ? 2 : 4;
+            for (float x = step / 2; x < r.width; x += step)
             {
                 double t = x / r.width * track.Duration;
                 int index = track.IndexAt(t);
                 float h = track.Lines[index].Peak(t) * (r.height - 24);
-                if (h > 0) Bar(r.xMin + x - 1, r.center.y - h / 2, 2.5f, h, index == selected || index == hover
+                if (h > 0) Bar(r.xMin + x - step / 4, r.center.y - h / 2, step * 0.625f, h, index == selected || index == hover
                     ? MonitorWidgets.Foreground : new Color(0.36f, 0.69f, 0.45f));
             }
+            // Missing reception is a broken, dark track. Recorded silence keeps its baseline.
+            for (int i = 0; i < track.Lines.Count; i++)
+                if (track.Lines[i].SignalLost) Shade(i, new Color(0.016f, 0.039f, 0.032f));
             // The operator can trace a label back through the tape without visiting every interval.
             if (selected >= 0 && !string.IsNullOrEmpty(track.Current.Alias))
                 foreach (RecordingLine line in track.Lines)

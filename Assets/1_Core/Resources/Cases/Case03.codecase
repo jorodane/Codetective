@@ -154,6 +154,53 @@
             "otherId": "clinic",
             "meters": 180
           }
+        ],
+        "sounds": [
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 30,
+              "text": "객석 아래에서 물방울이 규칙적으로 떨어진다.",
+              "peaks": "093100000621000000"
+            },
+            "x": 23,
+            "y": 78
+          },
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 23,
+              "text": "나무를 밟을 때마다 한쪽에서 삐걱거린다.",
+              "peaks": "01248320014520"
+            },
+            "x": 66,
+            "y": 36
+          },
+          {
+            "segment": {
+              "kind": 0,
+              "seconds": 43,
+              "text": "거기 말고요. 벽 쪽으로 붙어서 오세요.",
+              "speakerId": "Ben"
+            },
+            "sourceId": "Ben"
+          },
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 20,
+              "text": "얕은 물에 무언가 작은 것이 빠진다.",
+              "peaks": "0934531210000"
+            },
+            "x": 25,
+            "y": 77
+          },
+          {
+            "segment": {
+              "kind": 2,
+              "seconds": 29
+            }
+          }
         ]
       }
     },
@@ -182,7 +229,44 @@
         "column": 2,
         "row": 1,
         "entryMeters": 120,
-        "passages": []
+        "passages": [],
+        "sounds": [
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 26,
+              "text": "일정한 간격으로 짧은 전자음이 난다.",
+              "peaks": "070000700007000"
+            },
+            "x": 17,
+            "y": 57
+          },
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 29,
+              "text": "천을 두른 바퀴가 문턱을 넘는다.",
+              "peaks": "12265200046321"
+            },
+            "x": 83,
+            "y": 72
+          },
+          {
+            "segment": {
+              "kind": 0,
+              "seconds": 47,
+              "text": "서명하신 시간은 맨 아래에 적어 주세요.",
+              "speakerId": "Mira"
+            },
+            "sourceId": "Mira"
+          },
+          {
+            "segment": {
+              "kind": 2,
+              "seconds": 18
+            }
+          }
+        ]
       }
     },
     {

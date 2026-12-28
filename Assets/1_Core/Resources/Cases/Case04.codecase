@@ -136,6 +136,43 @@
             "otherId": "headOffice",
             "meters": 132
           }
+        ],
+        "sounds": [
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 31,
+              "text": "시동은 걸려 있고 공기압이 빠지는 소리만 난다.",
+              "peaks": "1222324675432211"
+            },
+            "x": 75,
+            "y": 74
+          },
+          {
+            "segment": {
+              "kind": 0,
+              "seconds": 38,
+              "text": "방 번호 적힌 종이, 여기 주머니에 넣었어요.",
+              "speakerId": "Lena"
+            },
+            "sourceId": "Lena"
+          },
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 17,
+              "text": "얇은 종이 여러 장을 한꺼번에 뜯는다.",
+              "peaks": "035688154210"
+            },
+            "x": 18,
+            "y": 32
+          },
+          {
+            "segment": {
+              "kind": 2,
+              "seconds": 25
+            }
+          }
         ]
       }
     },
@@ -164,7 +201,46 @@
         "column": 1,
         "row": 0,
         "entryMeters": 108,
-        "passages": []
+        "passages": [],
+        "sounds": [
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 24,
+              "text": "팩스 급지 롤러가 반 바퀴씩 끊겨 돈다.",
+              "peaks": "045400454004540"
+            },
+            "x": 32,
+            "y": 65
+          },
+          {
+            "segment": {
+              "kind": 0,
+              "seconds": 46,
+              "text": "거기도 수신하셨죠? 회신은 맨 위 한 장만요."
+            },
+            "x": 33,
+            "y": 61,
+            "startTrigger": "case.c04.response.regions",
+            "stopTrigger": "case.c04.response.void"
+          },
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 19,
+              "text": "내선 전화가 두 차례 울린다.",
+              "peaks": "088800088800"
+            },
+            "x": 79,
+            "y": 22
+          },
+          {
+            "segment": {
+              "kind": 2,
+              "seconds": 20
+            }
+          }
+        ]
       }
     },
     {

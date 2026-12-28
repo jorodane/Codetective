@@ -17,6 +17,8 @@ namespace Codetective.Operations
         public bool enabled;
         public int column, row, entryMeters;
         public FieldPassage[] passages = Array.Empty<FieldPassage>();
+        public FieldSoundCue[] sounds = Array.Empty<FieldSoundCue>();
+        public bool playOnce;
     }
 
     // Coordinates are percentages within a room. The room and carrier are mutually exclusive.
@@ -54,7 +56,7 @@ namespace Codetective.Operations
     {
         public string Id, Label, Sector;
         public int Column, Row;
-        public bool Live;
+        public bool Live, HasSoundHistory;
         public FieldObservation Last;
         // Undisclosed destinations have neither an ID nor a distance.
         public FieldPassage[] Exits;
@@ -67,6 +69,9 @@ namespace Codetective.Operations
         {
             public string Id, Sector;
             public int Column, Row, Entry;
+            public FieldSoundCue[] Sounds;
+            public bool PlayOnce;
+            public double Cycle;
             public readonly List<FieldPassage> Exits = new List<FieldPassage>();
         }
         private readonly Dictionary<string, MapRoom> fieldRooms = new Dictionary<string, MapRoom>(StringComparer.Ordinal);
@@ -84,7 +89,9 @@ namespace Codetective.Operations
                 layout.column < 0 || layout.column > 2 || layout.row < 0 || layout.row > 2 || layout.entryMeters < 0 ||
                 IsMapped(id) || fieldRooms.Values.Any(r => r.Sector == sector && r.Column == layout.column && r.Row == layout.row))
                 throw new CommandException("지도 위치가 유효하지 않거나 다른 장소와 겹칩니다. " + id);
-            fieldRooms.Add(id, new MapRoom { Id = id, Sector = sector, Column = layout.column, Row = layout.row, Entry = layout.entryMeters });
+            var sounds = PrepareFieldSounds(id, layout.sounds);
+            fieldRooms.Add(id, new MapRoom { Id = id, Sector = sector, Column = layout.column, Row = layout.row, Entry = layout.entryMeters,
+                Sounds = sounds, PlayOnce = layout.playOnce, Cycle = sounds.Sum(s => s.segment.seconds) });
             Revision++;
         }
 
@@ -102,6 +109,10 @@ namespace Codetective.Operations
 
         public void ValidateFieldMap()
         {
+            foreach (var room in fieldRooms.Values)
+                foreach (var cue in room.Sounds)
+                    if (!string.IsNullOrEmpty(cue.sourceId) && !placements.ContainsKey(cue.sourceId))
+                        throw new CommandException("현장음의 발생 대상을 지도에 배치하세요. " + room.Id + " / " + cue.sourceId);
             var reached = new HashSet<string>(fieldRooms.Values.Where(r => r.Entry > 0).Select(r => r.Id));
             var queue = new Queue<string>(reached);
             while (queue.Count > 0)
@@ -143,13 +154,17 @@ namespace Codetective.Operations
 
         private bool Present(FieldPlacement p) => string.IsNullOrEmpty(p.appearTrigger) || GetTrigger(p.appearTrigger);
 
+        private static (int x, int y) PositionAt(FieldPlacement p, double minute) =>
+            p.patrolMinutes > 0 && ((int)(minute + MinuteEpsilon) / p.patrolMinutes) % 2 != 0 ?
+                (p.alternateX, p.alternateY) : (p.x, p.y);
+
         private FieldContact Contact(FieldPlacement p)
         {
-            bool alternate = p.patrolMinutes > 0 && ((int)Minute / p.patrolMinutes) % 2 != 0;
+            var position = PositionAt(p, Minute);
             bool person = Entity(p.objectId).Kind == DataKind.Person;
             return new FieldContact { id = p.objectId, label = FieldName(p.objectId),
                 form = !string.IsNullOrEmpty(p.changeTrigger) && GetTrigger(p.changeTrigger) ? p.changedForm : p.form,
-                x = alternate ? p.alternateX : p.x, y = alternate ? p.alternateY : p.y,
+                x = position.x, y = position.y,
                 person = person, portable = !person && !p.fixedObject };
         }
 
@@ -185,7 +200,7 @@ namespace Codetective.Operations
                 FieldObservation last = fieldMemory.TryGetValue(room.Id, out var observation) ? observation.Copy() : null;
                 if (last != null) last.contacts = last.contacts.Where(p => FieldKnown(p.id)).ToArray();
                 return new FieldRoomView { Id = room.Id, Sector = room.Sector, Label = FieldName(room.Id),
-                    Column = room.Column, Row = room.Row, Live = here.Length > 0, Last = last, Occupants = here,
+                    Column = room.Column, Row = room.Row, Live = here.Length > 0, HasSoundHistory = fieldSounds.ContainsKey(room.Id), Last = last, Occupants = here,
                     Exits = room.Exits.Select(e => FieldKnown(e.otherId) ? e.Copy() : new FieldPassage { meters = 0, side = e.side }).ToArray() };
             }).ToArray();
         }

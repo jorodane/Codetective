@@ -190,8 +190,20 @@ namespace Codetective.Gameplay
         {
             Markup(ref item.label); Reference(ref item.labelKey, textKey); Names(item.names);
             if (item.map?.enabled == true)
+            {
                 foreach (var exit in item.map.passages ?? Array.Empty<FieldPassage>())
                     if (exit != null) Reference(ref exit.otherId, objectId);
+                foreach (var cue in item.map.sounds ?? Array.Empty<FieldSoundCue>())
+                {
+                    if (cue == null) continue;
+                    Reference(ref cue.sourceId, objectId);
+                    Reference(ref cue.startTrigger, signal);
+                    Reference(ref cue.stopTrigger, signal);
+                    if (cue.segment == null) continue;
+                    Reference(ref cue.segment.speakerId, objectId);
+                    Reference(ref cue.segment.textKey, textKey);
+                }
+            }
             if (item.placement != null)
             {
                 Reference(ref item.placement.placeId, objectId);

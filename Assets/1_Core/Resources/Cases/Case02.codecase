@@ -168,7 +168,59 @@
         "column": 1,
         "row": 1,
         "entryMeters": 90,
-        "passages": []
+        "passages": [],
+        "sounds": [
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 24,
+              "text": "테이프가 빠르게 감기다 탁, 하고 멎는다.",
+              "peaks": "23567756310090"
+            },
+            "x": 75,
+            "y": 68
+          },
+          {
+            "segment": {
+              "kind": 0,
+              "seconds": 53,
+              "text": "원본은 반납함에 넣어 주세요. 복사본은 이쪽이요.",
+              "speakerId": "Iris"
+            },
+            "sourceId": "Iris"
+          },
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 21,
+              "text": "서로 다른 높이로 짧게 삑, 삑.",
+              "peaks": "088800088800"
+            },
+            "x": 78,
+            "y": 74
+          },
+          {
+            "segment": {
+              "kind": 2,
+              "seconds": 15
+            }
+          },
+          {
+            "segment": {
+              "kind": 0,
+              "seconds": 46,
+              "text": "시작하고 끝나는 데만 연필로 그어 주세요.",
+              "speakerId": "Finn"
+            },
+            "sourceId": "Finn"
+          },
+          {
+            "segment": {
+              "kind": 2,
+              "seconds": 16
+            }
+          }
+        ]
       }
     },
     {
