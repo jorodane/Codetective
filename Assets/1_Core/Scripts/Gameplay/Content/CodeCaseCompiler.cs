@@ -253,6 +253,8 @@ namespace Codetective.Gameplay
                 for (int i = 0; i + 1 < responses.Length; i++)
                 {
                     CaseNode response = responses[i];
+                    if (command.command?.templateKey == "examine()" &&
+                        !responses.Skip(i + 1).Any(next => response.response.partId == next.response.partId)) continue;
                     if (command.command?.templateKey == "inspectPhoto()" &&
                         !responses.Skip(i + 1).Any(next => response.response.photoRegion.Covers(next.response.photoRegion))) continue;
                     if (!inputs[response.id].Any(node => node.kind != CaseNodeKind.Command) &&
@@ -327,6 +329,8 @@ namespace Codetective.Gameplay
             foreach (CaseObject item in document.objects.Where(item => !reused.Contains(item.id)))
             {
                 Entity target = RequireObject(runtime, item.id);
+                if (item.inspection != null && (item.inspection.shape != EvidenceShape.Auto || item.inspection.faces?.Length > 0))
+                    runtime.RegisterInspection(item.id, item.inspection);
                 if (target.Schema.IsA(runtime.Schemas.Require("Recording")) || item.recording?.Length > 0)
                     runtime.RegisterRecording(item.id, item.recording);
                 foreach (CaseField field in item.fields ?? Array.Empty<CaseField>())
@@ -578,6 +582,13 @@ namespace Codetective.Gameplay
                     item.authoredNarrative = !string.IsNullOrEmpty(item.text) || !string.IsNullOrEmpty(item.textKey);
                     response.result = item;
                 }
+            }
+            if (code == "examine")
+            {
+                if (!runtime.HasInspectionPart(owner.Id, authored.partId))
+                    throw new CommandException("조사할 면과 부위를 지정하세요. " + node.DisplayName);
+                response.partId = authored.partId;
+                response.inspectedFlag = ReportFlag(document.id, node.id);
             }
             if (code == "inspectPhoto")
             {

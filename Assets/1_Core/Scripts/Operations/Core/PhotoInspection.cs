@@ -74,6 +74,7 @@ namespace Codetective.Operations
             if (string.IsNullOrWhiteSpace(image)) throw new CommandException("사진 원본을 아직 입수하지 못했습니다.");
             string title = KnownName(photo.Id);
             CloseRecording();
+            CloseInspection();
             ActivePhoto = new PhotoInspection(photo.Id, image, title, photo.PhotoMirrored,
                 Format(LastKnownValue(photo.Id, "description")));
             return Datum.Text((Language == CommandLocale.Korean ? "사진 열람 · " : "Photo · ") + title);
@@ -98,21 +99,8 @@ namespace Codetective.Operations
                     view.Feedback = Language == CommandLocale.Korean ? "이 부분에서 더 확인할 사항은 없습니다." : "Nothing else stands out here.";
                     return ExecutionResult.Ok(view.Feedback);
                 }
-                // Looking again can repeat the observation, never its side effects.
-                bool seen = !string.IsNullOrEmpty(area.inspectedFlag) && GetTrigger(area.inspectedFlag);
-                call.PhotoVariant = area.variantId;
-                Datum result = seen ? area.result.Copy() : action.Invoke(call);
-                ObjectReferenceText text = result.kind == DataKind.Text ? NarrativeText(result) : null;
-                view.Feedback = text?.Text ?? Format(result);
-                ExecutionResult answer = ExecutionResult.Ok(view.Feedback, result);
-                answer.LinkedContent = text;
-                if (!seen)
-                {
-                    RecordConsoleCommand(TerminalConversationActive ? Conversation : null, view.Title, answer);
-                    Revision++;
-                    CheckCaseOutcomes();
-                    NarrativeUpdated();
-                }
+                ExecutionResult answer = InspectResponse(action, call, area, view.Title);
+                view.Feedback = answer.Message;
                 return answer;
             }
             catch (CommandException error) { view.Feedback = error.Message; return ExecutionResult.Error(error.Message); }

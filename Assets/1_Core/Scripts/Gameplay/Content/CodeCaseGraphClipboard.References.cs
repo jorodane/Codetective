@@ -189,6 +189,19 @@ namespace Codetective.Gameplay
         public void Visit(CaseObject item)
         {
             Markup(ref item.label); Reference(ref item.labelKey, textKey); Names(item.names);
+            foreach (var face in item.inspection?.faces ?? Array.Empty<InspectionFace>())
+            {
+                if (face == null) continue;
+                foreach (var mark in face.marks ?? Array.Empty<FrameMark>())
+                    if (mark != null) Reference(ref mark.textKey, textKey);
+                foreach (var part in face.parts ?? Array.Empty<InspectionPart>())
+                {
+                    if (part == null) continue;
+                    Reference(ref part.referenceId, objectId);
+                    Reference(ref part.labelKey, textKey);
+                    Reference(ref part.noteKey, textKey);
+                }
+            }
             if (item.map?.enabled == true)
             {
                 foreach (var exit in item.map.passages ?? Array.Empty<FieldPassage>())

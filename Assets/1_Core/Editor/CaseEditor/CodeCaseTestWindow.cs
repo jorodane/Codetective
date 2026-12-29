@@ -178,7 +178,13 @@ namespace Codetective.CaseEditor
                     if (GUILayout.Button("실행")) PreviewChange(() =>
                     {
                         LogPreview("> " + testCommand);
+                        var before = preview.ActiveInspection;
                         ExecutionResult result = preview.Execute(testCommand);
+                        if (result.Success && preview.ActiveInspection != null && preview.ActiveInspection != before)
+                        {
+                            testCommand = "";
+                            GUI.FocusControl(null);
+                        }
                         LogPreview((result.Success ? "" : "오류 · ") + result.Message);
                     });
                 if (GUILayout.Button("1분 진행")) PreviewChange(() => preview.Tick(1));
@@ -197,6 +203,7 @@ namespace Codetective.CaseEditor
                 if (showMap) DrawFieldTest();
             }
             if (preview.ActivePhoto != null) DrawPhotoTest(preview.ActivePhoto);
+            if (preview.ActiveInspection != null) DrawInspectionTest(preview.ActiveInspection);
             if (preview.ActiveRecording != null) DrawRecordingTest(preview.ActiveRecording);
             DrawReportTest();
             DrawNodeChecks();
@@ -308,6 +315,43 @@ namespace Codetective.CaseEditor
                 string alias = EditorGUILayout.TextField("이름 · " + line.Feature, line.Alias);
                 if (GUI.GetNameOfFocusedControl() == "RecordingAlias") track.Pause();
                 if (alias != line.Alias) preview.NameRecordingVoice(alias);
+            }
+        }
+
+        private void DrawInspectionTest(EvidenceInspection view)
+        {
+            EditorGUILayout.LabelField(view.Title, EditorStyles.boldLabel);
+            EvidenceSide side = InspectionPreview.Choose(view.Side, view.Paper, position.width - 40);
+            if (side != view.Side) view.Show(side);
+            Rect frame = InspectionPreview.Draw(view.Drawing, position.width - 40);
+            var e = Event.current;
+            if (frame.Contains(e.mousePosition))
+            {
+                var point = Rect.PointToNormalized(frame, e.mousePosition);
+                float x = point.x * InspectionDrawing.Width, y = point.y * InspectionDrawing.Height;
+                if (e.type == EventType.MouseDown && e.button == 0)
+                {
+                    PreviewChange(() => LogPreview(preview.InspectPart(x, y).Message));
+                    e.Use();
+                }
+                else if (e.type == EventType.ScrollWheel)
+                {
+                    view.Turn(e.delta.y > 0 ? -1 : 1);
+                    e.Use(); Repaint();
+                }
+            }
+            if (view.Bounds(view.Selected, out int left, out int top, out int w, out int h))
+                InspectionPreview.Highlight(InspectionPreview.Box(frame, left, top, w, h), true);
+            EditorGUILayout.LabelField(view.SelectionLabel, view.Feedback, EditorStyles.wordWrappedLabel);
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                if (!string.IsNullOrEmpty(view.ReferenceId) && preview.CanLinkObject(view.ReferenceId) &&
+                    GUILayout.Button(preview.KnownName(view.ReferenceId) + " · 명령에 넣기"))
+                {
+                    testCommand += view.ReferenceId;
+                    GUI.FocusControl(null);
+                }
+                if (GUILayout.Button("닫기")) preview.CloseInspection();
             }
         }
 

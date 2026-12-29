@@ -268,7 +268,8 @@ namespace Codetective.Terminal
             Datum value = slot?.value;
             string id = value?.CanReferenceEntity == true ? value.id : null;
             bool recording = runtime.CanReviewRecording(id);
-            bool media = recording;
+            bool examine = runtime.CanExamine(id);
+            bool media = recording || examine;
             if (slot == null)
                 viewer.Clear(slots.Count == 0 ? "저장한 변수가 없습니다.\n\n커널에서 이름을 붙여 저장한 값이 이곳에 표시됩니다." :
                     search.text.Trim().Length > 0 ? "검색 결과가 없습니다." : "이 폴더에 담긴 변수가 없습니다.");
@@ -295,7 +296,7 @@ namespace Codetective.Terminal
             RectTransform viewport = (RectTransform)detail.transform.parent;
             viewport.anchoredPosition = new Vector2(photo.enabled ? 760 : 610, -148);
             viewport.sizeDelta = new Vector2(photo.enabled ? 332 : 482, ListHeight);
-            inspect.GetComponentInChildren<Text>(true).text = runtime.IsMapped(id) ? "지도에서 보기" : recording ? "녹취 확인" : "사진 살펴보기";
+            inspect.GetComponentInChildren<Text>(true).text = runtime.IsMapped(id) ? "지도에서 보기" : recording ? "녹취 확인" : examine ? "조사하기" : "사진 살펴보기";
             inspect.gameObject.SetActive(media);
             ((RectTransform)insert.transform).sizeDelta = new Vector2(media ? 236 : 482, 44);
             insert.interactable = rename.interactable = slot != null;
@@ -321,9 +322,11 @@ namespace Codetective.Terminal
                 return;
             }
             bool recording = runtime.CanReviewRecording(selected.value.id);
-            if (!recording && selected.value.kind != DataKind.Photo) return;
-            string command = selected.name + (recording ? ".play()" : ".inspectPhoto()");
-            string display = runtime.Language == CommandLocale.Korean ? selected.name + (recording ? ".재생하기()" : ".살펴보기()") : command;
+            bool examine = runtime.CanExamine(selected.value.id);
+            if (!examine && !recording && selected.value.kind != DataKind.Photo) return;
+            string command = selected.name + (recording ? ".play()" : examine ? ".examine()" : ".inspectPhoto()");
+            string display = runtime.Language == CommandLocale.Korean ? selected.name +
+                (recording ? ".재생하기()" : examine ? ".조사하기()" : ".살펴보기()") : command;
             var result = runtime.ExecuteLinkedInput(command, display);
             if (result.Success) host.ShowPage("kernel");
             else feedback.text = result.Message;

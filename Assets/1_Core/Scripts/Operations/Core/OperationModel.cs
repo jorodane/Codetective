@@ -119,6 +119,7 @@ namespace Codetective.Operations
         public Func<Invocation, Datum> Invoke;
         public bool DispatchToThread;
         internal bool ReadOnly;
+        internal bool IsExamination => Code == "examine" && !Property && !Variadic && Parameters.Length == 0;
         internal Func<Invocation, string> RepeatContent;
         internal Func<Invocation, (Operation Operation, Invocation Call)> RepeatRedirect;
         internal string StableHistoryId;
@@ -164,7 +165,7 @@ namespace Codetective.Operations
         public Entity Target;
         public Datum[] Arguments;
         public string AgentId;
-        internal string PhotoVariant;
+        internal string InspectionVariant;
         internal Func<string> CompletedContent;
     }
 

@@ -118,6 +118,7 @@ namespace Codetective.CaseEditor
             }
 
             DrawFieldMapSettings(item, schema);
+            if (EvidenceLayout.Supports(schema)) DrawInspection(item, schema.Kind == DataKind.Document);
             if (schema.IsA(BranchPlan.Schemas.Require("Recording"))) DrawRecording(item);
             EditorGUILayout.Space(5);
             CaseField[] authored = item.fields ?? Array.Empty<CaseField>();

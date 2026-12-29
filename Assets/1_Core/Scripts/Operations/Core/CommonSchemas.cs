@@ -46,6 +46,10 @@ namespace Codetective.Operations
             Action("Document", "read", "읽기");
             Action("Document", "look", "살펴보기");
             Action("Document", "send", "전송하기");
+            foreach (string type in new[] { "Item", "Document" })
+                r.Require(type).Operations.Add(new Operation { Code = "examine", Label = "자료의 각 면과 부위 조사",
+                    Names = Ko("조사하기"), Aliases = new[] { "조사" }, ReturnKind = DataKind.Any,
+                    Invoke = call => call.Runtime.OpenInspection(call.Target) });
             r.Require("Recording").Operations.Add(new Operation { Code = "play", Label = "녹취 확인", Names = Ko("재생하기"),
                 Aliases = new[] { "재생", "녹취확인", "확인하기", "듣기", "review", "view" }, ReturnKind = DataKind.Text,
                 Invoke = call => call.Runtime.OpenRecording(call.Target) });

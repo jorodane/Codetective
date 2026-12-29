@@ -28,6 +28,7 @@ namespace Codetective.Terminal
             (GetComponent<MonitorPageHost>()?.IsCompositionProtected ?? false);
         private bool pageVisible = true;
         private bool restoreCommandFocus;
+        private TerminalInspectionView inspectionView;
         private TerminalPhotoView photoView;
         private TerminalRecordingView recordingView;
         private Button commandAction;
@@ -43,6 +44,8 @@ namespace Codetective.Terminal
             pageVisible = visible;
             if (!visible)
             {
+                Runtime.CloseInspection();
+                if (inspectionView != null) inspectionView.gameObject.SetActive(false);
                 Runtime.CloseRecording();
                 if (recordingView != null) recordingView.gameObject.SetActive(false);
                 Runtime.ClosePhoto();
@@ -157,6 +160,7 @@ namespace Codetective.Terminal
         public void SetDisplayedReferences(string source, IReadOnlyList<DisplayedObjectReference> references) => session.SetDisplayedReferences(source, references);
         public void AttachRuntime(KernelRuntime runtime)
         {
+            if (inspectionView != null) inspectionView.gameObject.SetActive(false);
             if (photoView != null) photoView.gameObject.SetActive(false);
             if (recordingView != null) recordingView.gameObject.SetActive(false);
             session = new TerminalSession(runtime);
@@ -234,6 +238,17 @@ namespace Codetective.Terminal
 
         private void LateUpdate()
         {
+            if (pageVisible && Runtime.ActiveInspection != null)
+            {
+                if (photoView != null && photoView.gameObject.activeSelf) photoView.gameObject.SetActive(false);
+                if (recordingView != null && recordingView.gameObject.activeSelf) recordingView.gameObject.SetActive(false);
+                if (inspectionView == null)
+                    inspectionView = TerminalInspectionView.Create(input.transform.parent, transcript.font, this, CloseInspection);
+                if (!conversationInputLocked) ApplyInputInteraction();
+                inspectionView.Show(Runtime);
+                return;
+            }
+            if (inspectionView != null && inspectionView.gameObject.activeSelf) inspectionView.gameObject.SetActive(false);
             if (pageVisible && Runtime.ActiveRecording != null)
             {
                 if (photoView != null && photoView.gameObject.activeSelf) photoView.gameObject.SetActive(false);
@@ -571,6 +586,21 @@ namespace Codetective.Terminal
             completionEscapeFrame = Time.frameCount;
             DismissCompletions();
             return true;
+        }
+
+        public bool TryCloseInspection()
+        {
+            if (!pageVisible || Runtime.ActiveInspection == null) return false;
+            CloseInspection();
+            return true;
+        }
+
+        private void CloseInspection()
+        {
+            Runtime.CloseInspection();
+            if (inspectionView != null) inspectionView.gameObject.SetActive(false);
+            ApplyInputInteraction();
+            restoreCommandFocus = true;
         }
 
         public bool TryCloseRecording()

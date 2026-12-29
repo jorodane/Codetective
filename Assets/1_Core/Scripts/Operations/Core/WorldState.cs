@@ -212,6 +212,7 @@ namespace Codetective.Operations
         public void Restore(KernelSnapshot snapshot)
         {
             ActivePhoto = null;
+            CloseInspection();
             CloseRecording();
             if (snapshot == null || snapshot.version != 1 || snapshot.day < 1 || snapshot.minute < 540 || snapshot.minute > 1080)
                 throw new CommandException("지원하지 않거나 손상된 저장 데이터입니다.");

@@ -1087,6 +1087,72 @@ namespace Codetective.Terminal.Tests.UI
         }
 
         [Test]
+        public void LibraryTurnsTheDocumentOverAndInsertsTheSelectedPartIntoTheDraft()
+        {
+            WithEventSystem(events =>
+            {
+                var original = runtime.CreateInstance("Document", "testLedger", "대장");
+                runtime.CreateInstance("Item", "testBit", "교체심");
+                runtime.RegisterInspection(original.Id, new EvidenceLayout { faces = new[] { new InspectionFace
+                {
+                    side = EvidenceSide.Back, parts = new[] { new InspectionPart { id = "pocket", x = 300, y = 180,
+                        w = 120, h = 90, referenceId = "testBit", label = "주머니", note = "안쪽에 심이 있다." } }
+                } } });
+                runtime.Store("사본", runtime.Reference(original));
+                terminal.SetInteractionEnabled(true);
+                host.ShowPage("kernel");
+                input.SetTextWithoutNotify("부품 =");
+                host.ShowPage("library");
+                var page = host.CurrentPage.GetComponent<LibraryMonitorPage>();
+                var inspect = Field<Button>(page, "inspect");
+                Assert.That(inspect.GetComponentInChildren<Text>().text, Is.EqualTo("조사하기"));
+                inspect.onClick.Invoke();
+                Invoke(terminal, "LateUpdate");
+                Assert.That(host.CurrentPage.Id, Is.EqualTo("kernel"));
+                Assert.That(input.interactable, Is.False);
+                var panel = host.CurrentPage.transform.Find("EvidenceInspection");
+                var diagram = panel.GetComponentInChildren<EvidenceDiagram>();
+                Assert.That(diagram.GetComponent<CanvasRenderer>(), Is.Not.Null);
+                Assert.That(panel.Find("FaceRight").gameObject.activeSelf, Is.False);
+                var insert = panel.Find("InsertPart").GetComponent<Button>();
+                Assert.That(insert.gameObject.activeSelf, Is.False);
+                panel.Find("FaceBack").GetComponent<Button>().onClick.Invoke();
+                var center = new PointerEventData(events) { button = PointerEventData.InputButton.Left,
+                    position = RectTransformUtility.WorldToScreenPoint(null,
+                        diagram.rectTransform.TransformPoint(diagram.rectTransform.rect.center)) };
+                center.scrollDelta = Vector2.down;
+                diagram.OnScroll(center);
+                Assert.That(runtime.ActiveInspection.Side, Is.EqualTo(EvidenceSide.Front));
+                var swipe = new PointerEventData(events) { button = PointerEventData.InputButton.Left,
+                    pressPosition = center.position, position = center.position + Vector2.left * 100 };
+                diagram.OnBeginDrag(swipe);
+                diagram.OnDrag(swipe);
+                diagram.OnEndDrag(swipe);
+                Assert.That(runtime.ActiveInspection.Side, Is.EqualTo(EvidenceSide.Back));
+                Assert.That(runtime.ActiveInspection.Selected, Is.Empty);
+                diagram.OnPointerMove(center);
+                diagram.OnPointerClick(center);
+                Assert.That(runtime.ActiveInspection.Feedback, Is.EqualTo("안쪽에 심이 있다."));
+                Assert.That(insert.gameObject.activeSelf, Is.True);
+                insert.onClick.Invoke();
+                Assert.That(runtime.ActiveInspection, Is.Null);
+                Assert.That(input.interactable, Is.True);
+                Assert.That(input.text, Is.EqualTo("부품 = 교체심"));
+                Assert.That(input.EncodeReferences(input.text), Does.Contain(CommandObjectReference.Write("testBit")));
+                host.GoBack();
+                inspect.onClick.Invoke();
+                Invoke(terminal, "LateUpdate");
+                Assert.That(terminal.TryCloseInspection(), Is.True);
+                Assert.That(panel.gameObject.activeSelf, Is.False);
+                Assert.That(input.text, Is.EqualTo("부품 = 교체심"));
+                Assert.That(runtime.Execute("사본.조사하기()").Success, Is.True);
+                Invoke(terminal, "LateUpdate");
+                host.ShowPage("library");
+                Assert.That(runtime.ActiveInspection, Is.Null);
+            });
+        }
+
+        [Test]
         public void LibraryOpensBothMediaViewersUsingTheSelectedVariableAndPreservesTheDraft()
         {
             var photo = new Entity("shot", "행사장", runtime.Schemas.Require("Photo"));

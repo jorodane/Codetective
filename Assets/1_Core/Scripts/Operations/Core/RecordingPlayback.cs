@@ -212,6 +212,7 @@ namespace Codetective.Operations
                 start = lines[i].End;
             }
             ClosePhoto();
+            CloseInspection();
             CloseRecording();
             ActiveRecording = new RecordingPlayback(target.Id, KnownName(target.Id), lines);
             ActiveRecording.Toggle();

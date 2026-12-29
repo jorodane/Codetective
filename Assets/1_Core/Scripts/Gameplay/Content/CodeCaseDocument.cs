@@ -48,6 +48,7 @@ namespace Codetective.Gameplay
         public string label = "", labelKey = "";
         public bool knownAtStart;
         public bool photoMirrored;
+        public EvidenceLayout inspection;
         public FieldLayout map;
         public FieldPlacement placement;
         public RecordingSegment[] recording = Array.Empty<RecordingSegment>();
@@ -188,6 +189,7 @@ namespace Codetective.Gameplay
         public Datum result = Datum.Text("");
         public string productId = "";
         public PhotoRegion photoRegion;
+        public string partId = "";
         public string[] argumentIds = Array.Empty<string>();
         public string[] discoveries = Array.Empty<string>();
         public ObservationDefinition[] reports = Array.Empty<ObservationDefinition>();

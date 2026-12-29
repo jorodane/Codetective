@@ -432,7 +432,148 @@
             "label": "10시 06분 빅터 헤일 61번 수령. 10시 08분 집게 파손. 바로 아래 줄에 64번, 성명란에 반복 부호. 담당 R. Kim."
           }
         }
-      ]
+      ],
+      "inspection": {
+        "shape": 2,
+        "faces": [
+          {
+            "side": 0,
+            "parts": [
+              {
+                "id": "first",
+                "x": 176,
+                "y": 164,
+                "w": 392,
+                "h": 39,
+                "label": "10시 06분",
+                "note": "61번. 이름은 빅터 헤일.",
+                "referenceId": "VictorHale"
+              },
+              {
+                "id": "ditto",
+                "x": 176,
+                "y": 204,
+                "w": 392,
+                "h": 41,
+                "label": "10시 08분",
+                "note": "64번의 성명란에는 새 이름 대신 바로 위 칸을 가리키는 반복 부호가 있다.",
+                "referenceId": "badge"
+              }
+            ],
+            "marks": [
+              {
+                "kind": 3,
+                "x": 177,
+                "y": 128,
+                "w": 78,
+                "h": 28,
+                "text": "번호"
+              },
+              {
+                "kind": 3,
+                "x": 258,
+                "y": 128,
+                "w": 200,
+                "h": 28,
+                "text": "성명"
+              },
+              {
+                "kind": 3,
+                "x": 462,
+                "y": 128,
+                "w": 106,
+                "h": 28,
+                "text": "시각"
+              },
+              {
+                "kind": 3,
+                "x": 177,
+                "y": 168,
+                "w": 78,
+                "h": 28,
+                "text": "61"
+              },
+              {
+                "kind": 3,
+                "x": 258,
+                "y": 168,
+                "w": 200,
+                "h": 28,
+                "text": "Victor Hale"
+              },
+              {
+                "kind": 3,
+                "x": 462,
+                "y": 168,
+                "w": 106,
+                "h": 28,
+                "text": "10:06"
+              },
+              {
+                "kind": 3,
+                "x": 177,
+                "y": 208,
+                "w": 78,
+                "h": 28,
+                "text": "64"
+              },
+              {
+                "kind": 3,
+                "x": 258,
+                "y": 208,
+                "w": 200,
+                "h": 28,
+                "text": "〃"
+              },
+              {
+                "kind": 3,
+                "x": 462,
+                "y": 208,
+                "w": 106,
+                "h": 28,
+                "text": "10:08"
+              }
+            ]
+          },
+          {
+            "side": 2,
+            "parts": [
+              {
+                "id": "pin",
+                "x": 187,
+                "y": 95,
+                "w": 133,
+                "h": 94,
+                "label": "집게 자국",
+                "note": "두 점 중 한쪽만 종이 뒤까지 찢어졌다."
+              }
+            ],
+            "marks": [
+              {
+                "kind": 2,
+                "x": 216,
+                "y": 126,
+                "w": 14,
+                "h": 14
+              },
+              {
+                "kind": 2,
+                "x": 283,
+                "y": 126,
+                "w": 14,
+                "h": 14
+              },
+              {
+                "kind": 0,
+                "x": 290,
+                "y": 141,
+                "w": 4,
+                "h": 21
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "rules",
@@ -1617,6 +1758,59 @@
         "form": "잠김",
         "changeTrigger": "case.c01.response.openGuard",
         "changedForm": "열림"
+      },
+      "inspection": {
+        "shape": 7,
+        "faces": [
+          {
+            "side": 0,
+            "parts": [
+              {
+                "id": "plate",
+                "x": 290,
+                "y": 98,
+                "w": 142,
+                "h": 70,
+                "label": "문패",
+                "note": "작업증을 꽂는 곳은 안쪽 통로에 따로 있다."
+              },
+              {
+                "id": "lock",
+                "x": 414,
+                "y": 198,
+                "w": 53,
+                "h": 91,
+                "label": "열쇠 구멍",
+                "note": "황동 가루가 묻어 있다. 열쇠를 넣는 쪽은 복도다.",
+                "referenceId": "guardDoor"
+              }
+            ],
+            "marks": [
+              {
+                "kind": 3,
+                "x": 293,
+                "y": 117,
+                "w": 134,
+                "h": 28,
+                "text": "경비실"
+              }
+            ]
+          },
+          {
+            "side": 2,
+            "parts": [
+              {
+                "id": "knob",
+                "x": 257,
+                "y": 202,
+                "w": 51,
+                "h": 87,
+                "label": "안쪽 손잡이",
+                "note": "안에서는 손잡이만 돌려도 열린다."
+              }
+            ]
+          }
+        ]
       }
     },
     {
@@ -1644,6 +1838,77 @@
         "x": 82,
         "y": 35,
         "handToThread": true
+      },
+      "inspection": {
+        "shape": 6,
+        "faces": [
+          {
+            "side": 0,
+            "parts": [
+              {
+                "id": "keyTag",
+                "x": 100,
+                "y": 145,
+                "w": 181,
+                "h": 163,
+                "label": "플라스틱 꼬리표",
+                "note": "손때가 묻어 글자 끝이 닳았다. 경비실 열쇠다.",
+                "referenceId": "guardKey"
+              },
+              {
+                "id": "cut",
+                "x": 350,
+                "y": 224,
+                "w": 259,
+                "h": 39,
+                "label": "이빨",
+                "note": "낮은 홈 두 개 사이에 얕은 흠집이 있다."
+              }
+            ],
+            "marks": [
+              {
+                "kind": 3,
+                "x": 172,
+                "y": 212,
+                "w": 90,
+                "h": 28,
+                "text": "경비실"
+              }
+            ]
+          },
+          {
+            "side": 2,
+            "parts": [
+              {
+                "id": "score",
+                "x": 448,
+                "y": 177,
+                "w": 104,
+                "h": 94,
+                "label": "꼬리표 뒷면",
+                "note": "검은 펜으로 18을 적었다. 아래에 줄을 한 번 더 그었다.",
+                "referenceId": "passLedger"
+              }
+            ],
+            "marks": [
+              {
+                "kind": 3,
+                "x": 458,
+                "y": 200,
+                "w": 81,
+                "h": 28,
+                "text": "18"
+              },
+              {
+                "kind": 0,
+                "x": 473,
+                "y": 238,
+                "w": 53,
+                "h": 0
+              }
+            ]
+          }
+        ]
       }
     },
     {
@@ -1674,6 +1939,103 @@
         "form": "덮개 닫힘",
         "changeTrigger": "case.c01.response.paperJam",
         "changedForm": "덮개 분리"
+      },
+      "inspection": {
+        "shape": 8,
+        "faces": [
+          {
+            "side": 0,
+            "parts": [
+              {
+                "id": "slot",
+                "x": 215,
+                "y": 94,
+                "w": 292,
+                "h": 49,
+                "label": "작업증 투입구",
+                "note": "플라스틱 증 한 장이 꼭 맞을 너비다."
+              },
+              {
+                "id": "cover",
+                "x": 207,
+                "y": 163,
+                "w": 306,
+                "h": 181,
+                "label": "앞 덮개",
+                "note": "덮개는 아래쪽 두 고리에 걸려 있다.",
+                "referenceId": "punchClock"
+              },
+              {
+                "id": "screw",
+                "x": 440,
+                "y": 178,
+                "w": 60,
+                "h": 55,
+                "label": "나사 머리",
+                "note": "페인트 아래로 홈 하나가 가로로 길게 나 있다. 양끝은 막혀 있다.",
+                "referenceId": "punchClock"
+              }
+            ],
+            "marks": [
+              {
+                "kind": 3,
+                "x": 222,
+                "y": 184,
+                "w": 180,
+                "h": 26,
+                "text": "IN   /   OUT",
+                "faint": true
+              }
+            ]
+          },
+          {
+            "side": 4,
+            "parts": [
+              {
+                "id": "roller",
+                "x": 210,
+                "y": 171,
+                "w": 303,
+                "h": 47,
+                "label": "급지 홈",
+                "note": "종이를 잡아당긴 자국이 오른쪽에 몰려 있다."
+              }
+            ]
+          },
+          {
+            "side": 5,
+            "parts": [
+              {
+                "id": "rubber",
+                "x": 230,
+                "y": 219,
+                "w": 248,
+                "h": 80,
+                "label": "고무 받침",
+                "note": "받침 높이만큼 얇은 책 한 권이 들어갈 틈이 있다.",
+                "referenceId": "passLedger"
+              }
+            ],
+            "marks": [
+              {
+                "kind": 1,
+                "x": 229,
+                "y": 217,
+                "w": 260,
+                "h": 84,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 241,
+                "y": 232,
+                "w": 220,
+                "h": 0,
+                "faint": true
+              }
+            ]
+          }
+        ]
       }
     },
     {
@@ -1701,6 +2063,66 @@
         "x": 55,
         "y": 70,
         "form": "일자"
+      },
+      "inspection": {
+        "shape": 10,
+        "faces": [
+          {
+            "side": 0,
+            "parts": [
+              {
+                "id": "root",
+                "x": 322,
+                "y": 65,
+                "w": 76,
+                "h": 70,
+                "label": "사각 축",
+                "note": "홈이 한 바퀴 둘러져 있다. 손잡이의 걸쇠가 여기에 물린다.",
+                "referenceId": "flatBit"
+              },
+              {
+                "id": "blade",
+                "x": 310,
+                "y": 303,
+                "w": 100,
+                "h": 88,
+                "label": "날 끝",
+                "note": "끝에 납작한 날 하나가 가로로 뻗어 있다.",
+                "referenceId": "flatBit"
+              }
+            ]
+          },
+          {
+            "side": 1,
+            "parts": [
+              {
+                "id": "edge",
+                "x": 314,
+                "y": 302,
+                "w": 92,
+                "h": 90,
+                "label": "날의 옆면",
+                "note": "옆에서 보면 종이처럼 얇다.",
+                "referenceId": "flatBit"
+              }
+            ]
+          },
+          {
+            "side": 5,
+            "parts": [
+              {
+                "id": "point",
+                "x": 247,
+                "y": 107,
+                "w": 226,
+                "h": 236,
+                "label": "심 단면",
+                "note": "끝에 납작한 날 하나가 가로로 뻗어 있다.",
+                "referenceId": "flatBit"
+              }
+            ]
+          }
+        ]
       }
     },
     {
@@ -1728,6 +2150,50 @@
         "x": 79,
         "y": 32,
         "form": "손잡이"
+      },
+      "inspection": {
+        "shape": 9,
+        "faces": [
+          {
+            "side": 0,
+            "parts": [
+              {
+                "id": "grip",
+                "x": 296,
+                "y": 97,
+                "w": 128,
+                "h": 181,
+                "label": "나무 자루",
+                "note": "나뭇결을 따라 홈을 네 줄 팠다.",
+                "referenceId": "driverGrip"
+              },
+              {
+                "id": "socket",
+                "x": 311,
+                "y": 267,
+                "w": 96,
+                "h": 61,
+                "label": "고정쇠",
+                "note": "쇠고리를 밀면 끼워 둔 심이 빠진다."
+              }
+            ]
+          },
+          {
+            "side": 5,
+            "parts": [
+              {
+                "id": "square",
+                "x": 310,
+                "y": 175,
+                "w": 100,
+                "h": 98,
+                "label": "사각 소켓",
+                "note": "안쪽에 작은 걸쇠가 있다. 두 심의 뿌리가 모두 같은 치수다.",
+                "referenceId": "driverGrip"
+              }
+            ]
+          }
+        ]
       }
     },
     {
@@ -1755,6 +2221,66 @@
         "x": 82,
         "y": 78,
         "form": "십자"
+      },
+      "inspection": {
+        "shape": 11,
+        "faces": [
+          {
+            "side": 0,
+            "parts": [
+              {
+                "id": "root",
+                "x": 322,
+                "y": 65,
+                "w": 76,
+                "h": 70,
+                "label": "사각 축",
+                "note": "홈이 한 바퀴 둘러져 있다. 손잡이의 걸쇠가 여기에 물린다.",
+                "referenceId": "crossBit"
+              },
+              {
+                "id": "blade",
+                "x": 310,
+                "y": 303,
+                "w": 100,
+                "h": 88,
+                "label": "날 끝",
+                "note": "끝에서 네 날이 십자로 갈라진다.",
+                "referenceId": "crossBit"
+              }
+            ]
+          },
+          {
+            "side": 1,
+            "parts": [
+              {
+                "id": "edge",
+                "x": 314,
+                "y": 302,
+                "w": 92,
+                "h": 90,
+                "label": "날의 옆면",
+                "note": "양옆의 날 두 개가 그대로 보인다.",
+                "referenceId": "crossBit"
+              }
+            ]
+          },
+          {
+            "side": 5,
+            "parts": [
+              {
+                "id": "point",
+                "x": 247,
+                "y": 107,
+                "w": 226,
+                "h": 236,
+                "label": "심 단면",
+                "note": "끝에서 네 날이 십자로 갈라진다.",
+                "referenceId": "crossBit"
+              }
+            ]
+          }
+        ]
       }
     },
     {
@@ -1776,7 +2302,216 @@
             "label": "오늘 교부한 작업증. 18호 수위, 28호 D. Mercer, 31호 R. Ives. 재교부 및 분실 신고 없음."
           }
         }
-      ]
+      ],
+      "inspection": {
+        "shape": 2,
+        "faces": [
+          {
+            "side": 0,
+            "parts": [
+              {
+                "id": "night",
+                "x": 177,
+                "y": 163,
+                "w": 390,
+                "h": 40,
+                "label": "18호",
+                "note": "수위의 작업증. 열쇠의 꼬리표와 같은 필체다.",
+                "referenceId": "guardKey"
+              },
+              {
+                "id": "mercer",
+                "x": 177,
+                "y": 203,
+                "w": 390,
+                "h": 40,
+                "label": "28호",
+                "note": "D. Mercer. 재교부란은 비어 있다.",
+                "referenceId": "Daniel"
+              },
+              {
+                "id": "ives",
+                "x": 177,
+                "y": 243,
+                "w": 390,
+                "h": 40,
+                "label": "31호",
+                "note": "R. Ives. 재교부란은 비어 있다.",
+                "referenceId": "Ives"
+              }
+            ],
+            "marks": [
+              {
+                "kind": 3,
+                "x": 177,
+                "y": 128,
+                "w": 78,
+                "h": 28,
+                "text": "번호"
+              },
+              {
+                "kind": 3,
+                "x": 258,
+                "y": 128,
+                "w": 200,
+                "h": 28,
+                "text": "교부 대상"
+              },
+              {
+                "kind": 3,
+                "x": 462,
+                "y": 128,
+                "w": 106,
+                "h": 28,
+                "text": "재교부"
+              },
+              {
+                "kind": 3,
+                "x": 177,
+                "y": 168,
+                "w": 78,
+                "h": 28,
+                "text": "18"
+              },
+              {
+                "kind": 3,
+                "x": 258,
+                "y": 168,
+                "w": 200,
+                "h": 28,
+                "text": "수위"
+              },
+              {
+                "kind": 3,
+                "x": 462,
+                "y": 168,
+                "w": 106,
+                "h": 28,
+                "text": "-"
+              },
+              {
+                "kind": 3,
+                "x": 177,
+                "y": 208,
+                "w": 78,
+                "h": 28,
+                "text": "28"
+              },
+              {
+                "kind": 3,
+                "x": 258,
+                "y": 208,
+                "w": 200,
+                "h": 28,
+                "text": "D. Mercer"
+              },
+              {
+                "kind": 3,
+                "x": 462,
+                "y": 208,
+                "w": 106,
+                "h": 28,
+                "text": "-"
+              },
+              {
+                "kind": 3,
+                "x": 177,
+                "y": 248,
+                "w": 78,
+                "h": 28,
+                "text": "31"
+              },
+              {
+                "kind": 3,
+                "x": 258,
+                "y": 248,
+                "w": 200,
+                "h": 28,
+                "text": "R. Ives"
+              },
+              {
+                "kind": 3,
+                "x": 462,
+                "y": 248,
+                "w": 106,
+                "h": 28,
+                "text": "-"
+              }
+            ]
+          },
+          {
+            "side": 2,
+            "parts": [
+              {
+                "id": "binding",
+                "x": 527,
+                "y": 66,
+                "w": 68,
+                "h": 304,
+                "label": "제본 끈",
+                "note": "맨 아래 매듭에 종이 섬유가 끼어 있다."
+              },
+              {
+                "id": "fold",
+                "x": 357,
+                "y": 250,
+                "w": 193,
+                "h": 122,
+                "label": "접힌 귀퉁이",
+                "note": "얇은 종이 한 장이 표지와 제본 끈 사이에 끼었다.",
+                "referenceId": "returnStub"
+              }
+            ],
+            "marks": [
+              {
+                "kind": 0,
+                "x": 358,
+                "y": 360,
+                "w": 179,
+                "h": -104
+              },
+              {
+                "kind": 0,
+                "x": 537,
+                "y": 256,
+                "w": 0,
+                "h": 105
+              },
+              {
+                "kind": 0,
+                "x": 537,
+                "y": 361,
+                "w": -179,
+                "h": 0
+              },
+              {
+                "kind": 0,
+                "x": 475,
+                "y": 292,
+                "w": 62,
+                "h": 69,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 489,
+                "y": 316,
+                "w": 28,
+                "h": 0,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 490,
+                "y": 324,
+                "w": 27,
+                "h": 0,
+                "faint": true
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "flatDriver",
@@ -1797,7 +2532,82 @@
             "label": "공용 손잡이에 납작한 심을 끼운 상태. 필요할 때 다시 맞춰 쓸 수 있다."
           }
         }
-      ]
+      ],
+      "inspection": {
+        "shape": 12,
+        "faces": [
+          {
+            "side": 0,
+            "parts": [
+              {
+                "id": "grip",
+                "x": 292,
+                "y": 26,
+                "w": 136,
+                "h": 181,
+                "label": "손잡이",
+                "note": "공구갑에서 꺼낸 교체식 나무 손잡이다.",
+                "referenceId": "driverGrip"
+              },
+              {
+                "id": "bit",
+                "x": 319,
+                "y": 232,
+                "w": 82,
+                "h": 194,
+                "label": "끼운 심",
+                "note": "끝에 납작한 날 하나가 가로로 뻗어 있다.",
+                "referenceId": "flatBit"
+              }
+            ]
+          },
+          {
+            "side": 2,
+            "parts": [
+              {
+                "id": "clip",
+                "x": 302,
+                "y": 188,
+                "w": 116,
+                "h": 55,
+                "label": "고정쇠",
+                "note": "스프링 자국이 동그랗게 남아 있다.",
+                "referenceId": "driverGrip"
+              }
+            ]
+          },
+          {
+            "side": 4,
+            "parts": [
+              {
+                "id": "top",
+                "x": 233,
+                "y": 94,
+                "w": 254,
+                "h": 258,
+                "label": "손잡이 끝",
+                "note": "니스를 입힌 나무다.",
+                "referenceId": "driverGrip"
+              }
+            ]
+          },
+          {
+            "side": 5,
+            "parts": [
+              {
+                "id": "head",
+                "x": 277,
+                "y": 142,
+                "w": 166,
+                "h": 166,
+                "label": "심 단면",
+                "note": "끝에 납작한 날 하나가 가로로 뻗어 있다.",
+                "referenceId": "flatBit"
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "crossDriver",
@@ -1818,7 +2628,82 @@
             "label": "공용 손잡이에 십자 심을 끼운 상태. 필요할 때 다시 맞춰 쓸 수 있다."
           }
         }
-      ]
+      ],
+      "inspection": {
+        "shape": 13,
+        "faces": [
+          {
+            "side": 0,
+            "parts": [
+              {
+                "id": "grip",
+                "x": 292,
+                "y": 26,
+                "w": 136,
+                "h": 181,
+                "label": "손잡이",
+                "note": "공구갑에서 꺼낸 교체식 나무 손잡이다.",
+                "referenceId": "driverGrip"
+              },
+              {
+                "id": "bit",
+                "x": 319,
+                "y": 232,
+                "w": 82,
+                "h": 194,
+                "label": "끼운 심",
+                "note": "끝에서 네 날이 십자로 갈라진다.",
+                "referenceId": "crossBit"
+              }
+            ]
+          },
+          {
+            "side": 2,
+            "parts": [
+              {
+                "id": "clip",
+                "x": 302,
+                "y": 188,
+                "w": 116,
+                "h": 55,
+                "label": "고정쇠",
+                "note": "스프링 자국이 동그랗게 남아 있다.",
+                "referenceId": "driverGrip"
+              }
+            ]
+          },
+          {
+            "side": 4,
+            "parts": [
+              {
+                "id": "top",
+                "x": 233,
+                "y": 94,
+                "w": 254,
+                "h": 258,
+                "label": "손잡이 끝",
+                "note": "니스를 입힌 나무다.",
+                "referenceId": "driverGrip"
+              }
+            ]
+          },
+          {
+            "side": 5,
+            "parts": [
+              {
+                "id": "head",
+                "x": 277,
+                "y": 142,
+                "w": 166,
+                "h": 166,
+                "label": "심 단면",
+                "note": "끝에서 네 날이 십자로 갈라진다.",
+                "referenceId": "crossBit"
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "punchTape",
@@ -1839,7 +2724,139 @@
             "label": "별관 통로 작업증 기록. 11:58 31 입, 12:03 28 입, 12:06 31 출, 12:11 28 출. 다음 입실은 12:28. 하단에 수위 서명."
           }
         }
-      ]
+      ],
+      "inspection": {
+        "shape": 4,
+        "faces": [
+          {
+            "side": 0,
+            "parts": [
+              {
+                "id": "entries",
+                "x": 242,
+                "y": 104,
+                "w": 237,
+                "h": 76,
+                "label": "입실 두 줄",
+                "note": "31호가 먼저 들어오고 5분 뒤 28호가 들어왔다.",
+                "referenceId": "punchTape"
+              },
+              {
+                "id": "departures",
+                "x": 242,
+                "y": 185,
+                "w": 237,
+                "h": 81,
+                "label": "퇴실 두 줄",
+                "note": "12시 06분에는 31호가, 12시 11분에는 28호가 나갔다.",
+                "referenceId": "punchTape"
+              },
+              {
+                "id": "sign",
+                "x": 244,
+                "y": 340,
+                "w": 228,
+                "h": 59,
+                "label": "하단 서명",
+                "note": "수위가 날짜를 쓰고 서명했다."
+              }
+            ],
+            "marks": [
+              {
+                "kind": 3,
+                "x": 246,
+                "y": 113,
+                "w": 228,
+                "h": 28,
+                "text": "11:58    31   입"
+              },
+              {
+                "kind": 3,
+                "x": 246,
+                "y": 153,
+                "w": 228,
+                "h": 28,
+                "text": "12:03    28   입"
+              },
+              {
+                "kind": 3,
+                "x": 246,
+                "y": 194,
+                "w": 228,
+                "h": 28,
+                "text": "12:06    31   출"
+              },
+              {
+                "kind": 3,
+                "x": 246,
+                "y": 232,
+                "w": 228,
+                "h": 28,
+                "text": "12:11    28   출"
+              },
+              {
+                "kind": 3,
+                "x": 246,
+                "y": 270,
+                "w": 228,
+                "h": 28,
+                "text": "12:28    --   입"
+              },
+              {
+                "kind": 3,
+                "x": 246,
+                "y": 354,
+                "w": 228,
+                "h": 28,
+                "text": "확인   /   18"
+              }
+            ]
+          },
+          {
+            "side": 2,
+            "parts": [
+              {
+                "id": "pressure",
+                "x": 238,
+                "y": 169,
+                "w": 244,
+                "h": 100,
+                "label": "압흔",
+                "note": "접힌 윗장과 아랫장의 찍힌 자국이 겹친다. 06과 11은 서로 다른 줄이다.",
+                "referenceId": "punchTape"
+              }
+            ],
+            "marks": [
+              {
+                "kind": 0,
+                "x": 215,
+                "y": 221,
+                "w": 290,
+                "h": 0,
+                "faint": true
+              },
+              {
+                "kind": 3,
+                "x": 255,
+                "y": 186,
+                "w": 208,
+                "h": 26,
+                "text": "06   /   31",
+                "faint": true
+              },
+              {
+                "kind": 3,
+                "x": 255,
+                "y": 226,
+                "w": 208,
+                "h": 26,
+                "text": "11   /   28",
+                "faint": true
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "gateRecord",
@@ -1925,6 +2942,130 @@
               "kind": 2,
               "seconds": 24
             }
+          }
+        ]
+      }
+    },
+    {
+      "id": "returnStub",
+      "schema": "Document",
+      "label": "작업증 반납 부본",
+      "names": [
+        {
+          "language": 1,
+          "name": "반납부본"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "반납함에 꽂은 순서대로 서명. 31호 R. Ives, 그다음 28호 D. Mercer. 18호 칸은 비어 있다.",
+            "label": "반납함에 꽂은 순서대로 서명. 31호 R. Ives, 그다음 28호 D. Mercer. 18호 칸은 비어 있다."
+          }
+        }
+      ],
+      "inspection": {
+        "shape": 4,
+        "faces": [
+          {
+            "side": 0,
+            "parts": [
+              {
+                "id": "names",
+                "x": 241,
+                "y": 108,
+                "w": 238,
+                "h": 147,
+                "label": "반납 순서",
+                "note": "서명은 위에서부터 R. Ives, D. Mercer 순이다. 시각란에는 숫자가 없다.",
+                "referenceId": "returnStub"
+              },
+              {
+                "id": "tear",
+                "x": 237,
+                "y": 307,
+                "w": 250,
+                "h": 56,
+                "label": "절취선",
+                "note": "대장의 맨 뒷장과 뜯긴 곳이 맞는다.",
+                "referenceId": "passLedger"
+              }
+            ],
+            "marks": [
+              {
+                "kind": 3,
+                "x": 246,
+                "y": 113,
+                "w": 228,
+                "h": 28,
+                "text": "31   R. Ives"
+              },
+              {
+                "kind": 3,
+                "x": 246,
+                "y": 153,
+                "w": 228,
+                "h": 28,
+                "text": "28   D. Mercer"
+              },
+              {
+                "kind": 3,
+                "x": 246,
+                "y": 194,
+                "w": 228,
+                "h": 28,
+                "text": "18   -"
+              },
+              {
+                "kind": 3,
+                "x": 246,
+                "y": 232,
+                "w": 228,
+                "h": 28
+              },
+              {
+                "kind": 3,
+                "x": 246,
+                "y": 354,
+                "w": 228,
+                "h": 28,
+                "text": "수위 보관"
+              }
+            ]
+          },
+          {
+            "side": 2,
+            "parts": [
+              {
+                "id": "rub",
+                "x": 245,
+                "y": 163,
+                "w": 230,
+                "h": 99,
+                "label": "먹지 자국",
+                "note": "두 이름 옆에 찍힌 것은 같은 모양의 사각형이다. 시각을 쓰는 칸은 비었다."
+              }
+            ],
+            "marks": [
+              {
+                "kind": 1,
+                "x": 273,
+                "y": 180,
+                "w": 120,
+                "h": 27,
+                "faint": true
+              },
+              {
+                "kind": 1,
+                "x": 273,
+                "y": 218,
+                "w": 120,
+                "h": 27,
+                "faint": true
+              }
+            ]
           }
         ]
       }
@@ -6720,6 +7861,87 @@
         }
       },
       "phase": "02  축사한 불참자"
+    },
+    {
+      "id": "run_ledgerBinding",
+      "kind": 0,
+      "title": "작업증대장.조사하기()",
+      "x": 22738,
+      "y": 2460,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "passLedger",
+        "templateKey": "examine()",
+        "argumentIds": []
+      },
+      "phase": "05  닫힌 문과 잠긴 문"
+    },
+    {
+      "id": "ledgerBinding",
+      "kind": 1,
+      "title": "응답 · 접힌 귀퉁이",
+      "x": 23210,
+      "y": 2460,
+      "editorWidth": 398,
+      "editorHeight": 242,
+      "response": {
+        "partId": "fold",
+        "result": {
+          "kind": 3,
+          "text": "제본 끈 사이에 접힌 [[returnStub|작업증 반납 부본]]이 끼어 있습니다. 시각은 비워 두고 반납함에 꽂는 순서대로 서명만 받았습니다.",
+          "label": "제본 끈 사이에 접힌 [[returnStub|작업증 반납 부본]]이 끼어 있습니다. 시각은 비워 두고 반납함에 꽂는 순서대로 서명만 받았습니다."
+        }
+      },
+      "phase": "05  닫힌 문과 잠긴 문"
+    },
+    {
+      "id": "info_returnStub",
+      "kind": 7,
+      "title": "작업증 반납 부본",
+      "x": 23682,
+      "y": 2460,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "returnStub",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "05  닫힌 문과 잠긴 문"
+    },
+    {
+      "id": "run_returnCompare",
+      "kind": 0,
+      "title": "작업증 반납 부본.대조하기(타각지)",
+      "x": 24154,
+      "y": 2460,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "returnStub",
+        "templateKey": "compare(Document:)",
+        "argumentIds": [
+          "punchTape"
+        ]
+      },
+      "phase": "05  닫힌 문과 잠긴 문"
+    },
+    {
+      "id": "returnCompare",
+      "kind": 1,
+      "title": "응답 · 반납 순서와 타각 시각",
+      "x": 24626,
+      "y": 2460,
+      "editorWidth": 398,
+      "editorHeight": 242,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "부본 첫 줄의 31호는 12시 06분, 그 아래 28호는 12시 11분입니다. 수위가 두 줄을 손가락으로 짚습니다. “내가 거꾸로 옮겨 썼네. 먼저 나간 게 기사 양반이야.” [[gateRecord|통로 출입 대조표]]에 바로잡은 시각을 기재했습니다.",
+          "label": "부본 첫 줄의 31호는 12시 06분, 그 아래 28호는 12시 11분입니다. 수위가 두 줄을 손가락으로 짚습니다. “내가 거꾸로 옮겨 썼네. 먼저 나간 게 기사 양반이야.” [[gateRecord|통로 출입 대조표]]에 바로잡은 시각을 기재했습니다."
+        }
+      },
+      "phase": "05  닫힌 문과 잠긴 문"
     }
   ],
   "links": [
@@ -7982,6 +9204,34 @@
     {
       "to": "info_guardPost",
       "from": "openGuard"
+    },
+    {
+      "to": "run_ledgerBinding",
+      "from": "info_passLedger"
+    },
+    {
+      "to": "ledgerBinding",
+      "from": "run_ledgerBinding"
+    },
+    {
+      "to": "info_returnStub",
+      "from": "ledgerBinding"
+    },
+    {
+      "to": "run_returnCompare",
+      "from": "info_returnStub"
+    },
+    {
+      "to": "run_returnCompare",
+      "from": "info_punchTape"
+    },
+    {
+      "to": "returnCompare",
+      "from": "run_returnCompare"
+    },
+    {
+      "to": "info_gateRecord",
+      "from": "returnCompare"
     }
   ]
 }

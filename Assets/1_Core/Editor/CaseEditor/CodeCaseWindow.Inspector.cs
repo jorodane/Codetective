@@ -283,6 +283,8 @@ namespace Codetective.CaseEditor
                     new[] { automatic }.Concat(products.Select(BranchPlan.Label)).ToArray());
                 if (index >= 0 && index != current) selected.stringValue = options[index];
             }
+            if (UsesActionFlow && grant != null && BranchPlan.Template(grant)?.Code == "examine")
+                DrawInspectionResponse(response.FindPropertyRelative("partId"), grant.command.targetId);
             if (UsesActionFlow && grant != null && BranchPlan.Template(grant)?.Code == "inspectPhoto")
                 DrawPhotoRegion(response.FindPropertyRelative("photoRegion"), grant.command.targetId);
             EditorGUILayout.Space(6);

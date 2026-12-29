@@ -56,6 +56,7 @@ namespace Codetective.Gameplay
         public static IEnumerable<Operation> Templates(EntitySchema schema) =>
             schema?.EffectiveOperations.Where(operation => !operation.Property && !operation.Variadic &&
                 !(operation.Code == "play" && schema.Lineage().Any(parent => parent.Id == "Recording")) &&
+                (operation.Code != "examine" || EvidenceLayout.Supports(schema)) &&
                 operation.Parameters.All(parameter => CanBindObject(parameter)) && (schema.Kind != DataKind.Thread || !operation.DispatchToThread))
             ?? Enumerable.Empty<Operation>();
 
@@ -239,6 +240,8 @@ namespace Codetective.Gameplay
             foreach (Datum target in available)
                 foreach (Operation template in Templates(Schema(target.id)))
                 {
+                    if (template.Code == "examine" && !document.objects.Any(item => item.id == target.id &&
+                        item.inspection?.faces?.Any(face => face?.parts?.Length > 0) == true)) continue;
                     string[][] existing = nodes.Values.Where(node => node.kind == CaseNodeKind.Command &&
                         node.command?.targetId == target.id && node.command.templateKey == template.Key)
                         .Select(node => node.command.argumentIds ?? Array.Empty<string>()).ToArray();

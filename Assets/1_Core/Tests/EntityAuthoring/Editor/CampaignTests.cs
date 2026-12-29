@@ -11,10 +11,10 @@ namespace Codetective.Tests.Operations
     {
         private KernelScenarioDefinition scenario;
         private KernelRuntime game;
-        private bool alternate, highRisk, explore;
+        private bool alternate, highRisk, explore, readBinding;
 
         [SetUp]
-        public void ResetRoute() => alternate = highRisk = explore = false;
+        public void ResetRoute() => alternate = highRisk = explore = readBinding = false;
 
         private void Start()
         {
@@ -79,6 +79,13 @@ namespace Codetective.Tests.Operations
         public void ToolsAndNumberedPassesCanIndependentlyEstablishWhoStayedInTheCorridor(bool reverse)
         {
             alternate = reverse;
+            First(workshop: true);
+        }
+
+        [Test]
+        public void InspectingTheBackOfTheLedgerProvidesAnAlternateReportRoute()
+        {
+            readBinding = true;
             First(workshop: true);
         }
 
@@ -168,6 +175,14 @@ namespace Codetective.Tests.Operations
             }
             Assert.That(game.Data["공구"].value.id, Is.EqualTo("flatDriver"));
             Assert.That(game.Data["공구"].value.schemaId, Is.EqualTo("Tool"));
+            Assert.That(game.Execute("공구.조사하기()").Success, Is.True);
+            Assert.That(game.ActiveInspection.Show(EvidenceSide.Bottom), Is.True);
+            Assert.That(game.InspectPart(360, 225).Message, Does.Contain("납작"));
+            Assert.That(game.ActiveInspection.ReferenceId, Is.EqualTo("flatBit"));
+            game.ActiveInspection.Show(EvidenceSide.Front);
+            game.InspectPart(360, 100);
+            Assert.That(game.ActiveInspection.ReferenceId, Is.EqualTo("driverGrip"));
+            game.CloseInspection();
             Assert.That(game.ThreadInventory(operative.Id), Does.Contain("flatDriver"));
             Assert.That(game.TerminalConsoleTranscript().Content.Text, Does.Contain("공구 = 일자드라이버"));
             Assert.That(Screen().Any(link => link.Id == "flatDriver"), Is.True);
@@ -209,7 +224,33 @@ namespace Codetective.Tests.Operations
             CaseReportView page = game.GetCaseReport("c01");
             Assert.That(game.SetCaseReportAnswer("c01", page.pageId, page.questions[1].slots[1].id, "punchTape"), Is.True);
             Assert.That(game.SubmitCaseReportPage("c01", page.pageId).feedback, Does.Contain("작업자"));
-            if (alternate) Act("passLedger", "대조하기", "punchTape");
+            if (readBinding)
+            {
+                Act("passLedger", "조사하기");
+                Assert.That(game.ActiveInspection.Paper, Is.True);
+                game.InspectPart(403, 320);
+                Assert.That(game.IsDiscovered("returnStub"), Is.False);
+                game.ActiveInspection.Turn(1);
+                Assert.That(game.ActiveInspection.PartAt(490, 320), Is.EqualTo("fold"));
+                Assert.That(game.IsDiscovered("returnStub"), Is.False);
+                var answer = game.InspectPart(490, 320);
+                Assert.That(answer.Success, Is.True, answer.Message);
+                Assert.That(game.ActiveInspection.ReferenceId, Is.EqualTo("returnStub"));
+                Assert.That(game.IsDiscovered("returnStub"), Is.True);
+                Assert.That(game.IsIdentityOnly("returnStub"), Is.False);
+                Assert.That(game.GetTrigger("case.c01.response.ledgerBinding"), Is.True);
+                game.CloseInspection();
+                Reload();
+                int before = game.Observations.Count();
+                Act("passLedger", "조사하기");
+                game.ActiveInspection.Show(EvidenceSide.Back);
+                Assert.That(game.InspectPart(490, 320).Message, Is.EqualTo(answer.Message));
+                Assert.That(game.Observations.Count(), Is.EqualTo(before));
+                game.CloseInspection();
+                Act("returnStub", "대조하기", "punchTape");
+                Assert.That(game.GetTrigger("case.c01.response.returnCompare"), Is.True);
+            }
+            else if (alternate) Act("passLedger", "대조하기", "punchTape");
             else Act("punchTape", "대조하기", "passLedger");
             Act("Daniel", "제시하기", "gateRecord");
             Assert.That(game.IsDiscovered("deliveryLog") || game.IsDiscovered("cbLog"), Is.False);

@@ -118,6 +118,11 @@ namespace Codetective.Operations
         {
             if (operation.Code == "play" && recordings.ContainsKey(target.Id) && !string.IsNullOrEmpty(agent))
                 throw new CommandException("녹취는 커널에서 직접 열어 주세요.");
+            if (operation.IsExamination && EvidenceLayout.Supports(target.Schema))
+            {
+                if (!string.IsNullOrEmpty(agent)) throw new CommandException("자료 조사는 커널에서 직접 열어 주세요.");
+                return OpenInspection(target);
+            }
             if (target.Kind == DataKind.Photo && operation.Code == "inspectPhoto")
             {
                 if (!string.IsNullOrEmpty(agent)) throw new CommandException("사진은 커널에서 직접 열어 주세요.");
@@ -155,12 +160,14 @@ namespace Codetective.Operations
         }
         private string OperationDenial(Entity target, Operation operation, Dictionary<string, Datum> locals)
         {
+            bool examine = operation.IsExamination && (target.Kind == DataKind.Item || target.Kind == DataKind.Document);
+            if (examine && !HasOriginal(target)) return "조사할 원본을 먼저 확보하세요.";
             bool photo = target.Kind == DataKind.Photo && operation.Code == "inspectPhoto";
             bool recording = operation.Code == "play" && target.Schema.Lineage().Any(s => s.Id == "Recording");
             if (recording && !CanReviewRecording(target.Id)) return "녹취 원본을 아직 입수하지 못했습니다.";
             if (photo && string.IsNullOrEmpty(PhotoFor(target.Id))) return "사진 원본을 아직 입수하지 못했습니다.";
             if (!target.Exposed("function", operation.Code, target.OperationRules(operation)) ||
-                target.CaseActionsOnly && operation.CaseBindings == null && !photo && !recording)
+                target.CaseActionsOnly && operation.CaseBindings == null && !photo && !recording && !examine)
                 return "현재 제공되지 않는 함수입니다.";
             string denial = target.OperationRules(operation).Select(r => r.Denial(this, locals?.Values, target, true)).FirstOrDefault(d => d != null);
             if (denial != null) return denial;
@@ -221,6 +228,7 @@ namespace Codetective.Operations
             foreach (CaseReportDefinition definition in caseReports.Values) copy.caseReports.Add(definition.caseId, definition.Copy());
             foreach (var recording in recordings) copy.recordings.Add(recording.Key, recording.Value);
             foreach (var room in fieldRooms) copy.fieldRooms.Add(room.Key, room.Value);
+            foreach (var entry in inspections) copy.inspections.Add(entry.Key, entry.Value);
             foreach (var placement in initialPlacements) copy.initialPlacements.Add(placement.Key, placement.Value.Copy());
             Texts.CopyTo(copy.Texts); copy.DisplayLanguage = DisplayLanguage;
             foreach (StoryMail message in mail.Values) copy.mail.Add(message.id, message.Copy());

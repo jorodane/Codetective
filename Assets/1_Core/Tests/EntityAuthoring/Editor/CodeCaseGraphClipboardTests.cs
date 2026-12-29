@@ -64,6 +64,43 @@ namespace Codetective.Tests
         }
 
         [Test]
+        public void CopyingAnInspectionRemapsItsReferenceAndKeepsTheResponseOnTheSameFace()
+        {
+            var source = Case("original");
+            var witness = Person(source, "witness");
+            var folder = new CaseObject { id = "folder", schema = "Document", label = "서류",
+                inspection = new EvidenceLayout { faces = new[] { new InspectionFace { side = EvidenceSide.Back,
+                    parts = new[] { new InspectionPart { id = "fold", w = 60, h = 50,
+                        referenceId = witness.id, labelKey = "fold.label", noteKey = "fold.note" } },
+                    marks = new[] { new FrameMark { kind = FrameStroke.Text, w = 55, h = 30, textKey = "signature" } }
+                } } } };
+            source.objects.Add(folder);
+            source.translations = new[] { Translation("fold.label", "접힌 곳"), Translation("fold.note", "수취인 서명"),
+                Translation("signature", "J. Kim") };
+            var info = Node(source, CaseNodeKind.Information, "arrival");
+            info.informationId = folder.id;
+            var command = Node(source, CaseNodeKind.Command, "inspect");
+            command.command.targetId = folder.id;
+            command.command.templateKey = "examine()";
+            var response = Node(source, CaseNodeKind.Response, "check");
+            response.response.partId = "fold";
+            Wire(source, source.EntryMail, info);
+            Wire(source, info, command);
+            Wire(source, command, response);
+            var paste = CodeCaseGraphClipboard.PreparePaste(Case("destination"),
+                CodeCaseGraphClipboard.Copy(source, new[] { info.id, command.id, response.id }), 0, 0);
+            var copied = PastedObject(paste, "서류");
+            var face = copied.inspection.faces.Single();
+            var part = face.parts.Single();
+            Assert.That(face.side, Is.EqualTo(EvidenceSide.Back));
+            Assert.That(part.referenceId, Is.EqualTo(PastedObject(paste, "witness").id).And.Not.EqualTo(witness.id));
+            Assert.That(Pasted(paste, "inspect").command.targetId, Is.EqualTo(copied.id));
+            Assert.That(Pasted(paste, "check").response.partId, Is.EqualTo(part.id));
+            Assert.That(paste.Translations.Select(t => t.key),
+                Is.EquivalentTo(new[] { part.labelKey, part.noteKey, face.marks.Single().textKey }));
+        }
+
+        [Test]
         public void CopyingARoomKeepsItsMovingSoundSourceAndRemapsTheTranscript()
         {
             var original = Case("original");
