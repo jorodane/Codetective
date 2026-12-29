@@ -10,7 +10,7 @@ namespace Codetective.Operations
             void Field(string type, string code, string name, DataKind kind, string reference = "", Datum value = null)
                 => r.Require(type).Variables.Add(new VariableDefinition { Code = code, Label = name, Kind = kind, SchemaId = reference,
                     DefaultValue = value ?? Datum.Empty, Names = Ko(name) });
-            void Action(string type, string code, string name, params Parameter[] parameters)
+            Operation Action(string type, string code, string name, params Parameter[] parameters)
             {
                 var operation = new Operation { Code = code, Label = name, Names = Ko(name), Parameters = parameters,
                     Minutes = 1, DispatchToThread = true, ReturnKind = DataKind.Any, Invoke = c => c.Runtime.StandardAction(c, code) };
@@ -18,7 +18,10 @@ namespace Codetective.Operations
                 operation.Access.TargetCondition = (world, target) => code == "look" || code == "enter" && parameters.Length == 0 ||
                     target.EffectiveOperations.Any(o => o.Key == operation.Key && !ReferenceEquals(o, operation));
                 r.Require(type).Operations.Add(operation);
+                return operation;
             }
+            void Interview(string code, string name, params Parameter[] parameters) =>
+                Action("Person", code, name, parameters).Contact = ContactAction.Reply;
             Parameter P(string name, string type) => DataTypes.Parameter(name, type);
             Field("Physical", "portrait", "대표사진", DataKind.Photo, "Photo");
             Field("Physical", "history", "기록", DataKind.Array, "Event[]", Datum.List());
@@ -81,13 +84,15 @@ namespace Codetective.Operations
             r.Require("Person").Variables.Add(new VariableDefinition { Code = "voice", Label = "목소리 특징",
                 Kind = DataKind.Text, Names = Ko("목소리특징") });
             Field("Person", "topics", "질문소재", DataKind.Array, "Keyword[]", Datum.List());
-            Action("Person", "talk", "대화하기"); Action("Person", "ask", "질문하기", P("topic", "Keyword"));
-            Action("Person", "ask", "질문하기", P("person", "Person"));
-            Action("Person", "ask", "질문하기", P("event", "Event"));
-            Action("Person", "present", "제시하기", P("document", "Document"));
-            Action("Person", "present", "제시하기", P("photo", "Photo"));
+            Action("Person", "talk", "대화하기").Contact = ContactAction.Call;
+            Interview("ask", "질문하기", P("topic", "Keyword"));
+            Interview("ask", "질문하기", P("person", "Person"));
+            Interview("ask", "질문하기", P("event", "Event"));
+            Interview("present", "제시하기", P("document", "Document"));
+            Interview("present", "제시하기", P("photo", "Photo"));
             Action("Person", "detain", "체포하기");
-            Action("Person", "present", "제시하기", P("evidence", "Physical")); Action("Person", "askEvent", "사건질문", P("event", "Event"));
+            Interview("present", "제시하기", P("evidence", "Physical"));
+            Interview("askEvent", "사건질문", P("event", "Event"));
             Action("Person", "checkRelationship", "관계확인", P("other", "Physical")); Action("Person", "checkRelationship", "관계확인", P("first", "Physical"), P("second", "Physical"));
             Action("Person", "alibi", "알리바이", P("time", "Time")); Action("Person", "alibi", "알리바이", P("time", "Time"), P("witness", "Person"));
             Field("Organization", "representative", "대표자", DataKind.Person, "Person");

@@ -34,6 +34,8 @@ MonoBehaviour:
 
       예약 시간이 끝나면 진행 중인 상담을 마무리합니다. 상담 기록은 직접 작성해 주세요.'
     day: 1
+    afterAppointmentId: "1:regular"
+    minutesAfterAppointment: 15
     requiredFacts:
     - kernel_assignment_accepted
     readFacts: []

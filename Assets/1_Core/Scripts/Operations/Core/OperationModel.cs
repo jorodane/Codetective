@@ -102,6 +102,8 @@ namespace Codetective.Operations
         }
     }
 
+    internal enum ContactAction { None, Call, Reply }
+
     public sealed class Operation
     {
         public string Code;
@@ -118,6 +120,7 @@ namespace Codetective.Operations
         public AccessRule Access = new AccessRule();
         public Func<Invocation, Datum> Invoke;
         public bool DispatchToThread;
+        internal ContactAction Contact;
         internal bool ReadOnly;
         public bool IsProgramRun => Code == "run" && (Parameters.Length == 1 || Parameters.Length == 2) &&
             Parameters.All(p => p.SchemaId == "DigitalFile");
@@ -323,6 +326,7 @@ namespace Codetective.Operations
         public Datum report;
         public double delay;
         public string sceneAction;
+        public string replyConversationId;
         public DataSlot[] cipherTable;
         public string[] knowledgeFlags, grantedAuthorities;
         public ObservationRecord[] observations;

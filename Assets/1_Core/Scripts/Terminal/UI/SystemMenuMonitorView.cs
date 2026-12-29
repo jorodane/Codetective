@@ -24,6 +24,8 @@ namespace Codetective.Terminal
         public Func<IReadOnlyList<SystemSaveInfo>> ReadSaves;
         public Func<CommandLocale> GetLanguage;
         public Action<CommandLocale> SetLanguage;
+        public Func<bool> GetActionsFirst;
+        public Action<bool> SetActionsFirst;
     }
 
     /// <summary>A system screen on the existing CRT, separate from page history and command input.</summary>
@@ -363,6 +365,8 @@ namespace Codetective.Terminal
                 case 0:
                     AddSettingChoice(page, "언어", () => (actions.GetLanguage?.Invoke() ?? CommandLocale.Korean) == CommandLocale.Korean ? "한국어" : "English",
                         () => actions.SetLanguage?.Invoke((actions.GetLanguage?.Invoke() ?? CommandLocale.Korean) == CommandLocale.Korean ? CommandLocale.English : CommandLocale.Korean), actions.SetLanguage != null);
+                    AddSettingChoice(page, "권한 목록 순서", () => (actions.GetActionsFirst?.Invoke() ?? true) ? "행동 먼저" : "속성 먼저",
+                        () => actions.SetActionsFirst?.Invoke(!(actions.GetActionsFirst?.Invoke() ?? true)), actions.SetActionsFirst != null);
                     break;
                 case 1:
                     bool fullscreen = Screen.fullScreen;
@@ -392,7 +396,7 @@ namespace Codetective.Terminal
         }
         private void AddSettingChoice(Transform parent, string label, Func<string> value, Action change, bool enabled = true)
         {
-            RectTransform row = MonitorWidgets.Rect(label, parent, Vector2.zero, new Vector2(1000, 76));
+            RectTransform row = MonitorWidgets.Rect(label, parent, new Vector2(0, -88 * parent.childCount), new Vector2(1000, 76));
             Image background = row.gameObject.AddComponent<Image>(); background.color = MonitorWidgets.ButtonColor; row.gameObject.AddComponent<CrtMeshEffect>();
             var choice = row.gameObject.AddComponent<SystemSettingChoice>(); choice.targetGraphic = background; choice.interactable = enabled;
             MonitorWidgets.Label(row, font, new Vector2(18, -12), new Vector2(390, 48), label, 26);

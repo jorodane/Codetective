@@ -14,9 +14,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: ''
   tableId: case01-briefing-texts
   entries:
+  - key: case01.maggie.name
+    language: ko
+    text: 매기 슬론
+  - key: case01.maggie.name
+    language: en
+    text: Maggie Sloan
   - key: case01.maggie.report
     language: ko
     text: "[[Maggie|매기 슬론]]입니다. 오늘 저랑 계약 얘기를 하던 [[VictorHale|빅터 헤일]] 씨가 갑자기 사라졌어요."
   - key: case01.maggie.report
     language: en
     text: "This is [[Maggie|Maggie Sloan]]. I was talking to [[VictorHale|Victor Hale]] about a contract today. He just disappeared."
+  - key: case01.maggie.waiting
+    language: ko
+    text: "잠시만요. 여긴 좀 시끄러워서요. …네, 이제 잘 들려요. 헤일 씨에 대해 뭐든 물어보세요."
+  - key: case01.maggie.waiting
+    language: en
+    text: "Just a second. It's loud here. …Yes, I can hear you now. What would you like to know about Mr. Hale?"

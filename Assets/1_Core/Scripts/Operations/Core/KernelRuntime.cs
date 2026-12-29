@@ -17,6 +17,17 @@ namespace Codetective.Operations
         private int depth;
         private const string FrozenCipherScope = "\u0001cipher";
         public int Revision { get; private set; }
+        private bool actionsFirst = true;
+        public bool ActionsFirst
+        {
+            get => actionsFirst;
+            set
+            {
+                if (actionsFirst == value) return;
+                actionsFirst = value;
+                Revision++;
+            }
+        }
 
         public readonly HashSet<string> Facts = new HashSet<string>(StringComparer.Ordinal);
         public readonly HashSet<string> Authorities = new HashSet<string>(StringComparer.Ordinal);
@@ -163,7 +174,7 @@ namespace Codetective.Operations
                 return screenResult;
             }
             TerminalCommandTrace previous = terminalCommandTrace;
-            if (contact != null) terminalCommandTrace = new TerminalCommandTrace();
+            if (contact != null && ScriptedConversationActive) terminalCommandTrace = new TerminalCommandTrace();
             if (topLevel) RecordConsoleCommand(contact, displayedSource);
             try
             {
@@ -172,7 +183,7 @@ namespace Codetective.Operations
                 {
                     TerminalCommandEvaluated?.Invoke(result.Success);
                     RecordConsoleCommand(contact, displayedSource, result);
-                    if (contact != null && Conversation == contact && TerminalConversationActive) ObserveTerminalCommand(terminalCommandTrace, result);
+                    if (terminalCommandTrace != null && Conversation == contact && ScriptedConversationActive) ObserveTerminalCommand(terminalCommandTrace, result);
                     NarrativeUpdated();
                 }
                 if (result.Success) CheckCaseOutcomes();
@@ -609,19 +620,20 @@ namespace Codetective.Operations
                     if (tutorial != null && path.Length > 1) return dottedCaption ? CompleteNames(true) : Array.Empty<Completion>();
                     if (linkObjects) RequireLinkedObject(path[0]);
                     Entity entity = ResolveCompletionEntity(path, locals);
-                    var output = new List<Completion>();
+                    var attributes = new List<Completion>();
+                    var actions = new List<Completion>();
                     foreach (var child in KnownChildren(entity).Where(_ => tutorial == null))
                     {
                         string preferred = CommandVocabulary.Name(child.Key, child.Value.Names, Language);
                         string name = CommandVocabulary.Match(preferred, child.Value.AllNames.Concat(new[] { child.Key }), prefix, composing);
                         if (name != null && EntityDenial(child.Value, locals) == null)
-                            output.Add(new Completion(name + " · " + Text(child.Value.LabelKey, child.Value.LabelFor(Language)), leading + objectPath + "." + name + (equal < 0 ? "." : "")));
+                            attributes.Add(new Completion(name + " · " + Text(child.Value.LabelKey, child.Value.LabelFor(Language)), leading + objectPath + "." + name + (equal < 0 ? "." : "")));
                     }
                     foreach (VariableDefinition field in entity.Variables.Where(_ => tutorial == null))
                     {
                         string name = CommandVocabulary.Match(field.NameFor(Language), field.AllNames, prefix, composing);
                         if (name != null && VariableDenial(entity, field, locals) == null)
-                            output.Add(new Completion(name + " : " + KindName(field.Kind) +
+                            attributes.Add(new Completion(name + " : " + KindName(field.Kind) +
                                 " · " + Text(field.LabelKey, field.LabelFor(Language)), leading + objectPath + "." + name));
                     }
                     foreach (Operation op in entity.EffectiveOperations)
@@ -629,9 +641,14 @@ namespace Codetective.Operations
                         if (tutorial != null && (op.Property || !TutorialAllowsOperation(tutorial, entity, op, op.Parameters.Length))) continue;
                         string name = CommandVocabulary.Match(op.NameFor(Language), op.AllNames, prefix, composing);
                         if (name != null && (!IsDayEnded || DryRun || op.Property) && OperationDenial(entity, op, locals) == null)
-                            output.Add(new Completion(op.SignatureFor(Language, name) + " · " + op.LabelFor(Language),
+                        {
+                            var group = op.Property ? attributes : actions;
+                            group.Add(new Completion(op.SignatureFor(Language, name) + " · " + op.LabelFor(Language),
                                 leading + objectPath + "." + name + (op.Property ? "" : op.Parameters.Length == 0 && !op.Variadic ? "()" : "(")));
+                        }
                     }
+                    var output = ActionsFirst ? actions : attributes;
+                    output.AddRange(ActionsFirst ? attributes : actions);
                     return dottedCaption ? output.Concat(CompleteNames(true)).ToArray() : output;
                 }
                 catch (CommandException)

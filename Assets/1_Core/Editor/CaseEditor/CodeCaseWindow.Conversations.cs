@@ -157,8 +157,10 @@ namespace Codetective.CaseEditor
             }
             Property(settings, "introductionTitle", "연결 시 표제");
             Property(settings, "introductionSubtitle", "연결 시 부제");
-            Property(settings, "pauseWorld", "대화 중 시간 정지");
-            Property(settings, "keepEndScreen", "나갈 때까지 종료 화면 유지");
+            Property(settings, "pauseWorld", "대사 중 시간 정지");
+            Property(settings, "stayConnected", "대사 후 질문 받기");
+            if (!settings.FindPropertyRelative("stayConnected").boolValue)
+                Property(settings, "keepEndScreen", "나갈 때까지 종료 화면 유지");
             Property(settings, "advanceWithEnter", "Enter로 다음 대사");
             Property(settings, "onComplete", "완료 시 상태 변경");
             if ((TerminalDisconnectPolicy)disconnect.enumValueIndex == TerminalDisconnectPolicy.Abandon)

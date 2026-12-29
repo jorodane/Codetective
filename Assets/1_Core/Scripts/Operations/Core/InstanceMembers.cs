@@ -71,6 +71,7 @@ namespace Codetective.Operations
                 copy.Names = inherited.Names.Select(n => new LocalizedCommandName(n.language, n.name, n.description)).ToArray();
                 operation = copy.Compile();
             }
+            if (inherited != null) operation.Contact = inherited.Contact;
             bool existed = localFunctions.TryGetValue(operation.Key, out Operation prior);
             if (existed && !replace) throw new CommandException("이미 등록된 인스턴스 함수입니다: " + copy.Code);
             Operation[] replaced = replace && !existed ? localFunctions.Values.Where(f => f.Code == copy.Code).ToArray() : Array.Empty<Operation>();

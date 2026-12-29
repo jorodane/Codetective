@@ -71,6 +71,13 @@ namespace Codetective.Operations
             Revision++;
         }
 
+        private void RecordFieldReport(string line, bool linked = true)
+        {
+            RecordGeneral(new TerminalConsoleEntry { text = line, response = true, linked = linked });
+            if (TerminalConversationActive)
+                AddConversationLog(Conversation, new TerminalConversationLog { text = line, complete = true, commandResult = true, linkedResult = linked });
+        }
+
         private void RecordConsoleCommand(TerminalConversationProgress contact, string source, ExecutionResult result = null)
         {
             string text = result == null ? "> " + source : result.LinkedContent?.ToSource() ?? (result.Success ? "" : "오류 ") + result.Message;
@@ -85,7 +92,12 @@ namespace Codetective.Operations
             bool started = notice == TerminalConnectionNotice.Started;
             string text = DisplayLanguage == "en" ? (started ? "→ Connection started" : "← Connection ended") :
                 (started ? "→ 연결 시작" : "← 연결 종료");
-            return new TerminalTranscript(text + " (" + ContactForTerminalConversation(id).Name + ")");
+            TerminalContact contact = ContactForTerminalConversation(id);
+            string caption = text + " (" + contact.Name + ")";
+            if (string.IsNullOrEmpty(contact.ProfileId) || !CanLinkObject(contact.ProfileId) || !ObjectReferenceText.IsReferenceLabel(contact.Name))
+                return new TerminalTranscript(caption);
+            return new TerminalTranscript(new ObjectReferenceText(caption,
+                new[] { new ObjectReferenceSpan(text.Length + 2, contact.Name.Length, contact.ProfileId) }));
         }
 
         /// <summary>The console page the player is actually using. Story progress is independent of clearing or visiting this view.</summary>

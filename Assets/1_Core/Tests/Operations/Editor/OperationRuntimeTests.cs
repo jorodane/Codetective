@@ -8,6 +8,33 @@ namespace Codetective.Tests.Operations
     public sealed class OperationRuntimeTests
     {
         [Test]
+        public void MemberOrderGroupsAvailableActionsAndAttributesAcrossTargetsWithoutChangingPermissions()
+        {
+            var game = ClinicScenario.Create();
+            string[] Members(string path) => game.Complete(path).Select(c => c.Replacement).ToArray();
+            Assert.That(Members("hq."), Does.Not.Contain("hq.requestSupplies()").And.Not.Contain("hq.coffee"));
+            game.Facts.Add("coffee_received");
+            game.Facts.Add("enemy_at_clinic");
+            var members = Members("hq.");
+            var actions = members.Where(s => s.Contains("(")).ToArray();
+            var attributes = members.Where(s => !s.Contains("(")).ToArray();
+            Assert.That(actions, Does.Contain("hq.requestSupplies()").And.Contain("hq.checkComms()"));
+            Assert.That(attributes, Does.Contain("hq.coffee").And.Contain("hq.door."));
+            Assert.That(members, Is.EqualTo(actions.Concat(attributes)));
+            var door = Members("hq.door.");
+            Assert.That(door, Does.Contain("hq.door.lock()").And.Contain("hq.door.locked"));
+            Assert.That(door, Is.EqualTo(door.OrderByDescending(s => s.Contains("("))));
+            int revision = game.Revision;
+            game.ActionsFirst = false;
+            Assert.That(game.Revision, Is.GreaterThan(revision));
+            Assert.That(Members("hq."), Is.EqualTo(attributes.Concat(actions)));
+            Assert.That(Members("hq.door."), Is.EqualTo(door.OrderBy(s => s.Contains("("))));
+            Assert.That(Members("hq.req"), Is.EqualTo(actions.Where(s => s.StartsWith("hq.req"))));
+            game.Facts.Remove("coffee_received");
+            Assert.That(Members("hq."), Does.Not.Contain("hq.requestSupplies()").And.Not.Contain("hq.coffee"));
+        }
+
+        [Test]
         public void PermissionsUnlockFromCluesAndManualCallsCannotBypassTheSameRule()
         {
             var r = ClinicScenario.Create();

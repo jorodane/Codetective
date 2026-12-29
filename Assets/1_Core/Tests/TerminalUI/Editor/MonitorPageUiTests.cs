@@ -662,11 +662,21 @@ namespace Codetective.Terminal.Tests.UI
             {
                 EventSystem.current = events.GetComponent<EventSystem>(); AudioListener.volume = 0.5f;
                 CommandLocale language = CommandLocale.Korean;
-                var menu = SystemMenu(new SystemMenuActions { GetLanguage = () => language, SetLanguage = value => language = value }); menu.Show(true);
+                bool actionsFirst = true;
+                var menu = SystemMenu(new SystemMenuActions { GetLanguage = () => language, SetLanguage = value => language = value,
+                    GetActionsFirst = () => actionsFirst, SetActionsFirst = value => actionsFirst = value }); menu.Show(true);
                 MenuButton(menu, "설정").onClick.Invoke();
                 foreach (string tab in new[] { "게임플레이", "비디오", "오디오", "입력" }) Assert.That(MenuButton(menu, tab), Is.Not.Null);
                 SystemSettingChoice choice = menu.GetComponentsInChildren<SystemSettingChoice>().Single(c => c.name == "언어");
                 choice.OnMove(new AxisEventData(EventSystem.current) { moveDir = MoveDirection.Right }); Assert.That(language, Is.EqualTo(CommandLocale.English));
+                var order = menu.GetComponentsInChildren<SystemSettingChoice>().Single(c => c.name == "권한 목록 순서");
+                Assert.That(choice.navigation.selectOnDown, Is.SameAs(order));
+                Assert.That(order.GetComponentsInChildren<Text>().Select(t => t.text), Does.Contain("행동 먼저"));
+                order.onClick.Invoke();
+                Assert.That(actionsFirst, Is.False);
+                Assert.That(order.GetComponentsInChildren<Text>().Select(t => t.text), Does.Contain("속성 먼저"));
+                order.OnMove(new AxisEventData(EventSystem.current) { moveDir = MoveDirection.Left });
+                Assert.That(actionsFirst, Is.True);
                 MenuButton(menu, "오디오").onClick.Invoke(); CrtSlider slider = menu.GetComponentInChildren<CrtSlider>();
                 Assert.That(slider, Is.Not.Null); Assert.That(EventSystem.current.currentSelectedGameObject, Is.SameAs(slider.gameObject));
                 Assert.That(menu.GetComponentsInChildren<Text>().Any(t => t.text == "−" || t.text == "+"), Is.False);
@@ -2066,6 +2076,7 @@ namespace Codetective.Terminal.Tests.UI
                 acceptLabel = "승인", pageOnAccept = "kernel" });
             runtime.RegisterTerminalConversation(new TerminalConversationDefinition { id = "first-case", requiredMailAccepted = "dispatch",
                 introductionTitle = "Case.1", introductionSubtitle = "Victor Hale 실종 사건", speaker = "Maggie", useSpeakerPrompt = true,
+                contactId = "client", stayConnected = true,
                 steps = new[] { new TerminalConversationStep { id = "report", lines = new[] { new TerminalDialogueLine { text = "실종 신고입니다." } } } } });
             terminal.SetInteractionEnabled(true);
             host.ShowPage("mail");
@@ -2081,6 +2092,15 @@ namespace Codetective.Terminal.Tests.UI
             runtime.CompleteTerminalIntroduction("first-case");
             runtime.AdvanceTerminalConversation(1000);
             Assert.That(runtime.TerminalConversationTranscript(), Is.EqualTo("Maggie> 실종 신고입니다."));
+            Invoke(terminal, "LateUpdate");
+            Assert.That(input.interactable, Is.True);
+            Transform panel = host.CurrentPage.transform.Find("TerminalContact");
+            Assert.That(panel.Find("ContactStatus").GetComponent<Text>().text, Is.EqualTo("연결됨"));
+            Button hangUp = panel.Find("ContactAction").GetComponent<Button>();
+            Assert.That(hangUp.interactable, Is.True);
+            hangUp.onClick.Invoke();
+            Assert.That(runtime.TerminalConsolePageKey, Is.EqualTo(KernelRuntime.GeneralConsolePage));
+            Assert.That(runtime.TerminalConsoleTranscript().Content.Spans.Select(s => s.Id), Does.Contain("client"));
         }
         private static void WithEventSystem(Action<EventSystem> check)
         {

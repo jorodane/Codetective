@@ -132,6 +132,7 @@ namespace Codetective.Gameplay
         public TerminalResumePolicy resumePolicy;
         public double redialSeconds;
         public bool pauseWorld = true;
+        public bool stayConnected;
         public bool keepEndScreen;
         public bool advanceWithEnter = true;
         public StoryEffects onComplete = new StoryEffects();
@@ -141,7 +142,7 @@ namespace Codetective.Gameplay
         {
             introductionTitle = definition.introductionTitle, introductionSubtitle = definition.introductionSubtitle,
             disconnectPolicy = definition.disconnectPolicy, resumePolicy = definition.resumePolicy, redialSeconds = definition.redialSeconds,
-            pauseWorld = definition.pauseWorld, keepEndScreen = definition.keepEndScreen, advanceWithEnter = definition.advanceWithEnter,
+            pauseWorld = definition.pauseWorld, stayConnected = definition.stayConnected, keepEndScreen = definition.keepEndScreen, advanceWithEnter = definition.advanceWithEnter,
             onComplete = definition.onComplete?.Copy() ?? new StoryEffects(), onCancel = definition.onCancel?.Copy() ?? new StoryEffects()
         };
 
@@ -149,7 +150,7 @@ namespace Codetective.Gameplay
         {
             definition.introductionTitle = introductionTitle; definition.introductionSubtitle = introductionSubtitle;
             definition.disconnectPolicy = disconnectPolicy; definition.resumePolicy = resumePolicy; definition.redialSeconds = redialSeconds;
-            definition.pauseWorld = pauseWorld; definition.keepEndScreen = keepEndScreen; definition.advanceWithEnter = advanceWithEnter;
+            definition.pauseWorld = pauseWorld; definition.stayConnected = stayConnected; definition.keepEndScreen = keepEndScreen; definition.advanceWithEnter = advanceWithEnter;
             definition.onComplete = onComplete?.Copy() ?? new StoryEffects();
             definition.onCancel = onCancel?.Copy() ?? new StoryEffects();
         }

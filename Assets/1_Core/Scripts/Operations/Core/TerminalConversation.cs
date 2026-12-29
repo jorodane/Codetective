@@ -6,7 +6,7 @@ using System.Text.RegularExpressions;
 
 namespace Codetective.Operations
 {
-    public enum TerminalConversationPhase { Dormant, Speaking, AwaitingCommand, Completed, Introducing, Cancelled }
+    public enum TerminalConversationPhase { Dormant, Speaking, AwaitingCommand, Completed, Introducing, Cancelled, OnCall }
     public enum TerminalGoalKind { None, Help, Allocate, BindReference, Invoke, Free, StoryCondition }
     public enum TerminalEmotion { Normal, Angry }
     [Serializable] public sealed class TerminalDialogueLine
@@ -81,6 +81,7 @@ namespace Codetective.Operations
         public string entryStepId = "";
         public int firstDay = 1, lastDay = int.MaxValue;
         public bool pauseWorld = true;
+        public bool stayConnected;
         public bool keepEndScreen;
         public bool replacesStartupGuide;
         public bool unlockCommandsByStep;
@@ -120,7 +121,7 @@ namespace Codetective.Operations
             introductionTitle = introductionTitle, introductionSubtitle = introductionSubtitle, useSpeakerPrompt = useSpeakerPrompt,
             contactId = contactId, legacyReadMailToSkip = legacyReadMailToSkip, connectionMode = connectionMode,
             disconnectPolicy = disconnectPolicy, resumePolicy = resumePolicy, redialSeconds = redialSeconds, entryStepId = entryStepId,
-            variableBase = variableBase, koreanVariableBase = koreanVariableBase, speaker = speaker, speakerKey = speakerKey, firstDay = firstDay, lastDay = lastDay, pauseWorld = pauseWorld, keepEndScreen = keepEndScreen, replacesStartupGuide = replacesStartupGuide,
+            variableBase = variableBase, koreanVariableBase = koreanVariableBase, speaker = speaker, speakerKey = speakerKey, firstDay = firstDay, lastDay = lastDay, pauseWorld = pauseWorld, stayConnected = stayConnected, keepEndScreen = keepEndScreen, replacesStartupGuide = replacesStartupGuide,
             unlockCommandsByStep = unlockCommandsByStep, advanceWithEnter = advanceWithEnter, skipIfMailAlreadyReadOnExistingSave = skipIfMailAlreadyReadOnExistingSave,
             condition = condition.Copy(), steps = steps.Select(s => s.Copy()).ToArray(), forgivingReplies = forgivingReplies.Select(l => l.Copy()).ToArray(),
             angryReplies = angryReplies.Select(l => l.Copy()).ToArray(), angryAfter = angryAfter,
@@ -129,6 +130,8 @@ namespace Codetective.Operations
             onComplete = onComplete.Copy(), onCancel = onCancel?.Copy() ?? new StoryEffects() };
         public void Validate()
         {
+            if (stayConnected && string.IsNullOrWhiteSpace(contactId))
+                throw new CommandException("대사 후에도 통화를 유지할 인물을 선택하세요.");
             if (!string.IsNullOrEmpty(koreanVariableBase) && !CommandParser.IsIdentifier(koreanVariableBase))
                 throw new CommandException("한국어 연습용 암호 이름이 유효하지 않습니다.");
             if (!string.IsNullOrEmpty(requiredMailChoice) && (string.IsNullOrEmpty(requiredMailRead) || !CommandParser.IsIdentifier(requiredMailChoice)))
@@ -266,7 +269,12 @@ namespace Codetective.Operations
         private static bool HasConversationInProgress(TerminalConversationProgress progress) => progress != null &&
             (progress.phase == TerminalConversationPhase.Introducing || progress.phase == TerminalConversationPhase.Speaking ||
                 progress.phase == TerminalConversationPhase.AwaitingCommand);
-        private static bool IsActiveConversation(TerminalConversationProgress progress) => HasConversationInProgress(progress) && !progress.disconnected;
+        // The scripted steps are over during a live interview. The contact page stays
+        // active, but the clock, Thread reports and subsequent story conditions can run.
+        private static bool IsActiveConversation(TerminalConversationProgress progress) =>
+            progress?.phase == TerminalConversationPhase.OnCall || HasConversationInProgress(progress) && !progress.disconnected;
+        private bool InterviewOpen => Conversation?.phase == TerminalConversationPhase.OnCall;
+        private bool ScriptedConversationActive => HasConversationInProgress(Conversation) && !Conversation.disconnected;
         public bool TerminalLineInProgress => TerminalConversationActive && Conversation.phase == TerminalConversationPhase.Speaking;
         private bool TerminalIntroducing => TerminalConversationActive && Conversation.phase == TerminalConversationPhase.Introducing;
         public bool TerminalConversationActive => IsActiveConversation(Conversation);
@@ -299,7 +307,7 @@ namespace Codetective.Operations
                 return false;
             }
         }
-        public bool TerminalConversationPausesWorld => TerminalConversationActive && ConversationDefinition.pauseWorld || terminalConversations.Values.Any(GuidedConversationWaiting);
+        public bool TerminalConversationPausesWorld => ScriptedConversationActive && ConversationDefinition.pauseWorld || terminalConversations.Values.Any(GuidedConversationWaiting);
         private bool GuidedConversationWaiting(TerminalConversationDefinition definition)
         {
             if (!definition.pauseWorld || !definition.replacesStartupGuide) return false;
@@ -317,6 +325,7 @@ namespace Codetective.Operations
         {
             get
             {
+                if (InterviewOpen) return Conversation.stepId;
                 if (!TerminalConversationActive || Conversation.phase != TerminalConversationPhase.AwaitingCommand) return null;
                 TerminalConversationStep step = ConversationStep;
                 if (step.answers.Length > 0) return step.id;
@@ -350,7 +359,7 @@ namespace Codetective.Operations
             if (IsDayEnded || (!string.IsNullOrEmpty(StoryStartFact) && !AwaitingAssignment)) return null;
             TerminalConversationDefinition tutorial = terminalConversations.Values.FirstOrDefault(definition =>
                 definition.unlockCommandsByStep && Day >= definition.firstDay && Day <= definition.lastDay &&
-                terminalConversationProgress[definition.id].phase != TerminalConversationPhase.Completed &&
+                !TerminalConversationRequirementMet(definition.id) &&
                 terminalConversationProgress[definition.id].phase != TerminalConversationPhase.Cancelled && definition.condition.Matches(this));
             if (tutorial == null) return null;
             TerminalConversationProgress progress = terminalConversationProgress[tutorial.id];
@@ -447,7 +456,8 @@ namespace Codetective.Operations
         }
         public TerminalConversationProgress ConversationProgress(string id) => id != null && terminalConversationProgress.TryGetValue(id, out var state) ? state.Copy() : null;
         private bool TerminalConversationRequirementMet(string id) => string.IsNullOrEmpty(id) ||
-            terminalConversationProgress.TryGetValue(id, out TerminalConversationProgress progress) && progress.phase == TerminalConversationPhase.Completed;
+            terminalConversationProgress.TryGetValue(id, out TerminalConversationProgress progress) &&
+            (progress.phase == TerminalConversationPhase.Completed || progress.phase == TerminalConversationPhase.OnCall);
         private bool ConversationScheduled(TerminalConversationDefinition definition) =>
             Day >= definition.firstDay && Day <= definition.lastDay && definition.condition.Matches(this);
         private bool CanOpenNewConversation(TerminalConversationDefinition definition) => ConversationScheduled(definition) &&
@@ -466,7 +476,8 @@ namespace Codetective.Operations
         public void StartTerminalConversation(string id)
         {
             if (!terminalConversations.TryGetValue(id ?? "", out var definition)) throw new CommandException("터미널 대화가 없습니다: " + id);
-            if (TerminalConversationActive || terminalConversationProgress[id].phase != TerminalConversationPhase.Dormant) return;
+            if (ScriptedConversationActive || terminalConversationProgress[id].phase != TerminalConversationPhase.Dormant) return;
+            if (InterviewOpen) DisconnectTerminalConversation(Conversation.id);
             var p = terminalConversationProgress[id]; activeTerminalConversation = id;
             string basis = Language == CommandLocale.Korean && !string.IsNullOrEmpty(definition.koreanVariableBase) ?
                 definition.koreanVariableBase : definition.variableBase;
@@ -720,10 +731,10 @@ namespace Codetective.Operations
             {
                 foreach (string id in definition.completionDiscoveries) Discover(id, source);
                 foreach (ObservationDefinition report in definition.completionReports) Observe(report);
-                p.phase = TerminalConversationPhase.Completed;
-                p.endScreenOpen = definition.keepEndScreen;
+                p.phase = definition.stayConnected ? TerminalConversationPhase.OnCall : TerminalConversationPhase.Completed;
+                p.endScreenOpen = !definition.stayConnected && definition.keepEndScreen;
                 p.activeLog = -1;
-                AddTerminalConnectionNotice(TerminalConnectionNotice.Ended);
+                if (!definition.stayConnected) AddTerminalConnectionNotice(TerminalConnectionNotice.Ended);
                 definition.onComplete.Validate();
                 ApplyStoryEffects(definition.onComplete);
             }

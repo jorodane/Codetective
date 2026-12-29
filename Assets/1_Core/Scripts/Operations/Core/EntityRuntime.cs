@@ -136,7 +136,11 @@ namespace Codetective.Operations
             }
             bool fieldAction = operation.DispatchToThread || Physical(target, operation, arguments);
             if (fieldAction && string.IsNullOrEmpty(agent) && !DryRun)
+            {
+                if (depth == 0 && operation.CaseBindings != null && operation.Contact != ContactAction.None)
+                    return DispatchInterviewAction(target, operation, arguments);
                 return DispatchResolved(null, target, operation, arguments);
+            }
             if (!string.IsNullOrEmpty(agent)) CheckReach(Agent(agent), target, operation, arguments);
             Datum result;
             var call = new Invocation { Runtime = this, Target = target, Arguments = arguments, AgentId = agent };
@@ -232,7 +236,7 @@ namespace Codetective.Operations
         {
             var registry = new SchemaRegistry();
             foreach (EntitySchema schema in Schemas.All) registry.Register(schema);
-            var copy = new KernelRuntime(registry) { DryRun = true, Language = Language, StoryStartFact = StoryStartFact };
+            var copy = new KernelRuntime(registry) { DryRun = true, Language = Language, ActionsFirst = ActionsFirst, StoryStartFact = StoryStartFact };
             foreach (var caseEntry in caseOutcomes)
                 foreach (CaseOutcome outcome in caseEntry.Value)
                     copy.RegisterCaseOutcome(caseEntry.Key, outcome.id, outcome.priority, outcome.condition, outcome.effects);

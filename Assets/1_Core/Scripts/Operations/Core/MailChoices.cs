@@ -53,7 +53,7 @@ namespace Codetective.Operations
                     (!string.IsNullOrEmpty(accepted) && !IsMailAccepted(accepted) && (accepted != mailId || choice.result != MailChoiceResult.Approved)) ||
                     (!string.IsNullOrEmpty(requiredChoice) && (read == mailId ? choice.id : SelectedMailChoice(read)) != requiredChoice))
                     return "아직 이 대화의 연결 조건이 충족되지 않았습니다.";
-                if (TerminalConversationActive || TerminalIncomingConnectionId != null) return "현재 터미널에서 다른 대화를 처리하고 있습니다.";
+                if (ScriptedConversationActive || TerminalIncomingConnectionId != null) return "현재 터미널에서 다른 대화를 처리하고 있습니다.";
             }
             return choice.approvesReservation ? ReservationDenial(mailId, message.reservation) : null;
         }

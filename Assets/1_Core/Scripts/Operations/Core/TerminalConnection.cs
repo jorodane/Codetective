@@ -44,7 +44,7 @@ namespace Codetective.Operations
                 terminalConversationProgress[definition.id].disconnected).Select(definition => definition.id);
 
         public string TerminalReconnectId => TerminalReconnectIds.FirstOrDefault();
-        public bool TerminalCanDisconnect => TerminalConversationActive && ConversationDefinition.disconnectPolicy != TerminalDisconnectPolicy.Locked;
+        public bool TerminalCanDisconnect => InterviewOpen || ScriptedConversationActive && ConversationDefinition.disconnectPolicy != TerminalDisconnectPolicy.Locked;
 
         // The completed call can remain on screen without keeping the call (or its world pause) alive.
         public string TerminalEndedConnectionId => TerminalConversationCompleted && Conversation.endScreenOpen &&
@@ -81,7 +81,7 @@ namespace Codetective.Operations
 
         public bool TryPlaceTerminalCall(string id)
         {
-            if (string.IsNullOrEmpty(id) || TerminalConversationActive || TerminalIncomingConnectionId != null || IsDayEnded ||
+            if (string.IsNullOrEmpty(id) || ScriptedConversationActive || TerminalIncomingConnectionId != null || IsDayEnded ||
                 !terminalConversations.TryGetValue(id, out TerminalConversationDefinition definition) || definition.connectionMode != TerminalConnectionMode.Outgoing)
                 return false;
             TerminalConversationProgress progress = terminalConversationProgress[id];
@@ -95,6 +95,13 @@ namespace Codetective.Operations
         {
             if (!TerminalCanDisconnect || Conversation.id != id) return false;
             TerminalConversationProgress progress = Conversation;
+            if (InterviewOpen)
+            {
+                progress.phase = TerminalConversationPhase.Completed;
+                AddTerminalConnectionNotice(TerminalConnectionNotice.Ended);
+                ConversationChanged(true);
+                return true;
+            }
             if (ConversationDefinition.disconnectPolicy == TerminalDisconnectPolicy.Abandon)
             {
                 if (progress.phase == TerminalConversationPhase.Speaking && progress.activeLog >= 0 && !progress.log[progress.activeLog].complete)
@@ -131,6 +138,7 @@ namespace Codetective.Operations
         {
             TerminalConversationProgress progress = terminalConversationProgress[id];
             if (!progress.disconnected) { StartTerminalConversation(id); return; }
+            if (InterviewOpen) DisconnectTerminalConversation(Conversation.id);
             activeTerminalConversation = id;
             progress.disconnected = false;
             progress.redialRemaining = 0;
@@ -152,6 +160,49 @@ namespace Codetective.Operations
                 BeginConversationSpeech(ConversationStep.lines, false);
             }
             else if (interrupted != null) progress.activeLog = AddConversationLog(interrupted);
+            ConversationChanged(true);
+        }
+
+        // Only a permitted talk() on the actual recipient can bring a call back.
+        // A future chapter may have a different, still dormant block for the same person.
+        private TerminalConversationProgress PreviousCall(string contactId) =>
+            terminalConversations.Values.Where(d => d.contactId == contactId)
+                .Select(d => terminalConversationProgress[d.id])
+                .Where(p => p.log.Count > 0 && (p.disconnected || p.phase == TerminalConversationPhase.Completed))
+                .OrderByDescending(p => p.disconnected).ThenByDescending(p => p.log.Last().consoleOrder).FirstOrDefault();
+
+        private Datum DispatchInterviewAction(Entity person, Operation operation, Datum[] arguments)
+        {
+            bool sameContact = TerminalConversationActive && ConversationDefinition.contactId == person.Id;
+            TerminalConversationProgress previous = operation.Contact == ContactAction.Call &&
+                !sameContact && !ScriptedConversationActive ? PreviousCall(person.Id) : null;
+            if (previous != null)
+            {
+                if (TerminalIncomingConnectionId != null || previous.disconnected && terminalConversations[previous.id].redialSeconds > 0)
+                    throw new CommandException(Language == CommandLocale.Korean ? "먼저 연결 요청을 받으세요." : "Answer the incoming call first.");
+                if (previous.disconnected)
+                {
+                    // Resume the pending line or question, without running the later case response.
+                    ConnectTerminalConversation(previous.id);
+                    return Datum.Text(Language == CommandLocale.Korean ? "다시 연결했습니다." : "Reconnected.");
+                }
+            }
+
+            // Dispatch first so a failed assignment cannot change the current contact.
+            Datum task = DispatchResolved(null, person, operation, arguments);
+            if (previous != null) ReopenInterview(previous);
+            if (previous != null || sameContact)
+                Agent(task.id).ReplyConversationId = Conversation.id;
+            return task;
+        }
+
+        private void ReopenInterview(TerminalConversationProgress progress)
+        {
+            if (InterviewOpen) DisconnectTerminalConversation(Conversation.id);
+            activeTerminalConversation = progress.id;
+            progress.endScreenOpen = false;
+            progress.phase = TerminalConversationPhase.OnCall;
+            AddTerminalConnectionNotice(TerminalConnectionNotice.Started);
             ConversationChanged(true);
         }
     }

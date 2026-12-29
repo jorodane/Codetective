@@ -29,6 +29,8 @@ MonoBehaviour:
 
       가능하다면 예약을 승인해 주세요. 확정된 시간에 방문하겠습니다.'
     day: 1
+    afterAppointmentId: "1:regular"
+    minutesAfterAppointment: 25
     requiredFacts:
     - kernel_assignment_accepted
     readFacts: []

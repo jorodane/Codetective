@@ -26,6 +26,7 @@ namespace Codetective.Operations
         internal readonly List<ProtocolFrame> Frames = new List<ProtocolFrame>();
         internal double Delay = -1;
         internal string SceneAction;
+        internal string ReplyConversationId;
         internal readonly List<ObservationRecord> Observations = new List<ObservationRecord>();
         internal readonly List<StoryEffects> ReportEffects = new List<StoryEffects>();
         internal readonly List<string> Discoveries = new List<string>();
@@ -92,6 +93,7 @@ namespace Codetective.Operations
             RefreshFieldSight();
             agent.DestinationId = "";
             agent.State = AgentState.Disconnected;
+            agent.ReplyConversationId = null;
             agent.Message = "통신 두절";
             InspectionReport(agent, agent.Message);
             Report(id + ": 통신 두절");
@@ -116,6 +118,7 @@ namespace Codetective.Operations
             ResolveCombinationSlot(id, null);
             agent.Frames.Clear();
             agent.State = AgentState.Ready;
+            agent.ReplyConversationId = null;
             agent.Observations.Clear(); agent.Discoveries.Clear(); agent.IdentityHints.Clear(); agent.CipherTable.Clear();
             agent.ReportEffects.Clear();
             agent.KnowledgeFlags.Clear(); agent.GrantedAuthorities.Clear();
@@ -217,6 +220,8 @@ namespace Codetective.Operations
 
         private void FinishAgent(ThreadAgent agent, Datum value)
         {
+            string replyTo = agent.ReplyConversationId;
+            agent.ReplyConversationId = null;
             foreach (string id in agent.Discoveries)
                 if (placements.TryGetValue(id, out var p) && p.handToThread && !IsDiscovered(id) && p.placeId == agent.PlaceId)
                     ReceiveTool(agent, Reference(Entity(id)));
@@ -243,16 +248,19 @@ namespace Codetective.Operations
             // the console, without echoing unrelated clinic, system or mail notifications.
             if (narrative != null || bound != null)
             {
-                string line = agent.Id + " › ";
-                if (narrative != null) line += NarrativeText(narrative).ToSource();
+                string response = narrative == null ? null : NarrativeText(narrative).ToSource();
+                string line = agent.Id + " › " + response;
                 if (bound != null && data.TryGetValue(bound, out DataSlot slot) && slot.value.id == value.id)
                     line += (narrative == null ? "" : "\n") + bound + " = " + Format(value);
-                if (!QueueFieldReport(line))
+                if (analysis?.OccupiesConsole != true && response != null && !string.IsNullOrEmpty(replyTo) &&
+                    terminalConversationProgress.TryGetValue(replyTo, out var contact))
                 {
-                    RecordGeneral(new TerminalConsoleEntry { text = line, response = true, linked = true });
-                    if (TerminalConversationActive)
-                        AddConversationLog(Conversation, new TerminalConversationLog { text = line, complete = true, commandResult = true, linkedResult = true });
+                    // Keep the answer in the original call, including after a save or hangup.
+                    AddConversationLog(contact, new TerminalConversationLog { text = response, complete = true, authored = true });
+                    if (!TerminalConversationActive || Conversation != contact)
+                        RecordGeneral(new TerminalConsoleEntry { text = line, response = true, linked = true });
                 }
+                else if (!QueueFieldReport(line)) RecordFieldReport(line);
             }
             else if (analysis?.OccupiesConsole == true)
                 QueueFieldReport(agent.Id + " › " + Format(value));

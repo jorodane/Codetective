@@ -164,8 +164,7 @@ End Minute=0인 기존 상담은 다음 확정 예약까지 진행되므로 새 
 터미널 대화와 첫 작전망 안내
 Create > Codetective > Story > Terminal Conversation으로 대화 에셋을 만들고 Scenario의 Terminal Conversations에 등록한다.
 MainScene의 ClinicScenario에는 Story/Cases/KernelOnboarding.asset이 연결되어 있다.
-새 게임에서 government-intro 메일을 읽은 뒤 Kernel 페이지로 돌아오면 “Kernel을 찾으셨군요.”로 시작한다.
-메일의 임무 수락 여부와 별개로 안내를 받을 수 있다. 실제 업무 시작에는 기존 메일 수락 조건을 유지한다.
+새 게임에서 government-intro 메일의 확인을 누르면 현장지원과의 연결 요청이 온다. 커널에서 수락하면 참여 서명과 안내를 진행한다.
 
 Steps의 고정 ID, Lines의 Text/Text Key, Characters Per Second, Pause After로 출력 내용을 작성한다.
 Goal은 Help / Allocate / Bind Reference / Invoke / Free / Story Condition / None을 지원한다.
@@ -203,10 +202,14 @@ On Complete와 각 단계의 On Complete는 공통 트리거·퀘스트 결과�
 연결 중에는 기본 커널 기록 대신 인물별 콘솔 기록을 보여 준다. 연락처 ID가 동일한 여러 대화는 같은 세션을 사용한다
 (연락처 ID가 없는 경우 화자의 번역 키/이름으로 구분). 연결 시작과 종료는 기본 콘솔과 인물 기록 양쪽에 남긴다.
 연결이 끊기면 기본 콘솔로 돌아가며 다시 연결하면 이전 대화와 명령 기록을 이어서 볼 수 있다. 저장본에도 기록을 보존한다.
+대화 블록의 ‘대사 후 질문 받기’(stayConnected)를 켜고 연락처 ID를 지정하면 마지막 대사의 완료 효과를 적용한 뒤에도 연결을 유지한다.
+이때 대사 중 시간 정지는 풀린다. 질문하기, 제시하기 등은 케이스 그래프에서 해당 인물에 대해 열어 둔 행동만 사용할 수 있다.
+발견한 연락처는 연결 기록의 이름을 눌러 입력할 수 있다. 대화하기()가 열려 있으면 중단된 대사를 이어가거나 이전 통화 기록으로 돌아온다.
 화면.클리어() / screen.clear()는 현재 보이는 콘솔 기록만 지우며 암호·획득 정보와 대화 진행에는 영향이 없다.
 화면.글자크기(20~36) / screen.fontSize(number), 화면.글자색상(색상) / screen.textColor(color),
 화면.배경색상(색상) / screen.backgroundColor(color)은 처음부터 사용할 수 있는 화면 전용 명령이다.
 색상에는 기본, 흰색, 검정, 초록, 주황 등이나 "#RRGGBB" 문자열을 사용한다. 변경한 콘솔 설정도 진행 슬롯에 저장한다.
+‘설정 → 게임플레이 → 권한 목록 순서’는 모든 슬롯에 적용한다. 기본값은 행동 먼저다. 속성 그룹에는 하위 대상, 변수, 읽기용 속성이 포함된다.
 권한 목록은 최대 두 줄을 표시하며 열릴 때 로그 영역을 위로 밀어낸다. 현재 입력을 끝낼 때까지 목록을 열기 직전
 화면에서 보였던 단서를 사용할 수 있다. 타이핑 연출의 커서는 문자가 아닌 별도 그래픽으로 표현한다.
 

@@ -203,6 +203,7 @@ namespace Codetective.Operations
                 agents = Threads.Select(a => new AgentSnapshot
                 {
                     id = a.Id, state = a.State, message = a.Message, location = a.Location, placeId = a.PlaceId, destinationId = a.DestinationId, report = a.Report.Copy(), delay = a.Delay, sceneAction = a.SceneAction,
+                    replyConversationId = a.ReplyConversationId,
                     observations = a.Observations.Select(o => o.Copy()).ToArray(), discoveries = a.Discoveries.ToArray(), identityHints = a.IdentityHints.Select(hint => hint.Copy()).ToArray(),
                     cipherTable = a.CipherTable.Select(p => new DataSlot { name = p.Key, value = p.Value.Copy() }).ToArray(),
                     knowledgeFlags = a.KnowledgeFlags.ToArray(), grantedAuthorities = a.GrantedAuthorities.ToArray(),
@@ -233,7 +234,8 @@ namespace Codetective.Operations
             {
                 var agent = new ThreadAgent(saved.id) { State = saved.state, Message = saved.message, Location = saved.location ?? "비공개 대기 지점",
                     PlaceId = saved.placeId ?? "", DestinationId = saved.destinationId ?? "",
-                    Report = saved.report?.Copy() ?? Datum.Empty, Delay = saved.delay, SceneAction = saved.sceneAction };
+                    Report = saved.report?.Copy() ?? Datum.Empty, Delay = saved.delay, SceneAction = saved.sceneAction,
+                    ReplyConversationId = saved.replyConversationId };
                 agent.Observations.AddRange((saved.observations ?? Array.Empty<ObservationRecord>()).Select(o => o.Copy()));
                 agent.Discoveries.AddRange(saved.discoveries ?? Array.Empty<string>());
                 foreach (DiscoveryRecord hint in saved.identityHints ?? Array.Empty<DiscoveryRecord>())

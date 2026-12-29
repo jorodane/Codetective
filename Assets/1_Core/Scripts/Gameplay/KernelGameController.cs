@@ -82,6 +82,7 @@ namespace Codetective.Gameplay
         private bool delivering;
         private bool[] initialLights;
         private const string PlayLanguagePreference = "Codetective.PlayLanguage";
+        private const string ActionsFirstPreference = "Codetective.ActionsFirst";
         private bool narrativeDirty;
         private float narrativeSaveAt;
         private bool initialized;
@@ -119,6 +120,7 @@ namespace Codetective.Gameplay
             CommandLocale defaultLanguage = Runtime.DisplayLanguage == "en" ? CommandLocale.English : CommandLocale.Korean;
             int preferredLanguage = PlayerPrefs.GetInt(PlayLanguagePreference, (int)defaultLanguage);
             ApplyPlayLanguage(Enum.IsDefined(typeof(CommandLocale), preferredLanguage) ? (CommandLocale)preferredLanguage : defaultLanguage);
+            Runtime.ActionsFirst = PlayerPrefs.GetInt(ActionsFirstPreference, 1) != 0;
             if (IsSessionActive) Runtime.DeferDayMailUntilIntro();
             Runtime.SceneActionRequested += SceneAction;
             Runtime.DayEnded += AutoSave;
@@ -179,7 +181,8 @@ namespace Codetective.Gameplay
                 NewGame = slot => RestartScene(SessionStart.NewGame, slot), Load = LoadGame, Save = SaveNow,
                 SaveAs = SaveToSlot, DeleteSave = DeleteSaveSlot, CurrentSlot = () => ActiveSaveSlot,
                 Title = ReturnToTitle, Quit = QuitGame, ReadSaves = ReadSaveInfos,
-                GetLanguage = () => Runtime.Language, SetLanguage = SetCommandLanguage });
+                GetLanguage = () => Runtime.Language, SetLanguage = SetCommandLanguage,
+                GetActionsFirst = () => Runtime.ActionsFirst, SetActionsFirst = SetActionsFirst });
             if (!IsSessionActive) inspection.ShowTitleMenu();
             else if (!Runtime.DayIntroSeen) AutoSave();
             StartCoroutine(StartReadySession());
@@ -544,6 +547,13 @@ namespace Codetective.Gameplay
             PlayerPrefs.SetInt(PlayLanguagePreference, (int)language);
             PlayerPrefs.Save();
             if (ui != null) ui.RefreshCommandLanguage();
+        }
+
+        private void SetActionsFirst(bool value)
+        {
+            Runtime.ActionsFirst = value;
+            PlayerPrefs.SetInt(ActionsFirstPreference, value ? 1 : 0);
+            PlayerPrefs.Save();
         }
 
         private void ApplyPlayLanguage(CommandLocale language)

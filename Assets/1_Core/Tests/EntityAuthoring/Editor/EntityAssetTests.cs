@@ -313,6 +313,8 @@ namespace Codetective.Tests.Operations
             Assert.That(restored.ProfileCard("regularVisitor").DisplayName, Is.EqualTo("한정우"));
             Assert.That(restored.CompletedConsultationsFor("regularVisitor").Single().visit.title, Is.EqualTo("일상 스트레스 상담"));
             Assert.That(restored.IsDrawerOpen("desk.Drawer_1"), Is.True);
+            Assert.That(restored.Inbox(Mailbox.Clinic), Is.Empty);
+            restored.Tick(20);
             Assert.That(restored.Inbox(Mailbox.Clinic).Count(), Is.EqualTo(2));
 
             KernelRuntime restarted = scenario.CreateRuntime();
@@ -413,8 +415,15 @@ namespace Codetective.Tests.Operations
             restored.CompleteTerminalIntroduction("case01-briefing");
             restored.AdvanceTerminalConversation(1000);
             Assert.That(restored.TerminalConversationTranscript(), Does.Contain("갑자기 사라졌어요.").And.Not.Contain("은닉"));
-            Assert.That(restored.TerminalConversationContent().Spans.Select(span => span.Id),
+            Assert.That(restored.TerminalLineUsesEnter, Is.True);
+            Assert.That(restored.ContinueTerminalLine(), Is.True);
+            restored.AdvanceTerminalConversation(1000);
+            Assert.That(restored.TerminalConsoleTranscript().Content.Spans.Select(span => span.Id),
                 Does.Contain("Maggie").And.Contain("VictorHale"));
+            Assert.That(restored.TerminalConversationActive, Is.True);
+            Assert.That(restored.TerminalConversationPausesWorld, Is.False);
+            Assert.That(restored.TerminalCanContinueLine, Is.False);
+            Assert.That(restored.TerminalConsoleTranscript().Text, Does.Contain("물어보세요").And.Not.Contain("연결 종료"));
             Assert.That(restored.TerminalInputLocked, Is.False);
             Assert.That(restored.IsIdentityOnly("VictorHale"), Is.False);
             Assert.That(restored.Evidence.Select(entry => entry.Id), Does.Contain("Maggie").And.Contain("VictorHale"));
@@ -422,15 +431,76 @@ namespace Codetective.Tests.Operations
             Assert.That(restored.LastKnownValue("VictorHale", "occupation").kind, Is.EqualTo(DataKind.Empty));
             Assert.That(restored.Observations.Single(report => report.statementKey == "case01.maggie.report").kind, Is.EqualTo(InformationKind.Testimony));
             Assert.That(restored.Data, Is.Empty);
-            Assert.That(restored.Execute("피해자 = VictorHale").Success, Is.True);
-            Assert.That(restored.Execute("신고자 = Maggie").Success, Is.True);
-            Assert.That(restored.Execute("신고자.질문하기(피해자)").Success, Is.True);
+            var screen = DisplayedObjectReference.FromText(restored.TerminalConsoleTranscript().Content);
+            foreach (string line in new[] { "피해자 = 빅터 헤일", "신고자 = 매기 슬론" })
+                Assert.That(restored.ExecuteLinkedInput(line, line, screen).Success, Is.True, line);
+            Assert.That(restored.Complete("신고자.", linkObjects: true).Take(2).Select(c => c.Replacement),
+                Is.EquivalentTo(new[] { "신고자.대화하기()", "신고자.질문하기(" }));
+            const string question = "신고자.질문하기(피해자)";
+            Assert.That(restored.ExecuteLinkedInput(question, question, screen).Success, Is.True);
+            Assert.That(restored.IsDiscovered("GlobalMindFair"), Is.False);
             restored.Tick(2);
             Assert.That(restored.IsDiscovered("GlobalMindFair"), Is.True);
+            Assert.That(restored.TerminalConsoleTranscript().Content.Spans.Select(span => span.Id), Does.Contain("terms"));
+            Assert.That(restored.TerminalConsoleTranscript().Text, Does.Not.Contain("thread01 ›"));
             Assert.That(restored.IsDiscovered("OfficialAttendance"), Is.False);
             restored.EnterTerminalPage("kernel");
             restored.CompleteTerminalIntroduction("case01-briefing");
             Assert.That(restored.Observations.Count(report => report.statementKey == "case01.maggie.report"), Is.EqualTo(1));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void TalkFromTheHangupNoticeReturnsToTheReporterWithoutRepeatingTheBriefing(bool interrupt)
+        {
+            const string id = "case01-briefing";
+            var scenario = AssetDatabase.LoadAssetAtPath<KernelScenarioDefinition>("Assets/1_Core/Operations/ClinicScenario.asset");
+            var game = scenario.CreateRuntime();
+            FinishTutorialAndAcceptFirstMission(game);
+            game.EnterTerminalPage("kernel");
+            game.CompleteTerminalIntroduction(id);
+            if (interrupt) game.AdvanceTerminalConversation(.25);
+            else TerminalOnboardingTests.ReadBriefing(game);
+            string previous = game.TerminalConversationTranscript();
+            Assert.That(game.DisconnectTerminalConversation(id), Is.True);
+            Assert.That(game.TerminalConsolePageKey, Is.EqualTo(KernelRuntime.GeneralConsolePage));
+            Assert.That(game.TerminalConsoleTranscript().Text, Does.Contain("← 연결 종료 (매기 슬론)").And.Not.Contain("사라졌어요"));
+
+            void Reload()
+            {
+                string json = JsonUtility.ToJson(game.Capture());
+                game = scenario.CreateRuntime();
+                game.Restore(JsonUtility.FromJson<KernelSnapshot>(json));
+            }
+            Reload();
+            var contacts = DisplayedObjectReference.FromText(game.TerminalConsoleTranscript().Content);
+            Assert.That(contacts.Select(c => c.Id), Is.EquivalentTo(new[] { "Maggie" }));
+            string prefix = contacts.Single().Label + ".";
+            game.Entity("Maggie").SetFunctionEnabled("talk", false);
+            Assert.That(game.Complete(prefix, linkObjects: true, displayedReferences: contacts).Select(c => c.Replacement),
+                Does.Not.Contain(prefix + "대화하기()"));
+            Assert.That(game.ExecuteLinkedInput(prefix + "대화하기()", prefix + "대화하기()", contacts).Success, Is.False);
+            Assert.That(game.TerminalConversationActive, Is.False);
+            game.Entity("Maggie").SetFunctionEnabled("talk", true);
+            var actions = game.Complete(prefix, linkObjects: true, displayedReferences: contacts);
+            var talk = actions.Single(c => c.Replacement == prefix + "대화하기()");
+            Assert.That(game.ExecuteLinkedInput(talk.Replacement, talk.Replacement, contacts).Success, Is.True);
+            Assert.That(game.TerminalConsolePageKey, Is.EqualTo("contact:Maggie"));
+            Assert.That(game.TerminalIntroductionTitle, Is.Null);
+            Assert.That(game.TerminalConversationTranscript(), Does.StartWith(previous));
+            Assert.That(game.TerminalLineInProgress, Is.EqualTo(interrupt));
+            Assert.That(game.Threads.Any(t => t.State == AgentState.Executing), Is.EqualTo(!interrupt));
+            Reload();
+            TerminalOnboardingTests.ReadBriefing(game);
+            game.Tick(2);
+            var call = game.TerminalConsoleTranscript();
+            Assert.That(call.Content.Spans.Select(s => s.Id), Does.Contain("VictorHale"));
+            Assert.That(game.IsDiscovered("GlobalMindFair"), Is.EqualTo(!interrupt));
+            Assert.That(game.Observations.Count(r => r.statementKey == "case01.maggie.report"), Is.EqualTo(1));
+            Assert.That(game.TerminalCanDisconnect, Is.True);
+            Assert.That(game.DisconnectTerminalConversation(id), Is.True);
+            Assert.That(game.TerminalReconnectId, Is.Null);
+            Assert.That(game.TerminalConsoleTranscript().Text, Does.Not.Contain("제 맞은편"));
         }
 
         [Test]
@@ -484,6 +554,15 @@ namespace Codetective.Tests.Operations
         {
             var scenario = AssetDatabase.LoadAssetAtPath<KernelScenarioDefinition>("Assets/1_Core/Operations/ClinicScenario.asset");
             KernelRuntime runtime = scenario.CreateRuntime(); FinishTutorialAndAcceptFirstMission(runtime);
+            runtime.EnterTerminalPage("kernel");
+            runtime.CompleteTerminalIntroduction("case01-briefing");
+            TerminalOnboardingTests.ReadBriefing(runtime);
+            Assert.That(runtime.UnreadMailCount(Mailbox.Clinic), Is.Zero);
+            runtime.Tick(10);
+            Assert.That(runtime.Inbox(Mailbox.Clinic).Single().id, Is.EqualTo("clinic-appointment"));
+            runtime.Tick(10);
+            Assert.That(runtime.UnreadMailCount(Mailbox.Clinic), Is.EqualTo(2));
+            Assert.That(runtime.TerminalConsolePageKey, Is.EqualTo("contact:Maggie"));
             Assert.That(runtime.ScheduleForDay(2).Count, Is.EqualTo(3)); runtime.ReadMail("clinic-reservation-followup"); runtime.ChooseMail("clinic-reservation-followup", "approve");
             var restored = scenario.CreateRuntime(); restored.Restore(JsonUtility.FromJson<KernelSnapshot>(JsonUtility.ToJson(runtime.Capture())));
             Assert.That(restored.SelectedMailChoice("clinic-reservation-followup"), Is.EqualTo("approve"));
@@ -499,7 +578,9 @@ namespace Codetective.Tests.Operations
                 StoryMailAsset asset = AssetDatabase.LoadAssetAtPath<StoryMailAsset>("Assets/1_Core/Story/Mail/" + name + ".asset");
                 Assert.That(asset.message.HasReservation, Is.False, name);
                 StoryMail roundTrip = JsonUtility.FromJson<StoryMail>(JsonUtility.ToJson(asset.message));
-                Assert.That(() => new KernelRuntime().RegisterMail(roundTrip), Throws.Nothing, name);
+                var runtime = new KernelRuntime();
+                runtime.RegisterClinicDay(new ClinicDayPlan { appointments = new[] { new PatientAppointment { id = "regular" } } });
+                Assert.That(() => runtime.RegisterMail(roundTrip), Throws.Nothing, name);
             }
             StoryMailAsset inquiry = AssetDatabase.LoadAssetAtPath<StoryMailAsset>("Assets/1_Core/Story/Mail/ClinicReservationInquiry.asset");
             Assert.That(inquiry.message.HasReservation, Is.True);

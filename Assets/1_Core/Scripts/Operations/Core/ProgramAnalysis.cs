@@ -228,9 +228,9 @@ namespace Codetective.Operations
             // Keep field and program messages separate so a failed analysis cannot strip links
             // from a field report that has already arrived.
             foreach (string report in job.fieldReports)
-                RecordGeneral(new TerminalConsoleEntry { text = report, response = true, linked = true });
+                RecordFieldReport(report);
             LastProgramReport = ObjectReferenceText.PlainText(string.Join("\n\n", job.fieldReports.Append(line)));
-            RecordGeneral(new TerminalConsoleEntry { text = line, response = true, linked = output != null });
+            RecordFieldReport(line, output != null);
             NarrativeUpdated();
         }
 

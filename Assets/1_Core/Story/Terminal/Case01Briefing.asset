@@ -20,12 +20,14 @@ MonoBehaviour:
     koreanVariableBase: 사건자료
     introductionTitle: Case.1
     introductionSubtitle: Victor Hale 실종 사건
-    speaker: "[[Maggie|Maggie]]"
+    speaker: 매기 슬론
+    speakerKey: case01.maggie.name
     contactId: Maggie
     useSpeakerPrompt: 1
     firstDay: 1
     lastDay: 2147483647
     pauseWorld: 1
+    stayConnected: 1
     advanceWithEnter: 1
     condition: {triggersOn: [], triggersOff: [], quests: []}
     forgivingReplies: []
@@ -39,6 +41,11 @@ MonoBehaviour:
         textKey: case01.maggie.report
         charactersPerSecond: 40
         pauseAfter: 0.6
+        effectSeconds: 0
+      - text: ''
+        textKey: case01.maggie.waiting
+        charactersPerSecond: 36
+        pauseAfter: 0.4
         effectSeconds: 0
       goal:
         kind: 0
