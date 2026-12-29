@@ -32,7 +32,8 @@ namespace Codetective.Terminal
     [DisallowMultipleComponent]
     public sealed class SystemMenuMonitorView : MonoBehaviour
     {
-        private const string VolumeKey = "Codetective.MasterVolume", FullscreenKey = "Codetective.Fullscreen";
+        private const string PreferencePrefix = "Codetective.", FullscreenKey = PreferencePrefix + "Fullscreen";
+        private const string Volume = "MasterVolume", Scanlines = "CrtScanlines", Noise = "CrtNoise";
         private MonitorPageHost host;
         private SystemMenuActions actions;
         private RectTransform content;
@@ -45,16 +46,28 @@ namespace Codetective.Terminal
         private readonly List<Selectable> menuControls = new List<Selectable>();
         private readonly List<Button> settingsTabs = new List<Button>();
         private int settingsCategory;
+        private bool sliderSettingsChanged;
         private bool savesRead;
         private Button loadButton, deleteButton;
         public bool IsTitle { get; private set; }
         public bool IsVisible => gameObject.activeSelf;
 
-        public static void ApplySavedSettings()
+        public static void ApplySavedSettings(CrtScreen display = null)
         {
-            AudioListener.volume = Mathf.Clamp01(PlayerPrefs.GetFloat(VolumeKey, 1f));
+            AudioListener.volume = Mathf.Clamp01(PlayerPrefs.GetFloat(PreferencePrefix + Volume, 1f));
             if (PlayerPrefs.HasKey(FullscreenKey)) Screen.fullScreen = PlayerPrefs.GetInt(FullscreenKey) != 0;
+            if (display == null) return;
+            display.ScanlineStrength = PlayerPrefs.GetFloat(PreferencePrefix + Scanlines, display.ScanlineStrength);
+            display.NoiseStrength = PlayerPrefs.GetFloat(PreferencePrefix + Noise, display.NoiseStrength);
         }
+        // Apply every drag sample immediately, but flush to disk only when leaving the page.
+        private void SaveSliderSettings()
+        {
+            if (!sliderSettingsChanged) return;
+            PlayerPrefs.Save();
+            sliderSettingsChanged = false;
+        }
+        private void OnDisable() => SaveSliderSettings();
         public void Initialize(MonitorPageHost owner, SystemMenuActions callbacks)
         {
             host = owner; actions = callbacks ?? new SystemMenuActions(); font = host.DisplayFont;
@@ -113,6 +126,7 @@ namespace Codetective.Terminal
         }
         private void Render()
         {
+            SaveSliderSettings();
             for (int i = content.childCount - 1; i >= 0; i--)
             {
                 GameObject child = content.GetChild(i).gameObject; child.SetActive(false);
@@ -372,8 +386,16 @@ namespace Codetective.Terminal
                     bool fullscreen = Screen.fullScreen;
                     AddSettingChoice(page, "화면", () => fullscreen ? "전체 화면" : "창 모드", () =>
                     { fullscreen = !fullscreen; Screen.fullScreen = fullscreen; PlayerPrefs.SetInt(FullscreenKey, fullscreen ? 1 : 0); PlayerPrefs.Save(); });
+                    CrtScreen display = host.GetComponentInParent<CrtScreen>(true);
+                    if (display != null)
+                    {
+                        AddSettingSlider(page, Scanlines, "CRT 주사선 강도", display.ScanlineStrength, value => display.ScanlineStrength = value);
+                        AddSettingSlider(page, Noise, "CRT 노이즈 강도", display.NoiseStrength, value => display.NoiseStrength = value);
+                    }
                     break;
-                case 2: BuildVolume(page); break;
+                case 2:
+                    AddSettingSlider(page, Volume, "음량", AudioListener.volume, value => AudioListener.volume = value);
+                    break;
                 case 3:
                     string[,] bindings = { { "뒤로 / 메뉴", "ESC" }, { "화면 이동", "1 / 2 / 3 / 4 / 5" },
                         { "권한 확정", "Tab / Enter · 후보 이름 입력 중 Space" }, { "페이지 이동", "Tab / Shift+Tab (입력 중 제외)" }, { "빠른 저장", "F5" },
@@ -394,36 +416,45 @@ namespace Codetective.Terminal
             settingsCategory = (index + 4) % 4; Render();
             if (focusBody) menuControls.FirstOrDefault(control => !settingsTabs.Contains(control as Button) && control.interactable)?.Select();
         }
+        private static Image SettingRow(Transform parent, string name)
+        {
+            RectTransform row = MonitorWidgets.Rect(name, parent, new Vector2(0, -88 * parent.childCount), new Vector2(1000, 76));
+            Image background = row.gameObject.AddComponent<Image>(); background.color = MonitorWidgets.ButtonColor; row.gameObject.AddComponent<CrtMeshEffect>();
+            return background;
+        }
         private void AddSettingChoice(Transform parent, string label, Func<string> value, Action change, bool enabled = true)
         {
-            RectTransform row = MonitorWidgets.Rect(label, parent, new Vector2(0, -88 * parent.childCount), new Vector2(1000, 76));
-            Image background = row.gameObject.AddComponent<Image>(); background.color = MonitorWidgets.ButtonColor; row.gameObject.AddComponent<CrtMeshEffect>();
+            Image background = SettingRow(parent, label);
+            RectTransform row = background.rectTransform;
             var choice = row.gameObject.AddComponent<SystemSettingChoice>(); choice.targetGraphic = background; choice.interactable = enabled;
             MonitorWidgets.Label(row, font, new Vector2(18, -12), new Vector2(390, 48), label, 26);
             Text current = MonitorWidgets.Label(row, font, new Vector2(430, -12), new Vector2(550, 48), value(), 26); current.alignment = TextAnchor.MiddleRight;
             choice.Adjust = _ => Run(() => { change(); current.text = value(); });
             choice.onClick.AddListener(() => choice.Adjust?.Invoke(1)); menuControls.Add(choice);
         }
-        private void BuildVolume(Transform parent)
+        private void AddSettingSlider(Transform parent, string id, string label, float initial, Action<float> apply)
         {
-            RectTransform row = MonitorWidgets.Rect("MasterVolume", parent, Vector2.zero, new Vector2(1000, 76));
-            Image background = row.gameObject.AddComponent<Image>(); background.color = MonitorWidgets.ButtonColor; row.gameObject.AddComponent<CrtMeshEffect>();
+            Image background = SettingRow(parent, id);
+            RectTransform row = background.rectTransform;
             var slider = row.gameObject.AddComponent<CrtSlider>(); slider.targetGraphic = background; slider.minValue = 0; slider.maxValue = 1;
-            MonitorWidgets.Label(row, font, new Vector2(18, -12), new Vector2(300, 48), "음량", 26);
-            RectTransform track = MonitorWidgets.Rect("VolumeTrack", row, new Vector2(350, -26), new Vector2(480, 24));
+            MonitorWidgets.Label(row, font, new Vector2(18, -12), new Vector2(320, 48), label, 26);
+            RectTransform track = MonitorWidgets.Rect(id + "Track", row, new Vector2(350, -26), new Vector2(480, 24));
             Image trackImage = track.gameObject.AddComponent<Image>(); trackImage.color = new Color(0.02f, 0.04f, 0.03f); track.gameObject.AddComponent<CrtMeshEffect>();
-            RectTransform fill = MonitorWidgets.Rect("VolumeFill", track, Vector2.zero, new Vector2(480, 24));
+            RectTransform fill = MonitorWidgets.Rect(id + "Fill", track, Vector2.zero, new Vector2(480, 24));
             fill.anchorMin = Vector2.zero; fill.anchorMax = Vector2.one; fill.offsetMin = fill.offsetMax = Vector2.zero;
             Image gauge = fill.gameObject.AddComponent<Image>(); gauge.color = MonitorWidgets.Foreground;
             gauge.raycastTarget = false; fill.gameObject.AddComponent<CrtMeshEffect>();
             slider.fillRect = fill; slider.Track = track;
             Text percentage = MonitorWidgets.Label(row, font, new Vector2(860, -12), new Vector2(120, 48), "", 26); percentage.alignment = TextAnchor.MiddleRight;
-            void RefreshVolume() => percentage.text = Mathf.RoundToInt(AudioListener.volume * 100) + "%";
-            slider.SetValueWithoutNotify(AudioListener.volume); RefreshVolume();
+            void RefreshPercentage() => percentage.text = Mathf.RoundToInt(slider.value * 100) + "%";
+            slider.SetValueWithoutNotify(initial); RefreshPercentage();
             slider.onValueChanged.AddListener(value =>
             {
                 if (!CanUse) return;
-                AudioListener.volume = Mathf.Clamp01(value); PlayerPrefs.SetFloat(VolumeKey, AudioListener.volume); PlayerPrefs.Save(); RefreshVolume();
+                apply(value);
+                RefreshPercentage();
+                PlayerPrefs.SetFloat(PreferencePrefix + id, value);
+                sliderSettingsChanged = true;
             });
             menuControls.Add(slider);
         }

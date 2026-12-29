@@ -105,7 +105,8 @@ namespace Codetective.Gameplay
             hourBasis = ClockBasis(clockHour);
             minuteBasis = ClockBasis(clockMinute);
             sceneBasisCaptured = true;
-            SystemMenuMonitorView.ApplySavedSettings();
+            var display = terminalRoot != null ? terminalRoot.GetComponentInChildren<CrtScreen>(true) : null;
+            SystemMenuMonitorView.ApplySavedSettings(display);
             SessionStart start = nextStart; string saveId = nextSaveId; KernelRuntime prepared = nextRuntime;
             nextStart = SessionStart.Title; nextSaveId = null; nextRuntime = null;
             Runtime = start == SessionStart.Continue && prepared != null ? prepared : CreateRuntime(); IsSessionActive = start != SessionStart.Title;
@@ -130,7 +131,7 @@ namespace Codetective.Gameplay
             views = inspection.GetComponent<CameraAngleController>();
             Transitions = inspection.GetComponent<SceneTransitionController>();
             if (Transitions == null) Transitions = inspection.gameObject.AddComponent<SceneTransitionController>();
-            Transitions.Initialize(views, terminalRoot != null ? terminalRoot.GetComponentInChildren<CrtScreen>(true) : null, scenario != null ? scenario.presentation : null, terminalBody);
+            Transitions.Initialize(views, display, scenario != null ? scenario.presentation : null, terminalBody);
             if (start != SessionStart.Title) Transitions.BeginLoadedSceneCovered();
             inspection.Transitions = Transitions;
             Monitor?.AttachProfiles(scenario != null ? scenario.profiles : null);

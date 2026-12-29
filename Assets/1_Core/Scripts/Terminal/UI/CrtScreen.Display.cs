@@ -6,22 +6,37 @@ namespace Codetective.Terminal
 {
     public sealed partial class CrtScreen
     {
+        private const float MaxScanlineOpacity = 0.2f, MaxGrainOpacity = 0.1f;
+
         [Header("CRT signal")]
         [SerializeField, Range(0, 1)] private float signalStrength = 0.55f;
-        [SerializeField, Range(0, 0.2f)] private float scanlineOpacity = 0.07f;
+        [SerializeField, Range(0, MaxScanlineOpacity)] private float scanlineOpacity = 0.07f;
         [SerializeField, Min(1)] private float scanlineCount = 320;
         [Tooltip("Subtle luminance noise on the stationary screen. Set to zero for static scanlines only.")]
-        [SerializeField, Range(0, 0.1f)] private float grainOpacity = 0.02f;
+        [SerializeField, Range(0, MaxGrainOpacity)] private float grainOpacity = 0.02f;
         [Tooltip("Maximum horizontal panel displacement during an authored conversation signal disturbance.")]
         [SerializeField, Range(0, 12)] private float conversationJitter = 6;
         [SerializeField, Range(0, 1)] private float conversationNoise = 0.35f;
         private float conversationDisturbance;
+
+        // The two video sliders span the same safe ranges as the prefab controls.
+        internal float ScanlineStrength
+        {
+            get => scanlineOpacity / MaxScanlineOpacity;
+            set { scanlineOpacity = Mathf.Clamp01(value) * MaxScanlineOpacity; RefreshDisplayMaterials(); }
+        }
+        internal float NoiseStrength
+        {
+            get => grainOpacity / MaxGrainOpacity;
+            set { grainOpacity = Mathf.Clamp01(value) * MaxGrainOpacity; RefreshDisplayMaterials(); }
+        }
+
         public void SetConversationDisturbance(float strength)
         {
             strength = Mathf.Clamp01(strength);
             if (Mathf.Approximately(conversationDisturbance, strength)) return;
             conversationDisturbance = strength;
-            foreach (Material material in displayMaterials.Values) if (material != null) ApplyDisplayParameters(material);
+            RefreshDisplayMaterials();
         }
 
         private readonly Dictionary<Material, Material> displayMaterials = new Dictionary<Material, Material>();
@@ -59,6 +74,10 @@ namespace Codetective.Terminal
         private void UpdateDisplayMaterials()
         {
             if (displayDirty) { displayDirty = false; EnsureDisplayCanvas(); dirty = true; }
+            RefreshDisplayMaterials();
+        }
+        private void RefreshDisplayMaterials()
+        {
             foreach (Material material in displayMaterials.Values) if (material != null) ApplyDisplayParameters(material);
         }
         private void ReleaseDisplayMaterials()

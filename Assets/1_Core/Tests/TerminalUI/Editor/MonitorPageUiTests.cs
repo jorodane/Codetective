@@ -652,6 +652,71 @@ namespace Codetective.Terminal.Tests.UI
             MenuButton(menu, "끝내기").onClick.Invoke(); Assert.That(menu.HandleEscape(), Is.True); Assert.That(quits, Is.Zero);
             MenuButton(menu, "끝내기").onClick.Invoke(); MenuButton(menu, "예, 끝내기").onClick.Invoke(); Assert.That(quits, Is.EqualTo(1));
         }
+        [TestCase(true)]
+        [TestCase(false)]
+        public void VideoSlidersIndependentlyPreviewAndRestoreTheCrtSignal(bool title)
+        {
+            const string linesKey = "Codetective.CrtScanlines", noiseKey = "Codetective.CrtNoise";
+            float? Saved(string key) => PlayerPrefs.HasKey(key) ? PlayerPrefs.GetFloat(key) : (float?)null;
+            void Restore(string key, float? value)
+            {
+                if (value.HasValue) PlayerPrefs.SetFloat(key, value.Value); else PlayerPrefs.DeleteKey(key);
+            }
+            float? oldLines = Saved(linesKey), oldNoise = Saved(noiseKey);
+            float oldVolume = AudioListener.volume;
+            var fresh = new GameObject("Next monitor", typeof(RectTransform), typeof(CrtScreen));
+            try
+            {
+                PlayerPrefs.DeleteKey(linesKey); PlayerPrefs.DeleteKey(noiseKey);
+                var display = root.GetComponent<CrtScreen>();
+                SystemMenuMonitorView.ApplySavedSettings(display);
+                WithEventSystem(events =>
+                {
+                    var menu = SystemMenu(new SystemMenuActions()); menu.Show(title);
+                    MenuButton(menu, "설정").onClick.Invoke();
+                    MenuButton(menu, "비디오").onClick.Invoke();
+                    var sliders = menu.GetComponentsInChildren<CrtSlider>();
+                    Assert.That(sliders.Length, Is.EqualTo(2));
+                    var lines = sliders.Single(s => s.name == "CrtScanlines");
+                    var noise = sliders.Single(s => s.name == "CrtNoise");
+                    Assert.That(lines.navigation.selectOnUp, Is.SameAs(MenuButton(menu, "화면")));
+                    Assert.That(lines.navigation.selectOnDown, Is.SameAs(noise));
+                    Assert.That(noise.navigation.selectOnDown, Is.SameAs(MenuButton(menu, "돌아가기")));
+                    Assert.That(lines.value, Is.EqualTo(0.35f).Within(0.001f));
+                    Assert.That(noise.value, Is.EqualTo(0.20f).Within(0.001f));
+                    Material material = menu.GetComponent<CrtMeshEffect>().GetModifiedMaterial(Graphic.defaultGraphicMaterial);
+                    lines.value = 0;
+                    Assert.That(Field<float>(display, "scanlineOpacity"), Is.Zero);
+                    Assert.That(Field<float>(display, "grainOpacity"), Is.EqualTo(0.02f).Within(0.0001f));
+                    noise.OnMove(new AxisEventData(events) { moveDir = MoveDirection.Right });
+                    Assert.That(noise.GetComponentsInChildren<Text>().Select(t => t.text), Does.Contain("30%"));
+                    Assert.That(noise.fillRect.anchorMax.x, Is.EqualTo(0.3f).Within(0.001f));
+                    if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
+                    {
+                        Vector4 signal = material.GetVector("_CrtSignal");
+                        Assert.That(signal.y, Is.Zero);
+                        Assert.That(signal.w, Is.EqualTo(0.03f).Within(0.0001f));
+                    }
+                    noise.value = 0;
+                    lines.value = 1;
+                    Assert.That(Field<float>(display, "grainOpacity"), Is.Zero);
+                    Assert.That(Field<float>(display, "scanlineOpacity"), Is.EqualTo(0.2f).Within(0.0001f));
+                    if (title) MenuButton(menu, "오디오").onClick.Invoke();
+                    menu.Hide();
+                });
+                var restored = fresh.GetComponent<CrtScreen>();
+                SystemMenuMonitorView.ApplySavedSettings(restored);
+                Assert.That(Field<float>(restored, "scanlineOpacity"), Is.EqualTo(0.2f).Within(0.0001f));
+                Assert.That(Field<float>(restored, "grainOpacity"), Is.Zero);
+            }
+            finally
+            {
+                Object.DestroyImmediate(fresh);
+                AudioListener.volume = oldVolume;
+                Restore(linesKey, oldLines); Restore(noiseKey, oldNoise); PlayerPrefs.Save();
+            }
+        }
+
         [Test]
         public void SettingsUseFourTabsAndVolumeIsOneHorizontalSettingWithAVisibleGauge()
         {
