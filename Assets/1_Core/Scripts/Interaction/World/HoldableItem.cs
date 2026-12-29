@@ -3,7 +3,7 @@ using UnityEngine.Events;
 
 namespace Codetective.Interaction
 {
-    public enum HeldItemUse { Custom, Newspaper, Profile }
+    public enum HeldItemUse { Custom, Newspaper, Profile, Floppy }
 
     [DisallowMultipleComponent]
     public sealed class HoldableItem : InspectionActionTarget

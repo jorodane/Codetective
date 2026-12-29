@@ -185,6 +185,8 @@ namespace Codetective.Operations
                 dayLedger = CopyLedger(dayLedger), dailyRecords = dailyRecords.Values.Select(r => r.Copy()).ToArray(),
                 data = data.Values.Select(CloneSlot).ToArray(), nextDataId = nextDataId, protocols = protocols.Values.Select(p => p.Source).ToArray(),
                 analysis = analysis?.Copy(), lastProgramReport = LastProgramReport,
+                floppyTransfer = transfer == null ? null : CloneSlot(transfer),
+                floppies = disks.Values.Select(d => d.Copy()).ToArray(), mountedA = mountedA, mountedB = mountedB,
                 libraryFolders = LibraryFolders.ToArray(), nextLibraryFolderId = nextLibraryFolderId,
                 evidence = evidence.Values.Select(e => e.Copy()).ToArray(), nextEvidenceNumber = nextEvidenceNumber,
                 discoveries = discoveries.Values.Select(d => d.Copy()).ToArray(), observations = observations.Select(o => o.Copy()).ToArray(),
@@ -281,10 +283,11 @@ namespace Codetective.Operations
             RestoreReservations(snapshot.confirmedReservations); RestoreClinic(snapshot); RestoreDailyRecord(snapshot);
             RestoreEvidence(snapshot);
             RestoreKnowledge(snapshot);
-            RestoreDisk(snapshot);
             RestoreFieldMap(snapshot);
             RestoreFieldSounds(snapshot);
             RestoreCaseReports(snapshot);
+            RestoreFloppies(snapshot);
+            RestoreDisk(snapshot);
             voiceAliases.Clear();
             foreach (VoiceAlias entry in snapshot.voiceAliases ?? Array.Empty<VoiceAlias>())
                 if (!string.IsNullOrEmpty(entry?.key) && !string.IsNullOrWhiteSpace(entry.name) &&

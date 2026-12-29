@@ -81,7 +81,7 @@ namespace Codetective.CaseEditor
         private void CreateObject(EntitySchema schema, Action<Datum> bind = null)
         {
             var item = new CaseObject { id = NewId("data"), schema = schema.Id, label = "새 " + BranchPlan.SchemaName(schema.Id) };
-            if (LibraryFile.IsProgram(schema)) { item.diskKB = 128; item.scratchKB = 64; }
+            if (LibraryFile.IsProgram(schema)) { item.diskKB = 128; item.scratchKB = 64; item.programDisk = 1; }
             else if (LibraryFile.IsFile(schema)) item.diskKB = 256;
             Datum reference = ObjectReference(schema, item.id, item.label);
             Change("Add case object", () =>
@@ -121,11 +121,18 @@ namespace Codetective.CaseEditor
 
             if (LibraryFile.IsProgram(schema) || LibraryFile.IsFile(schema))
             {
+                bool program = LibraryFile.IsProgram(schema);
+                int disk = program ? Math.Max(1, item.programDisk) : 0;
+                if (program)
+                {
+                    int number = EditorGUILayout.IntField("B 디스켓 번호", disk);
+                    if (number != disk) Change("Assign program disk", () => item.programDisk = Math.Max(1, number));
+                }
                 int size = EditorGUILayout.IntField("파일 크기 (KB)", item.diskKB);
                 int scratch = LibraryFile.IsProgram(schema) ? EditorGUILayout.IntField("임시 공간 (KB)", item.scratchKB) : 0;
                 if (item.diskKB != size || item.scratchKB != scratch)
                     Change("Edit disk usage", () => { item.diskKB = size; item.scratchKB = scratch; });
-                if (size < 1 || scratch < 0 || (long)size + scratch > KernelRuntime.DiskCapacityKB)
+                if (size < 1 || scratch < 0 || (long)size + scratch > (program ? KernelRuntime.ProgramCapacityKB : KernelRuntime.DiskCapacityKB))
                     EditorGUILayout.HelpBox("파일 크기와 작업 공간이 디스크에 들어가는지 확인하세요.", MessageType.Warning);
                 EditorGUILayout.LabelField(LibraryFile.IsProgram(schema)
                     ? "프로그램과 입력 파일의 정보 획득 노드를 선택해 실행 명령을 만드세요. 파일 두 개를 선택하면 대조할 수 있습니다. 응답에 연결한 자료는 분석이 끝나면 공개됩니다."

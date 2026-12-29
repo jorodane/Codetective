@@ -266,6 +266,7 @@ namespace Codetective.Operations
             {
                 progress = new CaseReportProgress { caseId = definition.caseId, draftPageId = definition.pages[0].id };
                 caseReportProgress.Add(definition.caseId, progress);
+                if (OwnsCaseDisk(definition)) IssueCaseDisk(definition);
                 Revision++;
             }
             return progress;

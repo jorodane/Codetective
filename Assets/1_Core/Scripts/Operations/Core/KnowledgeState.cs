@@ -132,7 +132,7 @@ namespace Codetective.Operations
                     Observe(new ObservationDefinition { subjectId = id, field = field.Code, value = entity.GetValue(field.Code), source = source });
                 ObserveChildren(entity, source);
             }
-            if (fresh || upgrade) { Revision++; NarrativeUpdated(); }
+            if (fresh || upgrade) { IssueProgramDisk(id); Revision++; NarrativeUpdated(); }
         }
         public ObservationRecord Observe(ObservationDefinition definition, int observedDay = 0, double observedMinute = -1)
         {

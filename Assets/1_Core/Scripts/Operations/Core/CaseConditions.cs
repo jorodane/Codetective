@@ -109,6 +109,9 @@ namespace Codetective.Operations
                 ResolveCaseOutcome(entry.Key);
             }
             StampDeliveries();
+            foreach (var definition in caseReports.Values)
+                if (OwnsCaseDisk(definition) && !disks.ContainsKey(CaseDiskId(definition)) && MailAvailable(mail[definition.mailId]))
+                    IssueCaseDisk(definition);
         }
 
         // Legacy outcome effects may accompany an accepted final report, but

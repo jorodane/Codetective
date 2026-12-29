@@ -255,6 +255,9 @@ namespace Codetective.Operations
         public FieldObservation[] fieldMemory;
         public FieldSoundSample[] fieldSounds;
         public LibraryFolder[] libraryFolders;
+        public FloppyDisk[] floppies;
+        public string mountedA, mountedB;
+        public DataSlot floppyTransfer;
         public AnalysisJob analysis;
         public string lastProgramReport;
         public int nextLibraryFolderId;

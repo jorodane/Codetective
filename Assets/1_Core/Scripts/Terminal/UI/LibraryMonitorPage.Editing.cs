@@ -168,7 +168,7 @@ namespace Codetective.Terminal
                 bool shared = slots.Any(s => s.id != slot.id && s.localFile && s.value.id == file.Id);
                 var job = runtime.RunningProgram;
                 bool running = job?.Uses(file.Id) == true;
-                effect = shared ? "같은 파일을 가리키는 다른 이름이 있어 용량은 유지됩니다." :
+                effect = file.Program ? "별칭을 삭제해도 B 디스켓에는 프로그램이 남습니다." : shared ? "같은 파일을 가리키는 다른 이름이 있어 용량은 유지됩니다." :
                     (running ? "작업이 끝나면 " : "") + file.SizeKB + " KB가 비워집니다. 원본은 다시 가져올 수 있습니다.";
             }
             ConfirmRemoval("변수 삭제", "'" + Shorten(slot.name, 320, 22) + "' 변수를 삭제할까요?\n\n" + effect,

@@ -242,7 +242,8 @@ namespace Codetective.Operations
             {
                 Protocol protocol = new CommandParser(source).ReadProtocol(source);
                 ValidateProtocolTypes(protocol);
-                if (roots.ContainsKey(protocol.Name) || data.ContainsKey(protocol.Name) || CommandVocabulary.IsReservedKeyword(protocol.Name) || CommandParser.IsAllocationKeyword(protocol.Name))
+                if (roots.ContainsKey(protocol.Name) || data.ContainsKey(protocol.Name) ||
+                    disks.Values.Any(d => d.slots.Any(s => s.name == protocol.Name)) || CommandVocabulary.IsReservedKeyword(protocol.Name) || CommandParser.IsAllocationKeyword(protocol.Name))
                     throw new CommandException("다른 객체·데이터·기본 명령과 다른 프로토콜 이름을 사용하세요.");
                 protocols[protocol.Name] = protocol;
                 Revision++;

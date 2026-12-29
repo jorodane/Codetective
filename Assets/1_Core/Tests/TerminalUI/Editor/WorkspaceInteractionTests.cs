@@ -1045,6 +1045,59 @@ namespace Codetective.Terminal.Tests.UI
         }
 
         [Test]
+        public void LooseMediaOccupyDrawerSpaceAndTheHeldCopyDisappearsWhenInserted()
+        {
+            var system = new GameObject("Game");
+            system.SetActive(false);
+            var hand = new GameObject("Desk Camera", typeof(Camera));
+            var box = new GameObject("Drawer");
+            HoldableItem item = null;
+            try
+            {
+                var runtime = ClinicScenario.Create();
+                runtime.CreateInstance("Program", "viewer", "열람기");
+                runtime.RegisterLibraryFile("viewer", 180);
+                var disk = runtime.Floppies.Single();
+                var game = system.AddComponent(FindType("Codetective.Gameplay.KernelGameController"));
+                var carry = hand.AddComponent<ItemCarryController>();
+                carry.Initialize(hand.transform);
+                Set(game, "<Runtime>k__BackingField", runtime);
+                Set(game, "<Carry>k__BackingField", carry);
+                runtime.SetDrawerOpen("desk.drawer", true);
+                var drawer = box.AddComponent<SlidingDrawer>();
+                drawer.Initialize(runtime, "desk.drawer");
+                drawer.SetInteractionEnabled(true);
+                var surface = box.AddComponent<ItemPlacementSurface>();
+                surface.Initialize(drawer.Id, drawer, new Bounds(Vector3.zero, new Vector3(0.4f, 0.1f, 0.4f)));
+                var surfaces = game.GetType().GetField("storageSurfaces", BindingFlags.NonPublic | BindingFlags.Instance);
+                ((List<ItemPlacementSurface>)surfaces.GetValue(game)).Add(surface);
+                Call(game, "SyncDeskFloppies", false);
+                item = carry.RegisteredItem(disk.id);
+                Assert.That(item.Storage, Is.EqualTo(surface));
+                Assert.That(item.DrawerSlot, Is.Positive);
+                Assert.That(carry.TryPickup(item), Is.True);
+                Call(game, "UseFloppy", item);
+                Assert.That(carry.HeldItem, Is.Null);
+                Assert.That(item.gameObject.activeSelf, Is.False);
+                Assert.That(surface.ItemCount, Is.Zero);
+                Assert.That(runtime.MountedId(true), Is.EqualTo(disk.id));
+                runtime.LabelDisk(disk.id, "FIELD");
+                runtime.EjectDisk(true);
+                Call(game, "SyncDeskFloppies", false);
+                Assert.That(surface.Contents.Single(), Is.SameAs(item));
+                Assert.That(item.GetComponentInChildren<Text>().text, Does.Contain("FIELD"));
+                Assert.That(runtime.StoredItems.Single(s => s.itemId == disk.id).containerId, Is.EqualTo(drawer.Id));
+            }
+            finally
+            {
+                Object.DestroyImmediate(system);
+                if (item != null) Object.DestroyImmediate(item.gameObject);
+                Object.DestroyImmediate(box);
+                Object.DestroyImmediate(hand);
+            }
+        }
+
+        [Test]
         public void TheShippedNewspaperHasFourArticleAreasAndClickingTheRightPageOpensItsOwnStory()
         {
             var system = new GameObject("Game"); system.SetActive(false);

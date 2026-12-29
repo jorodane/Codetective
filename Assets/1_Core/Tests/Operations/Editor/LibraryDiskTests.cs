@@ -16,7 +16,9 @@ namespace Codetective.Tests.Operations
             r.CreateInstance("Document", "sheet", "복원표", false);
             r.RegisterLibraryFile("reader", 320, 384);
             r.RegisterLibraryFile("queue", 640);
-            r.RegisterLibraryFile("blank", 480);
+            r.RegisterLibraryFile("blank", 560);
+            Assert.That(r.MountedDisk(true), Is.Null);
+            r.InsertDisk(r.Floppies.Single().id);
             program.AddCaseFunction(new OperationDefinition { Code = "run", Overrides = true,
                 CaseNodeId = "demo.analysis", CaseArgumentsOnly = true, ReturnKind = DataKind.Any,
                 Parameters = new[] { new OperationInput { Name = "file", SchemaId = "DigitalFile" } },
@@ -55,8 +57,9 @@ namespace Codetective.Tests.Operations
             Assert.That(r.Execute("저장본 = extra").Success, Is.True);
             Assert.That(r.DiskFreeKB, Is.EqualTo(140));
             r.Free("도구"); r.Free("다른이름");
-            Assert.That(r.OnDisk("reader"), Is.False);
-            Assert.That(r.DiskFreeKB, Is.EqualTo(460));
+            Assert.That(r.OnDisk("reader"), Is.True);
+            Assert.That(r.DiskFreeKB, Is.EqualTo(140));
+            Assert.That(r.ProgramUsedKB, Is.EqualTo(320));
             Assert.That(r.AvailableFile("reader"), Is.Not.Null);
         }
 
@@ -96,9 +99,12 @@ namespace Codetective.Tests.Operations
             var suggestions = r.Complete("복원.실행(", linkObjects: true).Select(c => c.Replacement).ToArray();
             Assert.That(suggestions, Does.Contain("복원.실행(사본"));
             Assert.That(suggestions, Does.Not.Contain("복원.실행(다른파일"));
+            Assert.That(r.DiskFreeKB, Is.Zero);
+            r.EjectDisk(true);
+            Assert.That(r.ProgramInputs("reader"), Is.Empty);
             Assert.That(r.Execute("결과 = 복원.실행(사본)").Success, Is.False);
             Assert.That(r.Data.ContainsKey("결과"), Is.False);
-            r.DeleteLibraryVariable(other.id);
+            r.InsertDisk(r.Floppies.Single().id);
             Assert.Throws<CommandException>(() => r.DispatchAction("thread01", r.Entity("reader"), "run", file.value));
             Assert.That(r.Execute("결과 = 복원.실행(사본)").Success, Is.True);
             Assert.That(r.IsCompletedCommand("복원.실행(사본)"), Is.False);
@@ -124,7 +130,9 @@ namespace Codetective.Tests.Operations
             r.Free("원본");
             r.Execute("복원 = 1");
             r.Execute("결과 = 2");
-            Assert.That(r.DiskUsedKB, Is.EqualTo(1344));
+            Assert.That(r.DiskUsedKB, Is.EqualTo(640));
+            Assert.That(r.ProgramUsedKB, Is.EqualTo(704));
+            Assert.Throws<CommandException>(() => r.EjectDisk(true));
             r.Tick(3.1);
             Assert.That(r.Data["결과"].value.number, Is.EqualTo(2));
             Assert.That(r.DiskUsedKB, Is.Zero);
@@ -151,6 +159,39 @@ namespace Codetective.Tests.Operations
             Assert.That(r.GetTrigger("finished"), Is.False);
             Assert.That(r.LastProgramReport, Does.Not.Contain("047"));
             Assert.That(r.Data["원본"].value.id, Is.EqualTo("queue"));
+        }
+
+        [Test]
+        public void ProgramMediaRequireFullDiscoveryAndExplicitInsertionEvenWhenTheShortcutExists()
+        {
+            var r = World();
+            var disk = r.MountedDisk(true);
+            r.LabelDisk(disk.id, "출력 기록");
+            r.CreateInstance("Program", "second", "문서 조사", false);
+            r.RegisterLibraryFile("second", 640, 320, 2);
+            r.RegisterMail(new StoryMail { id = "mention", subject = "소식", body = "[[second|새 프로그램]]" });
+            r.ReadMail("mention");
+            Assert.That(r.Floppies.Count(), Is.EqualTo(1));
+            r.Discover("second");
+            var other = r.Floppies.Single(d => d.number == 2);
+            Assert.That(r.MountedDisk(true).id, Is.EqualTo(disk.id));
+            r.ImportLibraryFile("reader", "도구");
+            var file = r.ImportLibraryFile("queue", "파일");
+            r.InsertDisk(other.id);
+            Assert.That(r.DiskUsedKB, Is.EqualTo(640));
+            Assert.That(r.ProgramUsedKB, Is.EqualTo(640));
+            Assert.That(r.ProgramInputs("reader"), Is.Empty);
+            Assert.Throws<CommandException>(() => r.RunMountedProgram("reader", file));
+            r.EjectDisk(true);
+            r.Restore(r.Capture());
+            Assert.That(r.ProgramUsedKB, Is.Zero);
+            Assert.That(r.Execute("도구.실행(파일)").Success, Is.False);
+            r.InsertDisk(disk.id);
+            Assert.That(r.MountedDisk(true).title, Is.EqualTo("출력 기록"));
+            Assert.That(r.RunMountedProgram("reader", file).Success, Is.True);
+            Assert.Throws<CommandException>(() => r.InsertDisk(other.id));
+            r.Tick(3);
+            Assert.That(r.IsDiscovered("sheet"), Is.True);
         }
 
         private static KernelRuntime ComparisonWorld()
@@ -181,7 +222,7 @@ namespace Codetective.Tests.Operations
             Assert.That(r.Execute("판독기.실행(사본, 별명)").Success, Is.False);
             Assert.That(r.Complete("판독기.실행(사본, ").Any(), Is.False);
             Assert.Throws<CommandException>(() => r.ValidateProgramInputs("reader", "queue", "queue"));
-            Assert.Throws<CommandException>(() => r.ValidateProgramInputs("reader", "queue", "blank"));
+            Assert.DoesNotThrow(() => r.ValidateProgramInputs("reader", "queue", "blank"));
             var proof = r.ImportLibraryFile("proof", "보관본");
             Assert.That(r.ProgramInputs("reader").Count(), Is.EqualTo(2));
             var choice = r.ProgramInputs("reader").Single(c => c.reference != null);
@@ -216,7 +257,8 @@ namespace Codetective.Tests.Operations
             r = ComparisonWorld();
             r.Restore(snapshot);
             Assert.That(r.RunningProgram.referenceId, Is.EqualTo("proof"));
-            Assert.That(r.DiskFreeKB, Is.Zero);
+            Assert.That(r.DiskFreeKB, Is.EqualTo(464));
+            Assert.That(r.ProgramUsedKB, Is.EqualTo(704));
             Assert.Throws<CommandException>(() => r.ImportLibraryFile("blank", "다른사본"));
             Assert.That(r.IsDiscovered("overlap"), Is.False);
             r.Tick(3);
@@ -233,7 +275,11 @@ namespace Codetective.Tests.Operations
             var r = World();
             r.CreateInstance("DigitalFile", "tooBig", "기록");
             r.RegisterLibraryFile("tooBig", 800);
-            Assert.Throws<CommandException>(() => r.ValidateProgramInputs("reader", "tooBig"));
+            Assert.Throws<CommandException>(() => r.ValidateProgramInputs("reader", "tooBig", "queue"));
+            r.CreateInstance("Program", "large", "다른 도구");
+            Assert.Throws<CommandException>(() => r.RegisterLibraryFile("large", 737, 10));
+            r.RegisterLibraryFile("large", 737, 10, 2);
+            Assert.That(r.MountedDisk(true).number, Is.EqualTo(1));
             Assert.Throws<CommandException>(() => r.RegisterLibraryFile("sheet", 10));
             var saved = r.Capture();
             r.Restore(saved);

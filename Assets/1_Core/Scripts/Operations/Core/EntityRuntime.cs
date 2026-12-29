@@ -166,7 +166,7 @@ namespace Codetective.Operations
         private string OperationDenial(Entity target, Operation operation, Dictionary<string, Datum> locals)
         {
             if (operation.IsProgramRun && (!OnDisk(target.Id) && !InUse(target.Id) || AvailableFile(target.Id) == null))
-                return "자료실에 프로그램을 먼저 저장하세요.";
+                return "B 드라이브에 해당 프로그램 디스켓을 넣으세요.";
             bool examine = operation.IsExamination && (target.Kind == DataKind.Item || target.Kind == DataKind.Document);
             if (examine && !HasOriginal(target)) return "조사할 원본을 먼저 확보하세요.";
             bool photo = target.Kind == DataKind.Photo && operation.Code == "inspectPhoto";

@@ -135,6 +135,8 @@ namespace Codetective.Terminal
             title.text = string.IsNullOrWhiteSpace(selected?.subject) ? "—" : selected.subject;
             date.text = selected != null ? DisplayDate(selected.day, showWeekday: true) : "—";
             string body = selected == null ? "도착한 메일이 없습니다." : selected.body ?? "";
+            if (selected != null && runtime.EnclosedDisk(selected.id) is FloppyDisk disk)
+                body += $"\n\n[동봉]  {disk.Code}   5.25인치 사건 디스켓\n책상 서랍이나 자료실에서 A 드라이브에 넣을 수 있습니다.";
             if (selected?.HasReservation == true)
             {
                 ReservationRequest request = selected.reservation;

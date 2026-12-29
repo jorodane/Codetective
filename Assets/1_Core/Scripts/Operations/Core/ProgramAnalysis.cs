@@ -59,6 +59,12 @@ namespace Codetective.Operations
         }
 
         public ExecutionResult RunLibraryProgram(DataSlot program, DataSlot file, string outputName = "", DataSlot reference = null)
+            => RunProgram(program.value.id, program, file, outputName, reference);
+
+        public ExecutionResult RunMountedProgram(string programId, DataSlot file, string outputName = "", DataSlot reference = null)
+            => RunProgram(programId, null, file, outputName, reference);
+
+        private ExecutionResult RunProgram(string programId, DataSlot shortcut, DataSlot file, string outputName, DataSlot reference)
         {
             DataSlot Current(DataSlot selected)
             {
@@ -67,18 +73,22 @@ namespace Codetective.Operations
                     throw new CommandException("선택한 파일이 바뀌었습니다. 다시 선택하세요.");
                 return current;
             }
-            var currentProgram = Current(program);
+            if (AvailableFile(programId)?.Program != true || !OnDisk(programId))
+                throw new CommandException("B 드라이브에 해당 프로그램 디스켓을 넣으세요.");
+            string name = shortcut == null ? null : Current(shortcut).name;
             var inputs = reference == null ? new[] { Current(file) } : new[] { Current(file), Current(reference) };
-            ValidateProgramInputs(currentProgram.value.id, inputs.Select(s => s.value.id).ToArray());
+            ValidateProgramInputs(programId, inputs.Select(s => s.value.id).ToArray());
             outputName = Normalize(outputName).Trim();
             if (outputName.Length > 0)
             {
                 CheckName(outputName);
                 if (data.ContainsKey(outputName)) throw new CommandException("이미 사용 중인 변수 이름입니다.");
             }
-            string source = (outputName.Length == 0 ? "" : outputName + " = ") + currentProgram.name +
+            string prefix = outputName.Length == 0 ? "" : outputName + " = ";
+            string suffix =
                 (Language == CommandLocale.Korean ? ".실행(" : ".run(") + string.Join(", ", inputs.Select(s => s.name)) + ")";
-            var answer = ExecuteLinkedInput(source, source);
+            var answer = ExecuteLinkedInput(prefix + (name ?? CommandObjectReference.Write(programId)) + suffix,
+                prefix + (name ?? KnownName(programId)) + suffix);
             if (answer.Success && outputName.Length > 0) MoveLibraryVariable(data[outputName].id, inputs[0].folderId);
             return answer;
         }
@@ -92,7 +102,7 @@ namespace Codetective.Operations
             if (analysis != null) throw new CommandException(ko ? "다른 프로그램이 실행 중입니다." : "A program is already running.");
             ValidateProgramInputs(program.Id, arguments.Select(a => a.id).ToArray());
             var response = AnalysisResponse(program, operation, arguments);
-            RequireDiskSpace(digitalFiles[program.Id].ScratchKB, DiskFreeKB);
+            RequireDiskSpace(digitalFiles[program.Id].ScratchKB, ProgramFreeKB);
             double minutes = AnalysisMinutes(operation, response);
             analysis = new AnalysisJob { programId = program.Id, fileId = arguments[0].id,
                 referenceId = arguments.Length == 2 ? arguments[1].id : "", variantId = response.variantId,
@@ -184,7 +194,10 @@ namespace Codetective.Operations
                 ValidateProgramInputs(pending.programId, pending.InputIds);
             }
             analysis = pending?.Copy();
-            if (DiskFreeKB < 0) throw new CommandException("저장 데이터가 디스크 용량을 초과했습니다.");
+            // Older saves can have a running job in the pre-drive workspace. Finish that job in place.
+            if (analysis != null && !OnDisk(analysis.programId) && (mountedA != "" || mountedB != ""))
+                throw new CommandException("실행 중인 프로그램의 디스켓을 확인하세요.");
+            if (DiskFreeKB < 0 || ProgramFreeKB < 0) throw new CommandException("저장 데이터가 디스크 용량을 초과했습니다.");
         }
     }
 }

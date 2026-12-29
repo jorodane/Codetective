@@ -12,7 +12,7 @@ namespace Codetective.Terminal
     {
         private const int All = -1;
         private const int Root = 0;
-        private const int ListHeight = 420, FolderHeight = 250;
+        private const int ListHeight = 420, FolderHeight = 150;
         private const int FolderPitch = 50;
         private const int VariablePitch = 70;
         private KernelRuntime runtime;
@@ -86,7 +86,7 @@ namespace Codetective.Terminal
             total = MonitorWidgets.Label(transform, font, new Vector2(276, -588), new Vector2(316, 34), "", 22);
             feedback = MonitorWidgets.Label(transform, font, new Vector2(276, -626), new Vector2(316, 60), "", 20);
 
-            heading = MonitorWidgets.Label(transform, font, new Vector2(610, -92), new Vector2(482, 42), "", 28);
+            heading = MonitorWidgets.Label(transform, font, new Vector2(610, -92), new Vector2(266, 42), "", 28);
             heading.alignment = TextAnchor.MiddleLeft;
             detail = MonitorWidgets.ScrollText(transform, font, new Vector2(610, -148), new Vector2(482, ListHeight));
             detail.fontSize = 23;
@@ -113,6 +113,15 @@ namespace Codetective.Terminal
 
         private void Refresh()
         {
+            if (workingDisk != runtime.MountedId(false))
+            {
+                workingDisk = runtime.MountedId(false);
+                folderId = All;
+                selectedId = 0;
+                folderRows.anchoredPosition = variableRows.anchoredPosition = Vector2.zero;
+                search.SetTextWithoutNotify("");
+                ResetDetail();
+            }
             revision = runtime.Revision;
             profileRevision = host.ProfilePageRevision;
             tree = runtime.LibraryFolders;
@@ -269,7 +278,7 @@ namespace Codetective.Terminal
 
         private void ShowDetail(DataSlot slot)
         {
-            heading.text = slot == null ? "내 변수" : Shorten(slot.name, 482, 28);
+            heading.text = slot == null ? "내 변수" : Shorten(slot.name, 266, 28);
             Datum value = slot?.value;
             string id = value?.CanReferenceEntity == true ? value.id : null;
             bool recording = runtime.CanReviewRecording(id);
@@ -282,9 +291,9 @@ namespace Codetective.Terminal
                     search.text.Trim().Length > 0 ? "검색 결과가 없습니다." : "이 폴더에 담긴 변수가 없습니다.");
             else
             {
-                string info = "폴더  " + FolderPath(slot.folderId);
+                string info = (runtime.MountedDisk(false)?.Code ?? "커널 메모리") + "   /   " + FolderPath(slot.folderId);
                 if (file != null)
-                    info += program ? $"\n프로그램   {file.SizeKB} KB   /   임시 공간   {file.ScratchKB} KB" :
+                    info += program ? $"\nB{file.ProgramDisk:00}   프로그램 {file.SizeKB} KB   /   임시 {file.ScratchKB} KB" :
                         $"\n디지털 파일   {file.SizeKB} KB   /   원본 사본";
                 else if (runtime.RunningProgram?.outputSlot == slot.id) info += "\n분석이 끝나면 이 이름으로 결과가 저장됩니다.";
                 string location = runtime.FieldLocation(id);
@@ -307,10 +316,11 @@ namespace Codetective.Terminal
             RectTransform viewport = (RectTransform)detail.transform.parent;
             viewport.anchoredPosition = new Vector2(photo.enabled ? 760 : 610, -148);
             viewport.sizeDelta = new Vector2(photo.enabled ? 332 : 482, ListHeight);
-            inspect.GetComponentInChildren<Text>(true).text = program ? "프로그램 실행" : runtime.IsMapped(id) ? "지도에서 보기" : recording ? "녹취 확인" : examine ? "조사하기" : "사진 살펴보기";
+            inspect.GetComponentInChildren<Text>(true).text = program ? runtime.OnDisk(id) ? "프로그램 실행" : $"B{file.ProgramDisk:00} 넣기" : runtime.IsMapped(id) ? "지도에서 보기" : recording ? "녹취 확인" : examine ? "조사하기" : "사진 살펴보기";
             inspect.gameObject.SetActive(media);
             inspect.interactable = !program || runtime.RunningProgram == null && !runtime.IsDayEnded;
             ((RectTransform)insert.transform).sizeDelta = new Vector2(media ? 236 : 482, 44);
+            copy.interactable = slot != null && !slot.pendingCombination && value.kind != DataKind.Task && value.kind != DataKind.Empty;
             insert.interactable = rename.interactable = slot != null;
             remove.interactable = slot != null && runtime.CanUseTerminalKeyword("free");
             move.interactable = slot != null && tree.Count > 0;
@@ -330,7 +340,8 @@ namespace Codetective.Terminal
             if (selected == null || !selected.value.CanReferenceEntity) return;
             if (selected.localFile && runtime.AvailableFile(selected.value.id)?.Program == true)
             {
-                ChooseInput(selected);
+                if (runtime.OnDisk(selected.value.id)) ChooseInput(selected.value.id, selected);
+                else ChooseDisk(true);
                 return;
             }
             if (runtime.IsMapped(selected.value.id))

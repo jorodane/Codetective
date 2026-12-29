@@ -147,7 +147,7 @@ namespace Codetective.Gameplay
             gameObject.AddComponent<ItemInspectionPresentation>().Initialize(Carry, views.ControlledCamera);
             Carry.ManipulationAllowed = () => !IsDateTransitioning && !IsVisitPresenting && !IsViewTransitioning &&
                 inspection.Mode != InspectionMode.Menu && !inspection.ModalInputBlocked && !inspection.NavigationBlocked && !inspection.TextInputFocused;
-            Carry.PickedUp += PickedUpItem; Carry.Placed += StoredItem;
+            Carry.PickedUp += PickedUpItem; Carry.Placed += StoredItem; Carry.Used += UseFloppy;
             // Bind and build the overlay before optional desk/paper presentation can fail or emit view events.
             ui.Initialize(this, inspection, font, views.ControlledCamera, terminalBody);
             gameObject.AddComponent<TitleBrandingView>().Initialize(inspection, views.ControlledCamera, terminalBody, font);
@@ -165,7 +165,7 @@ namespace Codetective.Gameplay
             newspaper.Initialize(newspaperAnchor, desktopPlacement, font, Carry, scenario != null ? scenario.newspaper : null);
             newspaper.Deliver(Runtime); newspaper.AreaClicked += ReadPrintedArea;
             InitializeProfileSheet();
-            RestoreStoredItems();
+            SyncDeskFloppies(true);
             initialLights = Array.ConvertAll(sceneLights, light => light != null && light.enabled);
             if (Runtime.Facts.Contains("turnOffLights")) SetLightsOff();
             visits = GetComponent<ClinicVisitPresentation>();
@@ -197,6 +197,7 @@ namespace Codetective.Gameplay
         private void Update()
         {
             if (!presentationInitialized || !IsSessionActive || changingScene || replayingDayIntro || terminalIntroductionPlaying || inspection.Mode == InspectionMode.Menu || ui.SummaryVisible) return;
+            if (mediaRevision != Runtime.MediaRevision) SyncDeskFloppies();
             Runtime.AdvanceDayMailDelay(Time.unscaledDeltaTime);
             Runtime.AdvanceTerminalRedial(Time.unscaledDeltaTime);
             if (Transitions.IsBusy) return;
@@ -319,6 +320,56 @@ namespace Codetective.Gameplay
             !IsDateTransitioning && !IsVisitPresenting && Carry != null && Carry.HeldItem == null;
         public bool CanSelectProfile => CanReadProfile && profilePaper != null && !profilePaper.IsSwapping;
         public bool SelectProfile(string id) => CanSelectProfile && profilePaper.SelectProfile(id);
+        private int mediaRevision;
+        private readonly Dictionary<string, DeskFloppy> deskDisks = new Dictionary<string, DeskFloppy>();
+
+        private void UseFloppy(HoldableItem item)
+        {
+            if (item.Use != HeldItemUse.Floppy || !deskDisks.TryGetValue(item.Id, out var disk) ||
+                !Runtime.CanSwapDisk(disk.Program)) return;
+            Runtime.InsertDisk(item.Id);
+            SyncDeskFloppies();
+        }
+
+        private void SyncDeskFloppies(bool restoring = false)
+        {
+            mediaRevision = Runtime.MediaRevision;
+            foreach (var disk in Runtime.Floppies)
+            {
+                deskDisks.TryGetValue(disk.id, out var model);
+                if (disk.id == Runtime.MountedId(disk.program))
+                {
+                    if (model != null && model.gameObject.activeSelf)
+                    {
+                        Carry.ReturnToDesk(model.Item);
+                        model.gameObject.SetActive(false);
+                    }
+                    Runtime.SetItemStorage(disk.id, null);
+                    continue;
+                }
+                if (model == null)
+                {
+                    model = new GameObject(disk.id).AddComponent<DeskFloppy>();
+                    model.Initialize(disk, Carry, font);
+                    deskDisks.Add(disk.id, model);
+                }
+                else model.SetLabel(disk);
+            }
+            // Restore all saved drawer slots before finding space for new deliveries.
+            if (restoring) RestoreStoredItems();
+            foreach (var disk in deskDisks.Values)
+            {
+                var item = disk.Item;
+                if (item.IsHeld || item.IsStored || item.Id == Runtime.MountedId(disk.Program)) continue;
+                disk.gameObject.SetActive(true);
+                bool placed = storageSurfaces.Any(s => s.IsContainer && Carry.RestoreStorage(item, s));
+                if (!placed && desktopPlacement != null && desktopPlacement.TryGetPosition(item, out var point))
+                    placed = Carry.RestoreStorage(item, desktopPlacement, point);
+                if (placed) StoredItem(item);
+                else disk.gameObject.SetActive(false); // the library still offers it when the desk is full
+            }
+        }
+
         private void RestoreStoredItems()
         {
             foreach (StoredItemState state in Runtime.StoredItems.OrderBy(state => state.drawerSlot))
@@ -629,7 +680,8 @@ namespace Codetective.Gameplay
             if (profilePaper != null) profilePaper.CancelSwap();
             if (sceneLights != null && initialLights != null) for (int i = 0; i < Math.Min(sceneLights.Length, initialLights.Length); i++) if (sceneLights[i] != null) sceneLights[i].enabled = initialLights[i];
             if (sceneBasisCaptured && curtainCloth != null) curtainCloth.localScale = foldedScale;
-            if (Carry != null) { Carry.PickedUp -= PickedUpItem; Carry.Placed -= StoredItem; Carry.ManipulationAllowed = null; Carry.EndSession(); }
+            if (Carry != null) { Carry.PickedUp -= PickedUpItem; Carry.Placed -= StoredItem; Carry.Used -= UseFloppy; Carry.ManipulationAllowed = null; Carry.EndSession(); }
+            foreach (var disk in deskDisks.Values) if (disk != null) ProfileModelUtility.Dispose(disk.gameObject);
             if (inspection != null) { inspection.AngleEntered -= EnterView; inspection.OverviewEntered -= LeaveView; inspection.BackHandler = null; inspection.QuickSaveRequested = null; inspection.PointerBlocked = null; inspection.Carry = null; inspection.Transitions = null; inspection.NavigationBlocked = false; }
             if (Runtime != null)
             {

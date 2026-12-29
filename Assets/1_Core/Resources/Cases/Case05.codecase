@@ -1741,7 +1741,7 @@
           }
         }
       ],
-      "diskKB": 512
+      "diskKB": 352
     },
     {
       "id": "sealMatch",
@@ -1779,13 +1779,14 @@
           "code": "description",
           "value": {
             "kind": 3,
-            "text": "의장석 영상 전환용. 관찰실 중계 자료를 넣으면 의장석에 빈 복도를 비춘다. 처치실과 연구실의 기기는 따로 작동한다.",
-            "label": "의장석 영상 전환용. 관찰실 중계 자료를 넣으면 의장석에 빈 복도를 비춘다. 처치실과 연구실의 기기는 따로 작동한다."
+            "text": "관찰실 중계 자료로 의장석 화면을 바꾸거나 회의실 보관 목록으로 첨부물을 회수한다. 두 작업은 서로 독립적이다.",
+            "label": "관찰실 중계 자료로 의장석 화면을 바꾸거나 회의실 보관 목록으로 첨부물을 회수한다. 두 작업은 서로 독립적이다."
           }
         }
       ],
       "diskKB": 416,
-      "scratchKB": 352
+      "scratchKB": 352,
+      "programDisk": 2
     },
     {
       "id": "relayImage",
@@ -1826,6 +1827,169 @@
             "kind": 3,
             "text": "관찰실에서 의장석으로 가는 화면이 18시 02분의 빈 복도에 멈췄다. 현장 화면의 시계는 움직인다. 기억 연구실의 송출 표시등은 여전히 켜져 있다.",
             "label": "관찰실에서 의장석으로 가는 화면이 18시 02분의 빈 복도에 멈췄다. 현장 화면의 시계는 움직인다. 기억 연구실의 송출 표시등은 여전히 켜져 있다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "boardIndex",
+      "schema": "DigitalFile",
+      "label": "회의실 보관 목록",
+      "names": [
+        {
+          "language": 1,
+          "name": "회의실보관목록"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "의장석 보관 분류  /  소모품비. 첨부 번호가 셋인데 열람용 사본에는 표지만 있다.",
+            "label": "의장석 보관 분류  /  소모품비. 첨부 번호가 셋인데 열람용 사본에는 표지만 있다."
+          }
+        }
+      ],
+      "diskKB": 96
+    },
+    {
+      "id": "boardFile",
+      "schema": "Document",
+      "label": "소모품비 정산 회의철",
+      "names": [
+        {
+          "language": 1,
+          "name": "소모품비정산회의철"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "의장석 보관용. 겉장에는 다과 여섯 명분. 철심을 다시 박은 자국이 있다. 안쪽 서류 세 건은 회의가 끝난 뒤 함께 묶였다.",
+            "label": "의장석 보관용. 겉장에는 다과 여섯 명분. 철심을 다시 박은 자국이 있다. 안쪽 서류 세 건은 회의가 끝난 뒤 함께 묶였다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "boardLedger",
+      "schema": "Document",
+      "label": "회의비 보조 장부",
+      "names": [
+        {
+          "language": 1,
+          "name": "회의비보조장부"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "입금처  구 수질시험동  /  전시  W-612  둘  /  야간  기록조  /  연구  18호 원문  /  이송  J-41 부속 명단. 전시 건만 품명이 비어 있다.",
+            "label": "입금처  구 수질시험동  /  전시  W-612  둘  /  야간  기록조  /  연구  18호 원문  /  이송  J-41 부속 명단. 전시 건만 품명이 비어 있다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "boardTape",
+      "schema": "Recording",
+      "label": "폐회 직후 녹취",
+      "names": [
+        {
+          "language": 1,
+          "name": "폐회직후녹취"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "녹음 종료 표지 뒤에 남은 13초. 회계 담당자가 서류를 정리한다.",
+            "label": "녹음 종료 표지 뒤에 남은 13초. 회계 담당자가 서류를 정리한다."
+          }
+        }
+      ],
+      "recording": [
+        {
+          "seconds": 2.4,
+          "voiceTag": "회계",
+          "text": "전시 건은 두 분으로 올리면 될까요?"
+        },
+        {
+          "kind": 1,
+          "seconds": 1.1,
+          "text": "종이에 두 번 연필로 점을 찍는다."
+        },
+        {
+          "seconds": 3.8,
+          "speakerId": "Park",
+          "text": "사람이면 여비죠. 그건 한 대에 삼십육 킬로씩이었어요."
+        },
+        {
+          "seconds": 2.1,
+          "voiceTag": "회계",
+          "text": "그럼 사진의 번호는요?"
+        },
+        {
+          "seconds": 3.6,
+          "speakerId": "Park",
+          "text": "그건 시연하신 손님 번호고요. 인수증은 별관에서 받아 갔어요."
+        }
+      ]
+    },
+    {
+      "id": "boardPrint",
+      "schema": "Photo",
+      "label": "회의철 첨부 인화지",
+      "names": [
+        {
+          "language": 1,
+          "name": "회의철첨부인화지"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "장부의 전시 항목에 끼워 둔 인화지. 유리벽에 비친 행사장. 뒷면에 “이 번호로 정산?”이라고 적혀 있다.",
+            "label": "장부의 전시 항목에 끼워 둔 인화지. 유리벽에 비친 행사장. 뒷면에 “이 번호로 정산?”이라고 적혀 있다."
+          }
+        },
+        {
+          "code": "image",
+          "value": {
+            "kind": 3,
+            "text": "CasePhotos/FairNoon",
+            "label": "CasePhotos/FairNoon"
+          }
+        }
+      ],
+      "photoMirrored": true
+    },
+    {
+      "id": "boardReceipt",
+      "schema": "Document",
+      "label": "전시 대금 대조표",
+      "names": [
+        {
+          "language": 1,
+          "name": "전시대금대조표"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "별관의 인수증 W-612와 보조 장부의 첫 줄이 일치한다. H-17 두 대, 야간 기록조, 18호 원문, 이송 명단의 대금을 모두 구 수질시험동에서 받았다.",
+            "label": "별관의 인수증 W-612와 보조 장부의 첫 줄이 일치한다. H-17 두 대, 야간 기록조, 18호 원문, 이송 명단의 대금을 모두 구 수질시험동에서 받았다."
           }
         }
       ]
@@ -1924,18 +2088,6 @@
       "editorWidth": 302,
       "editorHeight": 104,
       "informationId": "manifest",
-      "informationFields": [],
-      "phase": "01  하역장과 정류장"
-    },
-    {
-      "id": "name_h17",
-      "kind": 7,
-      "title": "시연품 인수증",
-      "x": 522,
-      "y": 703,
-      "editorWidth": 302,
-      "editorHeight": 104,
-      "informationId": "h17",
       "informationFields": [],
       "phase": "01  하역장과 정류장"
     },
@@ -3803,12 +3955,24 @@
                         "code": "description"
                       }
                     ]
+                  },
+                  {
+                    "entityId": "boardReceipt",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ]
                   }
                 ],
                 "corrections": [
                   {
                     "entityId": "west",
                     "message": "물건의 하역지입니다. 비용을 누가 받았는지도 확인하십시오."
+                  },
+                  {
+                    "entityId": "boardLedger",
+                    "message": "전시 건의 운송장 번호가 찍힌 인수증으로 품명을 확인하십시오."
                   }
                 ]
               },
@@ -5311,8 +5475,8 @@
       "response": {
         "result": {
           "kind": 3,
-          "text": "03 / 이게 아까 점검할 때 쓴 빈 복도 화면이군요. [[relayImage|중계 자료]]를 올렸습니다. 커널의 [[systemHack|시스템 해킹 모듈]]로 의장석 영상만 바꿀 수 있답니다.",
-          "label": "03 / 이게 아까 점검할 때 쓴 빈 복도 화면이군요. [[relayImage|중계 자료]]를 올렸습니다. 커널의 [[systemHack|시스템 해킹 모듈]]로 의장석 영상만 바꿀 수 있답니다."
+          "text": "03 / [[relayImage|중계 자료]]의 03번이 아까 찍은 빈 복도예요. 그런데 화면 번호가 없는 줄이 하나 더 있습니다. [[boardIndex|회의실 보관 목록]]이요. 둘 다 B02의 [[systemHack|시스템 해킹 모듈]]에서 열립니다.",
+          "label": "03 / [[relayImage|중계 자료]]의 03번이 아까 찍은 빈 복도예요. 그런데 화면 번호가 없는 줄이 하나 더 있습니다. [[boardIndex|회의실 보관 목록]]이요. 둘 다 B02의 [[systemHack|시스템 해킹 모듈]]에서 열립니다."
         },
         "onReport": {
           "triggers": [],
@@ -5448,6 +5612,321 @@
         }
       },
       "phase": "05  통제실의 시야"
+    },
+    {
+      "id": "info_boardIndex",
+      "kind": 7,
+      "title": "회의실 보관 목록",
+      "x": 11410,
+      "y": 4380,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "boardIndex",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "04  누구의 말인가"
+    },
+    {
+      "id": "info_boardFile",
+      "kind": 7,
+      "title": "소모품비 정산 회의철",
+      "x": 12826,
+      "y": 4380,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "boardFile",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "04  누구의 말인가"
+    },
+    {
+      "id": "run_collectBoard",
+      "kind": 0,
+      "title": "시스템 해킹 모듈 · 실행(회의실 보관 목록)",
+      "x": 11882,
+      "y": 4380,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "systemHack",
+        "templateKey": "run(Any:DigitalFile)",
+        "argumentIds": [
+          "boardIndex"
+        ],
+        "workMinutes": 2
+      },
+      "phase": "04  누구의 말인가"
+    },
+    {
+      "id": "collectBoard",
+      "kind": 1,
+      "title": "응답 · 시스템 해킹 모듈 · 실행(회의실 보관 목록)",
+      "x": 12354,
+      "y": 4380,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "소모품비 정산 / 3건. [[boardFile|의장석 보관용 회의철]]을 회수했습니다. 복도 화면은 그대로입니다.",
+          "label": "소모품비 정산 / 3건. [[boardFile|의장석 보관용 회의철]]을 회수했습니다. 복도 화면은 그대로입니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "04  누구의 말인가"
+    },
+    {
+      "id": "info_boardLedger",
+      "kind": 7,
+      "title": "회의비 보조 장부",
+      "x": 14242,
+      "y": 4380,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "boardLedger",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "04  누구의 말인가"
+    },
+    {
+      "id": "info_boardTape",
+      "kind": 7,
+      "title": "폐회 직후 녹취",
+      "x": 14242,
+      "y": 4550,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "boardTape",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "04  누구의 말인가"
+    },
+    {
+      "id": "info_boardPrint",
+      "kind": 7,
+      "title": "회의철 첨부 인화지",
+      "x": 14242,
+      "y": 4720,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "boardPrint",
+      "informationFields": [
+        "description",
+        "image"
+      ],
+      "phase": "04  누구의 말인가"
+    },
+    {
+      "id": "run_openBoard",
+      "kind": 0,
+      "title": "소모품비 정산 회의철 · 읽기()",
+      "x": 13298,
+      "y": 4380,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "boardFile",
+        "templateKey": "read()",
+        "argumentIds": []
+      },
+      "phase": "04  누구의 말인가"
+    },
+    {
+      "id": "openBoard",
+      "kind": 1,
+      "title": "응답 · 소모품비 정산 회의철 · 읽기()",
+      "x": 13770,
+      "y": 4380,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "다과 영수증 뒤에서 [[boardLedger|회의비 보조 장부]], [[boardPrint|행사장 인화지]], [[boardTape|폐회 직후 녹취]]가 나왔다. 장부 첫 줄에는 단위가 빠져 있다.",
+          "label": "다과 영수증 뒤에서 [[boardLedger|회의비 보조 장부]], [[boardPrint|행사장 인화지]], [[boardTape|폐회 직후 녹취]]가 나왔다. 장부 첫 줄에는 단위가 빠져 있다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "04  누구의 말인가"
+    },
+    {
+      "id": "info_boardReceipt",
+      "kind": 7,
+      "title": "전시 대금 대조표",
+      "x": 15658,
+      "y": 4380,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "boardReceipt",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "04  누구의 말인가"
+    },
+    {
+      "id": "run_traceBoard",
+      "kind": 0,
+      "title": "회의비 보조 장부 · 대조하기(시연품 인수증)",
+      "x": 14714,
+      "y": 4380,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "boardLedger",
+        "templateKey": "compare(Document:)",
+        "argumentIds": [
+          "h17"
+        ]
+      },
+      "phase": "04  누구의 말인가"
+    },
+    {
+      "id": "traceBoard",
+      "kind": 1,
+      "title": "응답 · 회의비 보조 장부 · 대조하기(시연품 인수증)",
+      "x": 15186,
+      "y": 4380,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "W-612 / 인수증의 운송장 번호입니다. 장부의 ‘둘’은 H-17 두 대였습니다. [[boardReceipt|전시 대금 대조표]]를 첨부합니다.",
+          "label": "W-612 / 인수증의 운송장 번호입니다. 장부의 ‘둘’은 H-17 두 대였습니다. [[boardReceipt|전시 대금 대조표]]를 첨부합니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "04  누구의 말인가"
+    },
+    {
+      "id": "name_h17",
+      "kind": 7,
+      "title": "시연품 인수증",
+      "x": 522,
+      "y": 703,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "h17",
+      "informationFields": [],
+      "phase": "01  하역장과 정류장"
+    },
+    {
+      "id": "run_boardPrint",
+      "kind": 0,
+      "title": "회의철 첨부 인화지 · 살펴보기",
+      "x": 14714,
+      "y": 4870,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "phase": "04  누구의 말인가",
+      "command": {
+        "targetId": "boardPrint",
+        "templateKey": "inspectPhoto()",
+        "argumentIds": []
+      }
+    },
+    {
+      "id": "board_asPrinted",
+      "kind": 1,
+      "title": "응답 · 회의철 첨부 인화지 · 살펴보기",
+      "x": 15186,
+      "y": 4870,
+      "editorWidth": 398,
+      "editorHeight": 200,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "모서리에 연필로 적어 둔 46과 같은 모양이다. 유리벽에 비친 간판도 거꾸로 읽힌다.",
+          "label": "모서리에 연필로 적어 둔 46과 같은 모양이다. 유리벽에 비친 간판도 거꾸로 읽힌다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        },
+        "photoRegion": {
+          "x": 0.513,
+          "y": 0.462,
+          "width": 0.082,
+          "height": 0.112,
+          "orientation": 1
+        }
+      },
+      "phase": "04  누구의 말인가"
+    },
+    {
+      "id": "board_image",
+      "kind": 1,
+      "title": "응답 · 회의철 첨부 인화지 · 살펴보기",
+      "x": 15186,
+      "y": 5104,
+      "editorWidth": 398,
+      "editorHeight": 200,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "64번. 손님 옷에 단 명찰이다. 장부 첫 줄에 옮겨 적을 만한 기기 번호는 보이지 않는다.",
+          "label": "64번. 손님 옷에 단 명찰이다. 장부 첫 줄에 옮겨 적을 만한 기기 번호는 보이지 않는다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        },
+        "photoRegion": {
+          "x": 0.513,
+          "y": 0.462,
+          "width": 0.082,
+          "height": 0.112,
+          "orientation": 2
+        }
+      },
+      "phase": "04  누구의 말인가"
+    },
+    {
+      "id": "board_glassTime",
+      "kind": 1,
+      "title": "응답 · 회의철 첨부 인화지 · 살펴보기",
+      "x": 15186,
+      "y": 5338,
+      "editorWidth": 398,
+      "editorHeight": 200,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "11시 48분. 별관에서 인수증을 끊기 전이다.",
+          "label": "11시 48분. 별관에서 인수증을 끊기 전이다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        },
+        "photoRegion": {
+          "x": 0.825,
+          "y": 0.0,
+          "width": 0.153,
+          "height": 0.122,
+          "orientation": 2
+        }
+      },
+      "phase": "04  누구의 말인가"
     }
   ],
   "links": [
@@ -6370,6 +6849,86 @@
     {
       "to": "info_custody",
       "from": "blindEntry"
+    },
+    {
+      "to": "info_boardIndex",
+      "from": "readRelay"
+    },
+    {
+      "to": "run_collectBoard",
+      "from": "info_systemHack"
+    },
+    {
+      "to": "run_collectBoard",
+      "from": "info_boardIndex"
+    },
+    {
+      "to": "run_collectBoard",
+      "from": "stillLive"
+    },
+    {
+      "to": "run_collectBoard",
+      "from": "until_arrest"
+    },
+    {
+      "to": "collectBoard",
+      "from": "run_collectBoard"
+    },
+    {
+      "to": "info_boardFile",
+      "from": "collectBoard"
+    },
+    {
+      "to": "run_openBoard",
+      "from": "info_boardFile"
+    },
+    {
+      "to": "openBoard",
+      "from": "run_openBoard"
+    },
+    {
+      "to": "info_boardLedger",
+      "from": "openBoard"
+    },
+    {
+      "to": "info_boardTape",
+      "from": "openBoard"
+    },
+    {
+      "to": "info_boardPrint",
+      "from": "openBoard"
+    },
+    {
+      "to": "run_traceBoard",
+      "from": "info_boardLedger"
+    },
+    {
+      "to": "run_traceBoard",
+      "from": "name_h17"
+    },
+    {
+      "to": "traceBoard",
+      "from": "run_traceBoard"
+    },
+    {
+      "to": "info_boardReceipt",
+      "from": "traceBoard"
+    },
+    {
+      "to": "run_boardPrint",
+      "from": "info_boardPrint"
+    },
+    {
+      "to": "board_asPrinted",
+      "from": "run_boardPrint"
+    },
+    {
+      "to": "board_image",
+      "from": "run_boardPrint"
+    },
+    {
+      "to": "board_glassTime",
+      "from": "run_boardPrint"
     }
   ]
 }

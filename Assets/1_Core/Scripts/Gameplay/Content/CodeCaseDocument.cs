@@ -48,7 +48,7 @@ namespace Codetective.Gameplay
         public string label = "", labelKey = "";
         public bool knownAtStart;
         public bool photoMirrored;
-        public int diskKB, scratchKB;
+        public int diskKB, scratchKB, programDisk;
         public EvidenceLayout inspection;
         public FieldLayout map;
         public FieldPlacement placement;

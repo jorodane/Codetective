@@ -336,7 +336,7 @@ namespace Codetective.Gameplay
             {
                 Entity target = RequireObject(runtime, item.id);
                 if (LibraryFile.IsProgram(target.Schema) || LibraryFile.IsFile(target.Schema))
-                    runtime.RegisterLibraryFile(item.id, item.diskKB, item.scratchKB);
+                    runtime.RegisterLibraryFile(item.id, item.diskKB, item.scratchKB, item.programDisk);
                 if (item.inspection != null && (item.inspection.shape != EvidenceShape.Auto || item.inspection.faces?.Length > 0))
                     runtime.RegisterInspection(item.id, item.inspection);
                 if (target.Schema.IsA(runtime.Schemas.Require("Recording")) || item.recording?.Length > 0)

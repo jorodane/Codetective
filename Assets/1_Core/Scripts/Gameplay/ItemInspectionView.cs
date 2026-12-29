@@ -9,6 +9,8 @@ namespace Codetective.Gameplay
     internal sealed class ItemInspectionView : MonoBehaviour, IPointerDownHandler, IPointerClickHandler, IDragHandler, IScrollHandler
     {
         private ItemCarryController carry;
+        private KernelGameController controller;
+        private DeskFloppy floppy;
         private RectTransform panel;
         private CanvasGroup panelVisibility;
         private Text title, description, hint, alternateLabel;
@@ -25,6 +27,7 @@ namespace Codetective.Gameplay
             surface.canvasRenderer.cullTransparentMesh = false;
             var view = pointer.gameObject.AddComponent<ItemInspectionView>();
             view.carry = game.Carry;
+            view.controller = game;
             view.BuildPanel(parent, font, game);
             view.Show(null);
             return view;
@@ -97,12 +100,16 @@ namespace Codetective.Gameplay
                 title.text = item.DisplayName;
                 description.text = item.Description;
                 hint.text = (item.Use == HeldItemUse.Newspaper ? "기사를 클릭해 전문 보기\n" : "") + "드래그로 회전 · 휠로 확대/축소";
-                use.gameObject.SetActive(item.HasUseAction);
+                floppy = item.GetComponent<DeskFloppy>();
+                use.gameObject.SetActive(floppy != null || item.HasUseAction);
+                use.GetComponentInChildren<Text>(true).text = floppy == null ? "사용하기" :
+                    (floppy.Program ? "B" : "A") + " 드라이브에 넣기";
                 alternate.gameObject.SetActive(item.HasAlternateView);
                 alternateLabel.text = item.AlternateViewLabel;
             }
             panelVisibility.alpha = Application.isPlaying ? Mathf.MoveTowards(panelVisibility.alpha, 1, Time.unscaledDeltaTime / 0.22f) : 1;
             use.interactable = reset.interactable = alternate.interactable = place.interactable = close.interactable = carry.CanManipulate;
+            if (floppy != null && !controller.Runtime.CanSwapDisk(floppy.Program)) use.interactable = false;
         }
 
         private Button PrintedButton(PointerEventData pointer) => carry.CanManipulate && carry.IsExamining &&

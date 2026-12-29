@@ -1037,11 +1037,14 @@ namespace Codetective.Terminal.Tests.UI
                     name.text = alias;
                     Click("confirm");
                 }
+                Click("driveB");
+                choices.GetComponentsInChildren<Button>().Single().onClick.Invoke();
+                Assert.That(runtime.MountedDisk(true).Code, Is.EqualTo("B01"));
                 Import("출력 사본", "인쇄");
                 if (paired) Import("보관 원본", "보관");
                 Import("복원기", "복구");
-                int storedKB = paired ? 1056 : 960;
-                Assert.That(Field<Text>(page, "diskLabel").text, Does.Contain(storedKB + " / 1440"));
+                int storedKB = paired ? 736 : 640;
+                Assert.That(Field<Text>(page, "programLabel").text, Does.Contain("320 / 1440"));
                 Assert.That(Field<Button>(page, "inspect").GetComponentInChildren<Text>().text, Is.EqualTo("프로그램 실행"));
                 Click("inspect");
                 name.text = "보고";
@@ -1049,7 +1052,8 @@ namespace Codetective.Terminal.Tests.UI
                 if (paired) Assert.That(run.GetComponentInChildren<Text>().text, Does.Contain("인쇄").And.Contain("보관"));
                 run.onClick.Invoke();
                 Assert.That(runtime.Threads.All(t => t.State == AgentState.Ready), Is.True);
-                Assert.That(runtime.DiskUsedKB, Is.EqualTo(storedKB + 384));
+                Assert.That(runtime.DiskUsedKB, Is.EqualTo(storedKB));
+                Assert.That(runtime.ProgramUsedKB, Is.EqualTo(704));
                 Assert.That(Field<RectTransform>(page, "scratchBar").sizeDelta.x, Is.GreaterThan(0));
                 runtime.Tick(1);
                 Invoke(page, "Refresh");

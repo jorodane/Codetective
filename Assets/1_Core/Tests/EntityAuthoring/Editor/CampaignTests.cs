@@ -51,6 +51,11 @@ namespace Codetective.Tests.Operations
             string source = "대상." + action + "(" + (argument == null ? "" : "자료") + ")";
             ExecutionResult answer = game.ExecuteLinkedInput(source, source);
             Assert.That(answer.Success, Is.True, target + "." + action + "(" + argument + ") / " + answer.Message);
+            WaitForFieldReport();
+        }
+
+        private void WaitForFieldReport()
+        {
             for (int n = 0; n < 5 && game.Threads.Any(t => t.State == AgentState.Executing); n++)
             {
                 if (game.CurrentAppointment != null) CompleteVisit();
@@ -429,6 +434,78 @@ namespace Codetective.Tests.Operations
         }
 
         [Test]
+        public void MissionMailDeliversALooseDiskAndDoesNotChangeTheWorkingDirectory()
+        {
+            scenario = AssetDatabase.LoadAssetAtPath<KernelScenarioDefinition>("Assets/1_Core/Operations/ClinicScenario.asset");
+            game = scenario.CreateRuntime();
+            Assert.That(game.Floppies, Is.Empty);
+            game.Store("기록", Datum.Text("준비"));
+            EntityAssetTests.FinishTutorialAndReceiveFirstMission(game);
+            var disk = game.Floppies.Single();
+            Assert.That(disk.Code, Is.EqualTo("A01"));
+            Assert.That(game.EnclosedDisk("government-first-mission").id, Is.EqualTo(disk.id));
+            Assert.That(game.EnclosedDisk("government-intro"), Is.Null);
+            Assert.That(game.IsMailRead("government-first-mission"), Is.False);
+            Assert.That(game.MountedDisk(false), Is.Null);
+            game.ReadMail("government-first-mission");
+            game.AcceptMail("government-first-mission");
+            Assert.That(game.MountedDisk(false), Is.Null);
+            Assert.That(game.Data["기록"].value.text, Is.EqualTo("준비"));
+            game.SetItemStorage(disk.id, "desk.Drawer_1");
+            game.InsertDisk(disk.id);
+            Assert.That(game.StoredItems.Any(s => s.itemId == disk.id), Is.False);
+            Assert.That(game.Data.ContainsKey("기록"), Is.False);
+            Assert.Throws<CommandException>(() => game.LabelDisk(disk.id, "  "));
+            game.LabelDisk(disk.id, "오후 세 시");
+            int folder = game.CreateLibraryFolder("명부");
+            game.Store("기록", Datum.Text("행사장"));
+            int id = game.Data["기록"].id;
+            game.MoveLibraryVariable(id, folder);
+            game.CopyLibraryVariable(id);
+            game.EjectDisk(false);
+            game.SetItemStorage(disk.id, "desk.Drawer_2");
+            Reload();
+            Assert.That(game.MountedDisk(false), Is.Null);
+            Assert.That(game.Data["기록"].value.text, Is.EqualTo("준비"));
+            Assert.That(game.LibraryFolders, Is.Empty);
+            Assert.Throws<CommandException>(() => game.PasteLibraryVariable("기록"));
+            game.PasteLibraryVariable("사본");
+            Assert.That(game.Data["사본"].value.text, Is.EqualTo("행사장"));
+            Assert.That(game.StoredItems.Single(s => s.itemId == disk.id).containerId, Is.EqualTo("desk.Drawer_2"));
+            game.InsertDisk(disk.id);
+            Assert.That(game.MountedDisk(false).title, Is.EqualTo("오후 세 시"));
+            Assert.That(game.LibraryFolders.Single().name, Is.EqualTo("명부"));
+            Assert.That(game.Data["기록"].id, Is.EqualTo(id));
+            Assert.That(game.Data["기록"].folderId, Is.EqualTo(folder));
+            Assert.That(game.Data.ContainsKey("사본"), Is.False);
+        }
+
+        [Test]
+        public void PreDriveLibraryOpensInMemoryWithoutGuessingWhichCaseOwnsItsVariables()
+        {
+            ReachFrontDesk();
+            Act("OfficialAttendance", "살펴보기");
+            Mount("A01");
+            Mount("B01");
+            game.ImportLibraryFile("printCache", "사본");
+            var save = game.Capture();
+            save.floppies = null;
+            save.mountedA = save.mountedB = null;
+            game.Restore(save);
+            Assert.That(game.MountedDisk(false), Is.Null);
+            Assert.That(game.MountedDisk(true), Is.Null);
+            Assert.That(game.DiskUsedKB, Is.EqualTo(640));
+            game.CopyLibraryVariable(game.Data["사본"].id);
+            Mount("A01");
+            Reload();
+            game.PasteLibraryVariable("이전파일");
+            Assert.That(game.DiskUsedKB, Is.EqualTo(640));
+            Assert.That(game.OnDisk("formReader"), Is.False);
+            Mount("B01");
+            Assert.That(game.ProgramInputs("queueIndex").Single().file.name, Is.EqualTo("이전파일"));
+        }
+
+        [Test]
         public void PrintQueueAnalysisCanExplainTheAttendanceChangeWithoutTheManualOrWard()
         {
             ReachFrontDesk();
@@ -437,12 +514,17 @@ namespace Codetective.Tests.Operations
             Act("OfficialAttendance", "살펴보기");
             Assert.That(game.AvailableFiles.Select(f => f.Id), Is.EquivalentTo(new[] { "printCache", "formReader", "queueIndex" }));
             Assert.That(game.DiskUsedKB, Is.Zero);
+            Assert.That(game.MountedDisk(false), Is.Null);
+            Assert.That(game.MountedDisk(true), Is.Null);
+            Assert.Throws<CommandException>(() => game.ImportLibraryFile("printCache", "사본"));
+            Mount("A01");
+            Mount("B01");
             int folder = game.CreateLibraryFolder("접수대");
             game.ImportLibraryFile("queueIndex", "색인", folder);
             game.ImportLibraryFile("formReader", "복원", folder);
             game.ImportLibraryFile("printCache", "사본", folder);
-            Assert.That(game.DiskUsedKB, Is.EqualTo(1152));
-            Assert.That(game.Execute("복원.실행(사본)").Message, Does.Contain("96 KB"));
+            Assert.That(game.DiskUsedKB, Is.EqualTo(640));
+            Assert.That(game.ProgramUsedKB, Is.EqualTo(512));
             Assert.That(game.RunningProgram, Is.Null);
             Assert.That(game.ProgramInputs("queueIndex").Single().minutes, Is.EqualTo(2));
             string scan = "목록 = 색인.실행(사본)";
@@ -464,11 +546,12 @@ namespace Codetective.Tests.Operations
             Assert.That(game.LastProgramReport, Does.Contain("045").And.Not.Contain("[["));
             Assert.That(game.TerminalConsoleTranscript().Content.Spans.Any(s => s.Id == "jobIndex"), Is.True);
             game.DeleteLibraryVariable(game.Data["색인"].id);
-            Assert.That(game.DiskUsedKB, Is.EqualTo(960));
+            Assert.That(game.DiskUsedKB, Is.EqualTo(640));
             Assert.That(game.AvailableFile("queueIndex"), Is.Not.Null);
             string recover = "행 = 복원.실행(사본)";
             Assert.That(game.ExecuteLinkedInput(recover, recover).Success, Is.True);
-            Assert.That(game.DiskFreeKB, Is.EqualTo(96));
+            Assert.That(game.DiskFreeKB, Is.EqualTo(560));
+            Assert.That(game.ProgramUsedKB, Is.EqualTo(896));
             Act("Rachel", "질문하기", "VictorHale");
             Assert.That(game.RunningProgram, Is.Not.Null);
             Assert.That(game.IsDiscovered("queueLines"), Is.False);
@@ -658,9 +741,12 @@ namespace Codetective.Tests.Operations
             Assert.That(game.TerminalConversationActive, Is.False);
         }
 
+        private void Mount(string code) => game.InsertDisk(game.Floppies.Single(d => d.Code == code).id);
+
         private void Analyze(string program, string input, string reference, string expected, int minutes)
         {
             game.Language = CommandLocale.Korean;
+            Mount("B" + game.AvailableFile(program).ProgramDisk.ToString("00"));
             var tool = game.ImportLibraryFile(program, "분석기");
             var file = game.ImportLibraryFile(input, "입력본");
             if (reference != null) game.ImportLibraryFile(reference, "대조본");
@@ -700,6 +786,9 @@ namespace Codetective.Tests.Operations
         {
             alternate = highRisk = true;
             First();
+            Mount("A01");
+            game.LabelDisk(game.MountedId(false), "별관 인수증");
+            game.Store("옛기록", game.Reference(game.Entity("h17")));
             Second(forensics: true);
             Third(forensics: true);
             Fourth(forensics: true);
@@ -710,6 +799,7 @@ namespace Codetective.Tests.Operations
         {
             Visit("nightwork");
             Accept("c02");
+            if (forensics) Mount("A02");
             Act("June", "대화하기");
             Act("Lyle", "대화하기");
             Act("cassette", "읽기");
@@ -814,6 +904,7 @@ namespace Codetective.Tests.Operations
             Visit("theatreSteps");
             Visit(alternate ? "maeTold" : "maeWait");
             Accept("c03");
+            if (forensics) Mount("A03");
             Act("Owen", "대화하기");
             Act("Owen", "제시하기", "flood");
             Submit("c03", "confession", "step");
@@ -939,6 +1030,7 @@ namespace Codetective.Tests.Operations
         private void Fourth(bool forensics = false)
         {
             Accept("c04");
+            if (forensics) Mount("A04");
             Act("Ray", "대화하기");
             Assert.That(game.TerminalConsoleTranscript().Text, Does.Contain(alternate ? "일곱 분" : "네 분"));
             Act("city", "대조하기", "change");
@@ -1015,6 +1107,19 @@ namespace Codetective.Tests.Operations
         private void Fifth(bool forensics = false)
         {
             game.ReadMail("case.c05.mail");
+            if (forensics)
+            {
+                Assert.That(game.Floppies.Count(d => !d.program), Is.EqualTo(5));
+                Assert.That(game.MountedDisk(false).Code, Is.EqualTo("A04"));
+                Assert.That(game.Data.ContainsKey("옛기록"), Is.False);
+                Mount("A01");
+                Assert.That(game.MountedDisk(false).title, Is.EqualTo("별관 인수증"));
+                game.CopyLibraryVariable(game.Data["옛기록"].id);
+                Mount("A05");
+                Reload();
+                game.PasteLibraryVariable("인수증");
+                Assert.That(game.Data["인수증"].value.id, Is.EqualTo("h17"));
+            }
             Act("notebook", "읽기");
             Act("directory", "읽기");
             Assert.That(game.Execute("화면.수사기록(1)").LinkedContent.Spans.Select(s => s.Id), Does.Contain("h17"));
@@ -1120,6 +1225,8 @@ namespace Codetective.Tests.Operations
             {
                 Assert.That(game.GetTrigger("tracked"), Is.True);
                 Act("signal", "읽기");
+                Assert.That(game.OnDisk("systemHack"), Is.False);
+                Mount("B02");
                 var beforeEntry = game.Capture();
                 var module = game.ImportLibraryFile("systemHack", "전환기");
                 var relay = game.ImportLibraryFile("relayImage", "중계본");
@@ -1131,13 +1238,36 @@ namespace Codetective.Tests.Operations
                 Assert.That(game.IsDiscovered("heldFeed"), Is.False);
 
                 game.Restore(beforeEntry);
+                var index = game.ImportLibraryFile("boardIndex", "보관목록");
+                var result = game.RunMountedProgram("systemHack", index, "회의철");
+                Assert.That(result.Success, Is.True, result.Message);
+                Assert.Throws<CommandException>(() => game.EjectDisk(false));
+                Assert.That(game.IsDiscovered("boardFile"), Is.False);
+                game.Tick(2.1);
+                Assert.That(game.GetTrigger("c05.feedHeld"), Is.False);
+                Assert.That(game.Data["회의철"].value.id, Is.EqualTo("boardFile"));
+                Assert.That(game.IsDiscovered("boardTape"), Is.False);
+                Act("boardFile", "읽기");
+                Act("boardTape", "재생하기");
+                Assert.That(game.ActiveRecording, Is.Not.Null);
+                Act("boardPrint", "살펴보기");
+                Assert.That(game.ActivePhoto.Image, Is.EqualTo("CasePhotos/FairNoon"));
+                Assert.That(game.InspectPhoto(0.45f, 0.53f).Message, Does.Contain("46"));
+                game.ActivePhoto.Flip();
+                Assert.That(game.InspectPhoto(0.55f, 0.53f).Message, Does.Contain("64번"));
+                game.ClosePhoto();
+                game.Store("장부", game.Reference(game.Entity("boardLedger")));
+                Assert.That(game.Execute("장부.대조하기(인수증)").Success, Is.True);
+                WaitForFieldReport();
+                Assert.That(game.IsDiscovered("boardReceipt"), Is.True);
+                game.Free("보관목록");
                 Analyze("systemHack", "relayImage", null, "heldFeed", 3);
                 Assert.That(game.GetTrigger("c05.feedHeld"), Is.True);
                 Assert.That(game.GetTrigger("injection.stopped"), Is.False);
                 Act("wash", "살펴보기");
                 Assert.That(game.GetTrigger(CodeCaseCompiler.ReportFlag("c05", "mirrorHeld")), Is.True);
             }
-            Submit("c05", "baseline", "chorus", "network", "pledgeList", forensics ? "heldFeed" : "signal");
+            Submit("c05", "baseline", "chorus", forensics ? "boardReceipt" : "network", "pledgeList", forensics ? "heldFeed" : "signal");
             if (alternate)
             {
                 if (explore)

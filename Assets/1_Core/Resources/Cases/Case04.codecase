@@ -1096,7 +1096,8 @@
         }
       ],
       "diskKB": 264,
-      "scratchKB": 224
+      "scratchKB": 224,
+      "programDisk": 2
     },
     {
       "id": "dispatchBundle",

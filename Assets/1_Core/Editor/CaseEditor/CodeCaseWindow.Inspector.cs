@@ -230,9 +230,9 @@ namespace Codetective.CaseEditor
                     var files = (node.command.argumentIds ?? Array.Empty<string>()).Select(id => document.objects.Find(item => item.id == id)).ToArray();
                     if (program != null && files.Length == operation.Parameters.Length && files.All(file => file != null))
                     {
-                        long kb = program.diskKB + files.Sum(file => (long)file.diskKB) + program.scratchKB;
+                        long kb = files.Sum(file => (long)file.diskKB);
                         string sizes = string.Join(" + ", files.Select(file => file.diskKB));
-                        EditorGUILayout.HelpBox($"커널에서 실행   {program.diskKB} + {sizes} + 임시 {program.scratchKB} = {kb} / {KernelRuntime.DiskCapacityKB} KB",
+                        EditorGUILayout.HelpBox($"A   {sizes} = {kb} / {KernelRuntime.DiskCapacityKB} KB\nB{Math.Max(1, program.programDisk):00}   프로그램 {program.diskKB} + 임시 {program.scratchKB} KB",
                             kb > KernelRuntime.DiskCapacityKB ? MessageType.Error : MessageType.None);
                     }
                 }

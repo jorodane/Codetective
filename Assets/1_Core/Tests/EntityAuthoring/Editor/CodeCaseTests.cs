@@ -263,7 +263,7 @@ namespace Codetective.Tests.Authoring
             var oneFile = new CodeCaseBranchPlan(document, catalog);
             var single = oneFile.UnlockedCommands(new[] { tool, primary }).Single(c => c.code == "run");
             Assert.That(single.argumentIds, Is.EqualTo(new[] { "source" }));
-            var reference = File("control", 400);
+            var reference = File("control", 600);
             var plan = new CodeCaseBranchPlan(document, catalog);
             var sources = new[] { tool, primary, reference };
             var pairs = plan.UnlockedCommands(sources).Where(c => c.code == "run").ToArray();
