@@ -298,7 +298,7 @@ namespace Codetective.Terminal
                 {
                     MonitorPageHost host = GetComponentInParent<MonitorPageHost>();
                     if (host != null) host.SelectedScheduleDay = selected.reservation.day;
-                    feedback.text = "예약을 승인했습니다. 스케줄에서 확인하세요.";
+                    feedback.text = "예약을 승인했습니다. 상담소 → 스케쥴에서 확인하세요.";
                 }
                 else feedback.text = "답변을 기록했습니다: " + runtime.SelectedMailChoiceLabel(selectedId);
                 Refresh(false);

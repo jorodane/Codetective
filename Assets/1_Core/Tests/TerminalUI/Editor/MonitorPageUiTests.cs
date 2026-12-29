@@ -1060,6 +1060,9 @@ namespace Codetective.Terminal.Tests.UI
                 runtime.Tick(1);
                 Invoke(page, "Refresh");
                 Assert.That(Field<Text>(page, "processLabel").text, Does.Contain("50%").And.Contain(paired ? "896 / 1024" : "576 / 1024"));
+                host.ShowPage("clinic");
+                var kernelTitle = Field<Dictionary<string, Button>>(host, "tabs")["kernel"].GetComponentInChildren<Text>();
+                Assert.That(kernelTitle.text, Is.EqualTo("커널 50%"));
                 host.ShowPage("kernel");
                 Assert.That(input.interactable, Is.EqualTo(!paired));
                 if (paired) Assert.That(((Text)input.placeholder).text, Does.Contain("남은 시간"));
@@ -1067,6 +1070,8 @@ namespace Codetective.Terminal.Tests.UI
                 Assert.That(runtime.IsDiscovered("output"), Is.False);
                 runtime.Tick(1.1);
                 Invoke(page, "Refresh");
+                Invoke(host, "RefreshHeader");
+                Assert.That(kernelTitle.text, Is.EqualTo("커널"));
                 Assert.That(runtime.Data["보고"].value.id, Is.EqualTo("output"));
                 Assert.That(runtime.DiskUsedKB, Is.EqualTo(storedKB));
                 Click("process");
@@ -1330,9 +1335,9 @@ namespace Codetective.Terminal.Tests.UI
             terminal.SetInteractionEnabled(true); runtime.Store("record", Datum.Ref(DataKind.Document, "case_record", "사건 기록", "조사에서 얻은 상세 기록")); runtime.Free("record");
             runtime.CollectEvidence(runtime.Reference(runtime.Entity("case_record")), "현장 확보");
             host.ShowPage("kernel"); input.SetTextWithoutNotify("save 작성중");
-            host.CurrentPage.GetComponentsInChildren<Button>().Single(b => b.GetComponentInChildren<Text>()?.text == "확보 자료").onClick.Invoke();
+            host.ShowPage("evidence");
             Assert.That(host.CurrentPage.Id, Is.EqualTo("evidence")); Assert.That(host.CurrentMenuId, Is.EqualTo("kernel"));
-            Assert.That(host.NavigationPages.Count, Is.EqualTo(6)); Assert.That(terminal.PageVisible, Is.False);
+            Assert.That(host.CurrentPage.ShowInNavigation, Is.False); Assert.That(terminal.PageVisible, Is.False);
             EvidenceMonitorPage page = host.CurrentPage.GetComponent<EvidenceMonitorPage>(); page.SelectEvidence("case_record");
             Assert.That(Field<Text>(page, "detail").text, Does.Contain("사건 기록").And.Contain("조사에서 얻은 상세 기록"));
             Field<MonitorNoteInput>(page, "referenceName").text = "caseFile"; Invoke(page, "BindSelected");
@@ -1463,11 +1468,11 @@ namespace Codetective.Terminal.Tests.UI
             Assert.That(Field<MonitorNoteInput>(records, "startInput").text, Is.EqualTo("09:15"));
         }
         [Test]
-        public void HomeAndHeaderShareTheSixMenusAndEachCardOpensItsDestination()
+        public void HomeAndHeaderShareOnlyTheThreeMainMenusAndEachCardOpensItsDestination()
         {
             Assert.That(host.CurrentPage.Id, Is.EqualTo("home")); Assert.That(terminal.PageVisible, Is.False);
             Assert.That(input.isFocused, Is.False);
-            string[] names = { "커널", "상담소", "메일", "스케쥴", "자료실", "지도" };
+            string[] names = { "커널", "상담소", "메일" };
             Assert.That(host.NavigationPages.Select(p => p.Title), Is.EqualTo(names));
             var tabs = Field<Dictionary<string, Button>>(host, "tabs");
             Assert.That(tabs.Values.Select(b => b.GetComponentInChildren<Text>().text), Is.EqualTo(names));
@@ -1481,6 +1486,42 @@ namespace Codetective.Terminal.Tests.UI
                 Assert.That(terminal.PageVisible, Is.EqualTo(i == 0)); Assert.That(input.isFocused, Is.False);
                 Field<Button>(host, "home").onClick.Invoke(); Assert.That(host.CurrentPage, Is.SameAs(home));
             }
+        }
+        [TestCase("kernel", "library", "kernel", "clinic")]
+        [TestCase("kernel", "map", "kernel", "clinic")]
+        [TestCase("clinic", "schedule", "clinic", "mail")]
+        [TestCase("clinic-records", "schedule", "clinic", "mail")]
+        public void PageShortcutsKeepTheOwningTabAndReturnToTheSameView(string source, string detail, string owner, string next)
+        {
+            WithEventSystem(events =>
+            {
+                terminal.SetInteractionEnabled(true);
+                host.ShowPage(source);
+                var origin = host.CurrentPage;
+                if (source == "kernel") input.SetTextWithoutNotify("단서 = ");
+                var journal = source == "clinic-records" ? Field<MonitorNoteInput>(origin.GetComponent<ClinicMonitorPage>(), "noteInput") : null;
+                if (journal != null) journal.text = "작성 중인 상담 일지";
+                var tabs = Field<Dictionary<string, Button>>(host, "tabs");
+                Assert.That(tabs.ContainsKey(detail), Is.False);
+                var shortcut = origin.transform.Find(host.FindPage(detail).Title).GetComponent<Button>();
+                Assert.That(shortcut.gameObject.activeInHierarchy, Is.True);
+                shortcut.onClick.Invoke();
+                Assert.That(host.CurrentPage.Id, Is.EqualTo(detail));
+                Assert.That(host.CurrentMenuId, Is.EqualTo(owner));
+                Assert.That(tabs[owner].image.color, Is.Not.EqualTo(tabs[next].image.color));
+                Assert.That(terminal.PageVisible, Is.False);
+                host.GoBack();
+                Assert.That(host.CurrentPage, Is.SameAs(origin));
+                if (journal != null) Assert.That(journal.text, Is.EqualTo("작성 중인 상담 일지"));
+                host.GoForward();
+                Assert.That(host.CurrentPage.Id, Is.EqualTo(detail));
+                Assert.That(host.TryCycleTab(1), Is.True);
+                Assert.That(host.CurrentPage.Id, Is.EqualTo(next));
+                host.GoBack();
+                tabs[owner].onClick.Invoke();
+                Assert.That(host.CurrentPage.Id, Is.EqualTo(owner));
+                if (source == "kernel") Assert.That(input.text, Is.EqualTo("단서 = "));
+            });
         }
         [Test]
         public void ClinicRecordsUseTheClinicMenuForHighlightAndKeyboardCycling()
@@ -1498,7 +1539,7 @@ namespace Codetective.Terminal.Tests.UI
             });
         }
         [Test]
-        public void KernelContainsTheOperationsLinkWithoutAddingASeparateHeaderMenu()
+        public void RegisteringOperationToolsDoesNotAddLegacyShortcutsToTheKernelOrHeader()
         {
             var gameRoot = new GameObject("Operation tools host"); gameRoot.SetActive(false);
             try
@@ -1507,9 +1548,11 @@ namespace Codetective.Terminal.Tests.UI
                 Component game = gameRoot.AddComponent(gameType); SetField(game, "<Runtime>k__BackingField", runtime); SetField(game, "terminalRoot", root.transform);
                 Component ui = gameRoot.GetComponents<Component>().Single(c => c != null && c.GetType().FullName == "Codetective.Gameplay.KernelGameUI");
                 SetField(ui, "game", game); SetField(ui, "font", Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf")); Invoke(ui, "BuildOperationsPage");
-                Assert.That(host.NavigationPages.Count, Is.EqualTo(6));
+                Assert.That(host.NavigationPages.Select(p => p.Id), Is.EqualTo(new[] { "kernel", "clinic", "mail" }));
                 host.ShowPage("kernel"); input.SetTextWithoutNotify("save draft");
-                host.CurrentPage.GetComponentsInChildren<Button>().Single(b => b.GetComponentInChildren<Text>()?.text == "작전 도구").onClick.Invoke();
+                var labels = host.CurrentPage.GetComponentsInChildren<Button>().Select(b => b.GetComponentInChildren<Text>()?.text);
+                Assert.That(labels, Does.Not.Contain("작전 도구").And.Not.Contain("확보 자료"));
+                host.ShowPage("operations");
                 Assert.That(host.CurrentPage.Id, Is.EqualTo("operations")); Assert.That(host.CurrentMenuId, Is.EqualTo("kernel"));
                 Assert.That(host.CurrentPage.ShowInNavigation, Is.False);
                 host.CurrentPage.GetComponentsInChildren<Button>().Single(b => b.GetComponentInChildren<Text>()?.text == "명령창으로").onClick.Invoke();
@@ -1652,8 +1695,10 @@ namespace Codetective.Terminal.Tests.UI
             terminal.SetInteractionEnabled(true); host.ShowPage("mail"); MailMonitorPage mail = host.CurrentPage.GetComponent<MailMonitorPage>();
             mail.ShowMessage("booking"); Invoke(mail, "Choose", "yes");
             Assert.That(Field<Text>(mail, "detail").text, Does.Contain("94.01.02 / 11:00 ~ 12:00"));
+            Assert.That(Field<Text>(mail, "feedback").text, Does.Contain("상담소 → 스케쥴"));
             Assert.That(host.CurrentPage.Id, Is.EqualTo("mail"));
-            Field<Dictionary<string, Button>>(host, "tabs")["schedule"].onClick.Invoke();
+            Field<Dictionary<string, Button>>(host, "tabs")["clinic"].onClick.Invoke();
+            host.CurrentPage.transform.Find(host.FindPage("schedule").Title).GetComponent<Button>().onClick.Invoke();
             Assert.That(host.CurrentPage.Id, Is.EqualTo("schedule")); Assert.That(host.SelectedScheduleDay, Is.EqualTo(2));
             ScheduleMonitorPage schedule = host.CurrentPage.GetComponent<ScheduleMonitorPage>();
             Transform appointment = Field<RectTransform>(schedule, "appointmentCells").Find("mail:booking");

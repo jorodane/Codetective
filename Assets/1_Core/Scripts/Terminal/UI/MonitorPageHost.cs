@@ -163,13 +163,14 @@ namespace Codetective.Terminal
             navigation.Register(page.Id, page.ShowInNavigation);
             pages.Add(page.Id, page);
             page.gameObject.SetActive(false);
+            page.BuildShortcuts(this);
             InitializeContent(page);
             if (page.ShowInNavigation)
             {
                 navigationPages.Add(page);
                 string id = page.Id;
                 int index = tabs.Count;
-                float pitch = Mathf.Max(98, (tabScroll.viewport.rect.width + 8) / 6);
+                float pitch = Mathf.Max(98, (tabScroll.viewport.rect.width + 8) / 3);
                 Button tab = MonitorWidgets.Button(tabContent, Font, new Vector2(index * pitch, 0), new Vector2(pitch - 8, 44), page.Title, () => ShowPage(id));
                 Text title = tab.GetComponentInChildren<Text>(true);
                 title.resizeTextForBestFit = true; title.resizeTextMinSize = 16; title.resizeTextMaxSize = 22;
@@ -294,18 +295,15 @@ namespace Codetective.Terminal
         private void RefreshHeader()
         {
             int progress = runtime?.ProgramRamKB > 0 ? runtime.ProgramPercent : -1;
-            if (progress != shownAnalysisPercent && tabs.TryGetValue("library", out Button libraryTab))
-            {
-                shownAnalysisPercent = progress;
-                libraryTab.GetComponentInChildren<Text>(true).text = pages["library"].Title + (progress >= 0 ? $" {progress}%" : "");
-            }
             string request = runtime?.TerminalIncomingConnectionId;
-            if (pendingConnection != request)
+            if (pendingConnection != request || progress != shownAnalysisPercent)
             {
+                if (pendingConnection != request) connectionBlinkStarted = Time.unscaledTime;
                 pendingConnection = request;
-                connectionBlinkStarted = Time.unscaledTime;
+                shownAnalysisPercent = progress;
                 if (tabs.TryGetValue("kernel", out Button kernelTab))
-                    kernelTab.GetComponentInChildren<Text>().text = pages["kernel"].Title + (request != null ? " (1)" : "");
+                    kernelTab.GetComponentInChildren<Text>(true).text = pages["kernel"].Title +
+                        (progress >= 0 ? $" {progress}%" : "") + (request != null ? " (1)" : "");
             }
             bool blinkMail = !SystemMenuVisible && unreadMailCount > 0 &&
                 Mathf.Repeat(Time.unscaledTime - mailBlinkStarted, mailBlinkSeconds * 2) < mailBlinkSeconds;

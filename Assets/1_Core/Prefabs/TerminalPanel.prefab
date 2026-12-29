@@ -304,7 +304,7 @@ RectTransform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 100025}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -532.0, y: 266.0, z: 0}
+  m_LocalPosition: {x: -532.0, y: 218.0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -313,8 +313,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 28, y: -86}
-  m_SizeDelta: {x: 1040, y: 502}
+  m_AnchoredPosition: {x: 28, y: -134}
+  m_SizeDelta: {x: 1040, y: 454}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &100027
 CanvasRenderer:
@@ -2042,7 +2042,7 @@ RectTransform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 120001}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 516.0, y: 266.0, z: 0}
+  m_LocalPosition: {x: 516.0, y: 218.0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -2051,8 +2051,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 1076, y: -86}
-  m_SizeDelta: {x: 16, y: 502}
+  m_AnchoredPosition: {x: 1076, y: -134}
+  m_SizeDelta: {x: 16, y: 454}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &120003
 CanvasRenderer:
@@ -2356,6 +2356,13 @@ MonoBehaviour:
   title: 커널
   showInNavigation: 1
   terminalPage: 1
+  shortcuts:
+  - destination: {fileID: 139002}
+    position: {x: 28, y: -84}
+    size: {x: 526, y: 40}
+  - destination: {fileID: 140002}
+    position: {x: 566, y: -84}
+    size: {x: 526, y: 40}
   shown:
     m_PersistentCalls:
       m_Calls: []
@@ -2415,6 +2422,10 @@ MonoBehaviour:
   title: 상담소
   showInNavigation: 1
   terminalPage: 0
+  shortcuts:
+  - destination: {fileID: 136002}
+    position: {x: 154, y: -86}
+    size: {x: 104, y: 40}
   shown:
     m_PersistentCalls:
       m_Calls: []
@@ -2490,6 +2501,10 @@ MonoBehaviour:
   showInNavigation: 0
   navigationPageId: clinic
   terminalPage: 0
+  shortcuts:
+  - destination: {fileID: 136002}
+    position: {x: 154, y: -86}
+    size: {x: 104, y: 40}
   shown:
     m_PersistentCalls:
       m_Calls: []
@@ -2669,7 +2684,8 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   pageId: schedule
   title: 스케쥴
-  showInNavigation: 1
+  showInNavigation: 0
+  navigationPageId: clinic
   terminalPage: 0
   shown:
     m_PersistentCalls:
@@ -2883,7 +2899,8 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   pageId: library
   title: 자료실
-  showInNavigation: 1
+  showInNavigation: 0
+  navigationPageId: kernel
   terminalPage: 0
   shown:
     m_PersistentCalls:
@@ -2954,7 +2971,8 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   pageId: map
   title: 지도
-  showInNavigation: 1
+  showInNavigation: 0
+  navigationPageId: kernel
   terminalPage: 0
   shown:
     m_PersistentCalls:

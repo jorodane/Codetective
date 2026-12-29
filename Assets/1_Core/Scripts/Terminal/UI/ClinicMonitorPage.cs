@@ -51,7 +51,7 @@ namespace Codetective.Terminal
         }
         private void Build()
         {
-            MonitorWidgets.Label(transform, font, new Vector2(28, -88), new Vector2(ListWidth, 36), "인물 목록", 24);
+            MonitorWidgets.Label(transform, font, new Vector2(28, -90), new Vector2(120, 36), "인물 목록", 24);
             profiles = MonitorWidgets.ScrollList("ProfileList", "People", transform, new Vector2(28, -142), new Vector2(ListWidth, ListHeight));
             emptyProfiles = MonitorWidgets.Label(transform, font, new Vector2(286, -88), new Vector2(PaneWidth, 38), "열람할 수 있는 프로필이 없습니다.", 24);
             detailPane = MonitorWidgets.Rect("ProfileDetails", transform, new Vector2(286, -88), new Vector2(PaneWidth, 600));

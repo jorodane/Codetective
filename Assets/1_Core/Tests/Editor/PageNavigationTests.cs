@@ -97,28 +97,34 @@ namespace Codetective.Terminal.Tests
             navigation.Navigate("detail"); navigation.CycleTab(1); Assert.That(navigation.Current, Is.EqualTo("first"));
             navigation.Navigate("detail"); navigation.CycleTab(-1); Assert.That(navigation.Current, Is.EqualTo("last"));
         }
-        [Test]
-        public void DetailPagesCycleFromTheirOwningMenuAndKeepTheirOwnHistory()
+        [TestCase("library", "kernel", "clinic", "mail")]
+        [TestCase("map", "kernel", "clinic", "mail")]
+        [TestCase("operations", "kernel", "clinic", "mail")]
+        [TestCase("clinic-records", "clinic", "mail", "kernel")]
+        [TestCase("schedule", "clinic", "mail", "kernel")]
+        public void DetailPagesCycleFromTheirOwningMenuAndKeepTheirOwnHistory(string detail, string menu, string next, string previous)
         {
             var navigation = new PageNavigation();
-            foreach (string id in new[] { "kernel", "clinic", "mail", "schedule" }) navigation.Register(id);
-            navigation.Register("clinic-records", false); navigation.Register("operations", false);
-            navigation.Navigate("clinic-records"); navigation.CycleTab(1, "clinic");
-            Assert.That(navigation.Current, Is.EqualTo("mail"));
-            navigation.Back(); Assert.That(navigation.Current, Is.EqualTo("clinic-records"));
-            navigation.CycleTab(-1, "clinic"); Assert.That(navigation.Current, Is.EqualTo("kernel"));
-            navigation.Navigate("operations"); navigation.CycleTab(-1, "kernel");
-            Assert.That(navigation.Current, Is.EqualTo("schedule"));
+            foreach (string id in new[] { "kernel", "clinic", "mail" }) navigation.Register(id);
+            navigation.Register(detail, false);
+            navigation.Navigate(menu); navigation.Navigate(detail);
+            navigation.CycleTab(1, menu);
+            Assert.That(navigation.Current, Is.EqualTo(next));
+            navigation.Back(); Assert.That(navigation.Current, Is.EqualTo(detail));
+            navigation.Back(); Assert.That(navigation.Current, Is.EqualTo(menu));
+            navigation.Forward(); Assert.That(navigation.Current, Is.EqualTo(detail));
+            navigation.CycleTab(-1, menu); Assert.That(navigation.Current, Is.EqualTo(previous));
         }
         [Test]
         public void HomeStaysOutsideTheMenuCycleAndStartsAtEitherEnd()
         {
             var navigation = new PageNavigation(); navigation.Register("home", false);
-            foreach (string id in new[] { "kernel", "clinic", "mail", "schedule" }) navigation.Register(id);
+            foreach (string id in new[] { "kernel", "clinic", "mail" }) navigation.Register(id);
+            foreach (string id in new[] { "schedule", "library", "map" }) navigation.Register(id, false);
             navigation.Navigate("home"); navigation.CycleTab(1);
             Assert.That(navigation.Current, Is.EqualTo("kernel"));
             navigation.Back(); Assert.That(navigation.Current, Is.EqualTo("home"));
-            navigation.CycleTab(-1); Assert.That(navigation.Current, Is.EqualTo("schedule"));
+            navigation.CycleTab(-1); Assert.That(navigation.Current, Is.EqualTo("mail"));
             navigation.CycleTab(1); Assert.That(navigation.Current, Is.EqualTo("kernel"));
         }
         [Test]
