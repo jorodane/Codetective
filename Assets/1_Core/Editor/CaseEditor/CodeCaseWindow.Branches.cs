@@ -265,23 +265,9 @@ namespace Codetective.CaseEditor
                 at = NextColumn(Node(scope), "");
                 scope = "";
             }
-            at = FreePosition(at, CaseNodeKind.Command, scope);
-            var trigger = new CaseNode { id = NewId("command"), kind = CaseNodeKind.Command, command = command, phase = sources[0].phase,
-                conversationId = scope, title = CallCaption(command, command.argumentIds), x = at.x, y = at.y };
-            Vector2 next = FreePosition(NextColumn(trigger, scope), CaseNodeKind.Response, scope);
-            var response = new CaseNode { id = NewId("response"), kind = CaseNodeKind.Response, phase = trigger.phase,
-                conversationId = scope, title = "명령 응답", x = next.x, y = next.y };
-            CodeCaseConversationGraph.SetScope(trigger, scope);
-            CodeCaseConversationGraph.SetScope(response, scope);
-            if (toParent) trigger.parentExitFrom = openConversationId;
-            Change("Connect command response", () =>
-            {
-                document.nodes.Add(trigger);
-                document.nodes.Add(response);
-                foreach (CaseNode source in sources)
-                    document.links.Add(new CaseLink { from = source.id, to = trigger.id });
-                document.links.Add(new CaseLink { from = trigger.id, to = response.id });
-            });
+            CaseNode response = null;
+            Change("Connect command response", () => response = BranchPlan.AddCommandBranch(command, sources, scope, at.x, at.y,
+                NodesInScope(scope).Concat(ExitsInScope(scope).Select(exit => exit.Layout)), parentExit: toParent ? openConversationId : ""));
             SelectNode(response);
             if (toParent) SetStatus("자료의 해금 조건을 유지하고 명령 응답을 상위 그래프에 연결했습니다.");
         }

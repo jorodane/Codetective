@@ -221,6 +221,22 @@ namespace Codetective.CaseEditor
                 drawingIndex = count;
                 GUI.FocusControl(null);
             }
+            if (UsesActionFlow && !IsStandaloneGraph && inspectorPointerVisible && Event.current.type == EventType.ContextClick &&
+                area.Contains(Event.current.mousePosition))
+            {
+                Vector2 point = Rect.PointToNormalized(area, Event.current.mousePosition);
+                var hit = parts.Where(p => p.Contains(point.x * InspectionDrawing.Width, point.y * InspectionDrawing.Height))
+                    .OrderBy(p => p.w * p.h).FirstOrDefault();
+                if (hit != null)
+                {
+                    brush = 0;
+                    drawingIndex = Array.IndexOf(parts, hit);
+                    ShowPartMenu(item, hit);
+                    Event.current.Use();
+                    Repaint();
+                    return;
+                }
+            }
             if (DrawFrameGesture(area, parts, Add)) return;
             EditorGUILayout.LabelField("드래그로 추가합니다. 겹친 부위는 작은 영역부터 판독합니다.", EditorStyles.wordWrappedMiniLabel);
             using (new EditorGUILayout.HorizontalScope())
@@ -293,8 +309,9 @@ namespace Codetective.CaseEditor
             if (present != part.requiresPresence) Edit(() => part.requiresPresence = present);
             DrawObjectPicker(part.referenceId, "연결 없음", new Parameter("reference", DataKind.Any),
                 target => Edit(() => part.referenceId = target?.id ?? ""), true, "명령창에 넣을 자료");
-            EditorGUILayout.LabelField("새 단서는 조사하기 응답에서 정보 획득으로 연결합니다. 도구를 쓰려면 명령 노드의 ‘사용 부위’에서 이곳을 선택하세요.",
-                EditorStyles.wordWrappedMiniLabel);
+            if (UsesActionFlow && !IsStandaloneGraph &&
+                GUILayout.Button(new GUIContent("이 부위에서 행동 만들기 · 연결 보기", "도면의 부위를 우클릭해도 열립니다."), WrappedButton))
+                ShowPartMenu(item, part);
         }
 
         private bool DrawFrameGesture(Rect frame, InspectionPart[] parts, Action<int, int, int, int> add)

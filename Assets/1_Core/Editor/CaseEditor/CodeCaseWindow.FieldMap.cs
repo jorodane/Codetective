@@ -143,7 +143,9 @@ namespace Codetective.CaseEditor
             double end = 0;
             var ends = cues.Select(c => end += c.segment.seconds).ToArray();
             RecordingPreview.Draw(ends, cues.Select(c => c.segment.Envelope()).ToArray(), segmentIndex, 0,
-                (index, _) => { SelectSegment(index); Repaint(); });
+                (index, _) => { SelectSegment(index); Repaint(); },
+                !IsStandaloneGraph && UsesActionFlow ? index =>
+                { SelectSegment(index); ShowSoundMenu(item, cues[index]); Repaint(); } : (Action<int>)null);
             var cue = cues[segmentIndex];
             double start = segmentIndex == 0 ? 0 : ends[segmentIndex - 1];
             EditorGUILayout.LabelField(RecordingPlayback.Clock(start) + " – " + RecordingPlayback.Clock(ends[segmentIndex]),
@@ -165,6 +167,11 @@ namespace Codetective.CaseEditor
             FieldSignal("수신 종료 조건", cue.stopTrigger, flag => cue.stopTrigger = flag);
             string pin = EditorGUILayout.DelayedTextField("채록 시 조건 ID", cue.pinTrigger ?? "").Trim();
             if (pin != (cue.pinTrigger ?? "")) Change("Set sound marker", () => cue.pinTrigger = pin);
+            if (UsesActionFlow && !IsStandaloneGraph && GUILayout.Button(SoundActionLabel(cue), WrappedButton))
+            {
+                Guard(() => OpenSoundCondition(item, cue));
+                GUIUtility.ExitGUI();
+            }
             if (pin.Length > 0)
                 EditorGUILayout.LabelField("구간 전체를 수신한 뒤 파형을 클릭하면 이 조건이 켜집니다.", EditorStyles.wordWrappedMiniLabel);
         }

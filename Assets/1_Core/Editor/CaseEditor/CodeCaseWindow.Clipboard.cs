@@ -51,6 +51,7 @@ namespace Codetective.CaseEditor
                     selecting = collapseOnClick = draggedWire = false;
                     graphOwners = null;
                     CaseNode[] visible = paste.Nodes.Where(node => VisibleEndpoint(node) == node).ToArray();
+                    foreach (CaseNode node in visible) RevealPhase(node);
                     selectedNodes.AddRange(visible.Select(node => node.id));
                     if (visible.Length > 0) FocusNode(visible.Last());
                 });

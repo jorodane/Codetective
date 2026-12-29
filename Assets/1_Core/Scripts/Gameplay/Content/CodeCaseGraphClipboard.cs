@@ -202,7 +202,8 @@ namespace Codetective.Gameplay
             bool hasMailGraph = entry != null || fragment.nodes.Any(node => node.kind == CaseNodeKind.Mail);
             if (hasMailGraph)
                 foreach (CaseNode node in destination.nodes.Where(node => BoundCommand(node)))
-                    existingCommands.TryAdd(CommandIdentity(node, destination.UsesActionFlow), node);
+                    foreach (var direction in node.CommandDirections())
+                        existingCommands.TryAdd(CommandIdentity(direction, destination.UsesActionFlow), node);
 
             // The root and a fully bound command are unique in a case. They can
             // serve as anchors for a pasted branch, but are never overwritten.
@@ -213,7 +214,14 @@ namespace Codetective.Gameplay
                 if (node.kind == CaseNodeKind.Mail && entry != null) anchors.Add(node.id, entry);
                 if (!hasMailGraph || !BoundCommand(node)) continue;
                 var key = CommandIdentity(node, destination.UsesActionFlow, ObjectId);
-                if (!signatures.Add(key)) throw new CommandException("복사된 그래프에 같은 자료 조합의 명령이 중복되어 있습니다.");
+                foreach (var direction in node.CommandDirections())
+                {
+                    var identity = CommandIdentity(direction, destination.UsesActionFlow, ObjectId);
+                    if (!signatures.Add(identity)) throw new CommandException("복사된 그래프에 같은 자료 조합의 명령이 중복되어 있습니다.");
+                    if (existingCommands.TryGetValue(identity, out var previous) &&
+                        (previous.command.unordered != node.command.unordered || CommandIdentity(previous, destination.UsesActionFlow) != key))
+                        throw new CommandException("입력 순서나 방향이 다른 대조 명령이 이미 있습니다. 기존 명령에서 응답을 추가하세요.");
+                }
                 if (existingCommands.TryGetValue(key, out CaseNode existing))
                 {
                     string existingOwner = destinationOwners.TryGetValue(existing.id, out string owner) ? owner : "";

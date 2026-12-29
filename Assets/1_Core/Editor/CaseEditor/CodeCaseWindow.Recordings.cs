@@ -211,18 +211,19 @@ namespace Codetective.CaseEditor
 
     internal static class RecordingPreview
     {
-        public static void Draw(double[] ends, string[] peaks, int selected, double cursor, Action<int, double> click)
+        public static void Draw(double[] ends, string[] peaks, int selected, double cursor, Action<int, double> click, Action<int> context = null)
         {
             Rect area = EditorGUILayout.GetControlRect(false, 72, GUILayout.MinWidth(0));
             double total = ends[ends.Length - 1];
             float X(double time) => area.x + area.width * (float)(time / total);
             Event e = Event.current;
-            if (e.type == EventType.MouseDown && e.button == 0 && area.Contains(e.mousePosition))
+            if ((e.type == EventType.MouseDown && e.button == 0 || context != null && e.type == EventType.ContextClick) && area.Contains(e.mousePosition))
             {
                 double time = total * (e.mousePosition.x - area.x) / area.width;
                 int index = 0;
                 while (index + 1 < ends.Length && time >= ends[index]) index++;
-                click(index, time);
+                if (e.type == EventType.ContextClick) context(index);
+                else click(index, time);
                 e.Use();
             }
             if (e.type != EventType.Repaint) return;

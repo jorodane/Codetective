@@ -40,7 +40,7 @@ namespace Codetective.Gameplay
                 (!document.HasReport || entryMail.mail.chapter <= 0 || !string.IsNullOrEmpty(entryMail.mail.profileId) ||
                  !CommandParser.IsIdentifier(entryMail.mail.returnedCaseId) || entryMail.mail.returnedCaseId == document.id))
                 throw new CommandException("반려 통보에는 원본 케이스 ID, 수사기록 번호와 별도의 최종 보고서가 필요합니다.");
-            if (entryMail != null && document.nodes.Where(node => node.kind == CaseNodeKind.Command)
+            if (entryMail != null && Commands()
                 .GroupBy(node => (node.command?.targetId, node.command?.templateKey,
                     Flow ? string.Join("\n", node.command?.argumentIds ?? Array.Empty<string>()) : ""))
                 .Any(group => group.Count() > 1))
@@ -65,6 +65,9 @@ namespace Codetective.Gameplay
             outputs = flowLinks.ToLookup(link => link.from, link => nodes[link.to], StringComparer.Ordinal);
             foreach (CaseNode node in document.nodes) ValidateNode(node);
         }
+
+        private IEnumerable<CaseNode> Commands() => document.nodes.Where(node => node.kind == CaseNodeKind.Command)
+            .SelectMany(node => node.CommandDirections());
 
         public static bool CanConnect(CaseNode from, CaseNode to)
         {
@@ -215,6 +218,9 @@ namespace Codetective.Gameplay
                 throw new CommandException("획득할 자료를 지정하고 자료가 전달되는 지점을 연결하세요. " + node.DisplayName);
             if (node.kind == CaseNodeKind.Command)
             {
+                if (node.command?.unordered == true && (!Flow || node.command.argumentIds?.Length != 1 ||
+                    node.command.targetId == node.command.argumentIds[0] || node.command.templateKey?.StartsWith("compare(", StringComparison.Ordinal) != true))
+                    throw new CommandException("입력 순서 무관은 서로 다른 두 자료의 대조에만 사용할 수 있습니다. " + node.DisplayName);
                 if (entryMail == null && (node.command == null || !CommandParser.IsIdentifier(node.command.code) || Responses(node).Length == 0))
                     throw new CommandException("명령 이름과 실행안을 설정하세요. " + node.DisplayName);
                 if (entryMail != null && (node.command == null || string.IsNullOrEmpty(node.command.templateKey) || !inputs[node.id].Any()))
@@ -408,8 +414,7 @@ namespace Codetective.Gameplay
                 if (node.kind == CaseNodeKind.Outcome)
                     runtime.RegisterCaseOutcome(document.id, node.id, node.priority, condition, node.outcome ?? new StoryEffects());
             }
-            var commands = document.nodes.Where(node => node.kind == CaseNodeKind.Command);
-            foreach (var group in commands.GroupBy(node => (node.command.targetId, Flow ? node.command.templateKey : node.id)))
+            foreach (var group in Commands().GroupBy(node => (node.command.targetId, Flow ? node.command.templateKey : node.id)))
                 InstallCommand(runtime, group.ToArray());
             if (entryMail != null)
             {
@@ -581,6 +586,15 @@ namespace Codetective.Gameplay
             };
             if (entryMail?.mail.closeCommandsOnCompletion == true && document.HasReport)
                 response.condition.triggersOff = new[] { "case." + document.id + ".resolved" };
+            // This binding advertises the reversed spelling only. Action resolution
+            // re-enters the original command before dispatching any work or writes.
+            if (trigger != nodes[trigger.id])
+                return new ActionResponseDefinition
+                {
+                    reverseComparison = true, caseCommandNodeId = response.caseCommandNodeId,
+                    argumentIds = response.argumentIds, condition = response.condition, variantId = response.variantId,
+                    workMinutes = response.workMinutes
+                };
             foreach (string id in response.argumentIds.Where(id => !string.IsNullOrEmpty(id)).Concat(response.discoveries))
                 RequireObject(runtime, id);
             var template = Flow ? CodeCaseBranchPlan.FindTemplate(owner.Schema, trigger.command.templateKey) : null;

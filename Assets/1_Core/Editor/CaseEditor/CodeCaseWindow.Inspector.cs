@@ -60,6 +60,7 @@ namespace Codetective.CaseEditor
         {
             EditorGUILayout.Space(8);
             EditorGUILayout.LabelField(BranchPlan.Label(item.id), EditorStyles.boldLabel);
+            if (!IsStandaloneGraph) DrawUsages(item);
             DrawCaseObject(item);
             if (!UsesMailGraph && GUILayout.Button("이 자료로 명령 만들기"))
                 AddNode(CaseNodeKind.Command, GraphPoint(canvasSize * 0.35f));
@@ -76,6 +77,7 @@ namespace Codetective.CaseEditor
             void Assign(string value) => Change("Group investigation phase", () =>
             {
                 foreach (var member in selection) member.phase = value;
+                RevealPhase(selection[0]);
             });
             using var row = new EditorGUILayout.HorizontalScope();
             bool mixed = EditorGUI.showMixedValue;
@@ -88,7 +90,7 @@ namespace Codetective.CaseEditor
             if (!GUILayout.Button("선택", EditorStyles.miniButton, GUILayout.Width(40))) return;
             var menu = new GenericMenu();
             menu.AddItem(new GUIContent("미지정"), phase.Length == 0, () => Assign(""));
-            foreach (string name in GraphNodes().Select(n => n.phase).Where(s => !string.IsNullOrEmpty(s)).Distinct().OrderBy(s => s))
+            foreach (string name in OuterNodes().Select(n => n.phase).Where(s => !string.IsNullOrEmpty(s)).Distinct().OrderBy(s => s))
                 menu.AddItem(new GUIContent(MenuText(name)), name == phase, () => Assign(name));
             menu.ShowAsContext();
         }
@@ -99,6 +101,7 @@ namespace Codetective.CaseEditor
             if (selectedNodes.Count > 1)
             {
                 EditorGUILayout.LabelField("노드 " + selectedNodes.Count + "개 선택", EditorStyles.boldLabel);
+                DrawRouteCheck();
                 return;
             }
             int index = document.nodes.FindIndex(item => item != null && item.id == selectedNode);
@@ -139,6 +142,7 @@ namespace Codetective.CaseEditor
                     break;
             }
 
+            DrawRouteCheck();
             if (!IsStandaloneGraph && UsesActionFlow && BranchPlan.CanOfferCommands(node))
                 DrawUnlockedCommands(node);
             else if (UsesMailGraph && !UsesActionFlow && CanGrantAt(node)) DrawGrantButton(node);
@@ -222,6 +226,19 @@ namespace Codetective.CaseEditor
             {
                 EditorGUILayout.LabelField(CallCaption(node, node.command.argumentIds), EditorStyles.wordWrappedLabel);
                 var operation = BranchPlan.Template(node);
+                if (operation?.Code == "compare" && node.command.argumentIds?.Length == 1)
+                {
+                    string other = node.command.argumentIds[0];
+                    var reverse = document.nodes.FirstOrDefault(n => n != node && n.kind == CaseNodeKind.Command &&
+                        n.command?.targetId == other && n.command.templateKey == operation.Key &&
+                        n.command.argumentIds?.Length == 1 && n.command.argumentIds[0] == node.command.targetId);
+                    using (new EditorGUI.DisabledScope(!node.command.unordered && (reverse != null || other == node.command.targetId)))
+                        Property(field.FindPropertyRelative("command"), "unordered", "입력 순서 무관");
+                    if (reverse != null && GUILayout.Button("반대 방향 명령으로 이동", WrappedButton))
+                    { JumpToNode(reverse); GUIUtility.ExitGUI(); }
+                    else if (node.command.unordered)
+                        EditorGUILayout.LabelField("양쪽에서 같은 응답, 변경 사항과 실행 기록을 사용합니다.", EditorStyles.wordWrappedMiniLabel);
+                }
                 if (operation?.DispatchToThread == true || operation?.IsProgramRun == true)
                     Property(field.FindPropertyRelative("command"), "workMinutes", operation.IsProgramRun ? "분석 시간 (분, 0은 3분)" : "작업 시간 (분, 0은 기본값)");
                 if (operation?.IsProgramRun == true)

@@ -118,6 +118,17 @@ namespace Codetective.Gameplay
         // Legacy single-line case files are upgraded without changing their IDs.
         public TerminalDialogueLine dialogue = new TerminalDialogueLine();
 
+        // A second spelling has no graph identity of its own. Keep the original node ID
+        // for prerequisites, response selection, report flags and saved progress.
+        internal IEnumerable<CaseNode> CommandDirections()
+        {
+            yield return this;
+            if (command?.unordered != true || command.argumentIds?.Length != 1) yield break;
+            var reverse = (CaseNode)MemberwiseClone();
+            reverse.command = command.Reversed();
+            yield return reverse;
+        }
+
         public string DisplayName => kind == CaseNodeKind.Report && reportPage != null ?
             (!string.IsNullOrWhiteSpace(reportPage.title) ? reportPage.title : !string.IsNullOrWhiteSpace(reportPage.titleKey) ? reportPage.titleKey : "답안 제출") :
             !string.IsNullOrWhiteSpace(title) ? title : string.IsNullOrWhiteSpace(titleKey) ? id : titleKey;
@@ -161,6 +172,14 @@ namespace Codetective.Gameplay
     {
         public string targetId = "", code = "";
         public string templateKey = "", toolPartId = "";
+        public bool unordered;
+        internal CaseCommand Reversed()
+        {
+            var copy = (CaseCommand)MemberwiseClone();
+            copy.targetId = argumentIds[0];
+            copy.argumentIds = new[] { targetId };
+            return copy;
+        }
         public string[] argumentIds = Array.Empty<string>();
         public LocalizedCommandName[] names = Array.Empty<LocalizedCommandName>();
         public OperationInput[] parameters = Array.Empty<OperationInput>();

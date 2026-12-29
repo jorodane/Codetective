@@ -45,7 +45,7 @@ namespace Codetective.CaseEditor
                 cardDropNodeId = "";
             PrepareNodeStyles();
             PrepareCardStyles();
-            bool cardInput = HandleRightPan(input, local, control) || HandleParentExitInput(input, local) || HandleCardInput(input, local, control);
+            bool cardInput = HandleRightPan(input, local, control) || HandlePhaseInput(input, local) || HandleParentExitInput(input, local) || HandleCardInput(input, local, control);
             if (!cardInput && (input.type == EventType.DragUpdated || input.type == EventType.DragPerform))
                 cardInput = HandleCardDrop(input, local, control) || HandleGraphReferenceDrop(input, local, control);
             if (input.type == EventType.Repaint)
@@ -53,6 +53,7 @@ namespace Codetective.CaseEditor
                 DrawGrid(local);
                 DrawWires(input.mousePosition);
                 foreach (CaseNode node in GraphNodes().Where(node => local.Overlaps(NodeRect(node)))) DrawNode(node);
+                DrawPhaseCards(local);
                 DrawParentExits(local);
                 if (string.IsNullOrEmpty(cardDropNodeId) && DragAndDrop.activeControlID == control && local.Contains(input.mousePosition) &&
                     Hit(input.mousePosition, rect => rect, CanOutputInformation) is CaseNode producer)
@@ -62,7 +63,7 @@ namespace Codetective.CaseEditor
                     EditorGUI.DrawRect(selectionBox, new Color(0.29f, 0.63f, 0.79f, 0.16f));
                     DrawBorder(selectionBox, new Color(0.43f, 0.72f, 0.85f));
                 }
-                if (!GraphNodes().Any())
+                if (!GraphNodes().Any() && !(PhaseView?.cards.Count > 0))
                     GUI.Label(new Rect(24, 25, local.width - 48, 24), "우클릭으로 시작 노드를 추가하세요.", EditorStyles.label);
             }
             DrawInlineEditor();
@@ -131,6 +132,7 @@ namespace Codetective.CaseEditor
         private void DrawWires(Vector2 pointer)
         {
             Handles.BeginGUI();
+            DrawPhaseWires();
             foreach (var (wire, source, target, bend) in VisibleWires())
             {
                 Color color = string.IsNullOrEmpty(wire.answerKey) ? Tint(source.kind) : new Color(0.86f, 0.66f, 0.34f);
@@ -255,7 +257,7 @@ namespace Codetective.CaseEditor
             if (IsConsultationAsset && node.kind == CaseNodeKind.Conversation && IsConsultationPool) return node.consultationKey;
             switch (node.kind)
             {
-                case CaseNodeKind.Command when UsesActionFlow: return CallCaption(node, node.command.argumentIds);
+                case CaseNodeKind.Command when UsesActionFlow: return (node.command.unordered ? "↔ " : "") + CallCaption(node, node.command.argumentIds);
                 case CaseNodeKind.Information: return BranchPlan.Label(node.informationId);
                 case CaseNodeKind.MailChoice: return BranchPlan.Text(node.titleKey, node.DisplayName);
                 case CaseNodeKind.Report: return node.reportOrder + " · " + BranchPlan.Text(node.reportPage?.titleKey, node.DisplayName);
@@ -626,7 +628,9 @@ namespace Codetective.CaseEditor
         private void FrameGraph()
         {
             frameGraph = false;
-            FitNodes(GraphNodes().Concat(parentExits.Select(exit => exit.Layout)).Where(CodeCaseGraphLayout.ValidPosition).ToArray());
+            var visible = GraphNodes().Concat(parentExits.Select(exit => exit.Layout));
+            if (PhaseView != null) visible = visible.Concat(PhaseView.cards.Select(card => card.layout));
+            FitNodes(visible.Where(CodeCaseGraphLayout.ValidPosition).ToArray());
         }
 
         private void FitNodes(CaseNode[] nodes)
@@ -807,6 +811,7 @@ namespace Codetective.CaseEditor
 
         private void FocusNode(CaseNode node)
         {
+            RevealPhase(node);
             if (inlineNodeId != node.id) EndInlineEdit();
             editingReport = false;
             if (!selectedNodes.Contains(node.id)) selectedNodes.Add(node.id);

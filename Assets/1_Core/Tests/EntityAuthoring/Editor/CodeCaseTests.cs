@@ -227,6 +227,63 @@ namespace Codetective.Tests.Authoring
         }
 
         [Test]
+        public void UnorderedComparisonSharesGatesEffectsHistoryAndAuthoringIdentity()
+        {
+            var document = new CodeCaseDocument { id = "deskFiles" };
+            Add(document, CaseNodeKind.Mail, "mail");
+            foreach (string id in new[] { "docket", "ledger" })
+            {
+                document.objects.Add(new CaseObject { id = id, schema = "Document", knownAtStart = true });
+                Reveal(document, "info" + id, "mail", id);
+            }
+            CaseNode source = document.nodes.Single(n => n.id == "infodocket");
+            CaseNode compare = Grant(document, "match", source.id, "docket", "compare(Document:)");
+            compare.command.argumentIds = new[] { "ledger" };
+            Bind(document, compare.id, "receipt");
+            var revision = Add(document, CaseNodeKind.Condition, "revision");
+            revision.condition.subject = "corrected";
+            Bind(document, compare.id, "amendment");
+            document.nodes.Single(n => n.id == "amendment").priority = 1;
+            Wire(document, revision.id, "amendment");
+            var plan = new CodeCaseBranchPlan(document, new KernelRuntime());
+            Assert.That(plan.UnlockedCommands(source).Count(c => c.code == "compare"), Is.EqualTo(1));
+            compare.command.unordered = true;
+            var both = new CodeCaseBranchPlan(document, new KernelRuntime());
+            Assert.That(both.UnlockedCommands(source).Any(c => c.code == "compare"), Is.False);
+            Assert.That(both.UncreatedBranchCount(source), Is.EqualTo(plan.UncreatedBranchCount(source) - 1));
+            var runtime = Play(document);
+            Assert.That(runtime.Execute("ledger.compare(docket)").Success, Is.False);
+            runtime.ReadMail(CodeCaseCompiler.MailId(document.id));
+            Assert.That(runtime.CaseCommandDenial("ledger", "deskFiles.match"), Is.Null);
+            Assert.That(runtime.Complete("ledger.comp").Any(c => c.Replacement.Contains("compare")), Is.True);
+            var sent = runtime.Execute("ledger.compare(docket)");
+            Assert.That(sent.Success, Is.True, sent.Message);
+            runtime.Tick(2);
+            Assert.That(runtime.GetTrigger(CodeCaseCompiler.ReportFlag(document.id, "receipt")), Is.True);
+            Assert.That(runtime.IsCompletedCommand("docket.compare(ledger)"), Is.True);
+            var restored = Play(document);
+            restored.Restore(runtime.Capture());
+            Assert.That(restored.IsCompletedCommand("ledger.compare(docket)"), Is.True);
+            restored.SetTrigger("corrected", true);
+            Assert.That(restored.IsCompletedCommand("ledger.compare(docket)"), Is.False);
+            Assert.That(restored.IsCompletedCommand("docket.compare(ledger)"), Is.False);
+            Assert.That(restored.Execute("docket.compare(ledger)").Success, Is.True);
+            restored.Tick(2);
+            Assert.That(restored.GetTrigger(CodeCaseCompiler.ReportFlag(document.id, "amendment")), Is.True);
+            Assert.That(restored.IsCompletedCommand("ledger.compare(docket)"), Is.True);
+
+            var reverse = Grant(document, "back", source.id, "ledger", "compare(Document:)");
+            reverse.command.argumentIds = new[] { "docket" };
+            Bind(document, reverse.id, "otherReceipt");
+            Assert.Throws<CommandException>(() => new CodeCaseCompiler(document));
+            compare.command.unordered = false;
+            Assert.DoesNotThrow(() => new CodeCaseCompiler(document));
+            compare.command.templateKey = "present(Document:)";
+            compare.command.unordered = true;
+            Assert.Throws<CommandException>(() => new CodeCaseCompiler(document));
+        }
+
+        [Test]
         public void EditorProjectsTypedBranchesFromDiscoveriesWithoutInventingActions()
         {
             CodeCaseDocument document = MailCase();

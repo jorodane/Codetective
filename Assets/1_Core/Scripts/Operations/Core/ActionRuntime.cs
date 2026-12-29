@@ -16,7 +16,31 @@ namespace Codetective.Operations
             if (call.Path.Length < 2) throw new CommandException("알 수 없는 프로토콜/명령입니다: " + call.Path[0]);
             Entity target = ResolveEntity(call.Path.Take(call.Path.Length - 1).ToArray(), locals);
             Datum[] arguments = call.Arguments.Select(arg => Evaluate(arg, locals, agent, inspectOnly)).ToArray();
-            return (target, ResolveOperation(target, call.Path.Last(), arguments, locals), arguments);
+            return ResolveBoundAction(target, call.Path.Last(), arguments, locals);
+        }
+
+        private (Entity Target, Operation Operation, Datum[] Arguments) ResolveBoundAction(
+            Entity target, string name, Datum[] arguments, Dictionary<string, Datum> locals)
+        {
+            var operation = ResolveOperation(target, name, arguments, locals);
+            if (operation.Code != "compare" || arguments.Length != 1 || operation.CaseBindings == null)
+                return (target, operation, arguments);
+
+            // Use the highest-priority active binding on both sides. A later case may
+            // have installed a different comparison on these same two shared files.
+            ActionResponseDefinition FirstBinding(Operation action, string id) => action.CaseBindings == null ? null :
+                ActiveCaseBindings(action).FirstOrDefault(b => b.argumentIds.Length == 1 && b.argumentIds[0] == id);
+            var binding = FirstBinding(operation, arguments[0].id);
+            if (binding?.reverseComparison != true) return (target, operation, arguments);
+
+            Entity owner = ReferenceTarget(arguments[0]) ?? throw new CommandException("원본 대조 자료가 없습니다.");
+            var inputs = new[] { Reference(target) };
+            Operation original = ResolveOperation(owner, operation.Code, inputs, locals);
+            var selected = FirstBinding(original, target.Id);
+            if (selected == null || selected.reverseComparison || selected.caseCommandNodeId != binding.caseCommandNodeId ||
+                selected.variantId != binding.variantId)
+                throw new CommandException("원본 대조 명령을 사용할 수 없습니다.");
+            return (owner, original, inputs);
         }
 
         // Both spellings dispatch the same authored operation. Try the requested
@@ -106,7 +130,8 @@ namespace Codetective.Operations
         {
             ThreadAgent agent = Agent(threadId);
             if (agent == null || agent.State != AgentState.Ready) throw new CommandException("활동 가능한 Thread가 아닙니다: " + threadId);
-            return DispatchResolved(threadId, target, ResolveOperation(target, action, arguments, null), arguments);
+            var bound = ResolveBoundAction(target, action, arguments, null);
+            return DispatchResolved(threadId, bound.Target, bound.Operation, bound.Arguments);
         }
 
         private Datum DispatchResolved(string requested, Entity target, Operation operation, Datum[] arguments)
@@ -143,8 +168,9 @@ namespace Codetective.Operations
             Entity target = ReferenceTarget(command.Arguments[0]);
             if (target == null) return default;
             Datum[] arguments = command.Arguments.Skip(1).ToArray();
-            return (ResolveOperation(target, action, arguments, null),
-                new Invocation { Runtime = this, Target = target, Arguments = arguments, AgentId = command.Target.Id });
+            var bound = ResolveBoundAction(target, action, arguments, null);
+            return (bound.Operation,
+                new Invocation { Runtime = this, Target = bound.Target, Arguments = bound.Arguments, AgentId = command.Target.Id });
         }
         public void RecordIncident(string subjectId, string description, GameDateTime at = null)
         {

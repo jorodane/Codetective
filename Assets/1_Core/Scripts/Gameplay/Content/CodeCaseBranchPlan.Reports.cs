@@ -186,29 +186,34 @@ namespace Codetective.Gameplay
             {
                 string label = "답안 " + checkpoint.reportOrder + " · " + checkpoint.DisplayName;
                 var routes = Routes(checkpoint).ToArray();
-                if (routes.Length == 0)
-                {
-                    warnings.Add(label + " · 이전 답안 또는 연결된 조건을 충족하는 경로가 없습니다.");
-                    continue;
-                }
                 if (routes.Any(route => PageCoveredIn(route, checkpoint.reportPage))) continue;
-                CaseReportQuestion[] questions = checkpoint.reportPage?.questions ?? Array.Empty<CaseReportQuestion>();
-                if (questions.Length == 0 || questions.Any(question => question?.slots == null || question.slots.Length == 0))
-                {
-                    warnings.Add(label + " · 질문과 제출칸을 지정하세요.");
-                    continue;
-                }
-                var missing = questions.SelectMany(question => question.slots.Select(slot => (Question: question, Slot: slot)))
-                    .Where(item => item.Slot == null || !(item.Slot.alternatives ?? Array.Empty<CaseReportAnswer>()).Any(answer => ReportAnswerCovered(checkpoint, answer))).ToArray();
-                if (missing.Length == 0)
-                    warnings.Add(label + " · 한 조사 경로에서 모든 제출칸을 채울 수 없습니다.");
-                else
-                    foreach (var item in missing)
-                        warnings.Add(label + " · " + Text(item.Question.promptKey, item.Question.prompt) +
-                            (string.IsNullOrEmpty(item.Slot?.label) ? "" : " / " + Text(item.Slot.labelKey, item.Slot.label)) +
-                            " · 이 답안 제출 전에 자료와 필수 속성을 제공하는 경로가 없습니다.");
+                warnings.AddRange(Blockers(checkpoint, routes.Length > 0).Select(blocker => label + " · " + blocker));
             }
             return warnings;
+        }
+
+        private IEnumerable<string> Blockers(CaseNode checkpoint, bool reachable)
+        {
+            if (!reachable)
+            {
+                yield return "이전 답안 또는 연결된 조건을 충족하는 경로가 없습니다.";
+                yield break;
+            }
+            CaseReportQuestion[] questions = checkpoint.reportPage?.questions ?? Array.Empty<CaseReportQuestion>();
+            if (questions.Length == 0 || questions.Any(question => question?.slots == null || question.slots.Length == 0))
+            {
+                yield return "질문과 제출칸을 지정하세요.";
+                yield break;
+            }
+            var missing = questions.SelectMany(question => question.slots.Select(slot => (Question: question, Slot: slot)))
+                .Where(item => item.Slot == null || !(item.Slot.alternatives ?? Array.Empty<CaseReportAnswer>()).Any(answer => ReportAnswerCovered(checkpoint, answer))).ToArray();
+            if (missing.Length == 0)
+                yield return "한 조사 경로에서 모든 제출칸을 채울 수 없습니다.";
+            else
+                foreach (var item in missing)
+                    yield return Text(item.Question.promptKey, item.Question.prompt) +
+                        (string.IsNullOrEmpty(item.Slot?.label) ? "" : " / " + Text(item.Slot.labelKey, item.Slot.label)) +
+                        " · 이 답안 제출 전에 자료와 필수 속성을 제공하는 경로가 없습니다.";
         }
 
         private static bool Matches(CaseReportField requirement, Datum value)

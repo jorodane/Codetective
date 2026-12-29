@@ -1672,6 +1672,13 @@ namespace Codetective.Tests.Operations
             var operations = document.nodes.Where(n => n.kind == CaseNodeKind.Command && n.command.targetId == target &&
                 n.command.templateKey.StartsWith(action + "(", System.StringComparison.Ordinal)).Select(n => n.id).ToArray();
             Assert.That(operations, Is.Not.Empty);
+            string unchanged = JsonUtility.ToJson(document);
+            var result = new CodeCaseBranchPlan(document, new KernelRuntime()).CheckWithoutActions(operations);
+            var check = result.pages.Single(p => p.nodeId == page);
+            Assert.That(check.before, Is.True);
+            Assert.That(check.after, Is.False);
+            Assert.That(check.blockers, Is.Not.Empty);
+            Assert.That(JsonUtility.ToJson(document), Is.EqualTo(unchanged));
             // Keep the response's outgoing edges. Removing them would also lift the
             // prerequisite on actions that are only available after this response.
             Assert.That(document.links.RemoveAll(l => operations.Contains(l.from)), Is.Positive);

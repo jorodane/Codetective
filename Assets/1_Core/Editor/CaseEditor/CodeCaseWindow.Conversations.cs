@@ -34,7 +34,8 @@ namespace Codetective.CaseEditor
         private IEnumerable<CaseNode> NodesInScope(string ownerId) => string.IsNullOrEmpty(ownerId) ? OuterNodes() :
             document.nodes.Where(node => node != null && (node.id == ownerId ||
                 GraphOwners.TryGetValue(node.id, out string owner) && owner == ownerId));
-        private IEnumerable<CaseNode> GraphNodes() => NodesInScope(InsideConversation ? openConversationId : "");
+        private IEnumerable<CaseNode> GraphNodes() => InsideConversation ? NodesInScope(openConversationId) :
+            OuterNodes().Where(node => !IsFolded(node));
 
         private CaseNode VisibleEndpoint(CaseNode node)
         {
@@ -51,7 +52,7 @@ namespace Codetective.CaseEditor
             var projected = CodeCaseConversationGraph.Links(document).Where(link => link != null)
                 .Select(link => (Link: link, From: VisibleEndpoint(Node(link.from)),
                     To: VisibleEndpoint(Node(link.to)) ?? ExitFor(Node(link.to))?.Target))
-                .Where(item => item.From != null && item.To != null && item.From != item.To);
+                .Where(item => item.From != null && item.To != null && item.From != item.To && !IsFolded(item.From) && !IsFolded(item.To));
             // Multiple internal prerequisites share the same projected outer
             // ports. Keep the wires separately visible and separately editable.
             foreach (var group in projected.GroupBy(item => (item.From.id, item.To.id)))

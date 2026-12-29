@@ -20,10 +20,16 @@ namespace Codetective.Gameplay
         private readonly HashSet<string> reached = new HashSet<string>(StringComparer.Ordinal);
         private readonly Dictionary<string, BigInteger> uncreatedBranchCounts = new Dictionary<string, BigInteger>(StringComparer.Ordinal);
 
-        public CodeCaseBranchPlan(CodeCaseDocument document, KernelRuntime catalog)
+        private readonly HashSet<string> excludedActions;
+        private readonly ILookup<(string, string), CaseCommand> boundCommands;
+
+        public CodeCaseBranchPlan(CodeCaseDocument document, KernelRuntime catalog) : this(document, catalog, null) { }
+
+        private CodeCaseBranchPlan(CodeCaseDocument document, KernelRuntime catalog, HashSet<string> excludedActions)
         {
             this.document = document;
             this.catalog = catalog;
+            this.excludedActions = excludedActions;
             try { caseText.Install(document.translations); }
             catch (CommandException) { /* An unfinished translation table should not disable graph editing. */ }
             foreach (Entity shared in catalog.Entities.Values)
@@ -47,6 +53,8 @@ namespace Codetective.Gameplay
                 nodes.ContainsKey(link.from) && nodes.ContainsKey(link.to)).ToArray();
             inputs = links.ToLookup(link => link.to, link => nodes[link.from], StringComparer.Ordinal);
             outputs = links.ToLookup(link => link.from, link => nodes[link.to], StringComparer.Ordinal);
+            boundCommands = nodes.Values.Where(n => n.kind == CaseNodeKind.Command && n.command != null)
+                .SelectMany(n => n.CommandDirections()).Select(n => n.command).ToLookup(c => (c.targetId, c.templateKey));
             initialFields = InitialFieldKnowledge();
             initial.UnionWith(initialFields.Select(field => field.Id));
             known.UnionWith(initial);
@@ -246,9 +254,8 @@ namespace Codetective.Gameplay
                 {
                     if (template.Code == "examine" && !document.objects.Any(item => item.id == target.id &&
                         item.inspection?.faces?.Any(face => face?.parts?.Length > 0) == true)) continue;
-                    string[][] existing = nodes.Values.Where(node => node.kind == CaseNodeKind.Command &&
-                        node.command?.targetId == target.id && node.command.templateKey == template.Key)
-                        .Select(node => node.command.argumentIds ?? Array.Empty<string>()).ToArray();
+                    string[][] existing = boundCommands[(target.id, template.Key)]
+                        .Select(command => command.argumentIds ?? Array.Empty<string>()).ToArray();
                     string[][] choices = ArgumentChoices(template, available, target.id);
                     // Exclude a file paired with itself from both the menu and the missing branch count.
                     if (template.IsProgramRun && choices.Length == 2)
@@ -334,6 +341,7 @@ namespace Codetective.Gameplay
 
         private bool CanReach(CaseNode node, HashSet<string> reachable, HashSet<string> discovered)
         {
+            if (excludedActions?.Contains(node.id) == true) return false;
             IEnumerable<CaseNode> parents = inputs[node.id];
             bool all = parents.Any() && parents.All(parent => reachable.Contains(parent.id));
             switch (node.kind)
@@ -342,6 +350,12 @@ namespace Codetective.Gameplay
                 case CaseNodeKind.Information:
                     return discovered.Contains(node.informationId) && (!document.UsesActionFlow || parents.Any(parent => reachable.Contains(parent.id)));
                 case CaseNodeKind.Condition:
+                    if (node.condition?.kind == CaseCheckKind.Flag && !node.condition.negate && node.condition.subject != null)
+                    {
+                        string prefix = CodeCaseCompiler.ReportFlag(document.id, "");
+                        if (node.condition.subject.StartsWith(prefix, StringComparison.Ordinal))
+                            return reachable.Contains(node.condition.subject.Substring(prefix.Length));
+                    }
                     if (node.condition?.kind == CaseCheckKind.ReportPageSubmitted && node.condition.subject == document.id)
                     {
                         CaseNode checkpoint = CodeCaseReportGraph.OrderedNodes(document).FirstOrDefault(item => item.reportPage?.id == node.condition.field);

@@ -251,6 +251,8 @@ namespace Codetective.CaseEditor
             conversationAsset = null; conversationAssetBasis = null;
             consultationAsset = null;
             openConversationId = ""; graphOwners = null;
+            foldedPhases.Clear();
+            phaseView = null;
             document = next;
             graphClipboardFocus = true;
             bool upgraded = CodeCaseGraphLayout.Upgrade(next) | CodeCaseConversationGraph.Upgrade(next) | CodeCaseReportGraph.UpgradeLegacy(next);
@@ -349,6 +351,7 @@ namespace Codetective.CaseEditor
             // During a move/resize compare once on release, not on every pixel.
             pendingLayoutCheck = !affectsRules && Event.current?.type == EventType.MouseDrag;
             hasUnsavedChanges = pendingLayoutCheck || JsonUtility.ToJson(document) != cleanDocument;
+            phaseView = null;
             if (affectsRules) { branchPlan = null; graphOwners = null; }
             status = "";
             Repaint();
