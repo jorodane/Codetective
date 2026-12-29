@@ -50,22 +50,23 @@ Shader "UI/Codetective/CrtDisplay"
             sampler2D _MainTex;
             fixed4 _Color, _TextureSampleAdd;
             float4 _MainTex_ST, _ClipRect, _CrtSignal, _CrtRight, _CrtStory, _PhotoGrid;
-            float _CrtTime, _CrtScanSeconds;
-            float bandDistance(float y) { return abs(frac(y + _CrtTime / max(1, _CrtScanSeconds) + 0.5) - 0.5); }
-            float signalNoise(float2 p) { return frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453); }
+            float _CrtTime;
+            float signalNoise(float3 p) { return frac(sin(dot(p, float3(127.1, 311.7, 74.7))) * 43758.5453); }
             v2f vert(appdata v)
             {
                 v2f o;
                 UNITY_SETUP_INSTANCE_ID(v);
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
-                float band = 1 - smoothstep(0.006, 0.045, bandDistance(v.panel.y));
-                float slip = band * sin(_CrtTime * 5.7) * _CrtSignal.w * _CrtSignal.x;
-                float row = floor(v.panel.y * 90.0);
-                float frame = floor(_CrtTime * 65.0);
-                slip += _CrtStory.x * _CrtStory.y * (signalNoise(float2(frame, 0.0)) - 0.5 +
-                    0.7 * (signalNoise(float2(row, frame)) - 0.5));
                 float4 world = mul(unity_ObjectToWorld, v.vertex);
-                world.xyz += _CrtRight.xyz * slip;
+                // Keep text, highlights and hit targets aligned outside scripted interference.
+                if (_CrtStory.x > 0.0)
+                {
+                    float row = floor(v.panel.y * 90.0);
+                    float frame = floor(_CrtTime * 65.0);
+                    float slip = _CrtStory.x * _CrtStory.y * (signalNoise(float3(frame, 0.0, 0.0)) - 0.5 +
+                        0.7 * (signalNoise(float3(row, frame, 0.0)) - 0.5));
+                    world.xyz += _CrtRight.xyz * slip;
+                }
                 o.vertex = mul(UNITY_MATRIX_VP, world);
                 o.localPosition = mul(unity_WorldToObject, world);
                 o.texcoord = TRANSFORM_TEX(v.texcoord, _MainTex);
@@ -97,16 +98,15 @@ Shader "UI/Codetective/CrtDisplay"
                 // Fade subpixel scanlines at distant angles to avoid moire and keep text readable.
                 float filtered = saturate(1 - fwidth(i.panel.y) * _CrtSignal.z);
                 float lines = 0.5 + 0.5 * cos(i.panel.y * _CrtSignal.z * 6.2831853);
-                float distance = bandDistance(i.panel.y);
-                float band = 1 - smoothstep(0.008, 0.065, distance);
-                float edge = 1 - smoothstep(0.0008, 0.003, distance);
-                color.rgb *= 1 - _CrtSignal.x * (_CrtSignal.y * lines * filtered + 0.045 * band - 0.025 * edge);
-                // A single short red pulse with rapid sync jitter; normal luminance is never amplified.
+                // Seed each grain sample in time independently of its row, so noise never scrolls.
                 float story = saturate(_CrtStory.x);
+                float frame = fmod(floor(_CrtTime * (story > 0.0 ? 55.0 : 20.0)), 1024.0);
+                float grain = signalNoise(float3(floor(i.panel * float2(700.0, 450.0)), frame));
+                color.rgb *= 1 - _CrtSignal.x * (_CrtSignal.y * lines * filtered + _CrtSignal.w * grain);
+                // A single short red pulse with rapid sync jitter.
                 float luminance = max(color.r, max(color.g, color.b));
                 float3 warning = float3(max(luminance, 0.055), luminance * 0.12, luminance * 0.08);
                 color.rgb = lerp(color.rgb, warning, story * 0.95);
-                float grain = signalNoise(float2(floor(i.panel.x * 700.0), floor(i.panel.y * 450.0) + floor(_CrtTime * 55.0)));
                 float tear = 1.0 - smoothstep(0.005, 0.035, abs(frac(i.panel.y + _CrtTime * 2.7) - 0.5));
                 color.rgb *= 1.0 - story * _CrtStory.z * saturate(grain * 0.55 + tear * 0.75);
                 #ifdef UNITY_UI_CLIP_RECT

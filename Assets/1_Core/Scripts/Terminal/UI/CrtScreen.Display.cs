@@ -10,10 +10,8 @@ namespace Codetective.Terminal
         [SerializeField, Range(0, 1)] private float signalStrength = 0.55f;
         [SerializeField, Range(0, 0.2f)] private float scanlineOpacity = 0.07f;
         [SerializeField, Min(1)] private float scanlineCount = 320;
-        [Tooltip("Seconds for a faint horizontal refresh band to pass down the screen. Uses unscaled time, including menus.")]
-        [SerializeField, Min(1)] private float scanSeconds = 7.5f;
-        [Tooltip("Maximum horizontal sync slip in panel units; intentionally less than a text character.")]
-        [SerializeField, Range(0, 8)] private float syncSlip = 1.75f;
+        [Tooltip("Subtle luminance noise on the stationary screen. Set to zero for static scanlines only.")]
+        [SerializeField, Range(0, 0.1f)] private float grainOpacity = 0.02f;
         [Tooltip("Maximum horizontal panel displacement during an authored conversation signal disturbance.")]
         [SerializeField, Range(0, 12)] private float conversationJitter = 6;
         [SerializeField, Range(0, 1)] private float conversationNoise = 0.35f;
@@ -53,9 +51,8 @@ namespace Codetective.Terminal
         }
         internal void ApplyDisplayParameters(Material material)
         {
-            material.SetVector("_CrtSignal", new Vector4(signalStrength, scanlineOpacity, scanlineCount, syncSlip));
+            material.SetVector("_CrtSignal", new Vector4(signalStrength, scanlineOpacity, scanlineCount, grainOpacity));
             material.SetFloat("_CrtTime", Application.isPlaying ? Time.unscaledTime : 0);
-            material.SetFloat("_CrtScanSeconds", Mathf.Max(1, scanSeconds));
             material.SetVector("_CrtRight", Panel.TransformVector(Vector3.right));
             material.SetVector("_CrtStory", new Vector4(conversationDisturbance, conversationJitter, conversationNoise, 0));
         }
