@@ -223,6 +223,8 @@ namespace Codetective.CaseEditor
                 if (GUILayout.Button(disk.Label + (loaded ? "   꺼내기" : "   넣기")))
                     PreviewChange(() => { if (loaded) preview.EjectDisk(disk.program); else preview.InsertDisk(disk.id); });
             }
+            EditorGUILayout.LabelField($"RAM   {preview.RamUsedKB} / {KernelRuntime.RamCapacityKB} KB   " +
+                (preview.ConsoleOccupied ? $"명령 입력 중지 · 현장 보고 {preview.PendingFieldReportCount}건" : "명령 입력 가능"));
             var job = preview.RunningProgram;
             if (job != null && GUILayout.Button($"{preview.KnownName(job.programId)}   {job.remainingMinutes:0.#}분 남음   ·   중지"))
                 PreviewChange(preview.CancelProgram);
@@ -243,7 +245,7 @@ namespace Codetective.CaseEditor
                 {
                     string label = preview.KnownName(choice.file.value.id);
                     if (choice.reference != null) label += " + " + preview.KnownName(choice.reference.value.id);
-                    if (GUILayout.Button($"실행   {label}   {choice.minutes:0.##}분"))
+                    if (GUILayout.Button($"{choice.step} 실행   {label}   {choice.minutes:0.##}분   RAM {choice.ramKB} KB"))
                         PreviewChange(() => LogPreview(preview.RunMountedProgram(file.Id, choice.file, reference: choice.reference).Message));
                 }
             }

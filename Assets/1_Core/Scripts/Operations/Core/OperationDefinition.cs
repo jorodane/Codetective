@@ -66,6 +66,8 @@ namespace Codetective.Operations
         public MemberToggle[] memberChanges = Array.Empty<MemberToggle>();
         public string variantId = "";
         public double workMinutes;
+        public int workRamKB;
+        public string programStep = "";
         public string caseCommandNodeId = "";
         public PhotoRegion photoRegion;
         public string partId = "", toolPartId = "";
@@ -74,7 +76,8 @@ namespace Codetective.Operations
         public ActionResponseDefinition Copy() => new ActionResponseDefinition { argumentIds = argumentIds.ToArray(), condition = condition.Copy(), world = world.Select(w => w.Copy()).ToArray(),
             reports = reports.Select(r => r.Copy()).ToArray(), discoveries = discoveries.ToArray(), writes = writes.Select(w => w.Copy()).ToArray(),
             effects = effects.Copy(), onReport = onReport?.Copy() ?? new StoryEffects(), memberChanges = (memberChanges ?? Array.Empty<MemberToggle>()).Select(m => m.Copy()).ToArray(),
-            variantId = variantId, workMinutes = workMinutes, caseCommandNodeId = caseCommandNodeId, photoRegion = photoRegion, partId = partId, toolPartId = toolPartId,
+            variantId = variantId, workMinutes = workMinutes, workRamKB = workRamKB, programStep = programStep,
+            caseCommandNodeId = caseCommandNodeId, photoRegion = photoRegion, partId = partId, toolPartId = toolPartId,
             inspectedFlag = inspectedFlag, result = result.Copy() };
         public bool Matches(Invocation call) => condition.Matches(call.Runtime) && world.All(w => w.Matches(call)) && argumentIds.Length <= call.Arguments.Length &&
             argumentIds.Select((id, i) => string.IsNullOrEmpty(id) || call.Arguments[i].id == id).All(v => v);

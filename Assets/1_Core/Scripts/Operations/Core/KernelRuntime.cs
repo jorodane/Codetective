@@ -147,6 +147,7 @@ namespace Codetective.Operations
 
         private ExecutionResult ExecuteCommand(string source, string displayedSource, bool linkObjects, IReadOnlyList<DisplayedObjectReference> displayedReferences)
         {
+            if (ConsoleOccupied) return ExecutionResult.Error(ConsoleBusyMessage);
             if (TerminalInputLocked) return ExecutionResult.Error(Text("terminal.dialogue.receiving", "수신 중입니다. 안내가 끝난 뒤 입력하세요."));
             bool topLevel = terminalCommandTrace == null && !string.IsNullOrWhiteSpace(source);
             TerminalConversationProgress contact = topLevel && TerminalConversationActive ? Conversation : null;
@@ -454,6 +455,7 @@ namespace Codetective.Operations
         public IReadOnlyList<Completion> Complete(string source, bool composing = false, bool linkObjects = false,
             IReadOnlyList<DisplayedObjectReference> displayedReferences = null)
         {
+            if (ConsoleOccupied) return Array.Empty<Completion>();
             Completion[] screenCommands = CompleteScreenPath(source, composing);
             if (screenCommands != null) return screenCommands;
             IReadOnlyList<Completion> candidates = Complete(source, composing, null, linkObjects, displayedReferences);

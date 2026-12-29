@@ -1141,6 +1141,95 @@
           }
         }
       ]
+    },
+    {
+      "id": "historyReader",
+      "schema": "Program",
+      "label": "자료 복원기",
+      "names": [
+        {
+          "language": 1,
+          "name": "자료복원기"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "한 파일로 변경 구간을 찾는다. 같은 사본과 그 구간표를 순서대로 넣으면 덮어쓰기 전의 글자를 복원한다. 이전 값 복원 중에는 커널의 명령 입력이 중지된다.",
+            "label": "한 파일로 변경 구간을 찾는다. 같은 사본과 그 구간표를 순서대로 넣으면 덮어쓰기 전의 글자를 복원한다. 이전 값 복원 중에는 커널의 명령 입력이 중지된다."
+          }
+        }
+      ],
+      "diskKB": 288,
+      "scratchKB": 288,
+      "programDisk": 2
+    },
+    {
+      "id": "bedJournal",
+      "schema": "DigitalFile",
+      "label": "병상 조회 사본",
+      "names": [
+        {
+          "language": 1,
+          "name": "병상조회사본"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "시립 재활원 · 병상 조회 단말의 작업 사본. 마지막 인쇄는 08시 19분, 공석 0. 전송 직전에 같은 자리를 두 번 출력했다.",
+            "label": "시립 재활원 · 병상 조회 단말의 작업 사본. 마지막 인쇄는 08시 19분, 공석 0. 전송 직전에 같은 자리를 두 번 출력했다."
+          }
+        }
+      ],
+      "diskKB": 416
+    },
+    {
+      "id": "bedOffsets",
+      "schema": "DigitalFile",
+      "label": "병상 조회 변경 구간표",
+      "names": [
+        {
+          "language": 1,
+          "name": "병상조회변경구간표"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "시립 재활원   /   08:14 → 08:19\n03행   공석   0     변경 없음\n04행   적요   [이전 값 미상] → 신규 접수 불가\n05행   조회처 NSF 중앙동     신규 기입",
+            "label": "시립 재활원   /   08:14 → 08:19\n03행   공석   0     변경 없음\n04행   적요   [이전 값 미상] → 신규 접수 불가\n05행   조회처 NSF 중앙동     신규 기입"
+          }
+        }
+      ],
+      "diskKB": 48
+    },
+    {
+      "id": "priorBeds",
+      "schema": "Document",
+      "label": "병상 조회 복원본",
+      "names": [
+        {
+          "language": 1,
+          "name": "병상조회복원본"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "시립 재활원   /   04행 적요\n08:14   B-9 전원 배정. 이름표 부착. 도착 시까지 유지.\n08:19   신규 접수 불가\n두 출력물 모두 03행의 공석 수는 0이다.",
+            "label": "시립 재활원   /   04행 적요\n08:14   B-9 전원 배정. 이름표 부착. 도착 시까지 유지.\n08:19   신규 접수 불가\n두 출력물 모두 03행의 공석 수는 0이다."
+          }
+        }
+      ]
     }
   ],
   "nodes": [
@@ -2025,6 +2114,14 @@
                         "code": "description"
                       }
                     ]
+                  },
+                  {
+                    "entityId": "priorBeds",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ]
                   }
                 ],
                 "corrections": [
@@ -2035,6 +2132,10 @@
                   {
                     "entityId": "voices",
                     "message": "어디를 원하는지는 확인했습니다. 시립 쪽에서 누가 병상을 잡았는지 보십시오."
+                  },
+                  {
+                    "entityId": "bedOffsets",
+                    "message": "어느 줄이 바뀌었는지는 확인했습니다. 그 자리에 무엇이 적혀 있었습니까?"
                   }
                 ]
               }
@@ -3629,6 +3730,185 @@
         }
       },
       "phase": "05  여섯 번째 회신"
+    },
+    {
+      "id": "info_historyReader",
+      "kind": 7,
+      "title": "자료 복원기",
+      "x": 6250,
+      "y": 2250,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "historyReader",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "03  만실"
+    },
+    {
+      "id": "info_bedJournal",
+      "kind": 7,
+      "title": "병상 조회 사본",
+      "x": 6250,
+      "y": 2430,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "bedJournal",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "03  만실"
+    },
+    {
+      "id": "run_copyBeds",
+      "kind": 0,
+      "title": "병상 조회 회신 · 살펴보기()",
+      "x": 5306,
+      "y": 2250,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "vacancy",
+        "templateKey": "look()",
+        "argumentIds": [],
+        "workMinutes": 1
+      },
+      "phase": "03  만실"
+    },
+    {
+      "id": "copyBeds",
+      "kind": 1,
+      "title": "응답 · 병상 조회 회신 · 살펴보기()",
+      "x": 5778,
+      "y": 2250,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "회신에서 숫자 0 옆에 글자가 반쯤 겹쳤어요. 시립 쪽에서 [[bedJournal|병상 조회 사본]]을 받았습니다. B02의 [[historyReader|자료 복원기]]에 넣으면 고쳐 쓴 자리를 찾을 수 있어요.",
+          "label": "회신에서 숫자 0 옆에 글자가 반쯤 겹쳤어요. 시립 쪽에서 [[bedJournal|병상 조회 사본]]을 받았습니다. B02의 [[historyReader|자료 복원기]]에 넣으면 고쳐 쓴 자리를 찾을 수 있어요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "03  만실"
+    },
+    {
+      "id": "info_bedOffsets",
+      "kind": 7,
+      "title": "병상 조회 변경 구간표",
+      "x": 7666,
+      "y": 2310,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "bedOffsets",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "03  만실"
+    },
+    {
+      "id": "run_scanBeds",
+      "kind": 0,
+      "title": "자료 복원기 · 실행(병상 조회 사본)",
+      "x": 6722,
+      "y": 2310,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "historyReader",
+        "templateKey": "run(Any:DigitalFile)",
+        "argumentIds": [
+          "bedJournal"
+        ],
+        "workMinutes": 2,
+        "workRamKB": 96,
+        "programStep": "변경 구간 추적"
+      },
+      "phase": "03  만실"
+    },
+    {
+      "id": "scanBeds",
+      "kind": 1,
+      "title": "응답 · 자료 복원기 · 실행(병상 조회 사본)",
+      "x": 7194,
+      "y": 2310,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[bedOffsets|변경 구간표]]\n시립 재활원   /   08:14 → 08:19\n03행   공석   0     변경 없음\n04행   적요   [이전 값 미상] → 신규 접수 불가\n05행   조회처 NSF 중앙동     신규 기입\n\n04행에서 이전 기록의 흔적을 찾았습니다. 사본과 구간표를 함께 넣으면 이전 값을 복원할 수 있습니다. 예상 24분. 작업 중에는 새 명령을 보낼 수 없습니다.",
+          "label": "[[bedOffsets|변경 구간표]]\n시립 재활원   /   08:14 → 08:19\n03행   공석   0     변경 없음\n04행   적요   [이전 값 미상] → 신규 접수 불가\n05행   조회처 NSF 중앙동     신규 기입\n\n04행에서 이전 기록의 흔적을 찾았습니다. 사본과 구간표를 함께 넣으면 이전 값을 복원할 수 있습니다. 예상 24분. 작업 중에는 새 명령을 보낼 수 없습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "03  만실"
+    },
+    {
+      "id": "info_priorBeds",
+      "kind": 7,
+      "title": "병상 조회 복원본",
+      "x": 9082,
+      "y": 2310,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "priorBeds",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "03  만실"
+    },
+    {
+      "id": "run_restoreBeds",
+      "kind": 0,
+      "title": "자료 복원기 · 실행(병상 조회 사본, 병상 조회 변경 구간표)",
+      "x": 8138,
+      "y": 2310,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "historyReader",
+        "templateKey": "run(Any:DigitalFile,Any:DigitalFile)",
+        "argumentIds": [
+          "bedJournal",
+          "bedOffsets"
+        ],
+        "workMinutes": 24,
+        "workRamKB": 608,
+        "programStep": "이전 값 복원"
+      },
+      "phase": "03  만실"
+    },
+    {
+      "id": "restoreBeds",
+      "kind": 1,
+      "title": "응답 · 자료 복원기 · 실행(병상 조회 사본, 병상 조회 변경 구간표)",
+      "x": 8610,
+      "y": 2310,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[priorBeds|병상 조회 복원본]]\n시립 재활원   /   04행 적요\n08:14   B-9 전원 배정. 이름표 부착. 도착 시까지 유지.\n08:19   신규 접수 불가\n두 출력물 모두 03행의 공석 수는 0이다.",
+          "label": "[[priorBeds|병상 조회 복원본]]\n시립 재활원   /   04행 적요\n08:14   B-9 전원 배정. 이름표 부착. 도착 시까지 유지.\n08:19   신규 접수 불가\n두 출력물 모두 03행의 공석 수는 0이다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "03  만실"
     }
   ],
   "links": [
@@ -4319,6 +4599,58 @@
     {
       "to": "info_southern",
       "from": "pairTelegramBack"
+    },
+    {
+      "to": "run_copyBeds",
+      "from": "info_vacancy"
+    },
+    {
+      "to": "copyBeds",
+      "from": "run_copyBeds"
+    },
+    {
+      "to": "info_bedJournal",
+      "from": "copyBeds"
+    },
+    {
+      "to": "info_historyReader",
+      "from": "copyBeds"
+    },
+    {
+      "to": "run_scanBeds",
+      "from": "info_historyReader"
+    },
+    {
+      "to": "run_scanBeds",
+      "from": "info_bedJournal"
+    },
+    {
+      "to": "scanBeds",
+      "from": "run_scanBeds"
+    },
+    {
+      "to": "info_bedOffsets",
+      "from": "scanBeds"
+    },
+    {
+      "to": "run_restoreBeds",
+      "from": "info_historyReader"
+    },
+    {
+      "to": "run_restoreBeds",
+      "from": "info_bedJournal"
+    },
+    {
+      "to": "run_restoreBeds",
+      "from": "info_bedOffsets"
+    },
+    {
+      "to": "restoreBeds",
+      "from": "run_restoreBeds"
+    },
+    {
+      "to": "info_priorBeds",
+      "from": "restoreBeds"
     }
   ]
 }

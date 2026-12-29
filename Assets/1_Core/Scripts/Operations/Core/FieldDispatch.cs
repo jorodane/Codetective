@@ -71,6 +71,7 @@ namespace Codetective.Operations
 
         public Datum MoveThread(string id, string destination)
         {
+            RequireConsole();
             ThreadAgent agent = Agent(id);
             if (agent != null && executingAgent == id && IsMapped(destination) && agent.PlaceId == destination && !agent.Travelling)
                 return Datum.Text(FieldName(destination) + " 도착");
@@ -98,6 +99,7 @@ namespace Codetective.Operations
             {
                 agent.State = AgentState.Ready;
                 agent.Message = agent.Location + " 도착";
+                QueueFieldReport(agent.Id + " › " + agent.Message);
                 Report(agent.Id + " / " + agent.Message);
             }
             Revision++;

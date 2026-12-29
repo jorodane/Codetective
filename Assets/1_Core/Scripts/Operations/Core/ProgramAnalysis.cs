@@ -14,12 +14,51 @@ namespace Codetective.Operations
         internal string[] InputIds => HasReference ? new[] { fileId, referenceId } : new[] { fileId };
         public double durationMinutes, remainingMinutes;
         public int outputSlot;
-        internal AnalysisJob Copy() => (AnalysisJob)MemberwiseClone();
+        public int ramKB;
+        public string step = "";
+        public string[] fieldReports = Array.Empty<string>();
+        public bool OccupiesConsole => ramKB > KernelRuntime.BackgroundRamKB;
+        internal AnalysisJob Copy()
+        {
+            var copy = (AnalysisJob)MemberwiseClone();
+            copy.fieldReports = fieldReports?.ToArray() ?? Array.Empty<string>();
+            return copy;
+        }
     }
 
     public sealed partial class KernelRuntime
     {
+        // The console can give up its memory to one foreground job. Agents run in the field.
+        public const int RamCapacityKB = 1024;
+        public const int ConsoleRamKB = 256;
+        public const int BackgroundRamKB = RamCapacityKB - ConsoleRamKB;
         private AnalysisJob analysis;
+        public int ProgramRamKB => analysis?.ramKB ?? 0;
+        public int RamUsedKB => ProgramRamKB + (analysis?.OccupiesConsole == true ? 0 : ConsoleRamKB);
+        public int ProgramMinutesLeft => (int)Math.Ceiling(analysis?.remainingMinutes ?? 0);
+        public int ProgramPercent => analysis == null ? 0 : (int)(100 * (1 - analysis.remainingMinutes / analysis.durationMinutes));
+        public int PendingFieldReportCount => analysis?.fieldReports.Length ?? 0;
+        // If a scripted conversation freezes the clock it must still be possible to advance it.
+        public bool ConsoleOccupied => analysis?.OccupiesConsole == true && !TerminalConversationPausesWorld;
+        public bool IsRunningProgram(string programId, string inputId = null) => analysis != null &&
+            analysis.programId == programId && (string.IsNullOrEmpty(inputId) || analysis.fileId == inputId || analysis.referenceId == inputId);
+        public string ConsoleBusyMessage => Language == CommandLocale.Korean ?
+            "프로그램이 커널을 사용 중입니다. 자료실에서 진행 상황을 확인하거나 작업을 중지하세요." :
+            "The program is using the console. Check progress or stop the job in the library.";
+
+        private void RequireConsole()
+        {
+            if (string.IsNullOrEmpty(executingAgent) && ConsoleOccupied) throw new CommandException(ConsoleBusyMessage);
+        }
+
+        public int RequiredProgramRam(string programId, int workRamKB)
+        {
+            if (string.IsNullOrEmpty(programId) || !digitalFiles.TryGetValue(programId, out var file) || !file.Program)
+                throw new CommandException("실행할 프로그램을 확인하세요.");
+            if (workRamKB < 0 || workRamKB > RamCapacityKB - file.SizeKB)
+                throw new CommandException($"프로그램 {file.SizeKB} KB와 작업 메모리 {workRamKB} KB를 확인하세요. RAM 한도 {RamCapacityKB} KB / {programId}");
+            return file.SizeKB + workRamKB;
+        }
         public AnalysisJob RunningProgram => analysis?.Copy();
         public string LastProgramReport { get; private set; } = "";
 
@@ -36,9 +75,9 @@ namespace Codetective.Operations
             response.workMinutes > 0 ? response.workMinutes : Math.Max(1, operation.Minutes);
 
         // The library picker uses the same operation permissions as completion and execution.
-        public IEnumerable<(DataSlot file, DataSlot reference, double minutes)> ProgramInputs(string programId)
+        public IEnumerable<(DataSlot file, DataSlot reference, double minutes, int ramKB, string step)> ProgramInputs(string programId)
         {
-            if (IsDayEnded || AvailableFile(programId)?.Program != true || !OnDisk(programId)) yield break;
+            if (analysis != null || IsDayEnded || AvailableFile(programId)?.Program != true || !OnDisk(programId)) yield break;
             var owner = Entity(programId);
             var stored = LibraryVariables.Where(s => s.localFile && AvailableFile(s.value.id)?.Program == false)
                 .GroupBy(s => s.value.id).ToDictionary(g => g.Key, g => g.First());
@@ -53,7 +92,8 @@ namespace Codetective.Operations
                     var call = new Invocation { Runtime = this, Target = owner, Arguments = ids.Select(id => stored[id].value).ToArray() };
                     string referenceId = ids.Length == 2 ? ids[1] : null;
                     if (!response.Matches(call) || !shown.Add((ids[0], referenceId))) continue;
-                    yield return (stored[ids[0]], referenceId == null ? null : stored[referenceId], AnalysisMinutes(op, response));
+                    yield return (stored[ids[0]], referenceId == null ? null : stored[referenceId], AnalysisMinutes(op, response),
+                        RequiredProgramRam(programId, response.workRamKB), response.programStep);
                 }
             }
         }
@@ -93,7 +133,8 @@ namespace Codetective.Operations
             return answer;
         }
 
-        public string AnalysisTitle(AnalysisJob job) => KnownName(job.programId) + "  ·  " + KnownName(job.fileId) +
+        public string AnalysisTitle(AnalysisJob job) => KnownName(job.programId) + "  ·  " +
+            (string.IsNullOrEmpty(job.step) ? "" : job.step + "  ·  ") + KnownName(job.fileId) +
             (job.HasReference ? " + " + KnownName(job.referenceId) : "");
 
         private Datum StartAnalysis(Entity program, Operation operation, Datum[] arguments)
@@ -103,13 +144,18 @@ namespace Codetective.Operations
             ValidateProgramInputs(program.Id, arguments.Select(a => a.id).ToArray());
             var response = AnalysisResponse(program, operation, arguments);
             RequireDiskSpace(digitalFiles[program.Id].ScratchKB, ProgramFreeKB);
+            int ram = RequiredProgramRam(program.Id, response.workRamKB);
+            if (ram > BackgroundRamKB && TerminalConversationPausesWorld)
+                throw new CommandException(ko ? "안내가 끝나면 이 작업을 시작할 수 있습니다." : "Finish the briefing before starting this job.");
             double minutes = AnalysisMinutes(operation, response);
             analysis = new AnalysisJob { programId = program.Id, fileId = arguments[0].id,
                 referenceId = arguments.Length == 2 ? arguments[1].id : "", variantId = response.variantId,
-                durationMinutes = minutes, remainingMinutes = minutes };
+                durationMinutes = minutes, remainingMinutes = minutes, ramKB = ram, step = response.programStep ?? "" };
             Revision++;
             Datum task = Datum.Ref(DataKind.Task, "kernel", "KERNEL  /  " + AnalysisTitle(analysis) +
-                (ko ? $" 분석 중  ({minutes:0.##}분)" : $" running  ({minutes:0.##} min)"));
+                (ko ? $" 분석 중  ({minutes:0.##}분)" : $" running  ({minutes:0.##} min)") + $"   RAM {ram} KB" +
+                (analysis.OccupiesConsole ? (ko ? "\n명령 입력 일시 중지 · 현장 보고는 작업 종료 후 표시됩니다." :
+                    "\nConsole suspended. Field reports will appear when the job ends.") : ""));
             task.startsAnalysis = true;
             return task;
         }
@@ -146,6 +192,15 @@ namespace Codetective.Operations
             catch (CommandException error) { EndAnalysis(error.Message); }
         }
 
+        private bool QueueFieldReport(string line)
+        {
+            if (analysis?.OccupiesConsole != true) return false;
+            analysis.fieldReports = analysis.fieldReports.Append($"[{TimeOfDay(Minute)}] " + line).ToArray();
+            Revision++;
+            NarrativeUpdated();
+            return true;
+        }
+
         private void EndAnalysis(string message, Datum output = null)
         {
             var job = analysis;
@@ -170,7 +225,11 @@ namespace Codetective.Operations
                     }
                 }
             }
-            LastProgramReport = ObjectReferenceText.PlainText(line);
+            // Keep field and program messages separate so a failed analysis cannot strip links
+            // from a field report that has already arrived.
+            foreach (string report in job.fieldReports)
+                RecordGeneral(new TerminalConsoleEntry { text = report, response = true, linked = true });
+            LastProgramReport = ObjectReferenceText.PlainText(string.Join("\n\n", job.fieldReports.Append(line)));
             RecordGeneral(new TerminalConsoleEntry { text = line, response = true, linked = output != null });
             NarrativeUpdated();
         }
@@ -194,6 +253,14 @@ namespace Codetective.Operations
                 ValidateProgramInputs(pending.programId, pending.InputIds);
             }
             analysis = pending?.Copy();
+            if (analysis != null)
+            {
+                // Pre-RAM saves have no working memory reservation.
+                if (analysis.ramKB == 0) analysis.ramKB = digitalFiles[analysis.programId].SizeKB;
+                if (analysis.ramKB < digitalFiles[analysis.programId].SizeKB || analysis.ramKB > RamCapacityKB ||
+                    analysis.fieldReports.Any(string.IsNullOrEmpty))
+                    throw new CommandException("저장된 프로그램의 메모리 또는 현장 보고를 확인하세요.");
+            }
             // Older saves can have a running job in the pre-drive workspace. Finish that job in place.
             if (analysis != null && !OnDisk(analysis.programId) && (mountedA != "" || mountedB != ""))
                 throw new CommandException("실행 중인 프로그램의 디스켓을 확인하세요.");

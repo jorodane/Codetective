@@ -46,7 +46,8 @@ namespace Codetective.Gameplay
             else if (runtime.NextAppointment is AppointmentProgress next && next.startMinute <= runtime.Minute) state = "예약 손님 입실 대기";
             else state = runtime.AwaitingAssignment ? "임무 안내 대기" : "상담 대기";
             int tasks = runtime.Threads.Count(t => t.State != AgentState.Ready);
-            return runtime.DaySubtitle + " · " + state + (tasks > 0 ? " · Thread 작전 " + tasks + "건" : "");
+            return runtime.DaySubtitle + " · " + state + (tasks > 0 ? " · Thread 작전 " + tasks + "건" : "") +
+                (runtime.ProgramRamKB > 0 ? $" · 분석 {runtime.ProgramPercent}%" : "");
         }
         private KernelRuntime RestoreSavedRuntime(string json)
         {

@@ -30,7 +30,7 @@ namespace Codetective.Terminal
         private bool consoleSplit;
         private string shownConnectionId, shownRequestId, shownReconnectId, shownEndedId, connectionLocale;
         private int contactRevision = -1, portraitRevision = -1;
-        private bool CommandInputBlocked => (Runtime.ActiveInspection != null && inspectionTools == null) ||
+        private bool CommandInputBlocked => Runtime.ConsoleOccupied || (Runtime.ActiveInspection != null && inspectionTools == null) ||
             Runtime.ActiveRecording != null || Runtime.ActivePhoto != null || Runtime.TerminalInputLocked || Runtime.TerminalIncomingConnectionId != null ||
             Runtime.TerminalEndedConnectionId != null;
 

@@ -318,11 +318,12 @@ namespace Codetective.Terminal
             viewport.sizeDelta = new Vector2(photo.enabled ? 332 : 482, ListHeight);
             inspect.GetComponentInChildren<Text>(true).text = program ? runtime.OnDisk(id) ? "프로그램 실행" : $"B{file.ProgramDisk:00} 넣기" : runtime.IsMapped(id) ? "지도에서 보기" : recording ? "녹취 확인" : examine ? "조사하기" : "사진 살펴보기";
             inspect.gameObject.SetActive(media);
-            inspect.interactable = !program || runtime.RunningProgram == null && !runtime.IsDayEnded;
+            inspect.interactable = !runtime.ConsoleOccupied && (!program || runtime.RunningProgram == null && !runtime.IsDayEnded);
             ((RectTransform)insert.transform).sizeDelta = new Vector2(media ? 236 : 482, 44);
             copy.interactable = slot != null && !slot.pendingCombination && value.kind != DataKind.Task && value.kind != DataKind.Empty;
-            insert.interactable = rename.interactable = slot != null;
-            remove.interactable = slot != null && runtime.CanUseTerminalKeyword("free");
+            insert.interactable = slot != null && !runtime.ConsoleOccupied;
+            rename.interactable = slot != null;
+            remove.interactable = slot != null && !runtime.ConsoleOccupied && runtime.CanUseTerminalKeyword("free");
             move.interactable = slot != null && tree.Count > 0;
         }
 

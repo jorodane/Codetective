@@ -1022,7 +1022,7 @@ namespace Codetective.Terminal.Tests.UI
                     CaseArgumentsOnly = true, CaseNodeId = "demo.reader", ReturnKind = DataKind.Any,
                     Parameters = ids.Select(id => new OperationInput { Name = id, SchemaId = "DigitalFile" }).ToArray(),
                     Responses = new[] { new ActionResponseDefinition { argumentIds = ids, variantId = "restore",
-                        workMinutes = 2, discoveries = new[] { "output" }, result = Datum.Text("047  [[output|대조표]]") } }
+                        workMinutes = 2, workRamKB = paired ? 576 : 0, discoveries = new[] { "output" }, result = Datum.Text("047  [[output|대조표]]") } }
                 }, paired ? "run(Any:DigitalFile,Any:DigitalFile)" : "run(Any:DigitalFile)");
                 terminal.SetInteractionEnabled(true);
                 host.ShowPage("library");
@@ -1050,14 +1050,20 @@ namespace Codetective.Terminal.Tests.UI
                 name.text = "보고";
                 var run = choices.GetComponentsInChildren<Button>().Single();
                 if (paired) Assert.That(run.GetComponentInChildren<Text>().text, Does.Contain("인쇄").And.Contain("보관"));
+                Assert.That(run.GetComponentInChildren<Text>().text, Does.Contain(paired ? "명령 입력 일시 중지" : "명령 입력 가능"));
                 run.onClick.Invoke();
+                Assert.That(runtime.ConsoleOccupied, Is.EqualTo(paired));
                 Assert.That(runtime.Threads.All(t => t.State == AgentState.Ready), Is.True);
                 Assert.That(runtime.DiskUsedKB, Is.EqualTo(storedKB));
                 Assert.That(runtime.ProgramUsedKB, Is.EqualTo(704));
                 Assert.That(Field<RectTransform>(page, "scratchBar").sizeDelta.x, Is.GreaterThan(0));
                 runtime.Tick(1);
                 Invoke(page, "Refresh");
-                Assert.That(Field<Text>(page, "processLabel").text, Does.Contain("50%"));
+                Assert.That(Field<Text>(page, "processLabel").text, Does.Contain("50%").And.Contain(paired ? "896 / 1024" : "576 / 1024"));
+                host.ShowPage("kernel");
+                Assert.That(input.interactable, Is.EqualTo(!paired));
+                if (paired) Assert.That(((Text)input.placeholder).text, Does.Contain("남은 시간"));
+                host.ShowPage("library");
                 Assert.That(runtime.IsDiscovered("output"), Is.False);
                 runtime.Tick(1.1);
                 Invoke(page, "Refresh");

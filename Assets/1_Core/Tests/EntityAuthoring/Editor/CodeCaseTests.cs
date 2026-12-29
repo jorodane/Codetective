@@ -274,6 +274,11 @@ namespace Codetective.Tests.Authoring
             Add(document, CaseNodeKind.Response, "analysis").response.result = Datum.Text("대조 완료");
             Wire(document, command.id, "analysis");
             CodeCaseCompiler.Install(new KernelRuntime(), new[] { document });
+            command.command.workRamKB = KernelRuntime.RamCapacityKB - 240;
+            CodeCaseCompiler.Install(new KernelRuntime(), new[] { document });
+            command.command.workRamKB++;
+            Assert.Throws<CommandException>(() => CodeCaseCompiler.Install(new KernelRuntime(), new[] { document }));
+            command.command.workRamKB = 0;
             document.objects.Single(o => o.id == "control").diskKB++;
             Assert.Throws<CommandException>(() => CodeCaseCompiler.Install(new KernelRuntime(), new[] { document }));
         }

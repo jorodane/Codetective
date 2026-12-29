@@ -33,7 +33,7 @@ namespace Codetective.Terminal
             import = MonitorWidgets.Button(transform, font, new Vector2(28, -462), new Vector2(230, 46), "파일 가져오기", ChooseOriginal);
             process = MonitorWidgets.Button(transform, font, new Vector2(28, -520), new Vector2(230, 48), "", ShowProcess);
             processLabel = process.GetComponentInChildren<Text>();
-            processLabel.fontSize = 19;
+            processLabel.fontSize = 16;
             progressBar = Panel("AnalysisProgress", process.transform, new Vector2(0, -44), Vector2.zero, MonitorWidgets.Foreground);
         }
 
@@ -57,8 +57,8 @@ namespace Codetective.Terminal
             scratchBar.sizeDelta = new Vector2(230f * scratch / KernelRuntime.ProgramCapacityKB, 6);
             driveA.image.color = runtime.MountedId(false) == "" ? MonitorWidgets.ButtonColor : MonitorWidgets.SelectedButtonColor;
             driveB.image.color = runtime.MountedId(true) == "" ? MonitorWidgets.ButtonColor : MonitorWidgets.SelectedButtonColor;
-            import.interactable = runtime.AvailableFiles.Any();
-            paste.interactable = runtime.CopiedVariable.Length > 0;
+            import.interactable = !runtime.ConsoleOccupied && runtime.AvailableFiles.Any();
+            paste.interactable = !runtime.ConsoleOccupied && runtime.CopiedVariable.Length > 0;
             RefreshProgress();
         }
 
@@ -133,19 +133,13 @@ namespace Codetective.Terminal
 
         private void RefreshProgress()
         {
-            var job = runtime.RunningProgram;
+            bool running = runtime.ProgramRamKB > 0;
             bool hasReport = !string.IsNullOrEmpty(runtime.LastProgramReport);
-            process.interactable = job != null || hasReport;
-            if (job == null)
-            {
-                processLabel.text = hasReport ? "최근 분석 결과" :
-                    runtime.MountedId(false) == "" ? "커널 메모리 사용 중" : $"A 남음   {runtime.DiskFreeKB} KB";
-                progressBar.sizeDelta = Vector2.zero;
-                return;
-            }
-            float fraction = Mathf.Clamp01((float)(1 - job.remainingMinutes / job.durationMinutes));
-            progressBar.sizeDelta = new Vector2(fraction * 230, 4);
-            processLabel.text = $"분석 {Mathf.FloorToInt(fraction * 100)}%   ·   중지";
+            process.interactable = running || hasReport;
+            string status = running ? $"{runtime.ProgramPercent}%   ·   남은 {runtime.ProgramMinutesLeft}분   ·   중지" :
+                hasReport ? "최근 분석 결과" : runtime.MountedId(false) == "" ? "커널 메모리 사용 중" : $"A 남음   {runtime.DiskFreeKB} KB";
+            processLabel.text = status + $"\nRAM  {runtime.RamUsedKB} / {KernelRuntime.RamCapacityKB} KB";
+            progressBar.sizeDelta = new Vector2(runtime.ProgramPercent * 2.3f, 4);
         }
 
         private void ShowProcess()
@@ -155,7 +149,8 @@ namespace Codetective.Terminal
             if (job != null)
             {
                 OpenDialog("분석을 중지할까요?", Shorten(runtime.AnalysisTitle(job), 590, 22) +
-                    $"\n남은 시간 {job.remainingMinutes:0.#}분   ·   임시 공간 {runtime.DiskScratchKB} KB\n중지하면 진행 중인 분석 결과가 사라집니다.", false, false);
+                    $"\n남은 시간 {job.remainingMinutes:0.#}분   ·   임시 공간 {runtime.DiskScratchKB} KB" +
+                    "\n중지하면 분석 진행도를 잃습니다." + (runtime.PendingFieldReportCount > 0 ? $" 현장 보고 {runtime.PendingFieldReportCount}건은 유지됩니다." : ""), false, false);
                 confirm.GetComponentInChildren<Text>().text = "중지";
                 edit = _ => runtime.CancelProgram();
                 return;
@@ -238,23 +233,26 @@ namespace Codetective.Terminal
             if (file == null || runtime.RunningProgram != null) return;
             OpenList(Shorten(program?.name ?? runtime.KnownName(programId), 396, 28) + "   /   입력 파일",
                 $"B 임시 {file.ScratchKB} KB   ·   남음 {runtime.ProgramFreeKB} KB   ·   항목을 눌러 실행", true);
+            const int pitch = 80;
             int row = 0;
             foreach (var choice in runtime.ProgramInputs(file.Id))
             {
-                var button = ListButton(destinations, FolderPitch, () => Apply(() =>
+                var button = ListButton(destinations, pitch, () => Apply(() =>
                 {
                     var answer = program == null ? runtime.RunMountedProgram(programId, choice.file, nameInput.text, choice.reference)
                         : runtime.RunLibraryProgram(program, choice.file, nameInput.text, choice.reference);
                     if (!answer.Success) throw new CommandException(answer.Message);
-                    feedback.text = "커널에서 분석 중입니다.";
+                    feedback.text = runtime.ConsoleOccupied ? "작업이 끝나면 현장 보고도\n최근 분석 결과에 표시됩니다." : "분석을 시작했습니다.";
                 }));
-                Position(button, row++, FolderPitch, false);
+                Position(button, row++, pitch, false);
+                string stage = string.IsNullOrEmpty(choice.step) ? "" : Shorten(choice.step, 164, 21) + "  ·  ";
                 string label = choice.reference == null ?
-                    Shorten(choice.file.name + "   /   " + runtime.KnownName(choice.file.value.id), 370, 21) :
-                    Shorten(choice.file.name, 168, 21) + "  +  " + Shorten(choice.reference.name, 168, 21);
-                button.GetComponentInChildren<Text>().text = $"  {label}   ·   {choice.minutes:0.##}분   실행";
+                    Shorten(choice.file.name + "   /   " + runtime.KnownName(choice.file.value.id), 330, 21) :
+                    Shorten(choice.file.name, 145, 21) + "  +  " + Shorten(choice.reference.name, 145, 21);
+                string mode = choice.ramKB > KernelRuntime.BackgroundRamKB ? "명령 입력 일시 중지" : "명령 입력 가능";
+                button.GetComponentInChildren<Text>().text = $"  {stage}{label}\n  {choice.minutes:0.##}분   ·   RAM {choice.ramKB} KB   ·   {mode}";
             }
-            destinations.sizeDelta = new Vector2(592, Math.Max(198, row * FolderPitch));
+            destinations.sizeDelta = new Vector2(592, Math.Max(198, row * pitch));
             if (row == 0) error.text = "분석 가능한 조합이 없습니다. 입력 파일과 필요한 대조본을 자료실에 저장하세요.";
         }
     }

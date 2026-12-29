@@ -400,6 +400,10 @@ namespace Codetective.Gameplay
                         ValidateValue(runtime, check.expected);
                     }
                     if (check.kind == CaseCheckKind.Discovered) RequireObject(runtime, check.subject);
+                    if (check.kind == CaseCheckKind.ProgramRunning &&
+                        (!LibraryFile.IsProgram(RequireObject(runtime, check.subject).Schema) ||
+                        !string.IsNullOrEmpty(check.field) && !LibraryFile.IsFile(RequireObject(runtime, check.field).Schema)))
+                        throw new CommandException("실행 중 조건의 프로그램과 입력 파일을 확인하세요.");
                 }
                 if (node.kind == CaseNodeKind.Outcome)
                     runtime.RegisterCaseOutcome(document.id, node.id, node.priority, condition, node.outcome ?? new StoryEffects());
@@ -532,7 +536,11 @@ namespace Codetective.Gameplay
                 foreach (CaseNode trigger in commands)
                 {
                     ValidateArguments(runtime, trigger.command.argumentIds ?? Array.Empty<string>(), parameters, trigger.DisplayName);
-                    if (template.IsProgramRun) runtime.ValidateProgramInputs(owner.Id, trigger.command.argumentIds);
+                    if (template.IsProgramRun)
+                    {
+                        runtime.ValidateProgramInputs(owner.Id, trigger.command.argumentIds);
+                        runtime.RequiredProgramRam(owner.Id, trigger.command.workRamKB);
+                    }
                 }
 
             owner.AddCaseFunction(new OperationDefinition
@@ -560,6 +568,8 @@ namespace Codetective.Gameplay
             {
                 variantId = document.id + "." + node.id, condition = Conditions(node),
                 workMinutes = Flow ? trigger.command.workMinutes : 0,
+                workRamKB = Flow ? trigger.command.workRamKB : 0,
+                programStep = Flow ? trigger.command.programStep : "",
                 caseCommandNodeId = Flow ? document.id + "." + trigger.id : "",
                 argumentIds = (Flow ? trigger.command.argumentIds : authored.argumentIds) ?? Array.Empty<string>(),
                 discoveries = (authored.discoveries ?? Array.Empty<string>()).Concat(InformationOutputs(node)).Distinct(StringComparer.Ordinal).ToArray(),

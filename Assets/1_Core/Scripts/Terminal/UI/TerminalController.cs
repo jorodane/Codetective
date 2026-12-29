@@ -133,6 +133,7 @@ namespace Codetective.Terminal
 
         private bool InsertInDraft(Func<bool> insert)
         {
+            if (Runtime.ConsoleOccupied) return false;
             MonitorPageHost host = GetComponent<MonitorPageHost>();
             if (host != null && (host.SystemMenuVisible || (host.CurrentPage?.Id != "kernel" && !host.TryNavigate("kernel")))) return false;
             if (!insert()) return false;
@@ -355,11 +356,15 @@ namespace Codetective.Terminal
 
         private void RefreshCommandAction(TerminalCompletionInput current)
         {
-            bool next = inspectionTools == null && current.Text.Length == 0 && !input.IsCompositionProtected && Runtime.TerminalCanContinueLine;
+            bool busy = Runtime.ConsoleOccupied;
+            bool next = !busy && inspectionTools == null && current.Text.Length == 0 && !input.IsCompositionProtected && Runtime.TerminalCanContinueLine;
             if (input.placeholder is Text placeholder)
             {
                 bool english = Runtime.DisplayLanguage == "en";
-                placeholder.text = shownEndedId != null ? "" : next
+                placeholder.text = shownEndedId != null ? "" : busy
+                    ? (english ? $"RAM {Runtime.ProgramRamKB} KB   /   {Runtime.ProgramMinutesLeft} min left   /   Reports {Runtime.PendingFieldReportCount}"
+                        : $"RAM {Runtime.ProgramRamKB} KB   /   남은 시간 {Runtime.ProgramMinutesLeft}분   /   현장 보고 {Runtime.PendingFieldReportCount}건")
+                    : next
                     ? (english ? "Press Enter to continue.." : "Enter를 눌러 다음으로..")
                     : (english ? "Awaiting input.." : "입력 대기중..");
             }
@@ -371,7 +376,7 @@ namespace Codetective.Terminal
             bool enabled = AcceptsInput && isActiveAndEnabled && Time.timeScale > 0f && (next || !string.IsNullOrWhiteSpace(current.Text)) &&
                 (inspectionTools == null || inspectionTools.Accepts(input.EncodeReferences(current.Text)));
             commandAction.interactable = enabled;
-            commandActionLabel.text = next ? "Next" : "Send";
+            commandActionLabel.text = busy ? $"{Runtime.ProgramPercent}%" : next ? "Next" : "Send";
             commandActionLabel.color = enabled ? customForeground ?? MonitorWidgets.Foreground : new Color(0.34f, 0.51f, 0.41f);
         }
 

@@ -42,6 +42,7 @@ namespace Codetective.Terminal
         private readonly HashSet<string> worldDataIds = new HashSet<string>(StringComparer.Ordinal);
         private float nextMailRefresh;
         private int unreadMailCount;
+        private int shownAnalysisPercent = -1;
         private float mailBlinkSeconds = 0.55f;
         private float mailBlinkStarted;
         private string pendingConnection;
@@ -292,6 +293,12 @@ namespace Codetective.Terminal
 
         private void RefreshHeader()
         {
+            int progress = runtime?.ProgramRamKB > 0 ? runtime.ProgramPercent : -1;
+            if (progress != shownAnalysisPercent && tabs.TryGetValue("library", out Button libraryTab))
+            {
+                shownAnalysisPercent = progress;
+                libraryTab.GetComponentInChildren<Text>(true).text = pages["library"].Title + (progress >= 0 ? $" {progress}%" : "");
+            }
             string request = runtime?.TerminalIncomingConnectionId;
             if (pendingConnection != request)
             {

@@ -1027,6 +1027,51 @@ namespace Codetective.Tests.Operations
             else Visit("returnVisit");
         }
 
+        private void RecoverBeds()
+        {
+            Act("vacancy", "살펴보기");
+            Mount("B02");
+            var file = game.ImportLibraryFile("bedJournal", "집계본");
+            var scan = game.ProgramInputs("historyReader").Single();
+            Assert.That(scan.ramKB, Is.EqualTo(384));
+            Assert.That(scan.minutes, Is.EqualTo(2));
+            Assert.That(game.RunMountedProgram("historyReader", file, "구간표").Success, Is.True);
+            Assert.That(game.ConsoleOccupied, Is.False);
+            game.Tick(2.01);
+            Assert.That(game.Data["구간표"].value.id, Is.EqualTo("bedOffsets"));
+            Assert.That(game.LastProgramReport, Does.Contain("이전 값 미상").And.Not.Contain("B-9"));
+            Assert.That(game.IsDiscovered("priorBeds"), Is.False);
+
+            // Dispatch first. The agent can finish while the terminal has relinquished its RAM.
+            game.DispatchAction("thread01", game.Entity("Holt"), "present", game.Reference(game.Entity("copyJ")));
+            var choice = game.ProgramInputs("historyReader").Single(c => c.reference != null);
+            Assert.That(choice.ramKB, Is.EqualTo(896));
+            Assert.That(choice.minutes, Is.EqualTo(24));
+            var answer = game.RunMountedProgram("historyReader", file, "원문", choice.reference);
+            Assert.That(answer.Success, Is.True, answer.Message);
+            Assert.That(game.ConsoleOccupied, Is.True);
+            Assert.That(game.Execute("메모 = 1").Success, Is.False);
+            AwaitWalkIn("borrowedTime");
+            game.AdvanceVisitPresentation(game.CurrentAppointment.id, VisitPhase.Arriving);
+            game.Tick(3);
+            Assert.That(game.RunningProgram.remainingMinutes, Is.LessThan(22));
+            Assert.That(game.PendingFieldReportCount, Is.EqualTo(1));
+            Assert.That(game.TerminalConsoleTranscript().Text, Does.Not.Contain("한뜻으로"));
+            Assert.That(game.IsDiscovered("priorBeds"), Is.False);
+            Reload();
+            Assert.That(game.ConsoleOccupied, Is.True);
+            Assert.That(game.PendingFieldReportCount, Is.EqualTo(1));
+            CompleteVisit();
+            game.Tick(game.RunningProgram.remainingMinutes + .01);
+            Assert.That(game.ConsoleOccupied, Is.False, game.ClockText);
+            Assert.That(game.PendingFieldReportCount, Is.Zero);
+            Assert.That(game.LastProgramReport, Does.Contain("한뜻으로").And.Contain("B-9 전원 배정"));
+            Assert.That(game.TerminalConsoleTranscript().Content.Spans.Select(s => s.Id), Does.Contain("closing").And.Contain("priorBeds"));
+            Assert.That(game.Data["원문"].value.id, Is.EqualTo("priorBeds"));
+            game.Free("집계본");
+            game.Free("구간표");
+        }
+
         private void Fourth(bool forensics = false)
         {
             Accept("c04");
@@ -1041,7 +1086,8 @@ namespace Codetective.Tests.Operations
             if (alternate) Act("Ray", "제시하기", "city");
             else Act("bus", "살펴보기");
             Submit("c04", alternate ? "signed" : "voices", alternate ? "charter" : "copyJ");
-            Act("Holt", "제시하기", alternate ? "copyJ" : "vacancy");
+            if (forensics) RecoverBeds();
+            else Act("Holt", "제시하기", alternate ? "copyJ" : "vacancy");
             if (alternate)
             {
                 Act("Ray", "제시하기", "vacancy");
@@ -1056,7 +1102,7 @@ namespace Codetective.Tests.Operations
                 Act("vacancy", "대조하기", "hold");
                 Act("Lena", "제시하기", "bedOffer");
             }
-            Submit("c04", "vacancy", explore ? "prepaid" : alternate ? "auditBed" : "hold", "closing");
+            Submit("c04", "vacancy", forensics ? "priorBeds" : explore ? "prepaid" : alternate ? "auditBed" : "hold", "closing");
             if (!alternate) Act("bus", "이송하기");
             Act("headOffice", "진입하기");
             Act("Holt", "제시하기", "change");
@@ -1101,7 +1147,10 @@ namespace Codetective.Tests.Operations
             Visit(alternate ? "lateFamily" : "earlyFamily", alternate);
             AwaitWalkIn("lastCaller");
             Reload();
-            Visit("lastCaller");
+            // A long recovery can push the family visit up against the lunch break.
+            // Keep the exposed-team route by stalling on the next visitor if needed.
+            Visit("lastCaller", forensics && game.Suspicion < 5);
+            if (forensics) Assert.That(game.Suspicion, Is.GreaterThanOrEqualTo(5), game.ClockText);
         }
 
         private void Fifth(bool forensics = false)

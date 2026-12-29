@@ -167,6 +167,8 @@ namespace Codetective.Gameplay
         public bool dispatchToThread;
         public float minutes = 1;
         public float workMinutes;
+        public int workRamKB;
+        public string programStep = "";
     }
 
     [Serializable]

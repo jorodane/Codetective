@@ -6,7 +6,7 @@ namespace Codetective.Tests.Operations
 {
     public sealed class LibraryDiskTests
     {
-        private static KernelRuntime World()
+        private static KernelRuntime World(int extraRamKB = 0)
         {
             var r = ClinicScenario.Create();
             r.Language = CommandLocale.Korean;
@@ -23,12 +23,84 @@ namespace Codetective.Tests.Operations
                 CaseNodeId = "demo.analysis", CaseArgumentsOnly = true, ReturnKind = DataKind.Any,
                 Parameters = new[] { new OperationInput { Name = "file", SchemaId = "DigitalFile" } },
                 Responses = new[] { new ActionResponseDefinition { variantId = "restore", workMinutes = 3,
+                    workRamKB = extraRamKB, programStep = "행 추적",
                     condition = new StoryCondition { triggersOff = new[] { "expired" } },
                     argumentIds = new[] { "queue" }, discoveries = new[] { "sheet" },
                     result = Datum.Text("047  [[sheet|복원표]]"),
                     onReport = new StoryEffects { triggers = new[] { new TriggerValue { id = "finished", value = true } } } } }
             }, "run(Any:DigitalFile)");
             return r;
+        }
+
+        [TestCase(448, false)]
+        [TestCase(449, true)]
+        [TestCase(704, true)]
+        public void ConsoleCanStayResidentOnlyWhenItsMemoryFits(int extra, bool occupied)
+        {
+            var r = World(extra);
+            Assert.That(r.RamUsedKB, Is.EqualTo(KernelRuntime.ConsoleRamKB));
+            var file = r.ImportLibraryFile("queue", "사본");
+            var choice = r.ProgramInputs("reader").Single();
+            Assert.That(choice.ramKB, Is.EqualTo(320 + extra));
+            Assert.That(choice.step, Is.EqualTo("행 추적"));
+            Assert.That(r.RunMountedProgram("reader", file).Success, Is.True);
+            Assert.That(r.ConsoleOccupied, Is.EqualTo(occupied));
+            Assert.That(r.RamUsedKB, Is.EqualTo(choice.ramKB + (occupied ? 0 : KernelRuntime.ConsoleRamKB)));
+            Assert.That(r.IsRunningProgram("reader", "queue"), Is.True);
+            Assert.That(r.IsRunningProgram("reader", "blank"), Is.False);
+            Assert.That(r.Execute("메모 = 3").Success, Is.EqualTo(!occupied));
+            Assert.That(r.Data.ContainsKey("메모"), Is.EqualTo(!occupied));
+            r.Tick(3);
+            Assert.That(r.IsRunningProgram("reader"), Is.False);
+            Assert.That(r.RamUsedKB, Is.EqualTo(KernelRuntime.ConsoleRamKB));
+            Assert.That(r.Execute("메모 = 4").Success, Is.True);
+        }
+
+        [Test]
+        public void OversizeJobCannotAllocateMemoryOrCreateAnOutput()
+        {
+            var r = World(705);
+            var file = r.ImportLibraryFile("queue", "사본");
+            var result = r.RunMountedProgram("reader", file, "원문");
+            Assert.That(result.Success, Is.False);
+            Assert.That(result.Message, Does.Contain("RAM"));
+            Assert.That(r.Data.ContainsKey("원문"), Is.False);
+            Assert.That(r.ProgramRamKB, Is.Zero);
+            Assert.That(r.DiskScratchKB, Is.Zero);
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void FieldReportsSurviveAResumeAndAreReleasedExactlyOnceOnExit(bool cancel)
+        {
+            var r = World(576);
+            var file = r.ImportLibraryFile("queue", "사본");
+            r.SaveProtocol("protocol lookup() { return 91247; }");
+            r.StartProtocol("thread01", "lookup", System.Array.Empty<Datum>());
+            Assert.That(r.RunMountedProgram("reader", file, "원문").Success, Is.True);
+            Assert.Throws<CommandException>(() => r.StartProtocol("thread02", "lookup", System.Array.Empty<Datum>()));
+            Assert.That(r.Complete("사").Any(), Is.False);
+            r.Tick(1.5);
+            Assert.That(r.ProgramPercent, Is.EqualTo(50));
+            Assert.That(r.PendingFieldReportCount, Is.EqualTo(1));
+            Assert.That(r.TerminalConsoleTranscript().Text, Does.Not.Contain("91247"));
+            var snapshot = r.Capture();
+            r = World(576);
+            r.Restore(snapshot);
+            snapshot.analysis.fieldReports[0] = "changed";
+            Assert.That(r.RunningProgram.fieldReports[0], Does.Contain("91247"));
+            Assert.That(r.ProgramRamKB, Is.EqualTo(896));
+            Assert.That(r.ConsoleOccupied, Is.True);
+            if (cancel) r.CancelProgram();
+            r.Tick(2);
+            Assert.That(r.PendingFieldReportCount, Is.Zero);
+            Assert.That(r.ConsoleOccupied, Is.False);
+            Assert.That(r.LastProgramReport, Does.Contain("91247"));
+            Assert.That(r.GetTrigger("finished"), Is.EqualTo(!cancel));
+            Assert.That(r.Data.ContainsKey("원문"), Is.EqualTo(!cancel));
+            var transcript = r.TerminalConsoleTranscript().Text;
+            Assert.That(transcript.IndexOf("91247"), Is.GreaterThanOrEqualTo(0));
+            Assert.That(transcript.LastIndexOf("91247"), Is.EqualTo(transcript.IndexOf("91247")));
         }
 
         [Test]

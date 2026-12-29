@@ -622,3 +622,49 @@ MonoBehaviour:
           - id: last
             sentence: 거기 문에 입간판이 생겼어요. 신규 알선 중지. 제가 받은 건 대기 번호라 신규래요. 311번이면 한참 기다린 건데.
             motionId: look_down
+      - id: borrowedTime
+        profileId: regularVisitor
+        patientName: 한정우
+        title: 기다리는 동안의 불안
+        description: 시계를 맡기고 왔는데 자꾸 손목을 보게 됩니다.
+        startMinute: 540
+        greeting: 아, 다행이다. 잠깐 들러도 될까요?
+        farewell: 저도 이제 찾으러 가 봐야겠어요.
+        condition:
+          checks:
+            - kind: 14
+              subject: historyReader
+              field: bedOffsets
+              label: 병상 조회 사본의 이전 값을 복원하는 동안
+        entryLineId: start
+        dialogue:
+          - id: start
+            sentence: 길 건너에 시계 수리점 있죠? 거기서 이십 분 뒤에 오라는데, 제 시계를 그분이 갖고 계시잖아요.
+            motionId: adjust_seat
+            nextLineId: count
+          - id: count
+            sentence: 그래서 천이백까지 세면서 걸어왔어요. 근데 선생님, 한 번에 천이백까지 세 보셨어요?
+            motionId: quiet_nod
+            responses:
+              - 어디까지 세셨어요?
+              - 저라면 중간에 잊어버렸을 것 같아요.
+              - 벽시계를 보셔도 돼요.
+            responseRoutes:
+              - nextLineId: number
+              - nextLineId: forgot
+              - nextLineId: clock
+          - id: number
+            sentence: 칠백팔십이요. 횡단보도에서 아는 사람을 만났거든요.
+            motionId: quiet_nod
+            nextLineId: last
+          - id: forgot
+            sentence: 그렇죠? 누가 인사만 해도 처음부터 다시 세게 돼요.
+            motionId: adjust_seat
+            nextLineId: last
+          - id: clock
+            sentence: 아까부터 보고 있어요. 제가 몇 시에 맡겼는지만 알면 되는데.
+            motionId: look_down
+            nextLineId: last
+          - id: last
+            sentence: 아까 그 아저씨가 참 반갑게 인사를 하시던데, 전 그분한테 칠백팔십이라고 했어요. 내일도 그 길로 가야 되는데.
+            motionId: look_down

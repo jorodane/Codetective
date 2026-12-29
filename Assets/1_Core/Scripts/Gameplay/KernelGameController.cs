@@ -248,6 +248,9 @@ namespace Codetective.Gameplay
             }
             if (target.Angle.Id != "monitor") return target.DisplayName;
             int unread = Runtime.UnreadMailCount(Mailbox.Kernel) + Runtime.UnreadMailCount(Mailbox.Clinic);
+            if (Runtime.ProgramRamKB > 0)
+                return $"{target.DisplayName} - 분석 {Runtime.ProgramPercent}% · 남은 {Runtime.ProgramMinutesLeft}분" +
+                    (Runtime.PendingFieldReportCount > 0 ? $" · 현장 보고 {Runtime.PendingFieldReportCount}건" : "");
             return unread == 0 ? $"{target.DisplayName} - 알림 없음" : $"{target.DisplayName} - 읽지 않은 메일 {unread}건";
         }
 

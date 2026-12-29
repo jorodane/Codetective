@@ -10,8 +10,8 @@ namespace Codetective.CaseEditor
 {
     public sealed partial class CodeCaseWindow
     {
-        private static readonly string[] CheckKinds = { "조건 기록", "발견한 자료", "확보한 증거", "관측 정보", "치환 참조", "세계 속성", "노출도 이상", "의심도 이상" };
-        private static readonly int[] CheckKindIds = { 0, 1, 2, 3, 4, 5, (int)CaseCheckKind.Exposure, (int)CaseCheckKind.Suspicion };
+        private static readonly string[] CheckKinds = { "조건 기록", "발견한 자료", "확보한 증거", "관측 정보", "치환 참조", "세계 속성", "노출도 이상", "의심도 이상", "프로그램 실행 중" };
+        private static readonly int[] CheckKindIds = { 0, 1, 2, 3, 4, 5, (int)CaseCheckKind.Exposure, (int)CaseCheckKind.Suspicion, (int)CaseCheckKind.ProgramRunning };
         private float inspectorContentWidth;
         private GUIStyle inspectorColumn, wrappedButton, wrappedTextArea, informationPreview;
 
@@ -226,14 +226,20 @@ namespace Codetective.CaseEditor
                     Property(field.FindPropertyRelative("command"), "workMinutes", operation.IsProgramRun ? "분석 시간 (분, 0은 3분)" : "작업 시간 (분, 0은 기본값)");
                 if (operation?.IsProgramRun == true)
                 {
+                    Property(field.FindPropertyRelative("command"), "programStep", "작업 이름 (선택)");
+                    Property(field.FindPropertyRelative("command"), "workRamKB", "추가 RAM (KB)");
                     var program = document.objects.Find(item => item.id == node.command.targetId);
                     var files = (node.command.argumentIds ?? Array.Empty<string>()).Select(id => document.objects.Find(item => item.id == id)).ToArray();
                     if (program != null && files.Length == operation.Parameters.Length && files.All(file => file != null))
                     {
                         long kb = files.Sum(file => (long)file.diskKB);
                         string sizes = string.Join(" + ", files.Select(file => file.diskKB));
-                        EditorGUILayout.HelpBox($"A   {sizes} = {kb} / {KernelRuntime.DiskCapacityKB} KB\nB{Math.Max(1, program.programDisk):00}   프로그램 {program.diskKB} + 임시 {program.scratchKB} KB",
-                            kb > KernelRuntime.DiskCapacityKB ? MessageType.Error : MessageType.None);
+                        long ram = (long)program.diskKB + node.command.workRamKB;
+                        bool invalid = kb > KernelRuntime.DiskCapacityKB || node.command.workRamKB < 0 || ram > KernelRuntime.RamCapacityKB;
+                        string mode = ram > KernelRuntime.BackgroundRamKB ? "명령 입력 중지 · 현장 보고 보관" : "명령 입력 가능";
+                        EditorGUILayout.HelpBox($"A   {sizes} = {kb} / {KernelRuntime.DiskCapacityKB} KB\nB{Math.Max(1, program.programDisk):00}   프로그램 {program.diskKB} + 임시 {program.scratchKB} KB" +
+                            $"\nRAM   {ram} / {KernelRuntime.RamCapacityKB} KB   ·   " + (invalid ? "용량 확인" : mode),
+                            invalid ? MessageType.Error : MessageType.None);
                     }
                 }
                 if (CodeCaseBranchPlan.CanTargetPart(BranchPlan.Template(node)))
@@ -342,6 +348,11 @@ namespace Codetective.CaseEditor
                 expected.FindPropertyRelative("kind").intValue = (int)DataKind.Number;
                 Property(expected, "number", "기준값");
             }
+            else if (mode == CaseCheckKind.ProgramRunning)
+            {
+                DrawObjectId(check.FindPropertyRelative("subject"), "프로그램", schema: "Program");
+                DrawObjectId(check.FindPropertyRelative("field"), "입력 파일 (선택)", schema: "DigitalFile");
+            }
             else if (mode == CaseCheckKind.Flag || mode == CaseCheckKind.Reference)
                 Property(check, "subject", mode == CaseCheckKind.Flag ? "조건 ID" : "치환문 이름");
             else DrawObjectId(check.FindPropertyRelative("subject"), "자료", allowRawId: mode == CaseCheckKind.Evidence);
@@ -354,10 +365,10 @@ namespace Codetective.CaseEditor
             Property(check, "negate", "조건 부정");
         }
 
-        private void DrawObjectId(SerializedProperty id, string title, bool allowRawId = false)
+        private void DrawObjectId(SerializedProperty id, string title, bool allowRawId = false, string schema = "")
         {
             string path = id.propertyPath;
-            DrawObjectPicker(id.stringValue, "자료 선택", new Parameter("", DataKind.Any),
+            DrawObjectPicker(id.stringValue, "자료 선택", new Parameter("", DataKind.Any, schema),
                 item => SetSerializedText(path, item?.id ?? ""), fieldLabel: title);
             if (!UsesMailGraph || allowRawId)
                 EditorGUILayout.PropertyField(id, new GUIContent("고정 ID"));

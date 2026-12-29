@@ -53,6 +53,7 @@ namespace Codetective.Operations
     {
         public Datum StartProtocol(string id, string protocolName, Datum[] arguments)
         {
+            RequireConsole();
             ThreadAgent agent = Agent(id);
             if (agent == null || agent.State != AgentState.Ready) throw new CommandException("해당 Thread는 대기 상태가 아닙니다.");
             if (!protocols.TryGetValue(protocolName, out Protocol protocol)) throw new CommandException("저장된 프로토콜이 없습니다: " + protocolName);
@@ -98,6 +99,7 @@ namespace Codetective.Operations
 
         public void Resume(string id)
         {
+            RequireConsole();
             ThreadAgent agent = Agent(id);
             if (agent == null || agent.State != AgentState.Waiting || agent.SceneAction != null)
                 throw new CommandException("재개 가능한 프로토콜이 없습니다.");
@@ -107,6 +109,7 @@ namespace Codetective.Operations
 
         public void Recall(string id)
         {
+            RequireConsole();
             ThreadAgent agent = Agent(id);
             if (agent == null || agent.State == AgentState.Disconnected) throw new CommandException("Thread와 통신할 수 없습니다.");
             if (agent.SceneAction != null) throw new CommandException("현장 전달 중에는 완료 보고를 기다리세요.");
@@ -244,10 +247,15 @@ namespace Codetective.Operations
                 if (narrative != null) line += NarrativeText(narrative).ToSource();
                 if (bound != null && data.TryGetValue(bound, out DataSlot slot) && slot.value.id == value.id)
                     line += (narrative == null ? "" : "\n") + bound + " = " + Format(value);
-                RecordGeneral(new TerminalConsoleEntry { text = line, response = true, linked = true });
-                if (TerminalConversationActive)
-                    AddConversationLog(Conversation, new TerminalConversationLog { text = line, complete = true, commandResult = true, linkedResult = true });
+                if (!QueueFieldReport(line))
+                {
+                    RecordGeneral(new TerminalConsoleEntry { text = line, response = true, linked = true });
+                    if (TerminalConversationActive)
+                        AddConversationLog(Conversation, new TerminalConversationLog { text = line, complete = true, commandResult = true, linkedResult = true });
+                }
             }
+            else if (analysis?.OccupiesConsole == true)
+                QueueFieldReport(agent.Id + " › " + Format(value));
             RefreshFieldSight();
             CheckCaseOutcomes();
             Report(agent.Id + ": " + agent.Message);
@@ -255,6 +263,7 @@ namespace Codetective.Operations
 
         public Datum RequestCoffee()
         {
+            RequireConsole();
             if (Threads.Any(t => t.SceneAction == "coffee")) throw new CommandException("커피 전달이 진행 중입니다.");
             ThreadAgent agent = Threads.FirstOrDefault(t => t.State == AgentState.Ready);
             if (agent == null) throw new CommandException("활동 가능한 Thread가 없습니다.");

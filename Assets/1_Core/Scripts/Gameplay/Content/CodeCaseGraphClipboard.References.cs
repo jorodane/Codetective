@@ -181,6 +181,11 @@ namespace Codetective.Gameplay
             if (check.kind == CaseCheckKind.Discovered || check.kind == CaseCheckKind.Evidence ||
                 check.kind == CaseCheckKind.Observation || check.kind == CaseCheckKind.WorldField)
                 Reference(ref check.subject, objectId);
+            else if (check.kind == CaseCheckKind.ProgramRunning)
+            {
+                Reference(ref check.subject, objectId);
+                Reference(ref check.field, objectId);
+            }
             else if (check.kind == CaseCheckKind.Flag) Reference(ref check.subject, signal);
             if (write) remapCheck?.Invoke(check);
             Markup(ref check.label); Visit(check.expected);

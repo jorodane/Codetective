@@ -4,7 +4,7 @@ using System.Linq;
 
 namespace Codetective.Operations
 {
-    public enum CaseCheckKind { Flag, Discovered, Evidence, Observation, Reference, WorldField, All, Any, MailRead, MailChoice, ReportPageSubmitted, MailReady, Exposure, Suspicion }
+    public enum CaseCheckKind { Flag, Discovered, Evidence, Observation, Reference, WorldField, All, Any, MailRead, MailChoice, ReportPageSubmitted, MailReady, Exposure, Suspicion, ProgramRunning }
 
     [Serializable]
     public sealed class CaseCheck
@@ -36,6 +36,7 @@ namespace Codetective.Operations
                 case CaseCheckKind.MailRead: matches = runtime.IsMailRead(subject); break;
                 case CaseCheckKind.MailReady: matches = runtime.IsMailReady(subject); break;
                 case CaseCheckKind.Exposure: matches = runtime.Exposure >= expected.number; break;
+                case CaseCheckKind.ProgramRunning: matches = runtime.IsRunningProgram(subject, field); break;
                 case CaseCheckKind.Suspicion: matches = runtime.Suspicion >= expected.number; break;
                 case CaseCheckKind.MailChoice: matches = runtime.SelectedMailChoice(subject) == field; break;
                 case CaseCheckKind.ReportPageSubmitted: matches = runtime.IsCaseReportPageSubmitted(subject, field); break;
