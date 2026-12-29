@@ -181,6 +181,9 @@ namespace Codetective.CaseEditor
                     value => Change("Select rejected material", () => correction.entityId = value?.id ?? ""),
                     allowEmpty: true, fieldLabel: "반려 자료");
                 ReportText("반려 사유", correction.message, value => correction.message = value);
+                bool keep = EditorGUILayout.Toggle(new GUIContent("이전 승인 유지",
+                    "과거에 이 칸에서 승인된 답안을 불러올 때만 유지합니다. 새 제출은 반려합니다."), correction.keepReceipt);
+                if (keep != correction.keepReceipt) Change("Keep previously accepted answer", () => correction.keepReceipt = keep);
             }
 
             CaseReportAnswer alternative = DrawReportArray("인정 자료", slot.alternatives, ref reportAlternative,

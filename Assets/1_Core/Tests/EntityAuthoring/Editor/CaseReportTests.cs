@@ -265,6 +265,40 @@ namespace Codetective.Tests
         }
 
         [Test]
+        public void RetiringEvidenceCanPreserveOnlyPreviouslyApprovedAnswers()
+        {
+            var original = Play(Draft());
+            Start(original);
+            Assert.That(original.Execute("interviewee.look()").Success, Is.True);
+            original.Tick(1);
+            Set(original, "pageOne", "witnessSlot", "interviewee");
+            Set(original, "pageOne", "recordSlot", "recordA");
+            var draft = original.Capture();
+            Assert.That(original.SubmitCaseReportPage(CaseId, "pageOne").accepted, Is.True);
+            var accepted = original.Capture();
+
+            var current = Draft();
+            var slot = current.report.pages[0].questions[0].slots[1];
+            slot.alternatives = new[] { Answer("recordB", Field("description")) };
+            slot.corrections = new[] { new CaseReportCorrection
+                { entityId = "recordA", message = "The original is required.", keepReceipt = true } };
+            var updated = Play(CodeCaseAsset.Read(JsonUtility.ToJson(current)));
+            updated.Restore(draft);
+            var rejected = updated.SubmitCaseReportPage(CaseId, "pageOne");
+            Assert.That(rejected.accepted, Is.False);
+            Assert.That(rejected.feedback, Is.EqualTo("The original is required."));
+            updated.Restore(accepted);
+            Assert.That(updated.GetCaseReport(CaseId).pageId, Is.EqualTo("pageTwo"));
+            Assert.That(updated.ReviewedAnswers(CaseId).Last().Answer, Is.EqualTo(updated.KnownName("recordA")));
+            Assert.That(updated.SubmitCaseReportPage(CaseId, "pageOne").accepted, Is.False);
+
+            slot.corrections[0].keepReceipt = false;
+            var strict = Play(current);
+            strict.Restore(accepted);
+            Assert.That(strict.IsCaseReportPageSubmitted(CaseId, "pageOne"), Is.False);
+        }
+
+        [Test]
         public void GraphCoverageChecksReachableFieldProvidersAndAlternativeAnswers()
         {
             CodeCaseDocument document = Draft();

@@ -519,9 +519,15 @@
           },
           {
             "segment": {
-              "kind": 2,
-              "seconds": 31
-            }
+              "kind": 0,
+              "seconds": 31,
+              "text": "지하 인계 확인. 끝 의자에서 타신 분, 손목표 열두 번. 본인이 받아 가셨습니다.",
+              "peaks": "0687413642100364552002430"
+            },
+            "x": 84,
+            "y": 73,
+            "startTrigger": "case.c05.response.people",
+            "pinTrigger": "c05.band"
           }
         ]
       }
@@ -1035,8 +1041,8 @@
           "code": "description",
           "value": {
             "kind": 3,
-            "text": "신청자 외 강제 편입 지시와 실제 집행 기록이 함께 있는 원장을 봉인. 증거실 인수 서명.",
-            "label": "신청자 외 강제 편입 지시와 실제 집행 기록이 함께 있는 원장을 봉인. 증거실 인수 서명."
+            "text": "신청자 외 강제 편입 지시와 실제 집행 기록이 함께 있는 원장을 봉인. 증거실 인수 서명. 표지의 납품 번호 W-612. 안쪽 인계란에 연구 18호, 부속 명단 J-41.",
+            "label": "신청자 외 강제 편입 지시와 실제 집행 기록이 함께 있는 원장을 봉인. 증거실 인수 서명. 표지의 납품 번호 W-612. 안쪽 인계란에 연구 18호, 부속 명단 J-41."
           }
         }
       ]
@@ -1056,8 +1062,8 @@
           "code": "description",
           "value": {
             "kind": 3,
-            "text": "시술 지시 및 집행 대장 전권의 마이크로필름 확보. 원본과 쪽수 및 결재인 대조 완료.",
-            "label": "시술 지시 및 집행 대장 전권의 마이크로필름 확보. 원본과 쪽수 및 결재인 대조 완료."
+            "text": "시술 지시 및 집행 대장 전권의 마이크로필름 확보. 원본과 쪽수 및 결재인 대조 완료. 표지의 납품 번호 W-612. 안쪽 인계란에 연구 18호, 부속 명단 J-41.",
+            "label": "시술 지시 및 집행 대장 전권의 마이크로필름 확보. 원본과 쪽수 및 결재인 대조 완료. 표지의 납품 번호 W-612. 안쪽 인계란에 연구 18호, 부속 명단 J-41."
           }
         }
       ]
@@ -1891,8 +1897,8 @@
           "code": "description",
           "value": {
             "kind": 3,
-            "text": "입금처  구 수질시험동  /  전시  W-612  둘  /  야간  기록조  /  연구  18호 원문  /  이송  J-41 부속 명단. 전시 건만 품명이 비어 있다.",
-            "label": "입금처  구 수질시험동  /  전시  W-612  둘  /  야간  기록조  /  연구  18호 원문  /  이송  J-41 부속 명단. 전시 건만 품명이 비어 있다."
+            "text": "입금처  구 수질시험동  /  전시  W-612  둘  /  야간  기록조  /  연구  18호 원문  /  이송  J-41 부속 명단. 전시 건만 품명이 비어 있다. 연구 18호와 J-41의 납품 표시는 W-612 아래에 이어진다.",
+            "label": "입금처  구 수질시험동  /  전시  W-612  둘  /  야간  기록조  /  연구  18호 원문  /  이송  J-41 부속 명단. 전시 건만 품명이 비어 있다. 연구 18호와 J-41의 납품 표시는 W-612 아래에 이어진다."
           }
         }
       ]
@@ -1990,8 +1996,8 @@
           "code": "description",
           "value": {
             "kind": 3,
-            "text": "별관의 인수증 W-612와 보조 장부의 첫 줄이 일치한다. H-17 두 대, 야간 기록조, 18호 원문, 이송 명단의 대금을 모두 구 수질시험동에서 받았다.",
-            "label": "별관의 인수증 W-612와 보조 장부의 첫 줄이 일치한다. H-17 두 대, 야간 기록조, 18호 원문, 이송 명단의 대금을 모두 구 수질시험동에서 받았다."
+            "text": "별관의 인수증 W-612와 보조 장부의 첫 줄이 일치한다. H-17 두 대, 야간 기록조, 18호 원문, 이송 명단의 대금을 모두 구 수질시험동에서 받았다. 연구 18호와 J-41의 납품 표시는 W-612 아래에 이어진다.",
+            "label": "별관의 인수증 W-612와 보조 장부의 첫 줄이 일치한다. H-17 두 대, 야간 기록조, 18호 원문, 이송 명단의 대금을 모두 구 수질시험동에서 받았다. 연구 18호와 J-41의 납품 표시는 W-612 아래에 이어진다."
           }
         }
       ]
@@ -2354,6 +2360,48 @@
             "kind": 3,
             "text": "서명 전재 내역과 야간조 납품 내역 양쪽에 찍힌 W-612. 서로 다른 네 건을 모두 구 수질시험동 계좌에서 받았다. 시연품 두 대, 명단 인쇄, 색인 수당, 18호 원문 대금.",
             "label": "서명 전재 내역과 야간조 납품 내역 양쪽에 찍힌 W-612. 서로 다른 네 건을 모두 구 수질시험동 계좌에서 받았다. 시연품 두 대, 명단 인쇄, 색인 수당, 18호 원문 대금."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sealedBook",
+      "schema": "Document",
+      "label": "원장 원본 대조 조서",
+      "names": [
+        {
+          "language": 1,
+          "name": "원장원본대조조서"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "피험자 원장 원본에 적힌 W-612, 연구 18호 및 J-41을 회의비 보조 장부의 납품 순서와 대조했다. 환자별 집행 기록과 강제 편입 지시를 함께 봉인했다.",
+            "label": "피험자 원장 원본에 적힌 W-612, 연구 18호 및 J-41을 회의비 보조 장부의 납품 순서와 대조했다. 환자별 집행 기록과 강제 편입 지시를 함께 봉인했다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sealedFilm",
+      "schema": "Document",
+      "label": "원장 필름 대조 조서",
+      "names": [
+        {
+          "language": 1,
+          "name": "원장필름대조조서"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "마이크로필름 첫 장의 W-612와 연속 촬영된 연구 18호, J-41이 회의비 장부와 일치한다. 쪽수와 결재인까지 원본과 대조한 사본을 보관한다.",
+            "label": "마이크로필름 첫 장의 W-612와 연속 촬영된 연구 18호, J-41이 회의비 장부와 일치한다. 쪽수와 결재인까지 원본과 대조한 사본을 보관한다."
           }
         }
       ]
@@ -3194,7 +3242,7 @@
           },
           {
             "id": "numberQ2",
-            "prompt": "07이 확인할 수 있는 최근 이동은 어느 쪽입니까?",
+            "prompt": "운행지와 두 회선의 현장 확인을 맞춰 보십시오. 위층에 남은 번호와 승강기를 탄 번호는 각각 어디에서 확인됐습니까?",
             "slots": [
               {
                 "id": "numberQ2S1",
@@ -3218,24 +3266,8 @@
               },
               {
                 "id": "numberQ2S2",
-                "label": "현재 위치 확인",
+                "label": "두 구역의 현장 확인",
                 "alternatives": [
-                  {
-                    "entityId": "list",
-                    "fields": [
-                      {
-                        "code": "description"
-                      }
-                    ]
-                  },
-                  {
-                    "entityId": "wrist",
-                    "fields": [
-                      {
-                        "code": "description"
-                      }
-                    ]
-                  },
                   {
                     "entityId": "twinReport",
                     "fields": [
@@ -3249,6 +3281,20 @@
                   {
                     "entityId": "lift",
                     "message": "승강기에 탄 사람은 확인했습니다. 내린 뒤의 인계 기록이 필요합니다."
+                  },
+                  {
+                    "entityId": "list",
+                    "message": "회진한 사람이 남긴 기록입니다. 두 장소의 소리가 난 지점에 실제로 무엇이 있었는지 운행지 뒤에 표시하십시오.",
+                    "keepReceipt": true
+                  },
+                  {
+                    "entityId": "wrist",
+                    "message": "지하만 확인됐습니다. 창틀과 의자 쪽 현장음을 각각 채록하고 운행지 뒷면에서 두 위치를 맞추십시오.",
+                    "keepReceipt": true
+                  },
+                  {
+                    "entityId": "release",
+                    "message": "환자 인계가 끝났습니다. 지하의 인계 무전과 위층 창틀의 소리를 짚고 운행지 뒷면을 확인하십시오."
                   }
                 ]
               }
@@ -3549,8 +3595,8 @@
       "response": {
         "result": {
           "kind": 3,
-          "text": "07 / 끝에 린넨실 도장이 있습니다. 아까 이쪽으로 내려온 승강기는 걸어서 타는 사람용이었어요. [[lift|자필 운행지]]를 보냅니다.",
-          "label": "07 / 끝에 린넨실 도장이 있습니다. 아까 이쪽으로 내려온 승강기는 걸어서 타는 사람용이었어요. [[lift|자필 운행지]]를 보냅니다."
+          "text": "07 / 끝에 린넨실 도장이 있습니다. 아까 이쪽으로 내려온 승강기는 걸어서 타는 사람용이었어요. [[lift|자필 운행지]]를 보냅니다. 뒷면 약도는 관찰실과 대기실에서 난 소리의 위치를 각각 표시해 주시면 완성하겠습니다.",
+          "label": "07 / 끝에 린넨실 도장이 있습니다. 아까 이쪽으로 내려온 승강기는 걸어서 타는 사람용이었어요. [[lift|자필 운행지]]를 보냅니다. 뒷면 약도는 관찰실과 대기실에서 난 소리의 위치를 각각 표시해 주시면 완성하겠습니다."
         },
         "onReport": {
           "triggers": [],
@@ -3670,8 +3716,8 @@
       "response": {
         "result": {
           "kind": 3,
-          "text": "환자들을 외부 이송팀에 넘겼습니다. [[release|피험자 인계 보고]] 송신. 맨 끝 의자에 앉아 있던 분이 손목표를 주머니에 넣었습니다.",
-          "label": "환자들을 외부 이송팀에 넘겼습니다. [[release|피험자 인계 보고]] 송신. 맨 끝 의자에 앉아 있던 분이 손목표를 주머니에 넣었습니다."
+          "text": "환자들을 외부 이송팀에 넘겼습니다. [[release|피험자 인계 보고]] 송신. 맨 끝 의자에 앉아 있던 분이 손목표를 주머니에 넣었습니다. 지하 끝자리에서 인계팀이 확인 무전을 반복합니다. 손목표를 못 보셨으면 그쪽 현장음을 짚어 주세요.",
+          "label": "환자들을 외부 이송팀에 넘겼습니다. [[release|피험자 인계 보고]] 송신. 맨 끝 의자에 앉아 있던 분이 손목표를 주머니에 넣었습니다. 지하 끝자리에서 인계팀이 확인 무전을 반복합니다. 손목표를 못 보셨으면 그쪽 현장음을 짚어 주세요."
         },
         "onReport": {
           "triggers": [
@@ -3741,8 +3787,8 @@
       "response": {
         "result": {
           "kind": 3,
-          "text": "03 / 흰 소매는 빈 환자복입니다. [[wash|처치실]]와 [[imprint|기억 연구실]] 사이에 [[sequence|집단 시행 계획서]]가 있습니다. 앞장에는 “씻음”, 뒷장에는 “들어감”. 3분 뒤에 다음 장을 집행하랍니다.\n02 / 문서철은 두 권입니다. 18호는 [[therapy|두 사람의 초진 기록]]으로 시작하고 J-41 맨 앞은 행사 때 그 [[charter|공동선언]]입니다.",
-          "label": "03 / 흰 소매는 빈 환자복입니다. [[wash|처치실]]와 [[imprint|기억 연구실]] 사이에 [[sequence|집단 시행 계획서]]가 있습니다. 앞장에는 “씻음”, 뒷장에는 “들어감”. 3분 뒤에 다음 장을 집행하랍니다.\n02 / 문서철은 두 권입니다. 18호는 [[therapy|두 사람의 초진 기록]]으로 시작하고 J-41 맨 앞은 행사 때 그 [[charter|공동선언]]입니다."
+          "text": "03 / 흰 소매는 빈 환자복입니다. [[wash|처치실]]와 [[imprint|기억 연구실]] 사이에 [[sequence|집단 시행 계획서]]가 있습니다. 앞장에는 “씻음”, 뒷장에는 “들어감”. 3분 뒤에 다음 장을 집행하랍니다.\n02 / 문서철은 두 권입니다. 18호는 [[therapy|두 사람의 초진 기록]]으로 시작하고 J-41 맨 앞은 행사 때 그 [[charter|공동선언]]입니다. 계획서 끈에는 외부에서 맡긴 전표를 보관하는 순서가 매달려 있군요.",
+          "label": "03 / 흰 소매는 빈 환자복입니다. [[wash|처치실]]와 [[imprint|기억 연구실]] 사이에 [[sequence|집단 시행 계획서]]가 있습니다. 앞장에는 “씻음”, 뒷장에는 “들어감”. 3분 뒤에 다음 장을 집행하랍니다.\n02 / 문서철은 두 권입니다. 18호는 [[therapy|두 사람의 초진 기록]]으로 시작하고 J-41 맨 앞은 행사 때 그 [[charter|공동선언]]입니다. 계획서 끈에는 외부에서 맡긴 전표를 보관하는 순서가 매달려 있군요."
         },
         "onReport": {
           "triggers": [],
@@ -3884,29 +3930,11 @@
           },
           {
             "id": "question40",
-            "prompt": "집행을 최종 승인한 사람을 확인할 수 있는 기록은 무엇입니까?",
+            "prompt": "승인란을 직접 누른 사람이 누구인지 등록 자료에 비춰 확인하십시오.",
             "slots": [
               {
                 "id": "answer40",
                 "alternatives": [
-                  {
-                    "entityId": "seal",
-                    "fields": [
-                      {
-                        "code": "description"
-                      }
-                    ],
-                    "acceptedTrigger": ""
-                  },
-                  {
-                    "entityId": "meeting",
-                    "fields": [
-                      {
-                        "code": "description"
-                      }
-                    ],
-                    "acceptedTrigger": ""
-                  },
                   {
                     "entityId": "sealMatch",
                     "fields": [
@@ -3920,6 +3948,20 @@
                   {
                     "entityId": "sealPrint",
                     "message": "손도장이 걸친 곳은 보입니다. 등록 지문과 대조했습니까?"
+                  },
+                  {
+                    "entityId": "seal",
+                    "message": "결재인 옆에 손자국이 겹쳐 있습니다. 원본을 살펴보고 공증인이 보관한 자료와 맞춰 보십시오.",
+                    "keepReceipt": true
+                  },
+                  {
+                    "entityId": "meeting",
+                    "message": "회의에서 한 발언은 확인됩니다. 누가 최종 승인란에 직접 손을 댔습니까?",
+                    "keepReceipt": true
+                  },
+                  {
+                    "entityId": "rollPrint",
+                    "message": "등록용 한 장만으로는 승인 원본까지 확인할 수 없습니다."
                   }
                 ]
               }
@@ -4314,28 +4356,12 @@
           },
           {
             "id": "scopeQ2",
-            "prompt": "이 시설이 그동안의 사업을 이용한 방식을 확인하십시오.",
+            "prompt": "이전 네 사건에서 각각 남은 전표를 따라 대금의 최종 수령처를 특정하십시오. 이곳에서 개인 동의로 집계한 서명은 어디서 왔습니까?",
             "slots": [
               {
                 "id": "scopeQ2S1",
-                "label": "비용의 도착지",
+                "label": "네 발행처의 입금 기록",
                 "alternatives": [
-                  {
-                    "entityId": "network",
-                    "fields": [
-                      {
-                        "code": "description"
-                      }
-                    ]
-                  },
-                  {
-                    "entityId": "boardReceipt",
-                    "fields": [
-                      {
-                        "code": "description"
-                      }
-                    ]
-                  },
                   {
                     "entityId": "linkedLedger",
                     "fields": [
@@ -4362,6 +4388,24 @@
                   {
                     "entityId": "rollTest",
                     "message": "용지를 함께 주문한 내역입니다. 인쇄할 자료 자체를 맡긴 곳이 어느 계좌로 돈을 보냈습니까?"
+                  },
+                  {
+                    "entityId": "network",
+                    "message": "시설의 자체 명세입니다. 네 발행처에 남은 서로 다른 전표로 같은 곳에 입금됐는지 검증하십시오.",
+                    "keepReceipt": true
+                  },
+                  {
+                    "entityId": "boardReceipt",
+                    "message": "의장석이 보관한 장부입니다. 발행처 네 곳이 각각 가진 사본으로 독립적으로 확인하십시오.",
+                    "keepReceipt": true
+                  },
+                  {
+                    "entityId": "delegation",
+                    "message": "행사와 배차가 이어집니다. 다른 두 전표의 입금처도 확인해 대조하십시오."
+                  },
+                  {
+                    "entityId": "archiveSheet",
+                    "message": "보관표에서는 사본을 받을 수 있습니다. 표 뒤의 범례를 보고 같은 기호를 발행 순서대로 찾아 보십시오."
                   }
                 ]
               },
@@ -4438,7 +4482,7 @@
             ]
           }
         ],
-        "lead": "처치실에는 예비전원이 있습니다. 전원 차단 뒤에도 남은 예약 처치가 있는지 확인하십시오."
+        "lead": "처치실에는 예비전원이 있습니다. 전원 차단 뒤의 예약 처치와 의장석에 보관된 회의 자료를 확인하십시오."
       },
       "phase": "04  누구의 말인가"
     },
@@ -4604,8 +4648,8 @@
       "response": {
         "result": {
           "kind": 3,
-          "text": "07 / 화면이 나갔네요. 예비전원 표시등은 켜져 있습니다. [[signal|점검표]]를 보면 연구실을 내릴 때 이쪽 영상도 같이 끊기는 모양입니다.",
-          "label": "07 / 화면이 나갔네요. 예비전원 표시등은 켜져 있습니다. [[signal|점검표]]를 보면 연구실을 내릴 때 이쪽 영상도 같이 끊기는 모양입니다."
+          "text": "07 / 화면이 나갔네요. 예비전원 표시등은 켜져 있습니다. [[signal|점검표]]를 보면 연구실을 내릴 때 이쪽 영상도 같이 끊기는 모양입니다. 의장석에 보낸 보관 목록 한 부가 점검표 뒤에 붙어 있습니다.",
+          "label": "07 / 화면이 나갔네요. 예비전원 표시등은 켜져 있습니다. [[signal|점검표]]를 보면 연구실을 내릴 때 이쪽 영상도 같이 끊기는 모양입니다. 의장석에 보낸 보관 목록 한 부가 점검표 뒤에 붙어 있습니다."
         },
         "onReport": {
           "triggers": [],
@@ -5208,8 +5252,8 @@
       "response": {
         "result": {
           "kind": 3,
-          "text": "문서실에 원장 보존을 요청했습니다. 전권 대조 후 다른 회선으로 [[microfilm|원장 사본 확보증]]이 도착했습니다.",
-          "label": "문서실에 원장 보존을 요청했습니다. 전권 대조 후 다른 회선으로 [[microfilm|원장 사본 확보증]]이 도착했습니다."
+          "text": "문서실에 원장 보존을 요청했습니다. 전권 대조 후 다른 회선으로 [[microfilm|원장 사본 확보증]]이 도착했습니다. 겉표지 아래에 W-612가 찍혀 있어요. 처치실의 중계 점검표에 의장석이 보관한 회의 자료 목록이 붙어 있습니다.",
+          "label": "문서실에 원장 보존을 요청했습니다. 전권 대조 후 다른 회선으로 [[microfilm|원장 사본 확보증]]이 도착했습니다. 겉표지 아래에 W-612가 찍혀 있어요. 처치실의 중계 점검표에 의장석이 보관한 회의 자료 목록이 붙어 있습니다."
         },
         "onReport": {
           "triggers": [
@@ -5235,8 +5279,8 @@
       "response": {
         "result": {
           "kind": 3,
-          "text": "금고 원본과 지시 문서를 함께 봉인했습니다. [[book|피험자 원장 확보증]] 서명 대조 완료. 보안실에서 도장 찍는 소리가 납니다.",
-          "label": "금고 원본과 지시 문서를 함께 봉인했습니다. [[book|피험자 원장 확보증]] 서명 대조 완료. 보안실에서 도장 찍는 소리가 납니다."
+          "text": "금고 원본과 지시 문서를 함께 봉인했습니다. [[book|피험자 원장 확보증]] 서명 대조 완료. 보안실에서 도장 찍는 소리가 납니다. 겉표지 아래에 W-612가 찍혀 있어요. 처치실의 중계 점검표에 의장석이 보관한 회의 자료 목록이 붙어 있습니다.",
+          "label": "금고 원본과 지시 문서를 함께 봉인했습니다. [[book|피험자 원장 확보증]] 서명 대조 완료. 보안실에서 도장 찍는 소리가 납니다. 겉표지 아래에 W-612가 찍혀 있어요. 처치실의 중계 점검표에 의장석이 보관한 회의 자료 목록이 붙어 있습니다."
         },
         "onReport": {
           "triggers": [
@@ -5490,28 +5534,54 @@
           },
           {
             "id": "question43",
-            "prompt": "실제 범행을 입증할 어떤 기록을 확보했습니까?",
+            "prompt": "확보한 집행 대장이 의장석의 정산 기록과 같은 사업에 속했음을 어떻게 확인했습니까? 원본이나 보존 사본의 대조 조서를 제출하십시오.",
             "slots": [
               {
                 "id": "answer43",
                 "alternatives": [
                   {
-                    "entityId": "book",
+                    "entityId": "sealedBook",
                     "fields": [
                       {
                         "code": "description"
                       }
-                    ],
-                    "acceptedTrigger": ""
+                    ]
+                  },
+                  {
+                    "entityId": "sealedFilm",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ]
+                  }
+                ],
+                "corrections": [
+                  {
+                    "entityId": "book",
+                    "message": "원본 봉인은 확인했습니다. 의장석의 회의 자료에서 납품 건을 특정하고 확보증의 인계란과 대조하십시오.",
+                    "keepReceipt": true
                   },
                   {
                     "entityId": "microfilm",
-                    "fields": [
-                      {
-                        "code": "description"
-                      }
-                    ],
-                    "acceptedTrigger": ""
+                    "message": "원본과 같은 사본입니다. 의장석의 회의 자료에서 납품 건을 특정하고 확보증의 인계란과 대조하십시오.",
+                    "keepReceipt": true
+                  },
+                  {
+                    "entityId": "boardFile",
+                    "message": "회의철을 열어 보조 장부 첫 줄의 품명과 단위를 확인하십시오."
+                  },
+                  {
+                    "entityId": "boardLedger",
+                    "message": "첫 줄의 품명과 단위가 비어 있습니다. 별관의 시연품 인수증으로 보완하십시오."
+                  },
+                  {
+                    "entityId": "boardReceipt",
+                    "message": "정산 내역은 확인됐습니다. 원장 원본이나 마이크로필름의 확보증과 대조하십시오."
+                  },
+                  {
+                    "entityId": "linkedLedger",
+                    "message": "이것은 외부 발행처들의 기록입니다. 처치실 점검표에 남은 의장석 자료와 집행 원장 양쪽을 대조하십시오."
                   }
                 ]
               }
@@ -5872,7 +5942,7 @@
       "y": 3470,
       "editorWidth": 398,
       "editorHeight": 276,
-      "priority": 0,
+      "priority": 6,
       "response": {
         "result": {
           "kind": 3,
@@ -6072,8 +6142,8 @@
       "response": {
         "result": {
           "kind": 3,
-          "text": "소모품비 정산 / 3건. [[boardFile|의장석 보관용 회의철]]을 회수했습니다. 복도 화면은 그대로입니다.",
-          "label": "소모품비 정산 / 3건. [[boardFile|의장석 보관용 회의철]]을 회수했습니다. 복도 화면은 그대로입니다."
+          "text": "소모품비 정산 / 3건. 보관 목록에서 [[boardFile|의장석 보관용 회의철]]을 회수했습니다. 영상 설정은 그대로입니다.",
+          "label": "소모품비 정산 / 3건. 보관 목록에서 [[boardFile|의장석 보관용 회의철]]을 회수했습니다. 영상 설정은 그대로입니다."
         },
         "onReport": {
           "triggers": [],
@@ -6152,8 +6222,8 @@
       "response": {
         "result": {
           "kind": 3,
-          "text": "다과 영수증 뒤에서 [[boardLedger|회의비 보조 장부]], [[boardPrint|행사장 인화지]], [[boardTape|폐회 직후 녹취]]가 나왔다. 장부 첫 줄에는 단위가 빠져 있다.",
-          "label": "다과 영수증 뒤에서 [[boardLedger|회의비 보조 장부]], [[boardPrint|행사장 인화지]], [[boardTape|폐회 직후 녹취]]가 나왔다. 장부 첫 줄에는 단위가 빠져 있다."
+          "text": "다과 영수증 뒤에서 [[boardLedger|회의비 보조 장부]], [[boardPrint|행사장 인화지]], [[boardTape|폐회 직후 녹취]]가 나왔다. 장부 첫 줄에는 단위가 빠져 있다. 녹취 끝에 단위를 물어보는 목소리가 들립니다. 예전 별관에서 받은 인수증에 같은 번호가 찍혀 있었어요.",
+          "label": "다과 영수증 뒤에서 [[boardLedger|회의비 보조 장부]], [[boardPrint|행사장 인화지]], [[boardTape|폐회 직후 녹취]]가 나왔다. 장부 첫 줄에는 단위가 빠져 있다. 녹취 끝에 단위를 물어보는 목소리가 들립니다. 예전 별관에서 받은 인수증에 같은 번호가 찍혀 있었어요."
         },
         "onReport": {
           "triggers": [],
@@ -6205,8 +6275,8 @@
       "response": {
         "result": {
           "kind": 3,
-          "text": "W-612 / 인수증의 운송장 번호입니다. 장부의 ‘둘’은 H-17 두 대였습니다. [[boardReceipt|전시 대금 대조표]]를 첨부합니다.",
-          "label": "W-612 / 인수증의 운송장 번호입니다. 장부의 ‘둘’은 H-17 두 대였습니다. [[boardReceipt|전시 대금 대조표]]를 첨부합니다."
+          "text": "W-612 / 인수증의 운송장 번호입니다. 장부의 ‘둘’은 H-17 두 대였습니다. [[boardReceipt|전시 대금 대조표]]를 첨부합니다. 장부의 납품 번호가 집행 대장 겉표지에도 찍혀 있었습니다. 원장을 확보한 뒤 두 번호를 맞춰 보겠습니다.",
+          "label": "W-612 / 인수증의 운송장 번호입니다. 장부의 ‘둘’은 H-17 두 대였습니다. [[boardReceipt|전시 대금 대조표]]를 첨부합니다. 장부의 납품 번호가 집행 대장 겉표지에도 찍혀 있었습니다. 원장을 확보한 뒤 두 번호를 맞춰 보겠습니다."
         },
         "onReport": {
           "triggers": [],
@@ -6386,8 +6456,8 @@
       "response": {
         "result": {
           "kind": 3,
-          "text": "먹지 위로 03과 07이 그린 약도가 반씩 있습니다. 관찰실에서 창틀을 울리는 소리와 지하 의자 쪽 소리를 각각 채록하면 두 사람에게 자리를 확인시킬 수 있습니다.",
-          "label": "먹지 위로 03과 07이 그린 약도가 반씩 있습니다. 관찰실에서 창틀을 울리는 소리와 지하 의자 쪽 소리를 각각 채록하면 두 사람에게 자리를 확인시킬 수 있습니다."
+          "text": "먹지 위에 두 사람이 그린 약도가 반씩 남았습니다. 지도에서 관찰실 창틀 소리와 지하 끝자리 소리를 각각 채록해 주세요. 환자가 떠났다면 인계팀 복창이 그 자리에 남습니다. 운행지를 다시 펴고 두 자리를 확인하겠습니다.",
+          "label": "먹지 위에 두 사람이 그린 약도가 반씩 남았습니다. 지도에서 관찰실 창틀 소리와 지하 끝자리 소리를 각각 채록해 주세요. 환자가 떠났다면 인계팀 복창이 그 자리에 남습니다. 운행지를 다시 펴고 두 자리를 확인하겠습니다."
         },
         "onReport": {
           "triggers": [],
@@ -6489,8 +6559,8 @@
       "response": {
         "result": {
           "kind": 3,
-          "text": "02 / 이건 [[archiveSheet|수탁 전표 보관표]]예요. 원래 맡긴 데랑 돈을 받은 데를 두 줄에 나눠 적었어요. [[joinReader|전표 연계기]]가 B03에 있습니다. 전에 A 드라이브에 남겨 둔 사본을 쓸 수 있어요. 빠진 건 보관표에서 해당 줄을 짚어 주세요.",
-          "label": "02 / 이건 [[archiveSheet|수탁 전표 보관표]]예요. 원래 맡긴 데랑 돈을 받은 데를 두 줄에 나눠 적었어요. [[joinReader|전표 연계기]]가 B03에 있습니다. 전에 A 드라이브에 남겨 둔 사본을 쓸 수 있어요. 빠진 건 보관표에서 해당 줄을 짚어 주세요."
+          "text": "02 / 이건 [[archiveSheet|수탁 전표 보관표]]예요. 원래 맡긴 데랑 돈을 받은 데를 두 줄에 나눠 적었어요. [[joinReader|전표 연계기]]가 B03에 있습니다. 전에 A 드라이브에 남겨 둔 사본을 쓸 수 있어요. 빠진 건 보관표에서 해당 줄을 짚어 주세요. 윗줄에 같은 기호가 있는 두 장을 발행한 순서대로 넣어 보세요. 아래쪽 줄은 명세가 나와야 읽히겠어요.",
+          "label": "02 / 이건 [[archiveSheet|수탁 전표 보관표]]예요. 원래 맡긴 데랑 돈을 받은 데를 두 줄에 나눠 적었어요. [[joinReader|전표 연계기]]가 B03에 있습니다. 전에 A 드라이브에 남겨 둔 사본을 쓸 수 있어요. 빠진 건 보관표에서 해당 줄을 짚어 주세요. 윗줄에 같은 기호가 있는 두 장을 발행한 순서대로 넣어 보세요. 아래쪽 줄은 명세가 나와야 읽히겠어요."
         },
         "onReport": {
           "triggers": [],
@@ -6797,8 +6867,8 @@
       "response": {
         "result": {
           "kind": 3,
-          "text": "[[delegation|서명 전재 내역]]\nJ-41   행사 때 받은 법인 대표 직인 14개 → R-14의 개별 동의란 14칸. 도장만 같은 순서로 옮겼다. 환자 성명은 배차 뒤 따로 인쇄했다.\nH-17 시연품 두 대 / 부속 명단 인쇄비   각 입금처 W-612.",
-          "label": "[[delegation|서명 전재 내역]]\nJ-41   행사 때 받은 법인 대표 직인 14개 → R-14의 개별 동의란 14칸. 도장만 같은 순서로 옮겼다. 환자 성명은 배차 뒤 따로 인쇄했다.\nH-17 시연품 두 대 / 부속 명단 인쇄비   각 입금처 W-612."
+          "text": "[[delegation|서명 전재 내역]]\nJ-41   행사 때 받은 법인 대표 직인 14개 → R-14의 개별 동의란 14칸. 도장만 같은 순서로 옮겼다. 환자 성명은 배차 뒤 따로 인쇄했다.\nH-17 시연품 두 대 / 부속 명단 인쇄비   각 입금처 W-612. 다른 묶음에도 이 입금처가 있는지 대조할 수 있습니다.",
+          "label": "[[delegation|서명 전재 내역]]\nJ-41   행사 때 받은 법인 대표 직인 14개 → R-14의 개별 동의란 14칸. 도장만 같은 순서로 옮겼다. 환자 성명은 배차 뒤 따로 인쇄했다.\nH-17 시연품 두 대 / 부속 명단 인쇄비   각 입금처 W-612. 다른 묶음에도 이 입금처가 있는지 대조할 수 있습니다."
         },
         "onReport": {
           "triggers": [],
@@ -6840,8 +6910,8 @@
       "response": {
         "result": {
           "kind": 3,
-          "text": "[[nightRoute|야간조 납품 내역]]\nN-6   야간 기록조에는 색인 번호만 맡겼다. 18호 원문 두 장은 봉투에 넣어 납품함 B에서 별도로 수령했다.\n색인 수당 / 18호 원문 대금   각 입금처 W-612.",
-          "label": "[[nightRoute|야간조 납품 내역]]\nN-6   야간 기록조에는 색인 번호만 맡겼다. 18호 원문 두 장은 봉투에 넣어 납품함 B에서 별도로 수령했다.\n색인 수당 / 18호 원문 대금   각 입금처 W-612."
+          "text": "[[nightRoute|야간조 납품 내역]]\nN-6   야간 기록조에는 색인 번호만 맡겼다. 18호 원문 두 장은 봉투에 넣어 납품함 B에서 별도로 수령했다.\n색인 수당 / 18호 원문 대금   각 입금처 W-612. 다른 묶음에도 이 입금처가 있는지 대조할 수 있습니다.",
+          "label": "[[nightRoute|야간조 납품 내역]]\nN-6   야간 기록조에는 색인 번호만 맡겼다. 18호 원문 두 장은 봉투에 넣어 납품함 B에서 별도로 수령했다.\n색인 수당 / 18호 원문 대금   각 입금처 W-612. 다른 묶음에도 이 입금처가 있는지 대조할 수 있습니다."
         },
         "onReport": {
           "triggers": [],
@@ -7028,6 +7098,235 @@
         }
       },
       "phase": "04  누구의 말인가"
+    },
+    {
+      "id": "pinAfterRescue",
+      "kind": 1,
+      "title": "응답 · 승강기 운행지 · 조사하기()",
+      "x": 5474,
+      "y": 2740,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 9,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "03 / 창틀에 닿는 쇠붙이는 흰옷에 단 12번 번호판입니다. 안에는 옷걸이만 있습니다.\n07 / 인계팀이 맨 끝 의자에서 태운 분이 손목표 12번입니다. [[twinReport|두 자리의 약도]]에 이송 당시 위치를 표시했습니다.",
+          "label": "03 / 창틀에 닿는 쇠붙이는 흰옷에 단 12번 번호판입니다. 안에는 옷걸이만 있습니다.\n07 / 인계팀이 맨 끝 의자에서 태운 분이 손목표 12번입니다. [[twinReport|두 자리의 약도]]에 이송 당시 위치를 표시했습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        },
+        "partId": "back"
+      },
+      "phase": "02  두 회선의 12번"
+    },
+    {
+      "id": "readSaved",
+      "kind": 1,
+      "title": "응답 · 통제실 중계 점검표 · 읽기()",
+      "x": 10430,
+      "y": 4070,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "03 / 실시간 중계는 끝났습니다. 점검표 뒤에 붙은 보관용 사본에 [[boardIndex|회의실 보관 목록]]이 남아 있습니다. B02의 [[systemHack|시스템 해킹 모듈]]로 이 목록에 딸린 문서를 회수할 수 있습니다.",
+          "label": "03 / 실시간 중계는 끝났습니다. 점검표 뒤에 붙은 보관용 사본에 [[boardIndex|회의실 보관 목록]]이 남아 있습니다. B02의 [[systemHack|시스템 해킹 모듈]]로 이 목록에 딸린 문서를 회수할 수 있습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "04  누구의 말인가"
+    },
+    {
+      "id": "info_sealedBook",
+      "kind": 7,
+      "title": "원장 원본 대조 조서",
+      "x": 14900,
+      "y": 5770,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "sealedBook",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "05  통제실의 시야"
+    },
+    {
+      "id": "info_sealedFilm",
+      "kind": 7,
+      "title": "원장 필름 대조 조서",
+      "x": 16320,
+      "y": 5770,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "sealedFilm",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "05  통제실의 시야"
+    },
+    {
+      "id": "run_bindBook",
+      "kind": 0,
+      "title": "피험자 원장 확보증 · 대조하기(전시 대금 대조표)",
+      "x": 13956,
+      "y": 5630,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "book",
+        "templateKey": "compare(Document:)",
+        "argumentIds": [
+          "boardReceipt"
+        ]
+      },
+      "phase": "05  통제실의 시야"
+    },
+    {
+      "id": "bindBook",
+      "kind": 1,
+      "title": "응답 · 피험자 원장 확보증 · 대조하기(전시 대금 대조표)",
+      "x": 14428,
+      "y": 5630,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "다과비 아래에 접혀 있던 세 번호가 원장 안에서 같은 순서로 이어집니다. 봉인 번호를 [[sealedBook|원장 원본 대조 조서]]에 옮겼습니다.",
+          "label": "다과비 아래에 접혀 있던 세 번호가 원장 안에서 같은 순서로 이어집니다. 봉인 번호를 [[sealedBook|원장 원본 대조 조서]]에 옮겼습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "05  통제실의 시야"
+    },
+    {
+      "id": "run_bindBookBack",
+      "kind": 0,
+      "title": "전시 대금 대조표 · 대조하기(피험자 원장 확보증)",
+      "x": 13956,
+      "y": 5952,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "boardReceipt",
+        "templateKey": "compare(Document:)",
+        "argumentIds": [
+          "book"
+        ]
+      },
+      "phase": "05  통제실의 시야"
+    },
+    {
+      "id": "bindBookBack",
+      "kind": 1,
+      "title": "응답 · 전시 대금 대조표 · 대조하기(피험자 원장 확보증)",
+      "x": 14428,
+      "y": 5952,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "다과비 아래에 접혀 있던 세 번호가 원장 안에서 같은 순서로 이어집니다. 봉인 번호를 [[sealedBook|원장 원본 대조 조서]]에 옮겼습니다.",
+          "label": "다과비 아래에 접혀 있던 세 번호가 원장 안에서 같은 순서로 이어집니다. 봉인 번호를 [[sealedBook|원장 원본 대조 조서]]에 옮겼습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "05  통제실의 시야"
+    },
+    {
+      "id": "run_bindFilm",
+      "kind": 0,
+      "title": "원장 사본 확보증 · 대조하기(전시 대금 대조표)",
+      "x": 15376,
+      "y": 5630,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "microfilm",
+        "templateKey": "compare(Document:)",
+        "argumentIds": [
+          "boardReceipt"
+        ]
+      },
+      "phase": "05  통제실의 시야"
+    },
+    {
+      "id": "bindFilm",
+      "kind": 1,
+      "title": "응답 · 원장 사본 확보증 · 대조하기(전시 대금 대조표)",
+      "x": 15848,
+      "y": 5630,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "필름 첫 장의 번호와 다음 두 장의 인계란이 의장석 장부와 같습니다. 원본의 결재인까지 맞춰 [[sealedFilm|원장 필름 대조 조서]]를 작성했습니다.",
+          "label": "필름 첫 장의 번호와 다음 두 장의 인계란이 의장석 장부와 같습니다. 원본의 결재인까지 맞춰 [[sealedFilm|원장 필름 대조 조서]]를 작성했습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "05  통제실의 시야"
+    },
+    {
+      "id": "run_bindFilmBack",
+      "kind": 0,
+      "title": "전시 대금 대조표 · 대조하기(원장 사본 확보증)",
+      "x": 15376,
+      "y": 5952,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "boardReceipt",
+        "templateKey": "compare(Document:)",
+        "argumentIds": [
+          "microfilm"
+        ]
+      },
+      "phase": "05  통제실의 시야"
+    },
+    {
+      "id": "bindFilmBack",
+      "kind": 1,
+      "title": "응답 · 전시 대금 대조표 · 대조하기(원장 사본 확보증)",
+      "x": 15848,
+      "y": 5952,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "필름 첫 장의 번호와 다음 두 장의 인계란이 의장석 장부와 같습니다. 원본의 결재인까지 맞춰 [[sealedFilm|원장 필름 대조 조서]]를 작성했습니다.",
+          "label": "필름 첫 장의 번호와 다음 두 장의 인계란이 의장석 장부와 같습니다. 원본의 결재인까지 맞춰 [[sealedFilm|원장 필름 대조 조서]]를 작성했습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "05  통제실의 시야"
     }
   ],
   "links": [
@@ -7868,14 +8167,6 @@
       "from": "info_signal"
     },
     {
-      "to": "run_readRelay",
-      "from": "stillLive"
-    },
-    {
-      "to": "run_readRelay",
-      "from": "until_arrest"
-    },
-    {
       "to": "readRelay",
       "from": "run_readRelay"
     },
@@ -7962,14 +8253,6 @@
     {
       "to": "run_collectBoard",
       "from": "info_boardIndex"
-    },
-    {
-      "to": "run_collectBoard",
-      "from": "stillLive"
-    },
-    {
-      "to": "run_collectBoard",
-      "from": "until_arrest"
     },
     {
       "to": "collectBoard",
@@ -8218,6 +8501,110 @@
     {
       "to": "info_baseline",
       "from": "namesOff"
+    },
+    {
+      "to": "pinAfterRescue",
+      "from": "run_backFeed"
+    },
+    {
+      "to": "pinAfterRescue",
+      "from": "atWindow"
+    },
+    {
+      "to": "pinAfterRescue",
+      "from": "atChair"
+    },
+    {
+      "to": "pinAfterRescue",
+      "from": "people"
+    },
+    {
+      "to": "info_twinReport",
+      "from": "pinAfterRescue"
+    },
+    {
+      "to": "readRelay",
+      "from": "stillLive"
+    },
+    {
+      "to": "readRelay",
+      "from": "until_arrest"
+    },
+    {
+      "to": "readSaved",
+      "from": "run_readRelay"
+    },
+    {
+      "to": "info_boardIndex",
+      "from": "readSaved"
+    },
+    {
+      "to": "info_systemHack",
+      "from": "readSaved"
+    },
+    {
+      "to": "run_bindBook",
+      "from": "info_book"
+    },
+    {
+      "to": "run_bindBook",
+      "from": "info_boardReceipt"
+    },
+    {
+      "to": "bindBook",
+      "from": "run_bindBook"
+    },
+    {
+      "to": "info_sealedBook",
+      "from": "bindBook"
+    },
+    {
+      "to": "run_bindBookBack",
+      "from": "info_boardReceipt"
+    },
+    {
+      "to": "run_bindBookBack",
+      "from": "info_book"
+    },
+    {
+      "to": "bindBookBack",
+      "from": "run_bindBookBack"
+    },
+    {
+      "to": "info_sealedBook",
+      "from": "bindBookBack"
+    },
+    {
+      "to": "run_bindFilm",
+      "from": "info_microfilm"
+    },
+    {
+      "to": "run_bindFilm",
+      "from": "info_boardReceipt"
+    },
+    {
+      "to": "bindFilm",
+      "from": "run_bindFilm"
+    },
+    {
+      "to": "info_sealedFilm",
+      "from": "bindFilm"
+    },
+    {
+      "to": "run_bindFilmBack",
+      "from": "info_boardReceipt"
+    },
+    {
+      "to": "run_bindFilmBack",
+      "from": "info_microfilm"
+    },
+    {
+      "to": "bindFilmBack",
+      "from": "run_bindFilmBack"
+    },
+    {
+      "to": "info_sealedFilm",
+      "from": "bindFilmBack"
     }
   ]
 }

@@ -61,6 +61,8 @@ namespace Codetective.Operations
     [Serializable] public sealed class CaseReportCorrection
     {
         public string entityId = "", message = "";
+        // A retired answer can preserve an already sealed receipt, never a draft or a new submission.
+        public bool keepReceipt;
         public CaseReportCorrection Copy() => (CaseReportCorrection)MemberwiseClone();
     }
 
@@ -475,6 +477,10 @@ namespace Codetective.Operations
             catch (CommandException) { return false; }
         }
 
+        private static bool RecognizesReceipt(CaseReportSlot slot, string id) =>
+            slot.alternatives.Any(answer => answer.entityId == id) ||
+            slot.corrections.Any(correction => correction.keepReceipt && correction.entityId == id);
+
         private void RestoreCaseReports(KernelSnapshot snapshot)
         {
             caseReportProgress.Clear();
@@ -491,7 +497,7 @@ namespace Codetective.Operations
                     if (receipt.pageId != page.id || receipt.answers == null ||
                         receipt.answers.Length != page.Slots.Count() || receipt.answers.Any(answer => answer == null) ||
                         !page.Slots.All(slot => receipt.answers.Any(answer => answer.slotId == slot.id &&
-                            slot.alternatives.Any(allowed => allowed.entityId == answer.entityId)))) break;
+                            RecognizesReceipt(slot, answer.entityId)))) break;
                     receipts.Add(receipt.Copy());
                 }
                 var progress = new CaseReportProgress { caseId = saved.caseId, submitted = receipts.ToArray(), draftPageId = "" };

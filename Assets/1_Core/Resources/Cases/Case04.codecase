@@ -1551,6 +1551,27 @@
           }
         }
       ]
+    },
+    {
+      "id": "lastOrder",
+      "schema": "Document",
+      "label": "운전석 무전 복창",
+      "names": [
+        {
+          "language": 1,
+          "name": "운전석무전복창"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "남부 임시 S-16. 대리 기사 솔 강이 운전석 수신기에 남은 최종 지시를 복창했다. 별관 6번 출입구 집결. 시립행으로 복귀하라는 발신자 취소 없음.",
+            "label": "남부 임시 S-16. 대리 기사 솔 강이 운전석 수신기에 남은 최종 지시를 복창했다. 별관 6번 출입구 집결. 시립행으로 복귀하라는 발신자 취소 없음."
+          }
+        }
+      ]
     }
   ],
   "nodes": [
@@ -2052,8 +2073,8 @@
       "response": {
         "result": {
           "kind": 3,
-          "text": "[[copyJ|동의서]]까지 들어 있는데요. 문서 맨 위가 잘렸어요. [[headOffice|활동 본부]]의 [[Holt|홀트]] 씨는 시립에 빈자리가 하나도 없대요. [[vacancy|여기 회신]]도 붙어 있어요. 차 안 보관함에 어제까지 돌리던 서식도 있을 텐데. 차를 확보해 놓으시면 열쇠를 맡길게요.",
-          "label": "[[copyJ|동의서]]까지 들어 있는데요. 문서 맨 위가 잘렸어요. [[headOffice|활동 본부]]의 [[Holt|홀트]] 씨는 시립에 빈자리가 하나도 없대요. [[vacancy|여기 회신]]도 붙어 있어요. 차 안 보관함에 어제까지 돌리던 서식도 있을 텐데. 차를 확보해 놓으시면 열쇠를 맡길게요."
+          "text": "[[copyJ|동의서]]까지 들어 있는데요. 문서 맨 위가 잘렸어요. [[headOffice|활동 본부]]의 [[Holt|홀트]] 씨는 시립에 빈자리가 하나도 없대요. [[vacancy|여기 회신]]도 붙어 있어요. 차 안 보관함에 어제까지 돌리던 서식도 있을 텐데. 차를 확보해 놓으시면 열쇠를 맡길게요. 회신을 빛에 비추면 공석 수 아래쪽만 글자가 두 줄로 보여요.",
+          "label": "[[copyJ|동의서]]까지 들어 있는데요. 문서 맨 위가 잘렸어요. [[headOffice|활동 본부]]의 [[Holt|홀트]] 씨는 시립에 빈자리가 하나도 없대요. [[vacancy|여기 회신]]도 붙어 있어요. 차 안 보관함에 어제까지 돌리던 서식도 있을 텐데. 차를 확보해 놓으시면 열쇠를 맡길게요. 회신을 빛에 비추면 공석 수 아래쪽만 글자가 두 줄로 보여요."
         },
         "onReport": {
           "triggers": [],
@@ -2196,29 +2217,11 @@
           },
           {
             "id": "question30",
-            "prompt": "변경에 동의했다는 근거는 누가 작성했습니까?",
+            "prompt": "처음 배차와 변경 배차 사이에 누구의 서명란을 새로 붙였습니까? 차량에 남은 첨부 시각까지 확인하십시오.",
             "slots": [
               {
                 "id": "answer30",
                 "alternatives": [
-                  {
-                    "entityId": "copyJ",
-                    "fields": [
-                      {
-                        "code": "description"
-                      }
-                    ],
-                    "acceptedTrigger": ""
-                  },
-                  {
-                    "entityId": "charter",
-                    "fields": [
-                      {
-                        "code": "description"
-                      }
-                    ],
-                    "acceptedTrigger": ""
-                  },
                   {
                     "entityId": "riderIndex",
                     "fields": [
@@ -2233,6 +2236,20 @@
                   {
                     "entityId": "routeFax",
                     "message": "차량 번호와 첨부 번호를 확인했습니다. 서명란을 어떤 서식에서 가져왔습니까?"
+                  },
+                  {
+                    "entityId": "copyJ",
+                    "message": "첨부한 종이의 머리글이 잘렸습니다. 차를 확보하고 기사에게 맡긴 보관함에서 인쇄 시각을 찾으십시오.",
+                    "keepReceipt": true
+                  },
+                  {
+                    "entityId": "charter",
+                    "message": "행사장의 원본입니다. 이 차량에 언제 첨부됐는지는 배차기에서 확인하십시오.",
+                    "keepReceipt": true
+                  },
+                  {
+                    "entityId": "signed",
+                    "message": "탑승자가 직접 고른 목적지입니다. 뒤에 온 공문이 근거로 쓴 서명란의 출처를 확인하십시오."
                   }
                 ]
               }
@@ -2407,7 +2424,7 @@
         "questions": [
           {
             "id": "capacityQ1",
-            "prompt": "시립의 회신 시각에 이 승객들을 위한 자리가 남아 있었습니까?",
+            "prompt": "시립이 보낸 회신과 그 직전 같은 병상 조회의 적요를 비교하십시오. 공석 수를 그대로 둔 채 어느 행을 고쳤습니까?",
             "slots": [
               {
                 "id": "capacityQ1S1",
@@ -2425,32 +2442,8 @@
               },
               {
                 "id": "capacityQ1S2",
-                "label": "명단별 근거",
+                "label": "수정 직전의 적요",
                 "alternatives": [
-                  {
-                    "entityId": "hold",
-                    "fields": [
-                      {
-                        "code": "description"
-                      }
-                    ]
-                  },
-                  {
-                    "entityId": "prepaid",
-                    "fields": [
-                      {
-                        "code": "description"
-                      }
-                    ]
-                  },
-                  {
-                    "entityId": "auditBed",
-                    "fields": [
-                      {
-                        "code": "description"
-                      }
-                    ]
-                  },
                   {
                     "entityId": "priorBeds",
                     "fields": [
@@ -2472,6 +2465,25 @@
                   {
                     "entityId": "bedOffsets",
                     "message": "어느 줄이 바뀌었는지는 확인했습니다. 그 자리에 무엇이 적혀 있었습니까?"
+                  },
+                  {
+                    "entityId": "hold",
+                    "message": "간호사가 보관한 명단에는 배정이 남아 있습니다. 외부 회신에서 사라진 문구를 원래 시각과 함께 복원하십시오.",
+                    "keepReceipt": true
+                  },
+                  {
+                    "entityId": "prepaid",
+                    "message": "수납 시각과 배정 시각은 다릅니다. 회신에 덮어쓴 행의 원문이 필요합니다.",
+                    "keepReceipt": true
+                  },
+                  {
+                    "entityId": "auditBed",
+                    "message": "배정이 있었을 가능성은 설명됩니다. 조회 사본을 살펴보고 회신 전 적요를 복원하십시오.",
+                    "keepReceipt": true
+                  },
+                  {
+                    "entityId": "bedJournal",
+                    "message": "원시 사본입니다. 바뀐 구간을 찾은 뒤 그 구간표와 사본을 함께 사용하십시오."
                   }
                 ]
               }
@@ -3433,48 +3445,12 @@
         "questions": [
           {
             "id": "recallQ1",
-            "prompt": "철회 요청을 받고도 지시가 살아 있는 차량을 찾아 주십시오.",
+            "prompt": "같은 회신이 두 장 생긴 이유를 수신기와 교환국 양쪽에서 확인하십시오. 아직 지시를 취소받지 못한 운전자에게 마지막으로 들어온 지시도 확인하십시오.",
             "slots": [
               {
                 "id": "recallQ1S1",
-                "label": "회신 내역",
+                "label": "수신기 이력",
                 "alternatives": [
-                  {
-                    "entityId": "acks",
-                    "fields": [
-                      {
-                        "code": "description"
-                      }
-                    ]
-                  }
-                ],
-                "corrections": [
-                  {
-                    "entityId": "broadcast",
-                    "message": "문서를 발송한 사실은 수신 확인이 아닙니다."
-                  }
-                ]
-              },
-              {
-                "id": "recallQ1S2",
-                "label": "회선 배정",
-                "alternatives": [
-                  {
-                    "entityId": "relay",
-                    "fields": [
-                      {
-                        "code": "description"
-                      }
-                    ]
-                  },
-                  {
-                    "entityId": "dispatchLog",
-                    "fields": [
-                      {
-                        "code": "description"
-                      }
-                    ]
-                  },
                   {
                     "entityId": "feedLog",
                     "fields": [
@@ -3486,8 +3462,51 @@
                 ],
                 "corrections": [
                   {
+                    "entityId": "broadcast",
+                    "message": "문서를 발송한 사실은 수신 확인이 아닙니다."
+                  },
+                  {
+                    "entityId": "acks",
+                    "message": "같은 번호가 두 번 찍혔습니다. 본부에서 헛도는 롤러를 현장음으로 짚은 뒤 회신을 다시 읽어 기계 이력을 확인하십시오.",
+                    "keepReceipt": true
+                  },
+                  {
+                    "entityId": "dispatchLog",
+                    "message": "교환국이 보낸 자료입니다. 본부의 어느 기계가 종이를 다시 물렸습니까?"
+                  }
+                ]
+              },
+              {
+                "id": "recallQ1S2",
+                "label": "발신국별 전송 번호",
+                "alternatives": [
+                  {
+                    "entityId": "dispatchLog",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ]
+                  }
+                ],
+                "corrections": [
+                  {
                     "entityId": "dispatchBundle",
                     "message": "교환국 수신 건수만으로는 어느 회선의 회신이 들어왔는지 알 수 없습니다."
+                  },
+                  {
+                    "entityId": "relay",
+                    "message": "평소 회선의 배정입니다. 회신 묶음에 끼워 둔 교환국 전표에서 이번 전송 번호를 확인하십시오.",
+                    "keepReceipt": true
+                  },
+                  {
+                    "entityId": "feedLog",
+                    "message": "급지 기록만으로는 어느 회선이 빠졌는지 확정할 수 없습니다. 회신 묶음의 철심 밑을 살펴보십시오.",
+                    "keepReceipt": true
+                  },
+                  {
+                    "entityId": "acks",
+                    "message": "발신자 칸이 뜯겨 있습니다. 철심 밑에 남은 교환국 자료를 따로 읽으십시오."
                   }
                 ]
               },
@@ -3513,15 +3532,26 @@
               },
               {
                 "id": "recallQ1S4",
-                "label": "현재 지시",
+                "label": "운전석 수신 확인",
                 "alternatives": [
                   {
-                    "entityId": "southern",
+                    "entityId": "lastOrder",
                     "fields": [
                       {
                         "code": "description"
                       }
                     ]
+                  }
+                ],
+                "corrections": [
+                  {
+                    "entityId": "southern",
+                    "message": "배차증에 적힌 담당자는 확인됐습니다. 인수한 운전석으로 마지막에 도착한 내용을 기사가 직접 읽어 주어야 합니다.",
+                    "keepReceipt": true
+                  },
+                  {
+                    "entityId": "broadcast",
+                    "message": "발송한 쪽의 기록입니다. 대리 기사에게 지금 화면에 남은 지시를 물으십시오."
                   }
                 ]
               }
@@ -3755,8 +3785,8 @@
       "response": {
         "result": {
           "kind": 3,
-          "text": "시립으로 돌리라는 얘기는 들었어요. 다른 차들 얘기죠? 전 아직 6번으로 오라는 지시가 남아 있는데요. 발신자가 직접 취소해 줘야 들어가요.",
-          "label": "시립으로 돌리라는 얘기는 들었어요. 다른 차들 얘기죠? 전 아직 6번으로 오라는 지시가 남아 있는데요. 발신자가 직접 취소해 줘야 들어가요."
+          "text": "시립으로 돌리라는 얘기는 들었어요. 다른 차들 얘기죠? 전 아직 6번으로 오라는 지시가 남아 있는데요. 발신자가 직접 취소해 줘야 들어가요. 지금도 떠 있어요. “남부 16, 별관 6번 출입구.” [[lastOrder|제가 읽은 대로 적어 주세요.]]",
+          "label": "시립으로 돌리라는 얘기는 들었어요. 다른 차들 얘기죠? 전 아직 6번으로 오라는 지시가 남아 있는데요. 발신자가 직접 취소해 줘야 들어가요. 지금도 떠 있어요. “남부 16, 별관 6번 출입구.” [[lastOrder|제가 읽은 대로 적어 주세요.]]"
         },
         "onReport": {
           "triggers": [],
@@ -4587,8 +4617,8 @@
       "response": {
         "result": {
           "kind": 3,
-          "text": "기사들한테도 아까 그 종이 보여 줬어요. 저도 행사 때 저기 도장 받으러 다녔거든요. 그때는 차가 몇 대인지도 몰랐어요. 근데 지금 제 무전기엔 아직 6번으로 들어가래요. 지시 내린 쪽에서 직접 취소해 주셔야 해요.",
-          "label": "기사들한테도 아까 그 종이 보여 줬어요. 저도 행사 때 저기 도장 받으러 다녔거든요. 그때는 차가 몇 대인지도 몰랐어요. 근데 지금 제 무전기엔 아직 6번으로 들어가래요. 지시 내린 쪽에서 직접 취소해 주셔야 해요."
+          "text": "기사들한테도 아까 그 종이 보여 줬어요. 저도 행사 때 저기 도장 받으러 다녔거든요. 그때는 차가 몇 대인지도 몰랐어요. 근데 지금 제 무전기엔 아직 6번으로 들어가래요. 지시 내린 쪽에서 직접 취소해 주셔야 해요. 지금도 떠 있어요. “남부 16, 별관 6번 출입구.” [[lastOrder|제가 읽은 대로 적어 주세요.]]",
+          "label": "기사들한테도 아까 그 종이 보여 줬어요. 저도 행사 때 저기 도장 받으러 다녔거든요. 그때는 차가 몇 대인지도 몰랐어요. 근데 지금 제 무전기엔 아직 6번으로 들어가래요. 지시 내린 쪽에서 직접 취소해 주셔야 해요. 지금도 떠 있어요. “남부 16, 별관 6번 출입구.” [[lastOrder|제가 읽은 대로 적어 주세요.]]"
         },
         "onReport": {
           "triggers": [],
@@ -4638,8 +4668,8 @@
       "response": {
         "result": {
           "kind": 3,
-          "text": "표시한 쪽은 안쪽 팩스입니다. 뜯긴 윗줄이 롤러에 감겼어요. [[feedLog|2호기 이력]]을 보니 51/09가 걸렸을 때 서부에 한 번 더 보내 달라고 했군요.",
-          "label": "표시한 쪽은 안쪽 팩스입니다. 뜯긴 윗줄이 롤러에 감겼어요. [[feedLog|2호기 이력]]을 보니 51/09가 걸렸을 때 서부에 한 번 더 보내 달라고 했군요."
+          "text": "표시한 쪽은 안쪽 팩스입니다. 뜯긴 윗줄이 롤러에 감겼어요. [[feedLog|2호기 이력]]을 보니 51/09가 걸렸을 때 서부에 한 번 더 보내 달라고 했군요. 철심 밑에 교환국 전표도 보입니다. 회신 묶음을 가까이서 살펴보겠습니다.",
+          "label": "표시한 쪽은 안쪽 팩스입니다. 뜯긴 윗줄이 롤러에 감겼어요. [[feedLog|2호기 이력]]을 보니 51/09가 걸렸을 때 서부에 한 번 더 보내 달라고 했군요. 철심 밑에 교환국 전표도 보입니다. 회신 묶음을 가까이서 살펴보겠습니다."
         },
         "onReport": {
           "triggers": [],
@@ -4685,6 +4715,20 @@
           "quests": []
         }
       },
+      "phase": "05  여섯 번째 회신"
+    },
+    {
+      "id": "info_lastOrder",
+      "kind": 7,
+      "title": "운전석 무전 복창",
+      "x": 17256,
+      "y": 2580,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "lastOrder",
+      "informationFields": [
+        "description"
+      ],
       "phase": "05  여섯 번째 회신"
     }
   ],
@@ -5572,6 +5616,18 @@
     {
       "to": "info_southern",
       "from": "callDepot"
+    },
+    {
+      "to": "info_lastOrder",
+      "from": "driverCall"
+    },
+    {
+      "to": "info_lastOrder",
+      "from": "callFromBus"
+    },
+    {
+      "to": "callFromBus",
+      "from": "riderCall"
     }
   ]
 }

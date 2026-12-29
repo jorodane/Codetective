@@ -1219,6 +1219,69 @@
           }
         }
       ]
+    },
+    {
+      "id": "queuePromise",
+      "schema": "Document",
+      "label": "대기번호 보존 확인",
+      "names": [
+        {
+          "language": 1,
+          "name": "대기번호보존확인"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "인사팀 라일 모건의 서명. 311번의 접수 순번은 원본 제출과 관계없이 보관한다. 채용은 별도 통지.",
+            "label": "인사팀 라일 모건의 서명. 311번의 접수 순번은 원본 제출과 관계없이 보관한다. 채용은 별도 통지."
+          }
+        }
+      ]
+    },
+    {
+      "id": "busNote",
+      "schema": "Document",
+      "label": "준 박의 전달 쪽지",
+      "names": [
+        {
+          "language": 1,
+          "name": "준박의전달쪽지"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "진 씨께. 그날 북부행 버스에서 창가에 앉았던 사람이에요. 번호표는 손에 두고 글씨만 보여 주세요. 버스에 두고 내린 빨간 장갑은 기사님이 맡고 계세요.",
+            "label": "진 씨께. 그날 북부행 버스에서 창가에 앉았던 사람이에요. 번호표는 손에 두고 글씨만 보여 주세요. 버스에 두고 내린 빨간 장갑은 기사님이 맡고 계세요."
+          }
+        }
+      ]
+    },
+    {
+      "id": "refusalClock",
+      "schema": "Document",
+      "label": "거절 처리 시각 검증서",
+      "names": [
+        {
+          "language": 1,
+          "name": "거절처리시각검증서"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "7일 15시 53분. 작업 087에서 311번에 이미 거절 확인을 인쇄했다. 같은 날 16시 32분에 벨이 대타 기간에 관한 답변을 기록했다. 인쇄가 39분 앞섰다. 17시 04분에 C-83 복사 지시가 접수됐다.",
+            "label": "7일 15시 53분. 작업 087에서 311번에 이미 거절 확인을 인쇄했다. 같은 날 16시 32분에 벨이 대타 기간에 관한 답변을 기록했다. 인쇄가 39분 앞섰다. 17시 04분에 C-83 복사 지시가 접수됐다."
+          }
+        }
+      ]
     }
   ],
   "nodes": [
@@ -1846,20 +1909,11 @@
           },
           {
             "id": "question15",
-            "prompt": "회사에 전달되면서 무엇이 달라졌습니까?",
+            "prompt": "원본에서 회사에 넘어간 구간의 시작과 끝을 특정하십시오. 답변에 이어진 소리도 같은 녹음입니까?",
             "slots": [
               {
                 "id": "answer15",
                 "alternatives": [
-                  {
-                    "entityId": "splice",
-                    "fields": [
-                      {
-                        "code": "description"
-                      }
-                    ],
-                    "acceptedTrigger": ""
-                  },
                   {
                     "entityId": "waveMatch",
                     "fields": [
@@ -1877,6 +1931,23 @@
                   {
                     "entityId": "copyTrace",
                     "message": "사본의 파형만으로는 앞뒤에 무엇이 있었는지 확인할 수 없습니다. 상담실 보관본과 겹쳐 보십시오."
+                  },
+                  {
+                    "entityId": "splice",
+                    "message": "어느 질문이 잘렸는지는 확인했습니다. 테이프 두 개에서 답변과 의자 소리가 각각 몇 초에 시작하고 끝나는지 대조하십시오.",
+                    "keepReceipt": true
+                  },
+                  {
+                    "entityId": "tape",
+                    "message": "상담실 녹음만으로는 사본의 절단 지점을 알 수 없습니다. 두 테이프에서 같은 구간을 찾으십시오."
+                  },
+                  {
+                    "entityId": "minutes",
+                    "message": "기록한 문답에는 배경음이 없습니다. 두 녹음에 같은 소리가 어디까지 남았습니까?"
+                  },
+                  {
+                    "entityId": "sessionTrace",
+                    "message": "원본의 파형입니다. 인사팀 사본과 겹치는 범위를 표시하십시오."
                   }
                 ]
               }
@@ -2083,8 +2154,8 @@
       "response": {
         "result": {
           "kind": 3,
-          "text": "장판 깐 날이네요. 의자를 같이 들고 나왔으니까. [[tape|상담 녹음 B면]]을 028부터 보내 드릴게요. 그날 제가 적어 놓은 숫자가 여기 있네요.",
-          "label": "장판 깐 날이네요. 의자를 같이 들고 나왔으니까. [[tape|상담 녹음 B면]]을 028부터 보내 드릴게요. 그날 제가 적어 놓은 숫자가 여기 있네요."
+          "text": "장판 깐 날이네요. 의자를 같이 들고 나왔으니까. [[tape|상담 녹음 B면]]을 028부터 보내 드릴게요. 그날 제가 적어 놓은 숫자가 여기 있네요. 인사팀에 간 건 딱 한 마디라던데 그다음에 끼익 하는 소리도 있었나요?",
+          "label": "장판 깐 날이네요. 의자를 같이 들고 나왔으니까. [[tape|상담 녹음 B면]]을 028부터 보내 드릴게요. 그날 제가 적어 놓은 숫자가 여기 있네요. 인사팀에 간 건 딱 한 마디라던데 그다음에 끼익 하는 소리도 있었나요?"
         },
         "onReport": {
           "triggers": [],
@@ -2484,8 +2555,8 @@
       "response": {
         "result": {
           "kind": 3,
-          "text": "케이스에 붙은 딱지는 저희가 붙였어요. 앞에 뭐라고 쓰여 왔느냐고요? 뜯기 전에 [[cover|봉투 앞면]]을 복사해 두는 게 규칙입니다. 뒤에 접힌 날개까지 펼쳐 찍었죠.",
-          "label": "케이스에 붙은 딱지는 저희가 붙였어요. 앞에 뭐라고 쓰여 왔느냐고요? 뜯기 전에 [[cover|봉투 앞면]]을 복사해 두는 게 규칙입니다. 뒤에 접힌 날개까지 펼쳐 찍었죠."
+          "text": "케이스에 붙은 딱지는 저희가 붙였어요. 앞에 뭐라고 쓰여 왔느냐고요? 뜯기 전에 [[cover|봉투 앞면]]을 복사해 두는 게 규칙입니다. 뒤에 접힌 날개까지 펼쳐 찍었죠. 풀칠한 자리에 발송함에서 뽑은 종이가 붙어 있었거든요.",
+          "label": "케이스에 붙은 딱지는 저희가 붙였어요. 앞에 뭐라고 쓰여 왔느냐고요? 뜯기 전에 [[cover|봉투 앞면]]을 복사해 두는 게 규칙입니다. 뒤에 접힌 날개까지 펼쳐 찍었죠. 풀칠한 자리에 발송함에서 뽑은 종이가 붙어 있었거든요."
         },
         "onReport": {
           "triggers": [],
@@ -2528,8 +2599,8 @@
       "response": {
         "result": {
           "kind": 3,
-          "text": "앞뒤를 잘랐다고요? 저희는 봉투에 적힌 번호대로 분류해요. 그날 찍은 [[cover|봉투 사본]]을 찾았어요. 뒤집어 보시면 풀칠한 데까지 나와요.",
-          "label": "앞뒤를 잘랐다고요? 저희는 봉투에 적힌 번호대로 분류해요. 그날 찍은 [[cover|봉투 사본]]을 찾았어요. 뒤집어 보시면 풀칠한 데까지 나와요."
+          "text": "앞뒤를 잘랐다고요? 저희는 봉투에 적힌 번호대로 분류해요. 그날 찍은 [[cover|봉투 사본]]을 찾았어요. 뒤집어 보시면 풀칠한 데까지 나와요. 풀 밑에 있던 숫자는 발송함 인쇄기에서 찍은 거예요.",
+          "label": "앞뒤를 잘랐다고요? 저희는 봉투에 적힌 번호대로 분류해요. 그날 찍은 [[cover|봉투 사본]]을 찾았어요. 뒤집어 보시면 풀칠한 데까지 나와요. 풀 밑에 있던 숫자는 발송함 인쇄기에서 찍은 거예요."
         },
         "onReport": {
           "triggers": [],
@@ -2741,20 +2812,12 @@
           },
           {
             "id": "classificationQ2",
-            "prompt": "거절한 근무의 종류가 처음 달라진 구간을 짚으십시오.",
+            "prompt": "같은 답변이 어느 근무에 관한 것으로 분류됐습니까? 상담실부터 인사팀에 도착하기 전까지 자리 기호를 대조하십시오.",
             "slots": [
               {
                 "id": "classificationQ2S1",
-                "label": "상담실 분류",
+                "label": "해당 업무의 기호 대조",
                 "alternatives": [
-                  {
-                    "entityId": "codes",
-                    "fields": [
-                      {
-                        "code": "description"
-                      }
-                    ]
-                  },
                   {
                     "entityId": "wrongTag",
                     "fields": [
@@ -2768,6 +2831,15 @@
                   {
                     "entityId": "roster",
                     "message": "근무표만으로는 보충 근무를 어떻게 표기하는지 알 수 없습니다."
+                  },
+                  {
+                    "entityId": "codes",
+                    "message": "표에 여러 자리가 섞여 있습니다. 이 사본에 쓰인 기호를 복사 작업표와 나란히 맞춰 주십시오.",
+                    "keepReceipt": true
+                  },
+                  {
+                    "entityId": "training",
+                    "message": "다른 업무를 연습한 종이입니다. 실제로 제출한 작업표에서 같은 표기가 쓰였습니까?"
                   }
                 ]
               },
@@ -2978,8 +3050,8 @@
       "response": {
         "result": {
           "kind": 3,
-          "text": "교체가 잡혀 있으면 결원 통보를 확인하죠. 여기 [[voucher|311번]]이요. 신청받은 사람이 애벗 씨네요. 다음 사람은 [[Mae|메이 진]] 씨고요.",
-          "label": "교체가 잡혀 있으면 결원 통보를 확인하죠. 여기 [[voucher|311번]]이요. 신청받은 사람이 애벗 씨네요. 다음 사람은 [[Mae|메이 진]] 씨고요."
+          "text": "교체가 잡혀 있으면 결원 통보를 확인하죠. 여기 [[voucher|311번]]이요. 신청받은 사람이 애벗 씨네요. 다음 사람은 [[Mae|메이 진]] 씨고요. 인사팀이 가져간 장에는 시간이 안 찍혀요. 본인한테 언제 오셨는지 물어보세요.",
+          "label": "교체가 잡혀 있으면 결원 통보를 확인하죠. 여기 [[voucher|311번]]이요. 신청받은 사람이 애벗 씨네요. 다음 사람은 [[Mae|메이 진]] 씨고요. 인사팀이 가져간 장에는 시간이 안 찍혀요. 본인한테 언제 오셨는지 물어보세요."
         },
         "onReport": {
           "triggers": [],
@@ -3109,7 +3181,11 @@
                 "corrections": [
                   {
                     "entityId": "errand",
-                    "message": "버스에 탄 시각입니다. 접수창구에서 신청인이 직접 쓴 시간을 확인하십시오."
+                    "message": "이 번호를 적어 준 사람이나 같은 버스를 탔던 사람에게 표를 보여 줄 수 있습니다."
+                  },
+                  {
+                    "entityId": "voucher",
+                    "message": "신청한 사람이 갖고 있는 쪽을 확인하십시오. 원본 반환과 대기 순번을 걱정하고 있습니다."
                   }
                 ]
               },
@@ -3271,8 +3347,8 @@
       "response": {
         "result": {
           "kind": 3,
-          "text": "여기 있죠. [[stub|노란 장]]은 제가 갖는 거랬어요. 언제든 나올 수 있냐고 하길래 분까지 적었어요. 그 위쪽 거절 표시엔 제가 펜 댄 적 없어요.",
-          "label": "여기 있죠. [[stub|노란 장]]은 제가 갖는 거랬어요. 언제든 나올 수 있냐고 하길래 분까지 적었어요. 그 위쪽 거절 표시엔 제가 펜 댄 적 없어요."
+          "text": "네, 311번은 제 거예요. 애 학교 끝나자마자 손잡고 뛰어갔어요. 이거 내주면 제 순번도 없어지나요? 제가 어떻게 오게 됐는지 먼저 말씀드릴게요.",
+          "label": "네, 311번은 제 거예요. 애 학교 끝나자마자 손잡고 뛰어갔어요. 이거 내주면 제 순번도 없어지나요? 제가 어떻게 오게 됐는지 먼저 말씀드릴게요."
         },
         "onReport": {
           "triggers": [],
@@ -3293,8 +3369,8 @@
       "response": {
         "result": {
           "kind": 3,
-          "text": "네, 첫날부터 나갈 수 있다고 했어요. 면접인 줄 알았는데 비상구 위치부터 알려 주더라고요. 버스 타고 오라던 날 [[errand|표]]도 갖고 있어요.",
-          "label": "네, 첫날부터 나갈 수 있다고 했어요. 면접인 줄 알았는데 비상구 위치부터 알려 주더라고요. 버스 타고 오라던 날 [[errand|표]]도 갖고 있어요."
+          "text": "첫날부터 나갈 수 있다고 했죠. [[errand|버스표]] 뒤에 쓰인 번호를 보여 주면 바로 들여보내 준대요. 제가 가진 노란 장을 가져가시면 다음엔 뭘 내죠? 모건 씨한테 물어봐 주실래요? 먼저 일하시던 박 씨가 그날 같은 버스를 탔는데…",
+          "label": "첫날부터 나갈 수 있다고 했죠. [[errand|버스표]] 뒤에 쓰인 번호를 보여 주면 바로 들여보내 준대요. 제가 가진 노란 장을 가져가시면 다음엔 뭘 내죠? 모건 씨한테 물어봐 주실래요? 먼저 일하시던 박 씨가 그날 같은 버스를 탔는데…"
         },
         "onReport": {
           "triggers": [],
@@ -3579,21 +3655,13 @@
           },
           {
             "id": "question17",
-            "prompt": "실제 답변을 받기 전에 본인 거절을 확인했다고 기록한 근거는 무엇입니까?",
+            "prompt": "교체 신청에 거절 확인이 찍힌 시각과 준이 실제로 대답한 시각 중 무엇이 먼저였습니까? 두 시각을 한 기록으로 제출하십시오.",
             "slots": [
               {
                 "id": "answer17",
                 "alternatives": [
                   {
-                    "entityId": "stub",
-                    "fields": [
-                      {
-                        "code": "description"
-                      }
-                    ]
-                  },
-                  {
-                    "entityId": "queueTiming",
+                    "entityId": "refusalClock",
                     "fields": [
                       {
                         "code": "description"
@@ -3613,6 +3681,28 @@
                   {
                     "entityId": "sortRows",
                     "message": "인쇄 순서만 보입니다. 접수증의 시각은 어느 작업에 찍혔습니까?"
+                  },
+                  {
+                    "entityId": "stub",
+                    "message": "신청인이 적은 시각은 확인했습니다. 기계가 그 칸을 채운 때와 상담사의 문답 시각을 한데 맞춰 주십시오.",
+                    "keepReceipt": true
+                  },
+                  {
+                    "entityId": "queueTiming",
+                    "message": "복사 지시는 녹음이 끝난 뒤 들어왔습니다. 상담사가 실제 답변을 받아 적은 시각과 대조하십시오.",
+                    "keepReceipt": true
+                  },
+                  {
+                    "entityId": "minutes",
+                    "message": "답변 시각은 확인했습니다. 인계 봉투에 붙은 발송함 번호로 인쇄 행과 작업 순서를 복원하십시오."
+                  },
+                  {
+                    "entityId": "waveMatch",
+                    "message": "파형은 녹음 안의 상대적인 시각입니다. 상담사가 당시 기록한 시각과 접수대가 인쇄한 시각을 맞춰야 합니다."
+                  },
+                  {
+                    "entityId": "booking",
+                    "message": "예약 시간과 실제 문답 시간은 다릅니다. 상담사가 기록한 문답을 확인하십시오."
                   }
                 ]
               }
@@ -3654,8 +3744,8 @@
       "response": {
         "result": {
           "kind": 3,
-          "text": "[[commission|재알선 정산서]] 원본 확보. N-6 교체 소개 수당 45달러, 수령 핀 애벗. 정산일은 8일입니다.",
-          "label": "[[commission|재알선 정산서]] 원본 확보. N-6 교체 소개 수당 45달러, 수령 핀 애벗. 정산일은 8일입니다."
+          "text": "[[commission|재알선 정산서]] 원본 확보. N-6 교체 소개 수당 45달러, 수령 핀 애벗. 정산일은 8일입니다. 근무 시작일은 비어 있어요. 311번을 인쇄한 날의 상담 기록도 남아 있다던데요.",
+          "label": "[[commission|재알선 정산서]] 원본 확보. N-6 교체 소개 수당 45달러, 수령 핀 애벗. 정산일은 8일입니다. 근무 시작일은 비어 있어요. 311번을 인쇄한 날의 상담 기록도 남아 있다던데요."
         },
         "onReport": {
           "triggers": [],
@@ -4247,8 +4337,8 @@
       "response": {
         "result": {
           "kind": 3,
-          "text": "그 칸에 표시가 있어서 전근 가시는 줄 알았어요. 새로 나온 장에다 제 시계 보고 시간을 적었어요. [[stub|제 손으로 쓴 장]]이랑 [[errand|버스표]]도 같이 드릴까요?",
-          "label": "그 칸에 표시가 있어서 전근 가시는 줄 알았어요. 새로 나온 장에다 제 시계 보고 시간을 적었어요. [[stub|제 손으로 쓴 장]]이랑 [[errand|버스표]]도 같이 드릴까요?"
+          "text": "기계에 찍힌 시간은 그럴 거예요. 제 쪽에 적은 시간은 제가 썼는데요. 노란 장이 한 장뿐이라서… 버스 타고 오던 날부터 말씀드려도 돼요?",
+          "label": "기계에 찍힌 시간은 그럴 거예요. 제 쪽에 적은 시간은 제가 썼는데요. 노란 장이 한 장뿐이라서… 버스 타고 오던 날부터 말씀드려도 돼요?"
         },
         "onReport": {
           "triggers": [],
@@ -4302,6 +4392,370 @@
       "y": 1830,
       "editorWidth": 302,
       "editorHeight": 104,
+      "phase": "05  거절보다 빨랐던 후임"
+    },
+    {
+      "id": "info_queuePromise",
+      "kind": 7,
+      "title": "대기번호 보존 확인",
+      "x": 18438,
+      "y": 2700,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "queuePromise",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "04  하루 느린 도장"
+    },
+    {
+      "id": "info_busNote",
+      "kind": 7,
+      "title": "준 박의 전달 쪽지",
+      "x": 18438,
+      "y": 3050,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "busNote",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "04  하루 느린 도장"
+    },
+    {
+      "id": "run_protectPlace",
+      "kind": 0,
+      "title": "라일 모건 · 제시하기(후임의 버스표)",
+      "x": 17494,
+      "y": 2700,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "Lyle",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "errand"
+        ]
+      },
+      "phase": "04  하루 느린 도장"
+    },
+    {
+      "id": "protectPlace",
+      "kind": 1,
+      "title": "응답 · 라일 모건 · 제시하기(후임의 버스표)",
+      "x": 17966,
+      "y": 2700,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "제가 뒤에 적어 드렸어요. 번호표 자체를 내놓으라고 한 게 아닌데. 담당자가 달라도 말이 안 바뀌게 [[queuePromise|제 이름을 써 드리죠.]]",
+          "label": "제가 뒤에 적어 드렸어요. 번호표 자체를 내놓으라고 한 게 아닌데. 담당자가 달라도 말이 안 바뀌게 [[queuePromise|제 이름을 써 드리죠.]]"
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "04  하루 느린 도장"
+    },
+    {
+      "id": "run_shareRide",
+      "kind": 0,
+      "title": "준 박 · 제시하기(후임의 버스표)",
+      "x": 17494,
+      "y": 3050,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "June",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "errand"
+        ]
+      },
+      "phase": "04  하루 느린 도장"
+    },
+    {
+      "id": "shareRide",
+      "kind": 1,
+      "title": "응답 · 준 박 · 제시하기(후임의 버스표)",
+      "x": 17966,
+      "y": 3050,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "아, 이 표. 애가 빨간 장갑 한 짝을 의자 사이에 떨어뜨렸어요. 내리실 때 불렀는데 못 들으셨나 봐요. 저 때문에 순번 잃는 줄 아셨나 봐요. [[busNote|이거 좀 전해 주시겠어요?]]",
+          "label": "아, 이 표. 애가 빨간 장갑 한 짝을 의자 사이에 떨어뜨렸어요. 내리실 때 불렀는데 못 들으셨나 봐요. 저 때문에 순번 잃는 줄 아셨나 봐요. [[busNote|이거 좀 전해 주시겠어요?]]"
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "04  하루 느린 도장"
+    },
+    {
+      "id": "run_releaseCopy",
+      "kind": 0,
+      "title": "메이 진 · 제시하기(대기번호 보존 확인)",
+      "x": 18910,
+      "y": 2700,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "Mae",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "queuePromise"
+        ]
+      },
+      "phase": "04  하루 느린 도장"
+    },
+    {
+      "id": "releaseCopy",
+      "kind": 1,
+      "title": "응답 · 메이 진 · 제시하기(대기번호 보존 확인)",
+      "x": 19382,
+      "y": 2700,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "서명까지 해 주셨네요. 그럼 복사해서 쓰세요. 위 칸은 처음부터 저랬어요. [[stub|노란 장]]에 분까지 쓰라고 해서 제 시계 보고 적었어요.",
+          "label": "서명까지 해 주셨네요. 그럼 복사해서 쓰세요. 위 칸은 처음부터 저랬어요. [[stub|노란 장]]에 분까지 쓰라고 해서 제 시계 보고 적었어요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "04  하루 느린 도장"
+    },
+    {
+      "id": "run_showCopy",
+      "kind": 0,
+      "title": "메이 진 · 제시하기(준 박의 전달 쪽지)",
+      "x": 18910,
+      "y": 3050,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "Mae",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "busNote"
+        ]
+      },
+      "phase": "04  하루 느린 도장"
+    },
+    {
+      "id": "showCopy",
+      "kind": 1,
+      "title": "응답 · 메이 진 · 제시하기(준 박의 전달 쪽지)",
+      "x": 19382,
+      "y": 3050,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "장갑이 거기 있었대요? 애가 한쪽만 끼고 나갔는데. 잠깐만요, [[stub|이 장]]을 유리에 대고 찍으면 밑에 눌린 자국도 보일 거예요. 저 위에 표시된 건 제가 쓴 게 아니에요.",
+          "label": "장갑이 거기 있었대요? 애가 한쪽만 끼고 나갔는데. 잠깐만요, [[stub|이 장]]을 유리에 대고 찍으면 밑에 눌린 자국도 보일 거예요. 저 위에 표시된 건 제가 쓴 게 아니에요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "04  하루 느린 도장"
+    },
+    {
+      "id": "placeKept",
+      "kind": 1,
+      "title": "응답 · 메이 진 · 대화하기",
+      "x": 18962,
+      "y": 1420,
+      "editorWidth": 398,
+      "editorHeight": 222,
+      "priority": 5,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "모건 씨 이름 적힌 쪽을 안에 넣고 두 번 접었어요. 자꾸 펼쳐 보니까 접은 자리가 다 해지네요. 311은 그대로인데, 그 옆에 출근 날짜를 쓸 데가 없어요.",
+          "label": "모건 씨 이름 적힌 쪽을 안에 넣고 두 번 접었어요. 자꾸 펼쳐 보니까 접은 자리가 다 해지네요. 311은 그대로인데, 그 옆에 출근 날짜를 쓸 데가 없어요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "04  하루 느린 도장"
+    },
+    {
+      "id": "mitten",
+      "kind": 1,
+      "title": "응답 · 메이 진 · 대화하기",
+      "x": 18962,
+      "y": 1700,
+      "editorWidth": 398,
+      "editorHeight": 222,
+      "priority": 6,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "장갑 찾았어요. 박 씨가 기사님한테 맡겨 둔 거요. 애가 그분한테도 번호표가 있느냐고 묻는데… 제가 뭐라고 해 줘야 할지 모르겠어요.",
+          "label": "장갑 찾았어요. 박 씨가 기사님한테 맡겨 둔 거요. 애가 그분한테도 번호표가 있느냐고 묻는데… 제가 뭐라고 해 줘야 할지 모르겠어요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "04  하루 느린 도장"
+    },
+    {
+      "id": "myNumber",
+      "kind": 1,
+      "title": "응답 · 메이 진 · 제시하기(후임 배정 전표)",
+      "x": 19434,
+      "y": 680,
+      "editorWidth": 398,
+      "editorHeight": 222,
+      "priority": 5,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "그쪽에는 접수만 찍혀 있죠? [[stub|제 쪽]]에는 시각도 적었어요. 이건 돌려받아야 해요. 다음번에 가져오라고 했어요.",
+          "label": "그쪽에는 접수만 찍혀 있죠? [[stub|제 쪽]]에는 시각도 적었어요. 이건 돌려받아야 해요. 다음번에 가져오라고 했어요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "04  하루 느린 도장"
+    },
+    {
+      "id": "underCarbon",
+      "kind": 1,
+      "title": "응답 · 메이 진 · 제시하기(인쇄 순서 대조표)",
+      "x": 17870,
+      "y": 2250,
+      "editorWidth": 398,
+      "editorHeight": 222,
+      "priority": 5,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "087이요? 제가 적은 건 [[stub|아래쪽 시간]]이에요. 3을 덧썼어요. 애가 팔을 잡아당겨서요. 위 칸은 처음 받았을 때부터 잉크가 말라 있었어요.",
+          "label": "087이요? 제가 적은 건 [[stub|아래쪽 시간]]이에요. 3을 덧썼어요. 애가 팔을 잡아당겨서요. 위 칸은 처음 받았을 때부터 잉크가 말라 있었어요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "04  하루 느린 도장"
+    },
+    {
+      "id": "info_refusalClock",
+      "kind": 7,
+      "title": "거절 처리 시각 검증서",
+      "x": 22200,
+      "y": 2640,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "refusalClock",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "05  거절보다 빨랐던 후임"
+    },
+    {
+      "id": "run_beforeAnswer",
+      "kind": 0,
+      "title": "인쇄 순서 대조표 · 대조하기(상담사 문답지)",
+      "x": 21256,
+      "y": 2570,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "queueTiming",
+        "templateKey": "compare(Document:)",
+        "argumentIds": [
+          "minutes"
+        ]
+      },
+      "phase": "05  거절보다 빨랐던 후임"
+    },
+    {
+      "id": "beforeAnswer",
+      "kind": 1,
+      "title": "응답 · 인쇄 순서 대조표 · 대조하기(상담사 문답지)",
+      "x": 21728,
+      "y": 2570,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "인쇄기와 상담사 문답지의 날짜는 모두 7일입니다. 311번 거절 확인은 15시 53분, 상담사의 질문은 16시 32분. [[refusalClock|거절 처리 시각 검증서]]를 남겼습니다.",
+          "label": "인쇄기와 상담사 문답지의 날짜는 모두 7일입니다. 311번 거절 확인은 15시 53분, 상담사의 질문은 16시 32분. [[refusalClock|거절 처리 시각 검증서]]를 남겼습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "05  거절보다 빨랐던 후임"
+    },
+    {
+      "id": "run_beforeAnswerBack",
+      "kind": 0,
+      "title": "상담사 문답지 · 대조하기(인쇄 순서 대조표)",
+      "x": 21256,
+      "y": 2892,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "minutes",
+        "templateKey": "compare(Document:)",
+        "argumentIds": [
+          "queueTiming"
+        ]
+      },
+      "phase": "05  거절보다 빨랐던 후임"
+    },
+    {
+      "id": "beforeAnswerBack",
+      "kind": 1,
+      "title": "응답 · 상담사 문답지 · 대조하기(인쇄 순서 대조표)",
+      "x": 21728,
+      "y": 2892,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "인쇄기와 상담사 문답지의 날짜는 모두 7일입니다. 311번 거절 확인은 15시 53분, 상담사의 질문은 16시 32분. [[refusalClock|거절 처리 시각 검증서]]를 남겼습니다.",
+          "label": "인쇄기와 상담사 문답지의 날짜는 모두 7일입니다. 311번 거절 확인은 15시 53분, 상담사의 질문은 16시 32분. [[refusalClock|거절 처리 시각 검증서]]를 남겼습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
       "phase": "05  거절보다 빨랐던 후임"
     }
   ],
@@ -4895,10 +5349,6 @@
       "from": "run_copy"
     },
     {
-      "to": "info_stub",
-      "from": "copy"
-    },
-    {
       "to": "run_contract",
       "from": "info_Finn"
     },
@@ -5135,14 +5585,6 @@
       "from": "run_askOrder"
     },
     {
-      "to": "info_stub",
-      "from": "askOrder"
-    },
-    {
-      "to": "info_errand",
-      "from": "askOrder"
-    },
-    {
       "to": "twice",
       "from": "run_contract"
     },
@@ -5169,6 +5611,134 @@
     {
       "to": "page3",
       "from": "heardTerms"
+    },
+    {
+      "to": "run_protectPlace",
+      "from": "info_Lyle"
+    },
+    {
+      "to": "run_protectPlace",
+      "from": "info_errand"
+    },
+    {
+      "to": "protectPlace",
+      "from": "run_protectPlace"
+    },
+    {
+      "to": "info_queuePromise",
+      "from": "protectPlace"
+    },
+    {
+      "to": "run_shareRide",
+      "from": "info_June"
+    },
+    {
+      "to": "run_shareRide",
+      "from": "info_errand"
+    },
+    {
+      "to": "shareRide",
+      "from": "run_shareRide"
+    },
+    {
+      "to": "info_busNote",
+      "from": "shareRide"
+    },
+    {
+      "to": "run_releaseCopy",
+      "from": "info_Mae"
+    },
+    {
+      "to": "run_releaseCopy",
+      "from": "info_queuePromise"
+    },
+    {
+      "to": "releaseCopy",
+      "from": "run_releaseCopy"
+    },
+    {
+      "to": "info_stub",
+      "from": "releaseCopy"
+    },
+    {
+      "to": "run_showCopy",
+      "from": "info_Mae"
+    },
+    {
+      "to": "run_showCopy",
+      "from": "info_busNote"
+    },
+    {
+      "to": "showCopy",
+      "from": "run_showCopy"
+    },
+    {
+      "to": "info_stub",
+      "from": "showCopy"
+    },
+    {
+      "to": "placeKept",
+      "from": "run_wages"
+    },
+    {
+      "to": "placeKept",
+      "from": "releaseCopy"
+    },
+    {
+      "to": "mitten",
+      "from": "run_wages"
+    },
+    {
+      "to": "mitten",
+      "from": "showCopy"
+    },
+    {
+      "to": "myNumber",
+      "from": "run_copy"
+    },
+    {
+      "to": "myNumber",
+      "from": "info_stub"
+    },
+    {
+      "to": "underCarbon",
+      "from": "run_askOrder"
+    },
+    {
+      "to": "underCarbon",
+      "from": "info_stub"
+    },
+    {
+      "to": "run_beforeAnswer",
+      "from": "info_queueTiming"
+    },
+    {
+      "to": "run_beforeAnswer",
+      "from": "info_minutes"
+    },
+    {
+      "to": "beforeAnswer",
+      "from": "run_beforeAnswer"
+    },
+    {
+      "to": "info_refusalClock",
+      "from": "beforeAnswer"
+    },
+    {
+      "to": "run_beforeAnswerBack",
+      "from": "info_minutes"
+    },
+    {
+      "to": "run_beforeAnswerBack",
+      "from": "info_queueTiming"
+    },
+    {
+      "to": "beforeAnswerBack",
+      "from": "run_beforeAnswerBack"
+    },
+    {
+      "to": "info_refusalClock",
+      "from": "beforeAnswerBack"
     }
   ]
 }
