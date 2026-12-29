@@ -407,8 +407,8 @@
           "code": "description",
           "value": {
             "kind": 3,
-            "text": "메리디언 / 빅터 헤일 / 개인 사정으로 불참. 작성 시각 15시.",
-            "label": "메리디언 / 빅터 헤일 / 개인 사정으로 불참. 작성 시각 15시."
+            "text": "메리디언 / 빅터 헤일 / 개인 사정으로 불참. 작성 시각 15시. 연속용지 끝에 047이 찍혀 있다.",
+            "label": "메리디언 / 빅터 헤일 / 개인 사정으로 불참. 작성 시각 15시. 연속용지 끝에 047이 찍혀 있다."
           }
         }
       ]
@@ -4228,6 +4228,137 @@
           }
         ]
       }
+    },
+    {
+      "id": "queueIndex",
+      "schema": "Program",
+      "label": "인쇄 색인기",
+      "names": [
+        {
+          "language": 1,
+          "name": "인쇄색인기"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "연속용지 인쇄기의 작업 번호와 전송 시각, 사용한 서식을 읽는다. 취소된 작업도 번호는 남는다.",
+            "label": "연속용지 인쇄기의 작업 번호와 전송 시각, 사용한 서식을 읽는다. 취소된 작업도 번호는 남는다."
+          }
+        }
+      ],
+      "diskKB": 192,
+      "scratchKB": 128
+    },
+    {
+      "id": "printCache",
+      "schema": "DigitalFile",
+      "label": "접수대 인쇄 사본",
+      "names": [
+        {
+          "language": 1,
+          "name": "접수대인쇄사본"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "FAIR.PRN  /  640 KB\n접수대에서 보관하던 오늘자 인쇄 대기열의 사본. 연속용지의 마지막 일련번호는 047이다.",
+            "label": "FAIR.PRN  /  640 KB\n접수대에서 보관하던 오늘자 인쇄 대기열의 사본. 연속용지의 마지막 일련번호는 047이다."
+          }
+        }
+      ],
+      "diskKB": 640
+    },
+    {
+      "id": "formReader",
+      "schema": "Program",
+      "label": "행 복원기",
+      "names": [
+        {
+          "language": 1,
+          "name": "행복원기"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "인쇄 대기열에 남은 행을 작업 번호별로 복원한다. 용지에 미리 인쇄된 항목 이름은 포함되지 않는다.",
+            "label": "인쇄 대기열에 남은 행을 작업 번호별로 복원한다. 용지에 미리 인쇄된 항목 이름은 포함되지 않는다."
+          }
+        }
+      ],
+      "diskKB": 320,
+      "scratchKB": 384
+    },
+    {
+      "id": "jobIndex",
+      "schema": "Document",
+      "label": "인쇄 작업 색인",
+      "names": [
+        {
+          "language": 1,
+          "name": "인쇄작업색인"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "045   14:51   접수 대조용    입장 / 서명\n046   14:56   접수 대조용    취소\n047   15:00   배포용    서명 / 참석",
+            "label": "045   14:51   접수 대조용    입장 / 서명\n046   14:56   접수 대조용    취소\n047   15:00   배포용    서명 / 참석"
+          }
+        }
+      ]
+    },
+    {
+      "id": "queueLines",
+      "schema": "Document",
+      "label": "복원한 인쇄 행",
+      "names": [
+        {
+          "language": 1,
+          "name": "복원한인쇄행"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "045   메리디언    1   0\n045   강변은행    1   0\n045   인쇄조합    1   1\n047   메리디언    0   개인 사정\n047   강변은행    0   개인 사정\n047   인쇄조합    1   참석",
+            "label": "045   메리디언    1   0\n045   강변은행    1   0\n045   인쇄조합    1   1\n047   메리디언    0   개인 사정\n047   강변은행    0   개인 사정\n047   인쇄조합    1   참석"
+          }
+        }
+      ]
+    },
+    {
+      "id": "formMatch",
+      "schema": "Document",
+      "label": "인쇄 서식 대조표",
+      "names": [
+        {
+          "language": 1,
+          "name": "인쇄서식대조표"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "045번 접수용 명부에서 메리디언과 강변은행은 입장 1, 서명 0이다. 047번 배포용 명부는 입장란이 없다. 서명 0인 두 회사 옆에는 똑같이 개인 사정이 인쇄됐다.",
+            "label": "045번 접수용 명부에서 메리디언과 강변은행은 입장 1, 서명 0이다. 047번 배포용 명부는 입장란이 없다. 서명 0인 두 회사 옆에는 똑같이 개인 사정이 인쇄됐다."
+          }
+        }
+      ]
     }
   ],
   "nodes": [
@@ -5040,6 +5171,24 @@
                       }
                     ],
                     "acceptedTrigger": ""
+                  },
+                  {
+                    "entityId": "formMatch",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ]
+                  }
+                ],
+                "corrections": [
+                  {
+                    "entityId": "jobIndex",
+                    "message": "인쇄 시각과 항목 이름은 확인했습니다. 두 용지에 실제로 찍힌 행을 대조해 주십시오."
+                  },
+                  {
+                    "entityId": "queueLines",
+                    "message": "숫자가 어느 항목을 뜻하는지 알 수 없습니다. 작업 번호에 맞는 서식을 확인하십시오."
                   }
                 ]
               }
@@ -9141,6 +9290,286 @@
         }
       },
       "phase": "05  닫힌 문과 잠긴 문"
+    },
+    {
+      "id": "info_queueIndex",
+      "kind": 7,
+      "title": "인쇄 색인기",
+      "x": 7770,
+      "y": 2280,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "queueIndex",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "02  축사한 불참자"
+    },
+    {
+      "id": "info_printCache",
+      "kind": 7,
+      "title": "접수대 인쇄 사본",
+      "x": 7770,
+      "y": 2470,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "printCache",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "02  축사한 불참자"
+    },
+    {
+      "id": "info_formReader",
+      "kind": 7,
+      "title": "행 복원기",
+      "x": 7770,
+      "y": 2660,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "formReader",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "02  축사한 불참자"
+    },
+    {
+      "id": "info_jobIndex",
+      "kind": 7,
+      "title": "인쇄 작업 색인",
+      "x": 9354,
+      "y": 2290,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "jobIndex",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "02  축사한 불참자"
+    },
+    {
+      "id": "info_queueLines",
+      "kind": 7,
+      "title": "복원한 인쇄 행",
+      "x": 9354,
+      "y": 2670,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "queueLines",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "02  축사한 불참자"
+    },
+    {
+      "id": "info_formMatch",
+      "kind": 7,
+      "title": "인쇄 서식 대조표",
+      "x": 10770,
+      "y": 2460,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "formMatch",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "02  축사한 불참자"
+    },
+    {
+      "id": "run_copyQueue",
+      "kind": 0,
+      "title": "행사 최종 명부.살펴보기()",
+      "x": 6826,
+      "y": 2380,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "OfficialAttendance",
+        "templateKey": "look()",
+        "argumentIds": [],
+        "workMinutes": 2
+      },
+      "phase": "02  축사한 불참자"
+    },
+    {
+      "id": "copyQueue",
+      "kind": 1,
+      "title": "응답 · 행사 최종 명부.살펴보기()",
+      "x": 7298,
+      "y": 2380,
+      "editorWidth": 398,
+      "editorHeight": 308,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "용지 옆에 구멍이 한 줄로 나 있습니다. 끝에는 047.\n“아, 그 번호요? 한 장만 뽑아도 꼭 저렇게 찍혀 나와요.”\n담당자가 보관용 디스켓을 빌려줬습니다. [[printCache|접수대 인쇄 사본]]을 보냅니다. 자료실에서 [[queueIndex|인쇄 색인기]]와 [[formReader|행 복원기]]를 가져올 수 있습니다.",
+          "label": "용지 옆에 구멍이 한 줄로 나 있습니다. 끝에는 047.\n“아, 그 번호요? 한 장만 뽑아도 꼭 저렇게 찍혀 나와요.”\n담당자가 보관용 디스켓을 빌려줬습니다. [[printCache|접수대 인쇄 사본]]을 보냅니다. 자료실에서 [[queueIndex|인쇄 색인기]]와 [[formReader|행 복원기]]를 가져올 수 있습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "02  축사한 불참자"
+    },
+    {
+      "id": "run_scanIndex",
+      "kind": 0,
+      "title": "인쇄 색인기.실행(접수대 인쇄 사본)",
+      "x": 8410,
+      "y": 2260,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "queueIndex",
+        "templateKey": "run(Any:DigitalFile)",
+        "argumentIds": [
+          "printCache"
+        ],
+        "workMinutes": 2
+      },
+      "phase": "02  축사한 불참자"
+    },
+    {
+      "id": "scanIndex",
+      "kind": 1,
+      "title": "응답 · 인쇄 색인기.실행(접수대 인쇄 사본)",
+      "x": 8882,
+      "y": 2260,
+      "editorWidth": 398,
+      "editorHeight": 308,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[jobIndex|인쇄 작업 색인]]   /   FAIR.PRN\n045   14:51   접수 대조용    입장 / 서명\n046   14:56   접수 대조용    취소\n047   15:00   배포용    서명 / 참석",
+          "label": "[[jobIndex|인쇄 작업 색인]]   /   FAIR.PRN\n045   14:51   접수 대조용    입장 / 서명\n046   14:56   접수 대조용    취소\n047   15:00   배포용    서명 / 참석"
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "02  축사한 불참자"
+    },
+    {
+      "id": "run_readForms",
+      "kind": 0,
+      "title": "행 복원기.실행(접수대 인쇄 사본)",
+      "x": 8410,
+      "y": 2640,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "formReader",
+        "templateKey": "run(Any:DigitalFile)",
+        "argumentIds": [
+          "printCache"
+        ],
+        "workMinutes": 4
+      },
+      "phase": "02  축사한 불참자"
+    },
+    {
+      "id": "readForms",
+      "kind": 1,
+      "title": "응답 · 행 복원기.실행(접수대 인쇄 사본)",
+      "x": 8882,
+      "y": 2640,
+      "editorWidth": 398,
+      "editorHeight": 308,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[queueLines|복원한 인쇄 행]]   /   FAIR.PRN\n045   메리디언    1   0\n045   강변은행    1   0\n045   인쇄조합    1   1\n047   메리디언    0   개인 사정\n047   강변은행    0   개인 사정\n047   인쇄조합    1   참석",
+          "label": "[[queueLines|복원한 인쇄 행]]   /   FAIR.PRN\n045   메리디언    1   0\n045   강변은행    1   0\n045   인쇄조합    1   1\n047   메리디언    0   개인 사정\n047   강변은행    0   개인 사정\n047   인쇄조합    1   참석"
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "02  축사한 불참자"
+    },
+    {
+      "id": "run_pairForms",
+      "kind": 0,
+      "title": "인쇄 작업 색인.대조하기(복원한 인쇄 행)",
+      "x": 9826,
+      "y": 2260,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "jobIndex",
+        "templateKey": "compare(Document:)",
+        "argumentIds": [
+          "queueLines"
+        ]
+      },
+      "phase": "02  축사한 불참자"
+    },
+    {
+      "id": "pairForms",
+      "kind": 1,
+      "title": "응답 · 인쇄 작업 색인.대조하기(복원한 인쇄 행)",
+      "x": 10298,
+      "y": 2260,
+      "editorWidth": 398,
+      "editorHeight": 308,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "045번과 047번을 용지 구멍에 맞춰 겹쳤습니다. 강변은행장이 축사를 마치고 단상에서 내려오는 사진이 접수대 뒤에 걸려 있네요. [[formMatch|인쇄 서식 대조표]]를 보냅니다.",
+          "label": "045번과 047번을 용지 구멍에 맞춰 겹쳤습니다. 강변은행장이 축사를 마치고 단상에서 내려오는 사진이 접수대 뒤에 걸려 있네요. [[formMatch|인쇄 서식 대조표]]를 보냅니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "02  축사한 불참자"
+    },
+    {
+      "id": "run_pairFormsBack",
+      "kind": 0,
+      "title": "복원한 인쇄 행.대조하기(인쇄 작업 색인)",
+      "x": 9826,
+      "y": 2640,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "command": {
+        "targetId": "queueLines",
+        "templateKey": "compare(Document:)",
+        "argumentIds": [
+          "jobIndex"
+        ]
+      },
+      "phase": "02  축사한 불참자"
+    },
+    {
+      "id": "pairFormsBack",
+      "kind": 1,
+      "title": "응답 · 복원한 인쇄 행.대조하기(인쇄 작업 색인)",
+      "x": 10298,
+      "y": 2640,
+      "editorWidth": 398,
+      "editorHeight": 308,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "047번 용지를 한 칸 옆으로 옮기자 045번의 두 번째 숫자와 첫 번째 숫자가 맞아떨어집니다. [[formMatch|두 서식의 대조표]]입니다.",
+          "label": "047번 용지를 한 칸 옆으로 옮기자 045번의 두 번째 숫자와 첫 번째 숫자가 맞아떨어집니다. [[formMatch|두 서식의 대조표]]입니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "02  축사한 불참자"
     }
   ],
   "links": [
@@ -10443,6 +10872,90 @@
     {
       "to": "info_gateRecord",
       "from": "returnCompare"
+    },
+    {
+      "to": "run_copyQueue",
+      "from": "info_OfficialAttendance"
+    },
+    {
+      "to": "copyQueue",
+      "from": "run_copyQueue"
+    },
+    {
+      "to": "info_queueIndex",
+      "from": "copyQueue"
+    },
+    {
+      "to": "info_printCache",
+      "from": "copyQueue"
+    },
+    {
+      "to": "info_formReader",
+      "from": "copyQueue"
+    },
+    {
+      "to": "run_scanIndex",
+      "from": "info_queueIndex"
+    },
+    {
+      "to": "run_scanIndex",
+      "from": "info_printCache"
+    },
+    {
+      "to": "scanIndex",
+      "from": "run_scanIndex"
+    },
+    {
+      "to": "info_jobIndex",
+      "from": "scanIndex"
+    },
+    {
+      "to": "run_readForms",
+      "from": "info_formReader"
+    },
+    {
+      "to": "run_readForms",
+      "from": "info_printCache"
+    },
+    {
+      "to": "readForms",
+      "from": "run_readForms"
+    },
+    {
+      "to": "info_queueLines",
+      "from": "readForms"
+    },
+    {
+      "to": "run_pairForms",
+      "from": "info_jobIndex"
+    },
+    {
+      "to": "run_pairForms",
+      "from": "info_queueLines"
+    },
+    {
+      "to": "pairForms",
+      "from": "run_pairForms"
+    },
+    {
+      "to": "info_formMatch",
+      "from": "pairForms"
+    },
+    {
+      "to": "run_pairFormsBack",
+      "from": "info_queueLines"
+    },
+    {
+      "to": "run_pairFormsBack",
+      "from": "info_jobIndex"
+    },
+    {
+      "to": "pairFormsBack",
+      "from": "run_pairFormsBack"
+    },
+    {
+      "to": "info_formMatch",
+      "from": "pairFormsBack"
     }
   ]
 }

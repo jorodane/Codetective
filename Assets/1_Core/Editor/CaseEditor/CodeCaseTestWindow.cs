@@ -202,6 +202,7 @@ namespace Codetective.CaseEditor
                 showMap = EditorGUILayout.Foldout(showMap, "현장 지도 · Thread 배치", true);
                 if (showMap) DrawFieldTest();
             }
+            if (preview.AvailableFiles.Any()) DrawDiskTest();
             if (preview.ActivePhoto != null) DrawPhotoTest(preview.ActivePhoto);
             if (preview.ActiveInspection != null) DrawInspectionTest(preview.ActiveInspection);
             if (preview.ActiveRecording != null) DrawRecordingTest(preview.ActiveRecording);
@@ -209,6 +210,35 @@ namespace Codetective.CaseEditor
             DrawNodeChecks();
             EditorGUILayout.Space(6);
             foreach (string line in testLog) EditorGUILayout.LabelField(line, EditorStyles.wordWrappedLabel);
+        }
+
+        private bool showDisk;
+        private void DrawDiskTest()
+        {
+            showDisk = EditorGUILayout.Foldout(showDisk, $"자료실 디스크   {preview.DiskUsedKB} / {KernelRuntime.DiskCapacityKB} KB", true);
+            if (!showDisk) return;
+            var job = preview.RunningProgram;
+            if (job != null && GUILayout.Button($"{preview.KnownName(job.programId)}   {job.remainingMinutes:0.#}분 남음   ·   중지"))
+                PreviewChange(preview.CancelProgram);
+            foreach (var file in preview.AvailableFiles.ToArray())
+            {
+                string title = preview.KnownName(file.Id) + $"   {file.SizeKB} KB" + (file.Program ? $"   임시 {file.ScratchKB} KB" : "");
+                var slot = preview.LibraryVariables.FirstOrDefault(s => s.localFile && s.value.id == file.Id);
+                using (new EditorGUILayout.HorizontalScope())
+                {
+                    EditorGUILayout.LabelField(title, EditorStyles.wordWrappedLabel);
+                    if (slot == null && GUILayout.Button("저장", GUILayout.Width(64)))
+                        PreviewChange(() => preview.ImportLibraryFile(file.Id, preview.SuggestedFileName(file.Id)));
+                    if (slot != null && GUILayout.Button("삭제", GUILayout.Width(64)))
+                        PreviewChange(() => preview.DeleteLibraryVariable(slot.id));
+                }
+                if (slot == null || !file.Program || job != null) continue;
+                foreach (var choice in preview.ProgramInputs(file.Id).ToArray())
+                    if (GUILayout.Button($"실행   {preview.KnownName(choice.file.value.id)}   {choice.minutes:0.##}분"))
+                        PreviewChange(() => LogPreview(preview.Execute(slot.name + ".run(" + choice.file.name + ")").Message));
+            }
+            if (!string.IsNullOrEmpty(preview.LastProgramReport))
+                EditorGUILayout.LabelField(preview.LastProgramReport, EditorStyles.wordWrappedLabel);
         }
 
         private double lastPlaybackTime;

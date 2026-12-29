@@ -42,6 +42,9 @@ namespace Codetective.Operations
             Action("Place", "halt", "중단하기");
             Action("Place", "secure", "확보하기");
             Action("Place", "requestFire", "사격요청", P("target", "Person"));
+            r.Require("Program").Operations.Add(new Operation { Code = "run", Label = "자료실 파일 분석", Names = Ko("실행"),
+                Parameters = new[] { P("file", "DigitalFile") }, ReturnKind = DataKind.Any, Minutes = 3,
+                Access = new AccessRule { TargetCondition = (world, target) => target.EffectiveOperations.Any(o => o.IsProgramRun && o.CaseBindings != null) } });
             Action("Document", "compare", "대조하기", P("other", "Document"));
             Action("Document", "read", "읽기");
             Action("Document", "look", "살펴보기");

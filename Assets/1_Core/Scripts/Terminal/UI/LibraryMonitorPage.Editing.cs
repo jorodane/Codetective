@@ -57,7 +57,11 @@ namespace Codetective.Terminal
             card.anchoredPosition = new Vector2(240, moving ? -42 : -144);
             error.rectTransform.anchoredPosition = new Vector2(24, moving ? -402 : -194);
             cancel.GetComponent<RectTransform>().anchoredPosition = moving ? new Vector2(470, -472) : new Vector2(308, -266);
+            cancel.GetComponentInChildren<Text>(true).text = "취소";
+            nameInput.GetComponent<RectTransform>().anchoredPosition = new Vector2(24, moving && typing ? -338 : -128);
+            ((RectTransform)destinations.parent).sizeDelta = new Vector2(592, typing ? 198 : 270);
             destinations.parent.gameObject.SetActive(moving);
+            if (nameInput.placeholder is Text hint) hint.text = moving ? "결과를 저장할 변수 이름 (선택)" : "이름 입력";
             nameInput.gameObject.SetActive(typing);
             confirm.gameObject.SetActive(!moving);
             dialog.gameObject.SetActive(true);
@@ -114,7 +118,7 @@ namespace Codetective.Terminal
         {
             tree = runtime.LibraryFolders;
             int index = 2 + FolderTree().TakeWhile(item => item.folder.id != id).Count();
-            float offset = Mathf.Clamp(folderRows.anchoredPosition.y, (index + 1) * FolderPitch - ListHeight, index * FolderPitch);
+            float offset = Mathf.Clamp(folderRows.anchoredPosition.y, (index + 1) * FolderPitch - FolderHeight, index * FolderPitch);
             folderRows.anchoredPosition = new Vector2(0, Mathf.Max(0, offset));
         }
 
@@ -154,7 +158,16 @@ namespace Codetective.Terminal
         {
             if (!Browsing || selectedId == 0) return;
             DataSlot slot = slots.First(s => s.id == selectedId);
-            ConfirmRemoval("변수 삭제", "'" + Shorten(slot.name, 320, 22) + "' 변수를 삭제할까요?\n\n확보한 자료와 다른 변수는 그대로 남습니다.",
+            string effect = "확보한 자료와 다른 변수는 그대로 남습니다.";
+            if (slot.localFile && runtime.AvailableFile(slot.value.id) is LibraryFile file)
+            {
+                bool shared = slots.Any(s => s.id != slot.id && s.localFile && s.value.id == file.Id);
+                var job = runtime.RunningProgram;
+                bool running = job != null && (job.programId == file.Id || job.fileId == file.Id);
+                effect = shared ? "같은 파일을 가리키는 다른 이름이 있어 용량은 유지됩니다." :
+                    (running ? "작업이 끝나면 " : "") + file.SizeKB + " KB가 비워집니다. 원본은 다시 가져올 수 있습니다.";
+            }
+            ConfirmRemoval("변수 삭제", "'" + Shorten(slot.name, 320, 22) + "' 변수를 삭제할까요?\n\n" + effect,
                 () => runtime.DeleteLibraryVariable(slot.id));
         }
 

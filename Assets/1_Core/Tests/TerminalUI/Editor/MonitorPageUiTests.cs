@@ -1001,6 +1001,61 @@ namespace Codetective.Terminal.Tests.UI
         }
 
         [Test]
+        public void LibraryImportsProgramAndFileRunsAnAnalysisAndReadsItsResultWithoutUsingAThread()
+        {
+            WithEventSystem(events =>
+            {
+                runtime.Language = CommandLocale.Korean;
+                var tool = runtime.CreateInstance("Program", "reader", "복원기");
+                runtime.CreateInstance("DigitalFile", "queue", "출력 사본");
+                runtime.CreateInstance("Document", "output", "대조표", false);
+                runtime.RegisterLibraryFile("reader", 320, 384);
+                runtime.RegisterLibraryFile("queue", 640);
+                tool.AddCaseFunction(new OperationDefinition { Code = "run", Overrides = true,
+                    CaseArgumentsOnly = true, CaseNodeId = "demo.reader", ReturnKind = DataKind.Any,
+                    Parameters = new[] { new OperationInput { Name = "file", SchemaId = "DigitalFile" } },
+                    Responses = new[] { new ActionResponseDefinition { argumentIds = new[] { "queue" }, variantId = "restore",
+                        workMinutes = 2, discoveries = new[] { "output" }, result = Datum.Text("047  [[output|대조표]]") } }
+                }, "run(Any:DigitalFile)");
+                terminal.SetInteractionEnabled(true);
+                host.ShowPage("library");
+                var page = host.CurrentPage.GetComponent<LibraryMonitorPage>();
+                var name = Field<MonitorNoteInput>(page, "nameInput");
+                var choices = Field<RectTransform>(page, "destinations");
+                void Click(string control) => Field<Button>(page, control).onClick.Invoke();
+                void Import(string title, string alias)
+                {
+                    Click("import");
+                    choices.GetComponentsInChildren<Button>().Single(b => b.GetComponentInChildren<Text>().text.Contains(title)).onClick.Invoke();
+                    name.text = alias;
+                    Click("confirm");
+                }
+                Import("출력 사본", "인쇄");
+                Import("복원기", "복구");
+                Assert.That(Field<Text>(page, "diskLabel").text, Does.Contain("960 / 1440"));
+                Assert.That(Field<Button>(page, "inspect").GetComponentInChildren<Text>().text, Is.EqualTo("프로그램 실행"));
+                Click("inspect");
+                name.text = "보고";
+                choices.GetComponentsInChildren<Button>().Single().onClick.Invoke();
+                Assert.That(runtime.Threads.All(t => t.State == AgentState.Ready), Is.True);
+                Assert.That(runtime.DiskUsedKB, Is.EqualTo(1344));
+                Assert.That(Field<RectTransform>(page, "scratchBar").sizeDelta.x, Is.GreaterThan(0));
+                runtime.Tick(1);
+                Invoke(page, "Refresh");
+                Assert.That(Field<Text>(page, "processLabel").text, Does.Contain("50%"));
+                Assert.That(runtime.IsDiscovered("output"), Is.False);
+                runtime.Tick(1.1);
+                Invoke(page, "Refresh");
+                Assert.That(runtime.Data["보고"].value.id, Is.EqualTo("output"));
+                Assert.That(runtime.DiskUsedKB, Is.EqualTo(960));
+                Click("process");
+                Assert.That(choices.GetComponentInChildren<Text>().text, Does.Contain("047").And.Contain("대조표"));
+                Click("cancel");
+                Assert.That(host.CurrentPage.Id, Is.EqualTo("library"));
+            });
+        }
+
+        [Test]
         public void LibraryBrowsesAliasesEditsOneAndCancelsDeletionOnPageChange()
         {
             WithEventSystem(events =>

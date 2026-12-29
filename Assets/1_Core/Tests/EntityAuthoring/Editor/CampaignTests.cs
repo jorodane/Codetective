@@ -408,7 +408,7 @@ namespace Codetective.Tests.Operations
             Assert.That(game.Entity("photo").Kind, Is.EqualTo(DataKind.Photo));
         }
 
-        private void First(bool workshop = false)
+        private void ReachFrontDesk()
         {
             Start();
             CaseReportView page = game.GetCaseReport("c01");
@@ -426,6 +426,64 @@ namespace Codetective.Tests.Operations
             Assert.That(game.Execute("화면.수사기록(1)").Message, Does.Not.Contain("주최 측은 어떻게"));
             Act("hall", "진입하기");
             Act("Chloe", "질문하기", "VictorHale");
+        }
+
+        [Test]
+        public void PrintQueueAnalysisCanExplainTheAttendanceChangeWithoutTheManualOrWard()
+        {
+            ReachFrontDesk();
+            game.Language = CommandLocale.Korean;
+            Assert.That(game.AvailableFiles, Is.Empty);
+            Act("OfficialAttendance", "살펴보기");
+            Assert.That(game.AvailableFiles.Select(f => f.Id), Is.EquivalentTo(new[] { "printCache", "formReader", "queueIndex" }));
+            Assert.That(game.DiskUsedKB, Is.Zero);
+            int folder = game.CreateLibraryFolder("접수대");
+            game.ImportLibraryFile("queueIndex", "색인", folder);
+            game.ImportLibraryFile("formReader", "복원", folder);
+            game.ImportLibraryFile("printCache", "사본", folder);
+            Assert.That(game.DiskUsedKB, Is.EqualTo(1152));
+            Assert.That(game.Execute("복원.실행(사본)").Message, Does.Contain("96 KB"));
+            Assert.That(game.RunningProgram, Is.Null);
+            Assert.That(game.ProgramInputs("queueIndex").Single().minutes, Is.EqualTo(2));
+            string scan = "목록 = 색인.실행(사본)";
+            var submitted = game.ExecuteLinkedInput(scan, scan);
+            Assert.That(submitted.Success, Is.True, submitted.Message);
+            Assert.That(game.DiskScratchKB, Is.EqualTo(128));
+            Assert.That(game.Threads.All(t => t.State == AgentState.Ready), Is.True);
+            Assert.That(game.Execute("색인.실행(사본)").Success, Is.False);
+            Assert.That(game.IsDiscovered("jobIndex"), Is.False);
+            game.Tick(0.5);
+            Reload();
+            game.Language = CommandLocale.Korean;
+            Assert.That(game.RunningProgram.remainingMinutes, Is.EqualTo(1.5).Within(0.001));
+            Assert.That(game.Data["사본"].folderId, Is.EqualTo(folder));
+            game.Tick(1.6);
+            Assert.That(game.DiskScratchKB, Is.Zero);
+            Assert.That(game.Data["목록"].value.id, Is.EqualTo("jobIndex"));
+            Assert.That(game.IsDiscovered("queueLines"), Is.False);
+            Assert.That(game.LastProgramReport, Does.Contain("045").And.Not.Contain("[["));
+            Assert.That(game.TerminalConsoleTranscript().Content.Spans.Any(s => s.Id == "jobIndex"), Is.True);
+            game.DeleteLibraryVariable(game.Data["색인"].id);
+            Assert.That(game.DiskUsedKB, Is.EqualTo(960));
+            Assert.That(game.AvailableFile("queueIndex"), Is.Not.Null);
+            string recover = "행 = 복원.실행(사본)";
+            Assert.That(game.ExecuteLinkedInput(recover, recover).Success, Is.True);
+            Assert.That(game.DiskFreeKB, Is.EqualTo(96));
+            Act("Rachel", "질문하기", "VictorHale");
+            Assert.That(game.RunningProgram, Is.Not.Null);
+            Assert.That(game.IsDiscovered("queueLines"), Is.False);
+            game.Tick(4);
+            Assert.That(game.Data["행"].value.id, Is.EqualTo("queueLines"));
+            Assert.That(game.IsDiscovered("formMatch"), Is.False);
+            Assert.That(game.IsDiscovered("rules") || game.IsDiscovered("wardNote"), Is.False);
+            Act("queueLines", "대조하기", "jobIndex");
+            Submit("c01", "terms", "OfficialAttendance", "formMatch");
+            Assert.That(game.GetCaseReport("c01").waiting, Is.True);
+        }
+
+        private void First(bool workshop = false)
+        {
+            ReachFrontDesk();
             if (!alternate) Act("Chloe", "제시하기", "OfficialAttendance");
             Act("Evelyn", "제시하기", "OfficialAttendance");
             Act("Rachel", "질문하기", "VictorHale");

@@ -41,6 +41,7 @@ namespace Codetective.Operations
             "Use thread01.pickUp(item), thread01.drop(item) and thread01.inventory to manage items.\n" +
             "Use items with door.open(key) or cover.disassemble(tool).\n" +
             "Use tool = combine(part1, part2) to bind the finished item when the field report arrives.\n" +
+            "Save a program and digital file in the library, then use report = program.run(file). Analysis uses disk space and leaves field Threads available.\n" +
             "Turn and examine a document or tool with item.examine().\n" +
             "Click a part to choose an available tool from the command list and send the order.\n" +
             "Inspect a picture with photo.view(). Review a silent transcript with recording.play().\n" +
@@ -109,14 +110,22 @@ namespace Codetective.Operations
         {
             name = Normalize(name);
             CheckName(name);
-            if (!data.TryGetValue(name, out DataSlot slot)) slot = Allocate(name);
-            if (!string.IsNullOrEmpty(slot.declaredType))
+            data.TryGetValue(name, out DataSlot slot);
+            if (!string.IsNullOrEmpty(slot?.declaredType))
             {
                 Parameter type = DataTypes.Parameter(name, slot.declaredType);
                 if (!Accepts(type, value)) throw new CommandException("치환 대상의 자료형이 다릅니다: " + slot.declaredType);
             }
-            slot.value = NormalizeReference(value);
-            slot.value.dispatchesCombination = false;
+            Datum normalized = NormalizeReference(value);
+            bool local = !initialReference && PrepareLocalCopy(normalized, slot);
+            slot ??= Allocate(name);
+            if (analysis?.outputSlot == slot.id) analysis.outputSlot = 0;
+            slot.value = normalized;
+            slot.value.dispatchesCombination = slot.value.startsAnalysis = false;
+            slot.localFile = local;
+            if (local)
+                foreach (var alias in data.Values.Where(s => !s.initialReference && s.value.CanReferenceEntity && s.value.id == normalized.id))
+                    alias.localFile = true;
             slot.pendingCombination = false;
             slot.initialReference = initialReference;
             Revision++;
@@ -285,6 +294,7 @@ namespace Codetective.Operations
                 else
                 {
                     Store(statement.Assign, value);
+                    if (value.startsAnalysis && analysis != null) analysis.outputSlot = data[statement.Assign].id;
                     if (value.dispatchesCombination)
                         data[statement.Assign].pendingCombination = true;
                     if (!string.IsNullOrEmpty(statement.DeclaredType)) data[statement.Assign].declaredType = statement.DeclaredType;
@@ -648,7 +658,9 @@ namespace Codetective.Operations
 
         private Completion ValueCompletion(CompletionValue candidate, string before, string after, bool linkObjects)
         {
-            string label = candidate.Name + " : " + KindName(candidate.Value.kind);
+            string type = candidate.Value.CanReferenceEntity && AvailableFile(candidate.Value.id) != null ?
+                TypeName(candidate.Value) : KindName(candidate.Value.kind);
+            string label = candidate.Name + " : " + type;
             if (candidate.Displayed.HasValue) label += Language == CommandLocale.Korean ? " · 화면 단서" : " · Displayed clue";
             else if (linkObjects && candidate.IsObject && data.ContainsKey(candidate.Name)) label += Language == CommandLocale.Korean ? " · 객체" : " · Object";
             // Using key existence to decide whether to emit a token would

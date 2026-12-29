@@ -114,7 +114,7 @@ namespace Codetective.Operations
             }
             return value;
         }
-        private Datum Invoke(Entity target, Operation operation, Datum[] arguments, string agent)
+        private Datum Invoke(Entity target, Operation operation, Datum[] arguments, string agent, bool finishAnalysis = false)
         {
             if (operation.Code == "play" && recordings.ContainsKey(target.Id) && !string.IsNullOrEmpty(agent))
                 throw new CommandException("녹취는 커널에서 직접 열어 주세요.");
@@ -129,6 +129,11 @@ namespace Codetective.Operations
                 return OpenPhoto(target);
             }
             if (terminalCommandTrace != null && string.IsNullOrEmpty(agent)) terminalCommandTrace.actions.Add(new TerminalActionProof { targetId = target.Id, operation = operation.Code, arguments = arguments.Length });
+            if (operation.IsProgramRun && !finishAnalysis)
+            {
+                if (!string.IsNullOrEmpty(agent)) throw new CommandException("프로그램은 커널에서 직접 실행하세요.");
+                return StartAnalysis(target, operation, arguments);
+            }
             bool fieldAction = operation.DispatchToThread || Physical(target, operation, arguments);
             if (fieldAction && string.IsNullOrEmpty(agent) && !DryRun)
                 return DispatchResolved(null, target, operation, arguments);
@@ -160,6 +165,8 @@ namespace Codetective.Operations
         }
         private string OperationDenial(Entity target, Operation operation, Dictionary<string, Datum> locals)
         {
+            if (operation.IsProgramRun && (!OnDisk(target.Id) && !InUse(target.Id) || AvailableFile(target.Id) == null))
+                return "자료실에 프로그램을 먼저 저장하세요.";
             bool examine = operation.IsExamination && (target.Kind == DataKind.Item || target.Kind == DataKind.Document);
             if (examine && !HasOriginal(target)) return "조사할 원본을 먼저 확보하세요.";
             bool photo = target.Kind == DataKind.Photo && operation.Code == "inspectPhoto";
@@ -172,11 +179,14 @@ namespace Codetective.Operations
             string denial = target.OperationRules(operation).Select(r => r.Denial(this, locals?.Values, target, true)).FirstOrDefault(d => d != null);
             if (denial != null) return denial;
             // A locked detail must not prevent opening the other faces of an acquired object.
-            return !examine && operation.CaseBindings != null && !ActiveCaseBindings(operation).Any() ? "아직 이 명령에 사용할 자료 조합이 없습니다." : null;
+            if (!examine && operation.CaseBindings != null && !ActiveCaseBindings(operation).Any())
+                return operation.IsProgramRun ? "자료실에 이 프로그램으로 분석할 수 있는 파일이 없습니다." : "아직 이 명령에 사용할 자료 조합이 없습니다.";
+            return null;
         }
 
         private IEnumerable<ActionResponseDefinition> ActiveCaseBindings(Operation operation) =>
             operation.CaseBindings.Where(binding => binding.condition.Matches(this) &&
+                (!operation.IsProgramRun || binding.argumentIds.All(id => (OnDisk(id) || InUse(id)) && AvailableFile(id) != null)) &&
                 binding.argumentIds.All(id => IsDiscovered(id) && IsPlayerVisible(Entity(id))));
         private string VariableDenial(Entity target, VariableDefinition field, Dictionary<string, Datum> locals) =>
             !target.Exposed("variable", field.Code, target.VariableRules(field)) ? "현재 제공되지 않는 변수입니다." : target.VariableRules(field).Select(r => r.Denial(this, locals?.Values, target, true)).FirstOrDefault(d => d != null);
@@ -230,6 +240,7 @@ namespace Codetective.Operations
             foreach (var recording in recordings) copy.recordings.Add(recording.Key, recording.Value);
             foreach (var room in fieldRooms) copy.fieldRooms.Add(room.Key, room.Value);
             foreach (var entry in inspections) copy.inspections.Add(entry.Key, entry.Value);
+            foreach (var entry in digitalFiles) copy.digitalFiles.Add(entry.Key, entry.Value);
             foreach (var placement in initialPlacements) copy.initialPlacements.Add(placement.Key, placement.Value.Copy());
             Texts.CopyTo(copy.Texts); copy.DisplayLanguage = DisplayLanguage;
             foreach (StoryMail message in mail.Values) copy.mail.Add(message.id, message.Copy());

@@ -39,6 +39,7 @@ namespace Codetective.Operations
             while (remaining > MinuteEpsilon)
             {
                 double step = Threads.Where(a => a.State == AgentState.Executing && a.Delay > 0).Select(a => a.Delay).DefaultIfEmpty(remaining).Min();
+                if (analysis != null) step = Math.Min(step, analysis.remainingMinutes);
                 if (NextWorldBoundary > Minute) step = Math.Min(step, NextWorldBoundary - Minute);
                 step = Math.Min(step, remaining);
                 RecordFieldSounds(step);
@@ -46,6 +47,7 @@ namespace Codetective.Operations
                 ApplyWorldSchedule();
                 RefreshFieldSight();
                 foreach (ThreadAgent agent in Threads.ToArray()) TickAgent(agent, step);
+                TickAnalysis(step);
                 RefreshFieldSight();
             }
             bool routineVisit = !string.IsNullOrEmpty(ActiveVisit?.episodeId);
@@ -182,6 +184,7 @@ namespace Codetective.Operations
                 dayPresentation = dayPresentation.Copy(),
                 dayLedger = CopyLedger(dayLedger), dailyRecords = dailyRecords.Values.Select(r => r.Copy()).ToArray(),
                 data = data.Values.Select(CloneSlot).ToArray(), nextDataId = nextDataId, protocols = protocols.Values.Select(p => p.Source).ToArray(),
+                analysis = analysis?.Copy(), lastProgramReport = LastProgramReport,
                 libraryFolders = LibraryFolders.ToArray(), nextLibraryFolderId = nextLibraryFolderId,
                 evidence = evidence.Values.Select(e => e.Copy()).ToArray(), nextEvidenceNumber = nextEvidenceNumber,
                 discoveries = discoveries.Values.Select(d => d.Copy()).ToArray(), observations = observations.Select(o => o.Copy()).ToArray(),
@@ -278,6 +281,7 @@ namespace Codetective.Operations
             RestoreReservations(snapshot.confirmedReservations); RestoreClinic(snapshot); RestoreDailyRecord(snapshot);
             RestoreEvidence(snapshot);
             RestoreKnowledge(snapshot);
+            RestoreDisk(snapshot);
             RestoreFieldMap(snapshot);
             RestoreFieldSounds(snapshot);
             RestoreCaseReports(snapshot);
@@ -295,6 +299,6 @@ namespace Codetective.Operations
         }
 
         internal static DataSlot CloneSlot(DataSlot slot) => new DataSlot { id = slot.id, name = slot.name, value = slot.value.Copy(),
-            declaredType = slot.declaredType, pendingCombination = slot.pendingCombination, folderId = slot.folderId, initialReference = slot.initialReference };
+            declaredType = slot.declaredType, localFile = slot.localFile, pendingCombination = slot.pendingCombination, folderId = slot.folderId, initialReference = slot.initialReference };
     }
 }

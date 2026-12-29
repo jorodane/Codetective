@@ -335,6 +335,8 @@ namespace Codetective.Gameplay
             foreach (CaseObject item in document.objects.Where(item => !reused.Contains(item.id)))
             {
                 Entity target = RequireObject(runtime, item.id);
+                if (LibraryFile.IsProgram(target.Schema) || LibraryFile.IsFile(target.Schema))
+                    runtime.RegisterLibraryFile(item.id, item.diskKB, item.scratchKB);
                 if (item.inspection != null && (item.inspection.shape != EvidenceShape.Auto || item.inspection.faces?.Length > 0))
                     runtime.RegisterInspection(item.id, item.inspection);
                 if (target.Schema.IsA(runtime.Schemas.Require("Recording")) || item.recording?.Length > 0)
@@ -528,7 +530,10 @@ namespace Codetective.Gameplay
                 }).ToArray();
             if (Flow)
                 foreach (CaseNode trigger in commands)
+                {
                     ValidateArguments(runtime, trigger.command.argumentIds ?? Array.Empty<string>(), parameters, trigger.DisplayName);
+                    if (template.IsProgramRun) runtime.ValidateProgramPair(owner.Id, trigger.command.argumentIds[0]);
+                }
 
             owner.AddCaseFunction(new OperationDefinition
             {

@@ -221,8 +221,20 @@ namespace Codetective.CaseEditor
             if (UsesActionFlow)
             {
                 EditorGUILayout.LabelField(CallCaption(node, node.command.argumentIds), EditorStyles.wordWrappedLabel);
-                if (BranchPlan.Template(node)?.DispatchToThread == true)
-                    Property(field.FindPropertyRelative("command"), "workMinutes", "작업 시간 (분, 0은 기본값)");
+                var operation = BranchPlan.Template(node);
+                if (operation?.DispatchToThread == true || operation?.IsProgramRun == true)
+                    Property(field.FindPropertyRelative("command"), "workMinutes", operation.IsProgramRun ? "분석 시간 (분, 0은 3분)" : "작업 시간 (분, 0은 기본값)");
+                if (operation?.IsProgramRun == true)
+                {
+                    var program = document.objects.Find(item => item.id == node.command.targetId);
+                    var file = document.objects.Find(item => item.id == node.command.argumentIds?.FirstOrDefault());
+                    if (program != null && file != null)
+                    {
+                        long kb = (long)program.diskKB + file.diskKB + program.scratchKB;
+                        EditorGUILayout.HelpBox($"커널에서 실행   {program.diskKB} + {file.diskKB} + 임시 {program.scratchKB} = {kb} / {KernelRuntime.DiskCapacityKB} KB",
+                            kb > KernelRuntime.DiskCapacityKB ? MessageType.Error : MessageType.None);
+                    }
+                }
                 if (CodeCaseBranchPlan.CanTargetPart(BranchPlan.Template(node)))
                     DrawInspectionResponse(field.FindPropertyRelative("command").FindPropertyRelative("toolPartId"), node.command.targetId, true);
                 if (CanSendExistingCommand(node) && GUILayout.Button("상위로 보내기"))

@@ -21,7 +21,7 @@ namespace Codetective.Operations
         // Only a trusted authored action may mark its returned text as narrative.
         public bool authoredNarrative;
         // Only the assignment that dispatches a recipe should await its item.
-        [NonSerialized] internal bool dispatchesCombination;
+        [NonSerialized] internal bool dispatchesCombination, startsAnalysis;
         public static Datum List(params Datum[] items) => CollectionValue.Create(DataKind.Array, items);
         public static Datum Dict(params Datum[] keysAndValues) => CollectionValue.Create(DataKind.Dictionary, keysAndValues);
         public Datum[] Elements
@@ -56,7 +56,7 @@ namespace Codetective.Operations
         public string name;
         public string declaredType = "";
         public bool pendingCombination;
-        public bool initialReference;
+        public bool initialReference, localFile;
         public int folderId;
         public Datum value = Datum.Empty;
     }
@@ -119,6 +119,7 @@ namespace Codetective.Operations
         public Func<Invocation, Datum> Invoke;
         public bool DispatchToThread;
         internal bool ReadOnly;
+        public bool IsProgramRun => Code == "run" && Parameters.Length == 1 && Parameters[0].SchemaId == "DigitalFile";
         internal bool IsExamination => Code == "examine" && !Property && !Variadic && Parameters.Length == 0;
         internal Func<Invocation, string> RepeatContent;
         internal Func<Invocation, (Operation Operation, Invocation Call)> RepeatRedirect;
@@ -252,6 +253,8 @@ namespace Codetective.Operations
         public FieldObservation[] fieldMemory;
         public FieldSoundSample[] fieldSounds;
         public LibraryFolder[] libraryFolders;
+        public AnalysisJob analysis;
+        public string lastProgramReport;
         public int nextLibraryFolderId;
         public EvidenceRecord[] evidence;
         public int nextEvidenceNumber;

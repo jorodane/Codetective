@@ -12,7 +12,7 @@ namespace Codetective.Terminal
     {
         private const int All = -1;
         private const int Root = 0;
-        private const int ListHeight = 420;
+        private const int ListHeight = 420, FolderHeight = 250;
         private const int FolderPitch = 50;
         private const int VariablePitch = 70;
         private KernelRuntime runtime;
@@ -62,13 +62,15 @@ namespace Codetective.Terminal
             if (runtime == null || Time.unscaledTime < nextRefresh) return;
             nextRefresh = Time.unscaledTime + 0.2f;
             if (revision != runtime.Revision || profileRevision != host.ProfilePageRevision) Refresh();
+            else RefreshProgress();
         }
 
         private void Build()
         {
             MonitorWidgets.Label(transform, font, new Vector2(28, -96), new Vector2(104, 40), "폴더", 26);
             MonitorWidgets.Button(transform, font, new Vector2(136, -90), new Vector2(122, 44), "+ 새 폴더", CreateFolder);
-            folderRows = MonitorWidgets.ScrollList("LibraryFolders", "FolderRows", transform, new Vector2(28, -148), new Vector2(230, ListHeight));
+            folderRows = MonitorWidgets.ScrollList("LibraryFolders", "FolderRows", transform, new Vector2(28, -148), new Vector2(230, FolderHeight));
+            BuildDisk();
             renameFolder = MonitorWidgets.Button(transform, font, new Vector2(28, -582), new Vector2(230, 44), "폴더 이름 변경", RenameFolder);
             moveFolder = MonitorWidgets.Button(transform, font, new Vector2(28, -638), new Vector2(110, 44), "이동", MoveFolder);
             deleteFolder = MonitorWidgets.Button(transform, font, new Vector2(148, -638), new Vector2(110, 44), "삭제", DeleteFolder);
@@ -117,6 +119,7 @@ namespace Codetective.Terminal
             slots = runtime.LibraryVariables;
             if (folderId > Root && !tree.Any(f => f.id == folderId)) folderId = All;
             ShowFolders();
+            RefreshDisk();
             ShowVariables();
         }
 
@@ -169,7 +172,7 @@ namespace Codetective.Terminal
             Add(Root, "미분류", 0, counts[Root].Count());
             foreach (var item in FolderTree()) Add(item.folder.id, item.folder.name, item.depth, counts[item.folder.id].Count());
             RemoveMissing(folders, tree.Select(f => f.id).Append(All).Append(Root));
-            folderRows.sizeDelta = new Vector2(230, Math.Max(ListHeight, row * FolderPitch));
+            folderRows.sizeDelta = new Vector2(230, Math.Max(FolderHeight, row * FolderPitch));
             renameFolder.interactable = deleteFolder.interactable = folderId > Root;
             moveFolder.interactable = folderId > Root && tree.Count > 1;
         }
@@ -218,6 +221,7 @@ namespace Codetective.Terminal
         private void ShowVariables()
         {
             DataSlot[] shown = slots.Where(Matches).ToArray();
+            var job = runtime.RunningProgram;
             int previous = selectedId;
             if (!shown.Any(s => s.id == selectedId)) selectedId = shown.FirstOrDefault()?.id ?? 0;
             if (selectedId != previous) ResetDetail();
@@ -235,7 +239,8 @@ namespace Codetective.Terminal
                     MonitorWidgets.Label(button.transform, font, new Vector2(12, -35), new Vector2(292, 26), "", 18).color = new Color(0.54f, 0.77f, 0.61f);
                 }
                 Position(button, i, VariablePitch, id == selectedId);
-                string type = slot.pendingCombination ? "조합 중" : runtime.TypeName(slot.value);
+                string type = slot.pendingCombination ? "조합 중" : job?.outputSlot == slot.id ? "분석 중" : runtime.TypeName(slot.value);
+                if (slot.localFile && runtime.AvailableFile(slot.value.id) is LibraryFile file) type += $"   {file.SizeKB} KB";
                 button.transform.GetChild(0).GetComponent<Text>().text = Shorten(slot.name, 292, 21);
                 button.transform.GetChild(1).GetComponent<Text>().text = Shorten(type + "   /   " + FolderPath(slot.folderId), 292, 18);
             }
@@ -269,13 +274,19 @@ namespace Codetective.Terminal
             string id = value?.CanReferenceEntity == true ? value.id : null;
             bool recording = runtime.CanReviewRecording(id);
             bool examine = runtime.CanExamine(id);
-            bool media = recording || examine;
+            var file = slot?.localFile == true ? runtime.AvailableFile(id) : null;
+            bool program = file?.Program == true;
+            bool media = recording || examine || program;
             if (slot == null)
                 viewer.Clear(slots.Count == 0 ? "저장한 변수가 없습니다.\n\n커널에서 이름을 붙여 저장한 값이 이곳에 표시됩니다." :
                     search.text.Trim().Length > 0 ? "검색 결과가 없습니다." : "이 폴더에 담긴 변수가 없습니다.");
             else
             {
                 string info = "폴더  " + FolderPath(slot.folderId);
+                if (file != null)
+                    info += program ? $"\n프로그램   {file.SizeKB} KB   /   임시 공간   {file.ScratchKB} KB" :
+                        $"\n디지털 파일   {file.SizeKB} KB   /   원본 사본";
+                else if (runtime.RunningProgram?.outputSlot == slot.id) info += "\n분석이 끝나면 이 이름으로 결과가 저장됩니다.";
                 string location = runtime.FieldLocation(id);
                 if (!string.IsNullOrEmpty(location)) info += "\n" + location;
                 if (heading.text != slot.name) info = slot.name + "\n" + info;
@@ -296,8 +307,9 @@ namespace Codetective.Terminal
             RectTransform viewport = (RectTransform)detail.transform.parent;
             viewport.anchoredPosition = new Vector2(photo.enabled ? 760 : 610, -148);
             viewport.sizeDelta = new Vector2(photo.enabled ? 332 : 482, ListHeight);
-            inspect.GetComponentInChildren<Text>(true).text = runtime.IsMapped(id) ? "지도에서 보기" : recording ? "녹취 확인" : examine ? "조사하기" : "사진 살펴보기";
+            inspect.GetComponentInChildren<Text>(true).text = program ? "프로그램 실행" : runtime.IsMapped(id) ? "지도에서 보기" : recording ? "녹취 확인" : examine ? "조사하기" : "사진 살펴보기";
             inspect.gameObject.SetActive(media);
+            inspect.interactable = !program || runtime.RunningProgram == null && !runtime.IsDayEnded;
             ((RectTransform)insert.transform).sizeDelta = new Vector2(media ? 236 : 482, 44);
             insert.interactable = rename.interactable = slot != null;
             remove.interactable = slot != null && runtime.CanUseTerminalKeyword("free");
@@ -316,6 +328,11 @@ namespace Codetective.Terminal
             if (!Browsing) return;
             DataSlot selected = runtime.LibraryVariables.FirstOrDefault(s => s.id == selectedId);
             if (selected == null || !selected.value.CanReferenceEntity) return;
+            if (selected.localFile && runtime.AvailableFile(selected.value.id)?.Program == true)
+            {
+                ChooseInput(selected);
+                return;
+            }
             if (runtime.IsMapped(selected.value.id))
             {
                 if (host.TryNavigate("map")) host.CurrentPage.GetComponent<FieldMapMonitorPage>().FocusRoom(selected.value.id);

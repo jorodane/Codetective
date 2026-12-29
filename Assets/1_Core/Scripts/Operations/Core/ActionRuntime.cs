@@ -111,6 +111,7 @@ namespace Codetective.Operations
 
         private Datum DispatchResolved(string requested, Entity target, Operation operation, Datum[] arguments)
         {
+            if (operation.IsProgramRun) throw new CommandException("프로그램은 커널에서 직접 실행하세요.");
             if (operation.CaseBindings?.Any(b => !string.IsNullOrEmpty(b.toolPartId)) == true &&
                 HasPendingInspectionTool(target.Id, operation.Code))
                 throw new CommandException(Language == CommandLocale.Korean ?
