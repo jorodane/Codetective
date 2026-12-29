@@ -1674,6 +1674,161 @@
           }
         }
       ]
+    },
+    {
+      "id": "ridgeReader",
+      "schema": "Program",
+      "label": "지문 판독기",
+      "names": [
+        {
+          "language": 1,
+          "name": "지문판독기"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "채취본 한 장에서 구별되는 자국을 찾거나 두 장의 자국을 대조한다. 채취 위치와 대조본의 출처는 별도로 확인해야 한다.",
+            "label": "채취본 한 장에서 구별되는 자국을 찾거나 두 장의 자국을 대조한다. 채취 위치와 대조본의 출처는 별도로 확인해야 한다."
+          }
+        }
+      ],
+      "diskKB": 256,
+      "scratchKB": 288,
+      "shared": true
+    },
+    {
+      "id": "sealPrint",
+      "schema": "DigitalFile",
+      "label": "승인란 채취본",
+      "names": [
+        {
+          "language": 1,
+          "name": "승인란채취본"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "집단 시행 계획서 끝장. 전원 일괄 편입을 표시한 칸에 걸쳐 찍은 붉은 손도장.",
+            "label": "집단 시행 계획서 끝장. 전원 일괄 편입을 표시한 칸에 걸쳐 찍은 붉은 손도장."
+          }
+        }
+      ],
+      "diskKB": 192
+    },
+    {
+      "id": "rollPrint",
+      "schema": "DigitalFile",
+      "label": "의장 등록 지문",
+      "names": [
+        {
+          "language": 1,
+          "name": "의장등록지문"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "공증 보관 카드. 본부 의장 세이지 로웰. 인사 기록과 분리해 보관한 왼손과 오른손 등록 지문.",
+            "label": "공증 보관 카드. 본부 의장 세이지 로웰. 인사 기록과 분리해 보관한 왼손과 오른손 등록 지문."
+          }
+        }
+      ],
+      "diskKB": 512
+    },
+    {
+      "id": "sealMatch",
+      "schema": "Document",
+      "label": "승인 지문 확인서",
+      "names": [
+        {
+          "language": 1,
+          "name": "승인지문확인서"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "전원 일괄 편입란과 승인란에 걸친 인영은 등록 카드의 오른엄지와 일치. 카드 명의는 세이지 로웰. 용지 가장자리의 다른 자국은 부분 인영.",
+            "label": "전원 일괄 편입란과 승인란에 걸친 인영은 등록 카드의 오른엄지와 일치. 카드 명의는 세이지 로웰. 용지 가장자리의 다른 자국은 부분 인영."
+          }
+        }
+      ]
+    },
+    {
+      "id": "systemHack",
+      "schema": "Program",
+      "label": "시스템 해킹 모듈",
+      "names": [
+        {
+          "language": 1,
+          "name": "시스템해킹모듈"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "의장석 영상 전환용. 관찰실 중계 자료를 넣으면 의장석에 빈 복도를 비춘다. 처치실과 연구실의 기기는 따로 작동한다.",
+            "label": "의장석 영상 전환용. 관찰실 중계 자료를 넣으면 의장석에 빈 복도를 비춘다. 처치실과 연구실의 기기는 따로 작동한다."
+          }
+        }
+      ],
+      "diskKB": 416,
+      "scratchKB": 352
+    },
+    {
+      "id": "relayImage",
+      "schema": "DigitalFile",
+      "label": "관찰실 중계 자료",
+      "names": [
+        {
+          "language": 1,
+          "name": "관찰실중계자료"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "03번 화면은 빈 복도, 07번 화면은 승강기 앞. 의장석에서 보이는 화면의 시각이 왼쪽 위에 표시된다.",
+            "label": "03번 화면은 빈 복도, 07번 화면은 승강기 앞. 의장석에서 보이는 화면의 시각이 왼쪽 위에 표시된다."
+          }
+        }
+      ],
+      "diskKB": 544
+    },
+    {
+      "id": "heldFeed",
+      "schema": "Document",
+      "label": "의장석 화면 확인서",
+      "names": [
+        {
+          "language": 1,
+          "name": "의장석화면확인서"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "관찰실에서 의장석으로 가는 화면이 18시 02분의 빈 복도에 멈췄다. 현장 화면의 시계는 움직인다. 기억 연구실의 송출 표시등은 여전히 켜져 있다.",
+            "label": "관찰실에서 의장석으로 가는 화면이 18시 02분의 빈 복도에 멈췄다. 현장 화면의 시계는 움직인다. 기억 연구실의 송출 표시등은 여전히 켜져 있다."
+          }
+        }
+      ]
     }
   ],
   "nodes": [
@@ -3227,6 +3382,20 @@
                       }
                     ],
                     "acceptedTrigger": ""
+                  },
+                  {
+                    "entityId": "sealMatch",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ]
+                  }
+                ],
+                "corrections": [
+                  {
+                    "entityId": "sealPrint",
+                    "message": "손도장이 걸친 곳은 보입니다. 등록 지문과 대조했습니까?"
                   }
                 ]
               }
@@ -3316,8 +3485,8 @@
       "response": {
         "result": {
           "kind": 3,
-          "text": "승인자의 성명은 [[Sage|세이지 로웰]]입니다. [[seal|시행 승인 원본]]에 들어간 지문도 일치합니다. 연구실 책임자는 [[Park|은 박]]. 시행 대장은 [[vault|기록 금고]]에 있습니다.",
-          "label": "승인자의 성명은 [[Sage|세이지 로웰]]입니다. [[seal|시행 승인 원본]]에 들어간 지문도 일치합니다. 연구실 책임자는 [[Park|은 박]]. 시행 대장은 [[vault|기록 금고]]에 있습니다."
+          "text": "승인자란에 [[Sage|세이지 로웰]]이라고 적혀 있습니다. [[seal|시행 승인 원본]] 서명 위에 붉은 엄지 자국이 있습니다. 연구실 책임자는 [[Park|은 박]]. 시행 대장은 [[vault|기록 금고]]에 있습니다.",
+          "label": "승인자란에 [[Sage|세이지 로웰]]이라고 적혀 있습니다. [[seal|시행 승인 원본]] 서명 위에 붉은 엄지 자국이 있습니다. 연구실 책임자는 [[Park|은 박]]. 시행 대장은 [[vault|기록 금고]]에 있습니다."
         },
         "onReport": {
           "triggers": [],
@@ -3680,12 +3849,24 @@
                         "code": "description"
                       }
                     ]
+                  },
+                  {
+                    "entityId": "heldFeed",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ]
                   }
                 ],
                 "corrections": [
                   {
                     "entityId": "meeting",
                     "message": "통제실에 누가 모였는지는 확인했습니다. 그곳에서 볼 수 있는 화면을 조사하십시오."
+                  },
+                  {
+                    "entityId": "relayImage",
+                    "message": "점검용 화면이 실제로 어느 자리까지 가는지 확인하십시오."
                   }
                 ]
               }
@@ -3946,8 +4127,8 @@
       "response": {
         "result": {
           "kind": 3,
-          "text": "07 / 콘센트를 뽑아도 저희 뒷모습이 계속 화면에 나옵니다. 검사실 문 옆에도 카메라가 하나 있네요. [[signal|점검표]]를 보냅니다. 중계기는 연구실 쪽에 있답니다.",
-          "label": "07 / 콘센트를 뽑아도 저희 뒷모습이 계속 화면에 나옵니다. 검사실 문 옆에도 카메라가 하나 있네요. [[signal|점검표]]를 보냅니다. 중계기는 연구실 쪽에 있답니다."
+          "text": "07 / 콘센트를 뽑아도 저희 뒷모습이 계속 화면에 나옵니다. [[signal|중계 점검표]]를 보냅니다. 뒷장에 통제실 화면을 시험하는 항목이 있습니다.",
+          "label": "07 / 콘센트를 뽑아도 저희 뒷모습이 계속 화면에 나옵니다. [[signal|중계 점검표]]를 보냅니다. 뒷장에 통제실 화면을 시험하는 항목이 있습니다."
         },
         "onReport": {
           "triggers": [],
@@ -4924,6 +5105,349 @@
         "quests": []
       },
       "phase": "05  통제실의 시야"
+    },
+    {
+      "id": "info_ridgeReader",
+      "kind": 7,
+      "title": "지문 판독기",
+      "x": 8882,
+      "y": 1390,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "ridgeReader",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "03  침상 뒤의 계획서"
+    },
+    {
+      "id": "info_sealPrint",
+      "kind": 7,
+      "title": "승인란 채취본",
+      "x": 8882,
+      "y": 1560,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "sealPrint",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "03  침상 뒤의 계획서"
+    },
+    {
+      "id": "info_rollPrint",
+      "kind": 7,
+      "title": "의장 등록 지문",
+      "x": 8882,
+      "y": 1730,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "rollPrint",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "03  침상 뒤의 계획서"
+    },
+    {
+      "id": "info_sealMatch",
+      "kind": 7,
+      "title": "승인 지문 확인서",
+      "x": 9826,
+      "y": 2000,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "sealMatch",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "03  침상 뒤의 계획서"
+    },
+    {
+      "id": "run_sealLifts",
+      "kind": 0,
+      "title": "시행 승인 원본 · 살펴보기()",
+      "x": 7938,
+      "y": 1530,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "seal",
+        "templateKey": "look()",
+        "argumentIds": [],
+        "workMinutes": 1
+      },
+      "phase": "03  침상 뒤의 계획서"
+    },
+    {
+      "id": "sealLifts",
+      "kind": 1,
+      "title": "응답 · 시행 승인 원본 · 살펴보기()",
+      "x": 8410,
+      "y": 1530,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "도장이 서명란에서 윗줄까지 걸쳐 있습니다. [[sealPrint|승인란 채취본]]과 공증인이 따로 보관하던 [[rollPrint|의장 등록 지문]]을 보냅니다. [[ridgeReader|지문 판독기]]에 두 장을 넣을 수 있습니다.",
+          "label": "도장이 서명란에서 윗줄까지 걸쳐 있습니다. [[sealPrint|승인란 채취본]]과 공증인이 따로 보관하던 [[rollPrint|의장 등록 지문]]을 보냅니다. [[ridgeReader|지문 판독기]]에 두 장을 넣을 수 있습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "03  침상 뒤의 계획서"
+    },
+    {
+      "id": "run_verifySeal",
+      "kind": 0,
+      "title": "지문 판독기 · 실행(승인란 채취본, 의장 등록 지문)",
+      "x": 9354,
+      "y": 1560,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "ridgeReader",
+        "templateKey": "run(Any:DigitalFile,Any:DigitalFile)",
+        "argumentIds": [
+          "sealPrint",
+          "rollPrint"
+        ],
+        "workMinutes": 4
+      },
+      "phase": "03  침상 뒤의 계획서"
+    },
+    {
+      "id": "verifySeal",
+      "kind": 1,
+      "title": "응답 · 지문 판독기 · 실행(승인란 채취본, 의장 등록 지문)",
+      "x": 9826,
+      "y": 1560,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[sealMatch|승인 지문 확인서]]\n전원 일괄 편입란과 승인란에 걸친 인영은 등록 카드의 오른엄지와 일치. 카드 명의는 세이지 로웰. 용지 가장자리의 다른 자국은 부분 인영.",
+          "label": "[[sealMatch|승인 지문 확인서]]\n전원 일괄 편입란과 승인란에 걸친 인영은 등록 카드의 오른엄지와 일치. 카드 명의는 세이지 로웰. 용지 가장자리의 다른 자국은 부분 인영."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "03  침상 뒤의 계획서"
+    },
+    {
+      "id": "info_systemHack",
+      "kind": 7,
+      "title": "시스템 해킹 모듈",
+      "x": 11410,
+      "y": 3470,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "systemHack",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "04  누구의 말인가"
+    },
+    {
+      "id": "info_relayImage",
+      "kind": 7,
+      "title": "관찰실 중계 자료",
+      "x": 11410,
+      "y": 3640,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "relayImage",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "04  누구의 말인가"
+    },
+    {
+      "id": "info_heldFeed",
+      "kind": 7,
+      "title": "의장석 화면 확인서",
+      "x": 12826,
+      "y": 3570,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "heldFeed",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "04  누구의 말인가"
+    },
+    {
+      "id": "run_readRelay",
+      "kind": 0,
+      "title": "통제실 중계 점검표 · 읽기()",
+      "x": 10466,
+      "y": 3470,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "signal",
+        "templateKey": "read()",
+        "argumentIds": [],
+        "workMinutes": 1
+      },
+      "phase": "04  누구의 말인가"
+    },
+    {
+      "id": "readRelay",
+      "kind": 1,
+      "title": "응답 · 통제실 중계 점검표 · 읽기()",
+      "x": 10938,
+      "y": 3470,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "03 / 이게 아까 점검할 때 쓴 빈 복도 화면이군요. [[relayImage|중계 자료]]를 올렸습니다. 커널의 [[systemHack|시스템 해킹 모듈]]로 의장석 영상만 바꿀 수 있답니다.",
+          "label": "03 / 이게 아까 점검할 때 쓴 빈 복도 화면이군요. [[relayImage|중계 자료]]를 올렸습니다. 커널의 [[systemHack|시스템 해킹 모듈]]로 의장석 영상만 바꿀 수 있답니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "04  누구의 말인가"
+    },
+    {
+      "id": "clearFeed",
+      "kind": 2,
+      "title": "미충족 · c05.feedHeld",
+      "x": 11410,
+      "y": 3890,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "condition": {
+        "kind": 0,
+        "subject": "c05.feedHeld",
+        "negate": true
+      },
+      "phase": "04  누구의 말인가"
+    },
+    {
+      "id": "heldFeedFlag",
+      "kind": 2,
+      "title": "c05.feedHeld",
+      "x": 11882,
+      "y": 3900,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "condition": {
+        "kind": 0,
+        "subject": "c05.feedHeld",
+        "negate": false
+      },
+      "phase": "04  누구의 말인가"
+    },
+    {
+      "id": "run_holdFeed",
+      "kind": 0,
+      "title": "시스템 해킹 모듈 · 실행(관찰실 중계 자료)",
+      "x": 11882,
+      "y": 3570,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "systemHack",
+        "templateKey": "run(Any:DigitalFile)",
+        "argumentIds": [
+          "relayImage"
+        ],
+        "workMinutes": 3
+      },
+      "phase": "04  누구의 말인가"
+    },
+    {
+      "id": "holdFeed",
+      "kind": 1,
+      "title": "응답 · 시스템 해킹 모듈 · 실행(관찰실 중계 자료)",
+      "x": 12354,
+      "y": 3570,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[heldFeed|의장석 화면 확인서]]\n관찰실에서 의장석으로 가는 화면이 18시 02분의 빈 복도에 멈췄다. 현장 화면의 시계는 움직인다. 기억 연구실의 송출 표시등은 여전히 켜져 있다.",
+          "label": "[[heldFeed|의장석 화면 확인서]]\n관찰실에서 의장석으로 가는 화면이 18시 02분의 빈 복도에 멈췄다. 현장 화면의 시계는 움직인다. 기억 연구실의 송출 표시등은 여전히 켜져 있다."
+        },
+        "onReport": {
+          "triggers": [
+            {
+              "id": "c05.feedHeld",
+              "value": true
+            }
+          ],
+          "quests": []
+        }
+      },
+      "phase": "04  누구의 말인가"
+    },
+    {
+      "id": "mirrorHeld",
+      "kind": 1,
+      "title": "응답 · 처치실 · 살펴보기",
+      "x": 12354,
+      "y": 3900,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 5,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "07 / 제가 지금 손을 흔들고 있거든요. 저쪽엔 빈 복도뿐입니다. 시계도 멎었고요. 여긴 여전히 초침이 갑니다. [[heldFeed|의장석 화면]] 확인했습니다.",
+          "label": "07 / 제가 지금 손을 흔들고 있거든요. 저쪽엔 빈 복도뿐입니다. 시계도 멎었고요. 여긴 여전히 초침이 갑니다. [[heldFeed|의장석 화면]] 확인했습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "04  누구의 말인가"
+    },
+    {
+      "id": "blindEntry",
+      "kind": 1,
+      "title": "응답 · 세이지 로웰 · 체포하기",
+      "x": 13466,
+      "y": 2700,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 4,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "의장석 시계가 아직 18시 02분입니다. 뒤쪽 대원까지 다 들어왔습니다. [[custody|지휘부 다섯 명의 신병]]을 넘깁니다. 연구실 쪽 등은 아직 켜져 있습니다.",
+          "label": "의장석 시계가 아직 18시 02분입니다. 뒤쪽 대원까지 다 들어왔습니다. [[custody|지휘부 다섯 명의 신병]]을 넘깁니다. 연구실 쪽 등은 아직 켜져 있습니다."
+        },
+        "onReport": {
+          "triggers": [
+            {
+              "id": "command.held",
+              "value": true
+            },
+            {
+              "id": "leadership.down",
+              "value": true
+            }
+          ],
+          "quests": []
+        }
+      },
+      "phase": "05  통제실의 시야"
     }
   ],
   "links": [
@@ -5718,6 +6242,134 @@
     {
       "to": "page3",
       "from": "stopWash"
+    },
+    {
+      "to": "run_sealLifts",
+      "from": "info_seal"
+    },
+    {
+      "to": "sealLifts",
+      "from": "run_sealLifts"
+    },
+    {
+      "to": "info_ridgeReader",
+      "from": "sealLifts"
+    },
+    {
+      "to": "info_sealPrint",
+      "from": "sealLifts"
+    },
+    {
+      "to": "info_rollPrint",
+      "from": "sealLifts"
+    },
+    {
+      "to": "run_verifySeal",
+      "from": "info_ridgeReader"
+    },
+    {
+      "to": "run_verifySeal",
+      "from": "info_sealPrint"
+    },
+    {
+      "to": "run_verifySeal",
+      "from": "info_rollPrint"
+    },
+    {
+      "to": "verifySeal",
+      "from": "run_verifySeal"
+    },
+    {
+      "to": "info_sealMatch",
+      "from": "verifySeal"
+    },
+    {
+      "to": "run_readRelay",
+      "from": "info_signal"
+    },
+    {
+      "to": "run_readRelay",
+      "from": "stillLive"
+    },
+    {
+      "to": "run_readRelay",
+      "from": "until_arrest"
+    },
+    {
+      "to": "readRelay",
+      "from": "run_readRelay"
+    },
+    {
+      "to": "info_systemHack",
+      "from": "readRelay"
+    },
+    {
+      "to": "info_relayImage",
+      "from": "readRelay"
+    },
+    {
+      "to": "run_holdFeed",
+      "from": "info_systemHack"
+    },
+    {
+      "to": "run_holdFeed",
+      "from": "info_relayImage"
+    },
+    {
+      "to": "run_holdFeed",
+      "from": "clearFeed"
+    },
+    {
+      "to": "run_holdFeed",
+      "from": "stillLive"
+    },
+    {
+      "to": "run_holdFeed",
+      "from": "until_arrest"
+    },
+    {
+      "to": "holdFeed",
+      "from": "run_holdFeed"
+    },
+    {
+      "to": "info_heldFeed",
+      "from": "holdFeed"
+    },
+    {
+      "to": "mirrorHeld",
+      "from": "run_mirror"
+    },
+    {
+      "to": "mirrorHeld",
+      "from": "heldFeedFlag"
+    },
+    {
+      "to": "mirrorHeld",
+      "from": "stillLive"
+    },
+    {
+      "to": "info_heldFeed",
+      "from": "mirrorHeld"
+    },
+    {
+      "to": "trap",
+      "from": "clearFeed"
+    },
+    {
+      "to": "blindEntry",
+      "from": "run_arrest"
+    },
+    {
+      "to": "blindEntry",
+      "from": "heldFeedFlag"
+    },
+    {
+      "to": "blindEntry",
+      "from": "stillLive"
+    },
+    {
+      "to": "info_custody",
+      "from": "blindEntry"
     }
   ]
 }

@@ -658,7 +658,55 @@ namespace Codetective.Tests.Operations
             Assert.That(game.TerminalConversationActive, Is.False);
         }
 
-        private void Second()
+        private void Analyze(string program, string input, string reference, string expected, int minutes)
+        {
+            game.Language = CommandLocale.Korean;
+            var tool = game.ImportLibraryFile(program, "분석기");
+            var file = game.ImportLibraryFile(input, "입력본");
+            if (reference != null) game.ImportLibraryFile(reference, "대조본");
+            var choice = game.ProgramInputs(program).Single(c => c.file.value.id == input && c.reference?.value.id == reference);
+            Assert.That(choice.minutes, Is.EqualTo(minutes));
+            if (reference != null)
+            {
+                Assert.That(game.Complete("분석기.").Any(c => c.Label.Contains("실행(파일, 대조본)")), Is.True);
+                Assert.That(game.Complete("분석기.실행(입력본, ").Select(c => c.Replacement), Does.Contain("분석기.실행(입력본, 대조본"));
+            }
+            var result = game.RunLibraryProgram(tool, file, "분석표", choice.reference);
+            Assert.That(result.Success, Is.True, result.Message);
+            game.Tick(1);
+            Assert.That(game.IsDiscovered(expected), Is.False);
+            Assert.That(game.Threads.Any(t => t.State == AgentState.Executing), Is.False);
+            if (program == "waveComparator" || program == "systemHack") Reload();
+            Assert.That(game.RunningProgram?.referenceId ?? "", Is.EqualTo(reference ?? ""));
+            // Advancing the clock can stop at a clinic appointment before the job finishes.
+            for (int step = 0; step < 8 && game.RunningProgram != null; step++)
+            {
+                if (game.CurrentAppointment != null) CompleteVisit();
+                game.Tick(game.RunningProgram.remainingMinutes + 0.01);
+            }
+            if (game.CurrentAppointment != null) CompleteVisit();
+            Assert.That(game.RunningProgram, Is.Null, game.ClockText);
+            Assert.That(game.IsDiscovered(expected), Is.True, program + " / " + game.LastProgramReport);
+            Assert.That(game.Data["분석표"].value.id, Is.EqualTo(expected));
+            game.Free("분석기");
+            game.Free("입력본");
+            game.Free("대조본");
+            game.Free("분석표");
+            Assert.That(game.DiskUsedKB, Is.Zero);
+        }
+
+        [Test]
+        public void ForensicProgramsContributeEvidenceAcrossFourCasesAndProtectAnExposedTeam()
+        {
+            alternate = highRisk = true;
+            First();
+            Second(forensics: true);
+            Third(forensics: true);
+            Fourth(forensics: true);
+            Fifth(forensics: true);
+        }
+
+        private void Second(bool forensics = false)
         {
             Visit("nightwork");
             Accept("c02");
@@ -711,9 +759,20 @@ namespace Codetective.Tests.Operations
                 Assert.That(cut.Lines[2].Peaks, Is.EqualTo(source.Lines[2].Peaks));
                 game.CloseRecording();
             }
-            if (alternate) Act("cassette", "대조하기", "minutes");
+            if (forensics)
+            {
+                Act("cassette", "살펴보기");
+                Assert.That(game.AvailableFile("sessionTrace"), Is.Null);
+                Act("Iris", "제시하기", "booking");
+                Act("tape", "살펴보기");
+                Analyze("waveComparator", "copyTrace", "sessionTrace", "waveMatch", 3);
+                Assert.That(game.LastProgramReport, Does.Contain("0.80").And.Contain("7.40"));
+                Assert.That(game.IsDiscovered("splice"), Is.False);
+                Act("Iris", "제시하기", "waveMatch");
+            }
+            else if (alternate) Act("cassette", "대조하기", "minutes");
             else Act("tape", "대조하기", "cassette");
-            Submit("c02", alternate ? "minutes" : "tape", "splice");
+            Submit("c02", alternate ? "minutes" : "tape", forensics ? "waveMatch" : "splice");
             Act("center", "살펴보기");
             Act("Finn", "제시하기", "order");
             Act("Iris", "제시하기", alternate ? "order" : "splice");
@@ -750,7 +809,7 @@ namespace Codetective.Tests.Operations
             Submit("c02", "order", "stub", "commission");
         }
 
-        private void Third()
+        private void Third(bool forensics = false)
         {
             Visit("theatreSteps");
             Visit(alternate ? "maeTold" : "maeWait");
@@ -783,9 +842,19 @@ namespace Codetective.Tests.Operations
                 Act("therapy", "읽기");
             }
             Submit("c03", "match", alternate ? "film" : "chart");
-            if (alternate) Act("Ben", "제시하기", "bag");
+            if (forensics)
+            {
+                Act("bag", "살펴보기");
+                Analyze("ridgeReader", "handleLift", null, "partialLift", 2);
+                Assert.That(game.IsDiscovered("ridgeMatch"), Is.False);
+                Act("note", "살펴보기");
+                Analyze("ridgeReader", "handleLift", "foldLift", "ridgeMatch", 4);
+                Assert.That(game.LastProgramReport, Does.Not.Contain("노라"));
+                Act("Ben", "제시하기", "ridgeMatch");
+            }
+            else if (alternate) Act("Ben", "제시하기", "bag");
             if (alternate) Assert.That(game.CanReviewRecording("take"), Is.True);
-            Submit("c03", "headline", "nail", alternate ? "take" : "cord");
+            Submit("c03", "headline", "nail", forensics ? "ridgeMatch" : alternate ? "take" : "cord");
             Act("Nora", "제시하기", "note");
             Act("Ben", "대화하기");
             if (alternate) Act("Ben", "제시하기", "attest");
@@ -867,7 +936,7 @@ namespace Codetective.Tests.Operations
             else Visit("returnVisit");
         }
 
-        private void Fourth()
+        private void Fourth(bool forensics = false)
         {
             Accept("c04");
             Act("Ray", "대화하기");
@@ -913,7 +982,16 @@ namespace Codetective.Tests.Operations
             Submit("c04", alternate ? "admission" : "approval", "broadcast");
             Act("broadcast", "전송하기");
             Assert.That(game.IsDiscovered("repeal"), Is.False);
-            if (alternate)
+            if (forensics)
+            {
+                Act("acks", "살펴보기");
+                Analyze("telegramReader", "dispatchBundle", null, "dispatchLog", 3);
+                Assert.That(game.LastProgramReport, Does.Contain("51/09 재송"));
+                Assert.That(game.IsDiscovered("Sol"), Is.False);
+                Act("dispatchLog", "대조하기", "acks");
+                Assert.That(game.IsDiscovered("relay"), Is.False);
+            }
+            else if (alternate)
             {
                 Act("headOffice", "확보하기");
                 Act("Holt", "제시하기", "acks");
@@ -921,7 +999,7 @@ namespace Codetective.Tests.Operations
             else Act("Ray", "제시하기", "acks");
             Act("acks", "읽기");
             Act("Sol", "대화하기");
-            Submit("c04", "acks", "relay", "Sol", "southern");
+            Submit("c04", "acks", forensics ? "dispatchLog" : "relay", "Sol", "southern");
             Assert.That(game.GetCaseReport("c04").waiting, Is.True);
             Act("Sol", "제시하기", "broadcast");
             Act("Lena", "대화하기");
@@ -934,7 +1012,7 @@ namespace Codetective.Tests.Operations
             Visit("lastCaller");
         }
 
-        private void Fifth()
+        private void Fifth(bool forensics = false)
         {
             game.ReadMail("case.c05.mail");
             Act("notebook", "읽기");
@@ -1011,7 +1089,14 @@ namespace Codetective.Tests.Operations
                 Submit("personal", "prior", "oathAccepted");
             }
             if (!alternate) Assert.That(game.CanReviewRecording("meeting"), Is.True);
-            Submit("c05", "waiting", "sequence", alternate ? "seal" : "meeting");
+            if (forensics)
+            {
+                Act("seal", "살펴보기");
+                Assert.That(game.AvailableFiles.Count(f => f.Id == "ridgeReader"), Is.EqualTo(1));
+                Analyze("ridgeReader", "sealPrint", "rollPrint", "sealMatch", 4);
+                Assert.That(game.LastProgramReport, Does.Contain("세이지 로웰"));
+            }
+            Submit("c05", "waiting", "sequence", forensics ? "sealMatch" : alternate ? "seal" : "meeting");
             if (!explore) Act("imprint", "진입하기");
             if (alternate) Act("sequence", "대조하기", "therapy");
             else Act("Park", "제시하기", "therapy");
@@ -1031,7 +1116,28 @@ namespace Codetective.Tests.Operations
                 Act("vault", "진입하기");
             }
             Act("wash", "살펴보기");
-            Submit("c05", "baseline", "chorus", "network", "pledgeList", "signal");
+            if (forensics)
+            {
+                Assert.That(game.GetTrigger("tracked"), Is.True);
+                Act("signal", "읽기");
+                var beforeEntry = game.Capture();
+                var module = game.ImportLibraryFile("systemHack", "전환기");
+                var relay = game.ImportLibraryFile("relayImage", "중계본");
+                Assert.That(game.RunLibraryProgram(module, relay).Success, Is.True);
+                Act("Sage", "체포하기");
+                Assert.That(game.GetTrigger("thread.lost"), Is.True, "Entry before the feed switches is still visible.");
+                game.Tick(4);
+                Assert.That(game.GetTrigger("c05.feedHeld"), Is.False);
+                Assert.That(game.IsDiscovered("heldFeed"), Is.False);
+
+                game.Restore(beforeEntry);
+                Analyze("systemHack", "relayImage", null, "heldFeed", 3);
+                Assert.That(game.GetTrigger("c05.feedHeld"), Is.True);
+                Assert.That(game.GetTrigger("injection.stopped"), Is.False);
+                Act("wash", "살펴보기");
+                Assert.That(game.GetTrigger(CodeCaseCompiler.ReportFlag("c05", "mirrorHeld")), Is.True);
+            }
+            Submit("c05", "baseline", "chorus", "network", "pledgeList", forensics ? "heldFeed" : "signal");
             if (alternate)
             {
                 if (explore)
@@ -1043,7 +1149,8 @@ namespace Codetective.Tests.Operations
                 if (highRisk)
                 {
                     Act("Sage", "체포하기");
-                    Assert.That(game.Threads.Count(t => t.State == AgentState.Disconnected), Is.EqualTo(1));
+                    Assert.That(game.Threads.Count(t => t.State == AgentState.Disconnected), Is.EqualTo(forensics ? 0 : 1));
+                    Assert.That(game.GetTrigger(CodeCaseCompiler.ReportFlag("c05", "blindEntry")), Is.EqualTo(forensics));
                 }
                 else Act("hq", "사격요청", "Sage");
                 Act("imprint", "중단하기");
@@ -1062,7 +1169,7 @@ namespace Codetective.Tests.Operations
             Assert.That(game.GetTrigger("end.washed"), Is.EqualTo(alternate));
             Assert.That(game.GetTrigger("end.center"), Is.Not.EqualTo(alternate));
             string ending = game.ReadMail(alternate ? "dispatch-05B" : "dispatch-05A").body;
-            Assert.That(ending, Does.Contain(highRisk ? "돌아오지 않았습니다" : alternate ? "의장 사망" : "전원의 인계"));
+            Assert.That(ending, Does.Contain(forensics ? "작전 통신원 전원 복귀" : highRisk ? "돌아오지 않았습니다" : alternate ? "의장 사망" : "전원의 인계"));
             Assert.That(game.Execute("Park.체포하기()").Success, Is.False);
             Assert.That(game.Execute("hq.사격요청(Park)").Success, Is.False);
             Visit(alternate ? "shortShift" : "newShift");

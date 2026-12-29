@@ -128,7 +128,7 @@ namespace Codetective.CaseEditor
                 if (size < 1 || scratch < 0 || (long)size + scratch > KernelRuntime.DiskCapacityKB)
                     EditorGUILayout.HelpBox("파일 크기와 작업 공간이 디스크에 들어가는지 확인하세요.", MessageType.Warning);
                 EditorGUILayout.LabelField(LibraryFile.IsProgram(schema)
-                    ? "프로그램과 디지털 파일의 정보 획득 노드를 선택해 실행 명령을 만드세요. 응답에서 연결한 자료는 분석이 끝나면 공개됩니다."
+                    ? "프로그램과 입력 파일의 정보 획득 노드를 선택해 실행 명령을 만드세요. 파일 두 개를 선택하면 대조할 수 있습니다. 응답에 연결한 자료는 분석이 끝나면 공개됩니다."
                     : "원본을 확보하면 자료실에 복사할 수 있습니다. 같은 파일에 이름을 더 붙여도 용량은 같습니다.", EditorStyles.wordWrappedMiniLabel);
             }
             DrawFieldMapSettings(item, schema);

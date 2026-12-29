@@ -1000,8 +1000,9 @@ namespace Codetective.Terminal.Tests.UI
             });
         }
 
-        [Test]
-        public void LibraryImportsProgramAndFileRunsAnAnalysisAndReadsItsResultWithoutUsingAThread()
+        [TestCase(false)]
+        [TestCase(true)]
+        public void LibraryImportsProgramAndFilesAndReadsTheResultWithoutUsingAThread(bool paired)
         {
             WithEventSystem(events =>
             {
@@ -1011,12 +1012,18 @@ namespace Codetective.Terminal.Tests.UI
                 runtime.CreateInstance("Document", "output", "대조표", false);
                 runtime.RegisterLibraryFile("reader", 320, 384);
                 runtime.RegisterLibraryFile("queue", 640);
+                if (paired)
+                {
+                    runtime.CreateInstance("DigitalFile", "original", "보관 원본");
+                    runtime.RegisterLibraryFile("original", 96);
+                }
+                var ids = paired ? new[] { "queue", "original" } : new[] { "queue" };
                 tool.AddCaseFunction(new OperationDefinition { Code = "run", Overrides = true,
                     CaseArgumentsOnly = true, CaseNodeId = "demo.reader", ReturnKind = DataKind.Any,
-                    Parameters = new[] { new OperationInput { Name = "file", SchemaId = "DigitalFile" } },
-                    Responses = new[] { new ActionResponseDefinition { argumentIds = new[] { "queue" }, variantId = "restore",
+                    Parameters = ids.Select(id => new OperationInput { Name = id, SchemaId = "DigitalFile" }).ToArray(),
+                    Responses = new[] { new ActionResponseDefinition { argumentIds = ids, variantId = "restore",
                         workMinutes = 2, discoveries = new[] { "output" }, result = Datum.Text("047  [[output|대조표]]") } }
-                }, "run(Any:DigitalFile)");
+                }, paired ? "run(Any:DigitalFile,Any:DigitalFile)" : "run(Any:DigitalFile)");
                 terminal.SetInteractionEnabled(true);
                 host.ShowPage("library");
                 var page = host.CurrentPage.GetComponent<LibraryMonitorPage>();
@@ -1031,14 +1038,18 @@ namespace Codetective.Terminal.Tests.UI
                     Click("confirm");
                 }
                 Import("출력 사본", "인쇄");
+                if (paired) Import("보관 원본", "보관");
                 Import("복원기", "복구");
-                Assert.That(Field<Text>(page, "diskLabel").text, Does.Contain("960 / 1440"));
+                int storedKB = paired ? 1056 : 960;
+                Assert.That(Field<Text>(page, "diskLabel").text, Does.Contain(storedKB + " / 1440"));
                 Assert.That(Field<Button>(page, "inspect").GetComponentInChildren<Text>().text, Is.EqualTo("프로그램 실행"));
                 Click("inspect");
                 name.text = "보고";
-                choices.GetComponentsInChildren<Button>().Single().onClick.Invoke();
+                var run = choices.GetComponentsInChildren<Button>().Single();
+                if (paired) Assert.That(run.GetComponentInChildren<Text>().text, Does.Contain("인쇄").And.Contain("보관"));
+                run.onClick.Invoke();
                 Assert.That(runtime.Threads.All(t => t.State == AgentState.Ready), Is.True);
-                Assert.That(runtime.DiskUsedKB, Is.EqualTo(1344));
+                Assert.That(runtime.DiskUsedKB, Is.EqualTo(storedKB + 384));
                 Assert.That(Field<RectTransform>(page, "scratchBar").sizeDelta.x, Is.GreaterThan(0));
                 runtime.Tick(1);
                 Invoke(page, "Refresh");
@@ -1047,7 +1058,7 @@ namespace Codetective.Terminal.Tests.UI
                 runtime.Tick(1.1);
                 Invoke(page, "Refresh");
                 Assert.That(runtime.Data["보고"].value.id, Is.EqualTo("output"));
-                Assert.That(runtime.DiskUsedKB, Is.EqualTo(960));
+                Assert.That(runtime.DiskUsedKB, Is.EqualTo(storedKB));
                 Click("process");
                 Assert.That(choices.GetComponentInChildren<Text>().text, Does.Contain("047").And.Contain("대조표"));
                 Click("cancel");

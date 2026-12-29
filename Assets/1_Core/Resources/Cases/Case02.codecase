@@ -990,6 +990,94 @@
           }
         }
       ]
+    },
+    {
+      "id": "waveComparator",
+      "schema": "Program",
+      "label": "파형 대조기",
+      "names": [
+        {
+          "language": 1,
+          "name": "파형대조기"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "녹음 사본과 원본 순으로 두 파형을 겹친다. 말과 배경음이 함께 겹치는 구간을 표시한다. 화자 식별 기능은 없다.",
+            "label": "녹음 사본과 원본 순으로 두 파형을 겹친다. 말과 배경음이 함께 겹치는 구간을 표시한다. 화자 식별 기능은 없다."
+          }
+        }
+      ],
+      "diskKB": 208,
+      "scratchKB": 256
+    },
+    {
+      "id": "copyTrace",
+      "schema": "DigitalFile",
+      "label": "인계용 파형",
+      "names": [
+        {
+          "language": 1,
+          "name": "인계용파형"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "C-83  /  6.4초. 인사팀 봉투에 담긴 테이프. 리더 테이프를 포함해 사본의 시작점을 0초로 잡았다.",
+            "label": "C-83  /  6.4초. 인사팀 봉투에 담긴 테이프. 리더 테이프를 포함해 사본의 시작점을 0초로 잡았다."
+          }
+        }
+      ],
+      "diskKB": 176
+    },
+    {
+      "id": "sessionTrace",
+      "schema": "DigitalFile",
+      "label": "상담실 파형",
+      "names": [
+        {
+          "language": 1,
+          "name": "상담실파형"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "B면 028부터  /  상담사 보관본. 당시 기계의 카운터 숫자를 함께 채록했다.",
+            "label": "B면 028부터  /  상담사 보관본. 당시 기계의 카운터 숫자를 함께 채록했다."
+          }
+        }
+      ],
+      "diskKB": 512
+    },
+    {
+      "id": "waveMatch",
+      "schema": "Document",
+      "label": "파형 중첩표",
+      "names": [
+        {
+          "language": 1,
+          "name": "파형중첩표"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "C-83   0.80~5.20초   /   B면   3.00~7.40초\n말소리 3.00초, 의자 끄는 소리 1.40초가 연속해서 겹친다. B면 첫 3초와 의자 소리 다음 구간은 C-83에 없다.",
+            "label": "C-83   0.80~5.20초   /   B면   3.00~7.40초\n말소리 3.00초, 의자 끄는 소리 1.40초가 연속해서 겹친다. B면 첫 3초와 의자 소리 다음 구간은 C-83에 없다."
+          }
+        }
+      ]
     }
   ],
   "nodes": [
@@ -1502,8 +1590,8 @@
       "response": {
         "result": {
           "kind": 3,
-          "text": "C-83 / 인계용. 투명 케이스에 손으로 쓴 글씨는 “B 031”입니다. [[cassette|녹음 사본]]에 재생하기()를 사용하면 파형을 볼 수 있습니다.",
-          "label": "C-83 / 인계용. 투명 케이스에 손으로 쓴 글씨는 “B 031”입니다. [[cassette|녹음 사본]]에 재생하기()를 사용하면 파형을 볼 수 있습니다."
+          "text": "C-83 / 인계용. 투명 케이스에 손으로 쓴 글씨는 “B 031”입니다. [[cassette|녹음 사본]]에 재생하기()를 사용하면 파형을 볼 수 있습니다. 감식실에서 두 테이프를 따로 살펴보면 파형을 떠 주겠답니다.",
+          "label": "C-83 / 인계용. 투명 케이스에 손으로 쓴 글씨는 “B 031”입니다. [[cassette|녹음 사본]]에 재생하기()를 사용하면 파형을 볼 수 있습니다. 감식실에서 두 테이프를 따로 살펴보면 파형을 떠 주겠답니다."
         },
         "onReport": {
           "triggers": [],
@@ -1630,12 +1718,24 @@
                       }
                     ],
                     "acceptedTrigger": ""
+                  },
+                  {
+                    "entityId": "waveMatch",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ]
                   }
                 ],
                 "corrections": [
                   {
                     "entityId": "cassette",
                     "message": "전달본만으로는 어떤 대목이 달라졌는지 확인할 수 없습니다."
+                  },
+                  {
+                    "entityId": "copyTrace",
+                    "message": "사본의 파형만으로는 앞뒤에 무엇이 있었는지 확인할 수 없습니다. 상담실 보관본과 겹쳐 보십시오."
                   }
                 ]
               }
@@ -3453,6 +3553,218 @@
         }
       },
       "phase": "05  거절보다 빨랐던 후임"
+    },
+    {
+      "id": "info_waveComparator",
+      "kind": 7,
+      "title": "파형 대조기",
+      "x": 6826,
+      "y": 1210,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "waveComparator",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "02  사라진 질문"
+    },
+    {
+      "id": "info_copyTrace",
+      "kind": 7,
+      "title": "인계용 파형",
+      "x": 6826,
+      "y": 1390,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "copyTrace",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "02  사라진 질문"
+    },
+    {
+      "id": "info_sessionTrace",
+      "kind": 7,
+      "title": "상담실 파형",
+      "x": 8714,
+      "y": 1580,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "sessionTrace",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "02  사라진 질문"
+    },
+    {
+      "id": "info_waveMatch",
+      "kind": 7,
+      "title": "파형 중첩표",
+      "x": 10130,
+      "y": 1390,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "waveMatch",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "02  사라진 질문"
+    },
+    {
+      "id": "run_copySound",
+      "kind": 0,
+      "title": "인사팀 녹음 사본 · 살펴보기()",
+      "x": 5882,
+      "y": 1220,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "cassette",
+        "templateKey": "look()",
+        "argumentIds": [],
+        "workMinutes": 1
+      },
+      "phase": "02  사라진 질문"
+    },
+    {
+      "id": "copySound",
+      "kind": 1,
+      "title": "응답 · 인사팀 녹음 사본 · 살펴보기()",
+      "x": 6354,
+      "y": 1220,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "사본 앞에 짧게 빈 부분이 있어요. 거기까지 포함해서 [[copyTrace|인계용 파형]]을 보냅니다. [[waveComparator|파형 대조기]]에는 사본을 먼저 넣으세요. 상담실 원본도 따로 떠야 합니다.",
+          "label": "사본 앞에 짧게 빈 부분이 있어요. 거기까지 포함해서 [[copyTrace|인계용 파형]]을 보냅니다. [[waveComparator|파형 대조기]]에는 사본을 먼저 넣으세요. 상담실 원본도 따로 떠야 합니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "02  사라진 질문"
+    },
+    {
+      "id": "run_sessionSound",
+      "kind": 0,
+      "title": "상담 원본 B면 · 살펴보기()",
+      "x": 7770,
+      "y": 1580,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "tape",
+        "templateKey": "look()",
+        "argumentIds": [],
+        "workMinutes": 1
+      },
+      "phase": "02  사라진 질문"
+    },
+    {
+      "id": "sessionSound",
+      "kind": 1,
+      "title": "응답 · 상담 원본 B면 · 살펴보기()",
+      "x": 8242,
+      "y": 1580,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "B면 028에 맞췄어요. 031 앞에서 바늘이 벌써 움직여요. [[sessionTrace|상담실 파형]]은 028부터 담았습니다.",
+          "label": "B면 028에 맞췄어요. 031 앞에서 바늘이 벌써 움직여요. [[sessionTrace|상담실 파형]]은 028부터 담았습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "02  사라진 질문"
+    },
+    {
+      "id": "run_alignSound",
+      "kind": 0,
+      "title": "파형 대조기 · 실행(인계용 파형, 상담실 파형)",
+      "x": 9186,
+      "y": 1390,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "waveComparator",
+        "templateKey": "run(Any:DigitalFile,Any:DigitalFile)",
+        "argumentIds": [
+          "copyTrace",
+          "sessionTrace"
+        ],
+        "workMinutes": 3
+      },
+      "phase": "02  사라진 질문"
+    },
+    {
+      "id": "alignSound",
+      "kind": 1,
+      "title": "응답 · 파형 대조기 · 실행(인계용 파형, 상담실 파형)",
+      "x": 9658,
+      "y": 1390,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[waveMatch|파형 중첩표]]   /   C-83 + B\nC-83   0.80~5.20초   /   B면   3.00~7.40초\n말소리 3.00초, 의자 끄는 소리 1.40초가 연속해서 겹친다. B면 첫 3초와 의자 소리 다음 구간은 C-83에 없다.",
+          "label": "[[waveMatch|파형 중첩표]]   /   C-83 + B\nC-83   0.80~5.20초   /   B면   3.00~7.40초\n말소리 3.00초, 의자 끄는 소리 1.40초가 연속해서 겹친다. B면 첫 3초와 의자 소리 다음 구간은 C-83에 없다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "02  사라진 질문"
+    },
+    {
+      "id": "run_hearChair",
+      "kind": 0,
+      "title": "아이리스 벨 · 제시하기(파형 중첩표)",
+      "x": 10602,
+      "y": 1390,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "Iris",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "waveMatch"
+        ]
+      },
+      "phase": "02  사라진 질문"
+    },
+    {
+      "id": "hearChair",
+      "kind": 1,
+      "title": "응답 · 아이리스 벨 · 제시하기(파형 중첩표)",
+      "x": 11074,
+      "y": 1390,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "끝에서 한 번 턱 걸리죠? 그게 의자 발이에요. 바닥이 새거라 자국 날까 봐 제가 일어났어요. 그 직전에 뭘 물어봤냐고요? [[minutes|그날 적은 문답지]]하고 [[splice|인사팀에 간 부분]]을 같이 보내 드릴게요.",
+          "label": "끝에서 한 번 턱 걸리죠? 그게 의자 발이에요. 바닥이 새거라 자국 날까 봐 제가 일어났어요. 그 직전에 뭘 물어봤냐고요? [[minutes|그날 적은 문답지]]하고 [[splice|인사팀에 간 부분]]을 같이 보내 드릴게요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "02  사라진 질문"
     }
   ],
   "links": [
@@ -4119,6 +4431,78 @@
     {
       "to": "aftermath",
       "from": "run_aftermath"
+    },
+    {
+      "to": "run_copySound",
+      "from": "info_cassette"
+    },
+    {
+      "to": "copySound",
+      "from": "run_copySound"
+    },
+    {
+      "to": "info_copyTrace",
+      "from": "copySound"
+    },
+    {
+      "to": "info_waveComparator",
+      "from": "copySound"
+    },
+    {
+      "to": "run_sessionSound",
+      "from": "info_tape"
+    },
+    {
+      "to": "sessionSound",
+      "from": "run_sessionSound"
+    },
+    {
+      "to": "info_sessionTrace",
+      "from": "sessionSound"
+    },
+    {
+      "to": "run_alignSound",
+      "from": "info_waveComparator"
+    },
+    {
+      "to": "run_alignSound",
+      "from": "info_copyTrace"
+    },
+    {
+      "to": "run_alignSound",
+      "from": "info_sessionTrace"
+    },
+    {
+      "to": "run_alignSound",
+      "from": "page1"
+    },
+    {
+      "to": "alignSound",
+      "from": "run_alignSound"
+    },
+    {
+      "to": "info_waveMatch",
+      "from": "alignSound"
+    },
+    {
+      "to": "run_hearChair",
+      "from": "info_Iris"
+    },
+    {
+      "to": "run_hearChair",
+      "from": "info_waveMatch"
+    },
+    {
+      "to": "hearChair",
+      "from": "run_hearChair"
+    },
+    {
+      "to": "info_splice",
+      "from": "hearChair"
+    },
+    {
+      "to": "info_minutes",
+      "from": "hearChair"
     }
   ]
 }

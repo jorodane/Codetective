@@ -8,7 +8,10 @@ namespace Codetective.Operations
     [Serializable]
     public sealed class AnalysisJob
     {
-        public string programId, fileId, variantId;
+        public string programId, fileId, referenceId, variantId;
+        public bool HasReference => !string.IsNullOrEmpty(referenceId);
+        public bool Uses(string id) => id == programId || id == fileId || HasReference && id == referenceId;
+        internal string[] InputIds => HasReference ? new[] { fileId, referenceId } : new[] { fileId };
         public double durationMinutes, remainingMinutes;
         public int outputSlot;
         internal AnalysisJob Copy() => (AnalysisJob)MemberwiseClone();
@@ -24,7 +27,7 @@ namespace Codetective.Operations
         {
             var call = new Invocation { Target = program, Arguments = arguments, Runtime = this };
             var response = operation.CaseBindings?.FirstOrDefault(b => b.Matches(call));
-            if (response == null || response.argumentIds.Length != 1 || string.IsNullOrEmpty(response.variantId))
+            if (response == null || response.argumentIds.Length != arguments.Length || string.IsNullOrEmpty(response.variantId))
                 throw new CommandException("이 파일을 처리할 수 있는 프로그램이 아닙니다.");
             return response;
         }
@@ -33,28 +36,40 @@ namespace Codetective.Operations
             response.workMinutes > 0 ? response.workMinutes : Math.Max(1, operation.Minutes);
 
         // The library picker uses the same operation permissions as completion and execution.
-        public IEnumerable<(DataSlot file, double minutes)> ProgramInputs(string programId)
+        public IEnumerable<(DataSlot file, DataSlot reference, double minutes)> ProgramInputs(string programId)
         {
             if (IsDayEnded || AvailableFile(programId)?.Program != true || !OnDisk(programId)) yield break;
             var owner = Entity(programId);
-            var operation = owner.EffectiveOperations.FirstOrDefault(o => o.IsProgramRun && OperationDenial(owner, o, null) == null);
-            if (operation == null) yield break;
-            foreach (var slot in LibraryVariables.Where(s => s.localFile && AvailableFile(s.value.id)?.Program == false)
-                .GroupBy(s => s.value.id).Select(group => group.First()))
+            var stored = LibraryVariables.Where(s => s.localFile && AvailableFile(s.value.id)?.Program == false)
+                .GroupBy(s => s.value.id).ToDictionary(g => g.Key, g => g.First());
+            var shown = new HashSet<(string, string)>();
+            // Enumerate authored calls, not the Cartesian product of files and aliases.
+            foreach (var op in owner.EffectiveOperations.Where(o => o.IsProgramRun && o.CaseBindings != null && OperationDenial(owner, o, null) == null))
             {
-                var call = new Invocation { Runtime = this, Target = owner, Arguments = new[] { slot.value } };
-                var response = ActiveCaseBindings(operation).FirstOrDefault(b => b.Matches(call));
-                if (response != null) yield return (slot, AnalysisMinutes(operation, response));
+                foreach (var response in ActiveCaseBindings(op))
+                {
+                    var ids = response.argumentIds;
+                    if (ids.Length != op.Parameters.Length || !ids.All(stored.ContainsKey)) continue;
+                    var call = new Invocation { Runtime = this, Target = owner, Arguments = ids.Select(id => stored[id].value).ToArray() };
+                    string referenceId = ids.Length == 2 ? ids[1] : null;
+                    if (!response.Matches(call) || !shown.Add((ids[0], referenceId))) continue;
+                    yield return (stored[ids[0]], referenceId == null ? null : stored[referenceId], AnalysisMinutes(op, response));
+                }
             }
         }
 
-        public ExecutionResult RunLibraryProgram(DataSlot program, DataSlot file, string outputName = "")
+        public ExecutionResult RunLibraryProgram(DataSlot program, DataSlot file, string outputName = "", DataSlot reference = null)
         {
-            DataSlot currentProgram = LibraryVariable(program.id), currentFile = LibraryVariable(file.id);
-            if (!currentProgram.localFile || !currentFile.localFile || currentProgram.value.id != program.value.id ||
-                currentFile.value.id != file.value.id)
-                throw new CommandException("선택한 파일이 바뀌었습니다. 다시 선택하세요.");
-            ValidateProgramPair(currentProgram.value.id, currentFile.value.id);
+            DataSlot Current(DataSlot selected)
+            {
+                var current = LibraryVariable(selected.id);
+                if (!current.localFile || current.value.id != selected.value.id)
+                    throw new CommandException("선택한 파일이 바뀌었습니다. 다시 선택하세요.");
+                return current;
+            }
+            var currentProgram = Current(program);
+            var inputs = reference == null ? new[] { Current(file) } : new[] { Current(file), Current(reference) };
+            ValidateProgramInputs(currentProgram.value.id, inputs.Select(s => s.value.id).ToArray());
             outputName = Normalize(outputName).Trim();
             if (outputName.Length > 0)
             {
@@ -62,25 +77,28 @@ namespace Codetective.Operations
                 if (data.ContainsKey(outputName)) throw new CommandException("이미 사용 중인 변수 이름입니다.");
             }
             string source = (outputName.Length == 0 ? "" : outputName + " = ") + currentProgram.name +
-                (Language == CommandLocale.Korean ? ".실행(" : ".run(") + currentFile.name + ")";
+                (Language == CommandLocale.Korean ? ".실행(" : ".run(") + string.Join(", ", inputs.Select(s => s.name)) + ")";
             var answer = ExecuteLinkedInput(source, source);
-            if (answer.Success && outputName.Length > 0) MoveLibraryVariable(data[outputName].id, currentFile.folderId);
+            if (answer.Success && outputName.Length > 0) MoveLibraryVariable(data[outputName].id, inputs[0].folderId);
             return answer;
         }
+
+        public string AnalysisTitle(AnalysisJob job) => KnownName(job.programId) + "  ·  " + KnownName(job.fileId) +
+            (job.HasReference ? " + " + KnownName(job.referenceId) : "");
 
         private Datum StartAnalysis(Entity program, Operation operation, Datum[] arguments)
         {
             bool ko = Language == CommandLocale.Korean;
             if (analysis != null) throw new CommandException(ko ? "다른 프로그램이 실행 중입니다." : "A program is already running.");
-            string id = arguments[0].id;
-            ValidateProgramPair(program.Id, id);
+            ValidateProgramInputs(program.Id, arguments.Select(a => a.id).ToArray());
             var response = AnalysisResponse(program, operation, arguments);
             RequireDiskSpace(digitalFiles[program.Id].ScratchKB, DiskFreeKB);
             double minutes = AnalysisMinutes(operation, response);
-            analysis = new AnalysisJob { programId = program.Id, fileId = id, variantId = response.variantId,
+            analysis = new AnalysisJob { programId = program.Id, fileId = arguments[0].id,
+                referenceId = arguments.Length == 2 ? arguments[1].id : "", variantId = response.variantId,
                 durationMinutes = minutes, remainingMinutes = minutes };
             Revision++;
-            Datum task = Datum.Ref(DataKind.Task, "kernel", "KERNEL  /  " + KnownName(program.Id) + "  ·  " + KnownName(id) +
+            Datum task = Datum.Ref(DataKind.Task, "kernel", "KERNEL  /  " + AnalysisTitle(analysis) +
                 (ko ? $" 분석 중  ({minutes:0.##}분)" : $" running  ({minutes:0.##} min)"));
             task.startsAnalysis = true;
             return task;
@@ -101,10 +119,10 @@ namespace Codetective.Operations
                 // Permissions or the selected response can change during a run. Never
                 // deliver a different branch just because the scenario advanced.
                 var program = Entity(analysis.programId);
-                var file = Entity(analysis.fileId);
                 CheckEntityAccess(program);
-                CheckEntityAccess(file);
-                Datum[] args = { Reference(file) };
+                var files = analysis.InputIds.Select(Entity).ToArray();
+                foreach (var file in files) CheckEntityAccess(file);
+                Datum[] args = files.Select(Reference).ToArray();
                 var op = ResolveOperation(program, "run", args, null);
                 var response = AnalysisResponse(program, op, args);
                 if (response.variantId != analysis.variantId) throw new CommandException("분석 조건이 변경됐습니다. 다시 실행하세요.");
@@ -122,7 +140,7 @@ namespace Codetective.Operations
         {
             var job = analysis;
             analysis = null;
-            string title = "KERNEL  /  " + KnownName(job.programId) + "  ·  " + KnownName(job.fileId);
+            string title = "KERNEL  /  " + AnalysisTitle(job);
             string line = title + "\n" + message;
             var slot = data.Values.FirstOrDefault(s => s.id == job.outputSlot);
             if (slot != null && slot.value.kind == DataKind.Task && slot.value.id == "kernel")
@@ -156,14 +174,14 @@ namespace Codetective.Operations
             var pending = snapshot.analysis;
             // Unity's inline serializer can round-trip a null job as an empty instance.
             if (pending != null && string.IsNullOrEmpty(pending.programId) && string.IsNullOrEmpty(pending.fileId) &&
-                string.IsNullOrEmpty(pending.variantId) && pending.durationMinutes == 0 && pending.remainingMinutes == 0 && pending.outputSlot == 0)
+                !pending.HasReference && string.IsNullOrEmpty(pending.variantId) && pending.durationMinutes == 0 && pending.remainingMinutes == 0 && pending.outputSlot == 0)
                 pending = null;
             if (pending != null)
             {
                 if (string.IsNullOrEmpty(pending.programId) || string.IsNullOrEmpty(pending.fileId) || string.IsNullOrEmpty(pending.variantId) ||
                     !(pending.remainingMinutes > 0 && pending.remainingMinutes <= pending.durationMinutes && pending.durationMinutes < double.PositiveInfinity))
                     throw new CommandException("저장된 프로그램의 실행 정보가 올바르지 않습니다.");
-                ValidateProgramPair(pending.programId, pending.fileId);
+                ValidateProgramInputs(pending.programId, pending.InputIds);
             }
             analysis = pending?.Copy();
             if (DiskFreeKB < 0) throw new CommandException("저장 데이터가 디스크 용량을 초과했습니다.");

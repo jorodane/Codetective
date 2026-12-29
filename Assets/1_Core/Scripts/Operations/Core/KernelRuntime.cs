@@ -41,7 +41,7 @@ namespace Codetective.Operations
             "Use thread01.pickUp(item), thread01.drop(item) and thread01.inventory to manage items.\n" +
             "Use items with door.open(key) or cover.disassemble(tool).\n" +
             "Use tool = combine(part1, part2) to bind the finished item when the field report arrives.\n" +
-            "Save a program and digital file in the library, then use report = program.run(file). Analysis uses disk space and leaves field Threads available.\n" +
+            "Save a program and digital file in the library, then use report = program.run(file). Use program.run(file, reference) for comparisons. Analysis leaves field Threads available.\n" +
             "Turn and examine a document or tool with item.examine().\n" +
             "Click a part to choose an available tool from the command list and send the order.\n" +
             "Inspect a picture with photo.view(). Review a silent transcript with recording.play().\n" +

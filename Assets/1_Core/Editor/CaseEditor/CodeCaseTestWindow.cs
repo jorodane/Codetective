@@ -234,8 +234,12 @@ namespace Codetective.CaseEditor
                 }
                 if (slot == null || !file.Program || job != null) continue;
                 foreach (var choice in preview.ProgramInputs(file.Id).ToArray())
-                    if (GUILayout.Button($"실행   {preview.KnownName(choice.file.value.id)}   {choice.minutes:0.##}분"))
-                        PreviewChange(() => LogPreview(preview.Execute(slot.name + ".run(" + choice.file.name + ")").Message));
+                {
+                    string label = preview.KnownName(choice.file.value.id);
+                    if (choice.reference != null) label += " + " + preview.KnownName(choice.reference.value.id);
+                    if (GUILayout.Button($"실행   {label}   {choice.minutes:0.##}분"))
+                        PreviewChange(() => LogPreview(preview.RunLibraryProgram(slot, choice.file, reference: choice.reference).Message));
+                }
             }
             if (!string.IsNullOrEmpty(preview.LastProgramReport))
                 EditorGUILayout.LabelField(preview.LastProgramReport, EditorStyles.wordWrappedLabel);

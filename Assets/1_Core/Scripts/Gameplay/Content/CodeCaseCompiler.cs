@@ -532,7 +532,7 @@ namespace Codetective.Gameplay
                 foreach (CaseNode trigger in commands)
                 {
                     ValidateArguments(runtime, trigger.command.argumentIds ?? Array.Empty<string>(), parameters, trigger.DisplayName);
-                    if (template.IsProgramRun) runtime.ValidateProgramPair(owner.Id, trigger.command.argumentIds[0]);
+                    if (template.IsProgramRun) runtime.ValidateProgramInputs(owner.Id, trigger.command.argumentIds);
                 }
 
             owner.AddCaseFunction(new OperationDefinition

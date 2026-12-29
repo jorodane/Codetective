@@ -1074,6 +1074,72 @@
           }
         }
       ]
+    },
+    {
+      "id": "telegramReader",
+      "schema": "Program",
+      "label": "암호 분석기",
+      "names": [
+        {
+          "language": 1,
+          "name": "암호분석기"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "사무국에서 지급한 수신용 프로그램. 수송대의 봉인 전문에서 발신국과 전송 기록을 읽는다. 승객 명단은 표시하지 않는다.",
+            "label": "사무국에서 지급한 수신용 프로그램. 수송대의 봉인 전문에서 발신국과 전송 기록을 읽는다. 승객 명단은 표시하지 않는다."
+          }
+        }
+      ],
+      "diskKB": 264,
+      "scratchKB": 224
+    },
+    {
+      "id": "dispatchBundle",
+      "schema": "DigitalFile",
+      "label": "교환국 암호 전문",
+      "names": [
+        {
+          "language": 1,
+          "name": "교환국암호전문"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "B-9 반송분. 수신 여섯 건. 마지막 한 장은 종이 윗단의 발신국 표시가 잘려 있다. 전송 기록은 남아 있다.",
+            "label": "B-9 반송분. 수신 여섯 건. 마지막 한 장은 종이 윗단의 발신국 표시가 잘려 있다. 전송 기록은 남아 있다."
+          }
+        }
+      ],
+      "diskKB": 448
+    },
+    {
+      "id": "dispatchLog",
+      "schema": "Document",
+      "label": "발신국 복호 기록",
+      "names": [
+        {
+          "language": 1,
+          "name": "발신국복호기록"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "수신국   도심 04   북부 15   동부 22   강변 03   서부 51   남부 16\n회신     04/18   15/02   22/06   03/43   51/09   51/09 재송\n16번 회선은 임시 차고 운전석으로 전환.",
+            "label": "수신국   도심 04   북부 15   동부 22   강변 03   서부 51   남부 16\n회신     04/18   15/02   22/06   03/43   51/09   51/09 재송\n16번 회선은 임시 차고 운전석으로 전환."
+          }
+        }
+      ]
     }
   ],
   "nodes": [
@@ -2962,6 +3028,20 @@
                         "code": "description"
                       }
                     ]
+                  },
+                  {
+                    "entityId": "dispatchLog",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ]
+                  }
+                ],
+                "corrections": [
+                  {
+                    "entityId": "dispatchBundle",
+                    "message": "교환국 수신 건수만으로는 어느 회선의 회신이 들어왔는지 알 수 없습니다."
                   }
                 ]
               },
@@ -3133,8 +3213,8 @@
       "response": {
         "result": {
           "kind": 3,
-          "text": "마지막 두 장의 아래 모서리에 같은 커피 얼룩이 있습니다. 팩스 번호 끝자리는 둘 다 51. 남부팀이 늘 쓰던 네모난 도장은 안 보입니다.",
-          "label": "마지막 두 장의 아래 모서리에 같은 커피 얼룩이 있습니다. 팩스 번호 끝자리는 둘 다 51. 남부팀이 늘 쓰던 네모난 도장은 안 보입니다."
+          "text": "마지막 두 장의 아래 모서리에 같은 커피 얼룩이 있습니다. 팩스 번호 끝자리는 둘 다 51. 남부팀이 늘 쓰던 네모난 도장은 안 보입니다. 철심 밑에 교환국 전표가 끼어 있습니다.",
+          "label": "마지막 두 장의 아래 모서리에 같은 커피 얼룩이 있습니다. 팩스 번호 끝자리는 둘 다 51. 남부팀이 늘 쓰던 네모난 도장은 안 보입니다. 철심 밑에 교환국 전표가 끼어 있습니다."
         },
         "onReport": {
           "triggers": [],
@@ -3348,6 +3428,204 @@
             ]
           }
         ]
+      },
+      "phase": "05  여섯 번째 회신"
+    },
+    {
+      "id": "info_telegramReader",
+      "kind": 7,
+      "title": "암호 분석기",
+      "x": 15354,
+      "y": 1000,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "telegramReader",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "05  여섯 번째 회신"
+    },
+    {
+      "id": "info_dispatchBundle",
+      "kind": 7,
+      "title": "교환국 암호 전문",
+      "x": 15354,
+      "y": 1190,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "dispatchBundle",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "05  여섯 번째 회신"
+    },
+    {
+      "id": "info_dispatchLog",
+      "kind": 7,
+      "title": "발신국 복호 기록",
+      "x": 16770,
+      "y": 1090,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "dispatchLog",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "05  여섯 번째 회신"
+    },
+    {
+      "id": "run_pickTelegram",
+      "kind": 0,
+      "title": "회신 여섯 장 · 살펴보기()",
+      "x": 14410,
+      "y": 1000,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "acks",
+        "templateKey": "look()",
+        "argumentIds": [],
+        "workMinutes": 1
+      },
+      "phase": "05  여섯 번째 회신"
+    },
+    {
+      "id": "pickTelegram",
+      "kind": 1,
+      "title": "응답 · 회신 여섯 장 · 살펴보기()",
+      "x": 14882,
+      "y": 1000,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "철심을 펴니까 교환국 보관 번호가 나옵니다. [[dispatchBundle|봉인한 전문]]이 따로 남아 있네요. 사무국 [[telegramReader|암호 분석기]]로 발신국을 읽을 수 있습니다.",
+          "label": "철심을 펴니까 교환국 보관 번호가 나옵니다. [[dispatchBundle|봉인한 전문]]이 따로 남아 있네요. 사무국 [[telegramReader|암호 분석기]]로 발신국을 읽을 수 있습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "05  여섯 번째 회신"
+    },
+    {
+      "id": "run_readTelegram",
+      "kind": 0,
+      "title": "암호 분석기 · 실행(교환국 암호 전문)",
+      "x": 15826,
+      "y": 1090,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "telegramReader",
+        "templateKey": "run(Any:DigitalFile)",
+        "argumentIds": [
+          "dispatchBundle"
+        ],
+        "workMinutes": 3
+      },
+      "phase": "05  여섯 번째 회신"
+    },
+    {
+      "id": "readTelegram",
+      "kind": 1,
+      "title": "응답 · 암호 분석기 · 실행(교환국 암호 전문)",
+      "x": 16298,
+      "y": 1090,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[dispatchLog|발신국 복호 기록]]   /   B-9\n수신국   도심 04   북부 15   동부 22   강변 03   서부 51   남부 16\n회신     04/18   15/02   22/06   03/43   51/09   51/09 재송\n16번 회선은 임시 차고 운전석으로 전환.",
+          "label": "[[dispatchLog|발신국 복호 기록]]   /   B-9\n수신국   도심 04   북부 15   동부 22   강변 03   서부 51   남부 16\n회신     04/18   15/02   22/06   03/43   51/09   51/09 재송\n16번 회선은 임시 차고 운전석으로 전환."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "05  여섯 번째 회신"
+    },
+    {
+      "id": "run_pairTelegram",
+      "kind": 0,
+      "title": "발신국 복호 기록 · 대조하기(회신 여섯 장)",
+      "x": 15826,
+      "y": 1480,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "dispatchLog",
+        "templateKey": "compare(Document:)",
+        "argumentIds": [
+          "acks"
+        ]
+      },
+      "phase": "05  여섯 번째 회신"
+    },
+    {
+      "id": "pairTelegram",
+      "kind": 1,
+      "title": "응답 · 발신국 복호 기록 · 대조하기(회신 여섯 장)",
+      "x": 16298,
+      "y": 1480,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "다섯째와 여섯째 장은 접힌 자리까지 같습니다. 16번은 아침에 차고를 옮겼어요. 남부에서 오늘 무전기 받아 간 사람은 [[Sol|솔 강]] 씨 한 분입니다. [[southern|배차증]]에 지금 대기하는 곳이 적혀 있습니다.",
+          "label": "다섯째와 여섯째 장은 접힌 자리까지 같습니다. 16번은 아침에 차고를 옮겼어요. 남부에서 오늘 무전기 받아 간 사람은 [[Sol|솔 강]] 씨 한 분입니다. [[southern|배차증]]에 지금 대기하는 곳이 적혀 있습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "05  여섯 번째 회신"
+    },
+    {
+      "id": "run_pairTelegramBack",
+      "kind": 0,
+      "title": "회신 여섯 장 · 대조하기(발신국 복호 기록)",
+      "x": 15826,
+      "y": 1820,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "acks",
+        "templateKey": "compare(Document:)",
+        "argumentIds": [
+          "dispatchLog"
+        ]
+      },
+      "phase": "05  여섯 번째 회신"
+    },
+    {
+      "id": "pairTelegramBack",
+      "kind": 1,
+      "title": "응답 · 회신 여섯 장 · 대조하기(발신국 복호 기록)",
+      "x": 16298,
+      "y": 1820,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "다섯째와 여섯째 장은 접힌 자리까지 같습니다. 16번은 아침에 차고를 옮겼어요. 남부에서 오늘 무전기 받아 간 사람은 [[Sol|솔 강]] 씨 한 분입니다. [[southern|배차증]]에 지금 대기하는 곳이 적혀 있습니다.",
+          "label": "다섯째와 여섯째 장은 접힌 자리까지 같습니다. 16번은 아침에 차고를 옮겼어요. 남부에서 오늘 무전기 받아 간 사람은 [[Sol|솔 강]] 씨 한 분입니다. [[southern|배차증]]에 지금 대기하는 곳이 적혀 있습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
       },
       "phase": "05  여섯 번째 회신"
     }
@@ -3968,6 +4246,78 @@
     {
       "to": "page4",
       "from": "void"
+    },
+    {
+      "to": "run_pickTelegram",
+      "from": "info_acks"
+    },
+    {
+      "to": "pickTelegram",
+      "from": "run_pickTelegram"
+    },
+    {
+      "to": "info_telegramReader",
+      "from": "pickTelegram"
+    },
+    {
+      "to": "info_dispatchBundle",
+      "from": "pickTelegram"
+    },
+    {
+      "to": "run_readTelegram",
+      "from": "info_telegramReader"
+    },
+    {
+      "to": "run_readTelegram",
+      "from": "info_dispatchBundle"
+    },
+    {
+      "to": "readTelegram",
+      "from": "run_readTelegram"
+    },
+    {
+      "to": "info_dispatchLog",
+      "from": "readTelegram"
+    },
+    {
+      "to": "run_pairTelegram",
+      "from": "info_dispatchLog"
+    },
+    {
+      "to": "run_pairTelegram",
+      "from": "info_acks"
+    },
+    {
+      "to": "pairTelegram",
+      "from": "run_pairTelegram"
+    },
+    {
+      "to": "info_Sol",
+      "from": "pairTelegram"
+    },
+    {
+      "to": "info_southern",
+      "from": "pairTelegram"
+    },
+    {
+      "to": "run_pairTelegramBack",
+      "from": "info_acks"
+    },
+    {
+      "to": "run_pairTelegramBack",
+      "from": "info_dispatchLog"
+    },
+    {
+      "to": "pairTelegramBack",
+      "from": "run_pairTelegramBack"
+    },
+    {
+      "to": "info_Sol",
+      "from": "pairTelegramBack"
+    },
+    {
+      "to": "info_southern",
+      "from": "pairTelegramBack"
     }
   ]
 }

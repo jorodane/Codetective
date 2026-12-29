@@ -153,13 +153,87 @@ namespace Codetective.Tests.Operations
             Assert.That(r.Data["원본"].value.id, Is.EqualTo("queue"));
         }
 
+        private static KernelRuntime ComparisonWorld()
+        {
+            var runtime = World();
+            runtime.CreateInstance("DigitalFile", "proof", "보관본");
+            runtime.RegisterLibraryFile("proof", 96);
+            runtime.CreateInstance("Document", "overlap", "대조표", false);
+            runtime.Entity("reader").AddCaseFunction(new OperationDefinition { Code = "run", Overrides = true,
+                CaseNodeId = "demo.compare", CaseArgumentsOnly = true, ReturnKind = DataKind.Any,
+                Parameters = new[] { new OperationInput { Name = "file", SchemaId = "DigitalFile" },
+                    new OperationInput { Name = "reference", SchemaId = "DigitalFile" } },
+                Responses = new[] { new ActionResponseDefinition { variantId = "compare", workMinutes = 4,
+                    argumentIds = new[] { "queue", "proof" }, discoveries = new[] { "overlap" },
+                    result = Datum.Text("[[overlap|대조표]]") } }
+            }, "run(Any:DigitalFile,Any:DigitalFile)");
+            return runtime;
+        }
+
+        [Test]
+        public void ComparisonUsesTwoDifferentCopiesAndTheAuthoredArgumentOrder()
+        {
+            var r = ComparisonWorld();
+            var tool = r.ImportLibraryFile("reader", "판독기");
+            var input = r.ImportLibraryFile("queue", "사본");
+            r.Execute("별명 = 사본");
+            Assert.That(r.ProgramInputs("reader").Single().reference, Is.Null);
+            Assert.That(r.Execute("판독기.실행(사본, 별명)").Success, Is.False);
+            Assert.That(r.Complete("판독기.실행(사본, ").Any(), Is.False);
+            Assert.Throws<CommandException>(() => r.ValidateProgramInputs("reader", "queue", "queue"));
+            Assert.Throws<CommandException>(() => r.ValidateProgramInputs("reader", "queue", "blank"));
+            var proof = r.ImportLibraryFile("proof", "보관본");
+            Assert.That(r.ProgramInputs("reader").Count(), Is.EqualTo(2));
+            var choice = r.ProgramInputs("reader").Single(c => c.reference != null);
+            Assert.That(choice.reference.id, Is.EqualTo(proof.id));
+            Assert.That(choice.minutes, Is.EqualTo(4));
+            Assert.That(r.Complete("판독기.실행(사본, ").Select(c => c.Replacement), Does.Contain("판독기.실행(사본, 보관본"));
+            Assert.That(r.Execute("판독기.실행(보관본, 사본)").Success, Is.False);
+            r.Execute("보관본 = 0");
+            Assert.Throws<CommandException>(() => r.RunLibraryProgram(tool, input, "결과", choice.reference));
+            Assert.That(r.RunningProgram, Is.Null);
+            r.Execute("보관본 = proof");
+            Assert.That(r.Execute("결과 = 판독기.실행(사본, 보관본)").Success, Is.True);
+            r.Tick(4);
+            Assert.That(r.Data["결과"].value.id, Is.EqualTo("overlap"));
+            Assert.That(r.IsCompletedCommand("판독기.실행(사본, 보관본)"), Is.True);
+            Assert.That(r.IsCompletedCommand("판독기.실행(사본)"), Is.False);
+        }
+
+        [Test]
+        public void PairedJobPinsBothFilesAcrossReloadAndReleasesThemOnCompletion()
+        {
+            var r = ComparisonWorld();
+            var tool = r.ImportLibraryFile("reader", "판독기");
+            var input = r.ImportLibraryFile("queue", "사본");
+            var proof = r.ImportLibraryFile("proof", "보관본");
+            Assert.That(r.RunLibraryProgram(tool, input, "결과", proof).Success, Is.True);
+            r.Tick(1);
+            r.Free("보관본");
+            r.Free("사본");
+            r.Free("판독기");
+            var snapshot = r.Capture();
+            r = ComparisonWorld();
+            r.Restore(snapshot);
+            Assert.That(r.RunningProgram.referenceId, Is.EqualTo("proof"));
+            Assert.That(r.DiskFreeKB, Is.Zero);
+            Assert.Throws<CommandException>(() => r.ImportLibraryFile("blank", "다른사본"));
+            Assert.That(r.IsDiscovered("overlap"), Is.False);
+            r.Tick(3);
+            Assert.That(r.DiskUsedKB, Is.Zero);
+            Assert.That(r.Data["결과"].value.id, Is.EqualTo("overlap"));
+            Assert.That(r.LastProgramReport, Does.Contain("보관본").And.Contain("대조표"));
+            snapshot.analysis.referenceId = "queue";
+            Assert.Throws<CommandException>(() => r.Restore(snapshot));
+        }
+
         [Test]
         public void RejectsImpossibleAssignmentsAndInvalidSavedDurations()
         {
             var r = World();
             r.CreateInstance("DigitalFile", "tooBig", "기록");
             r.RegisterLibraryFile("tooBig", 800);
-            Assert.Throws<CommandException>(() => r.ValidateProgramPair("reader", "tooBig"));
+            Assert.Throws<CommandException>(() => r.ValidateProgramInputs("reader", "tooBig"));
             Assert.Throws<CommandException>(() => r.RegisterLibraryFile("sheet", 10));
             var saved = r.Capture();
             r.Restore(saved);

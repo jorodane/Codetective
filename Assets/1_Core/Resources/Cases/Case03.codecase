@@ -895,6 +895,115 @@
           "speakerId": "Ben"
         }
       ]
+    },
+    {
+      "id": "ridgeReader",
+      "schema": "Program",
+      "label": "지문 판독기",
+      "names": [
+        {
+          "language": 1,
+          "name": "지문판독기"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "채취본 한 장에서 구별되는 자국을 찾거나 두 장의 자국을 대조한다. 채취 위치와 대조본의 출처는 별도로 확인해야 한다.",
+            "label": "채취본 한 장에서 구별되는 자국을 찾거나 두 장의 자국을 대조한다. 채취 위치와 대조본의 출처는 별도로 확인해야 한다."
+          }
+        }
+      ],
+      "diskKB": 256,
+      "scratchKB": 288
+    },
+    {
+      "id": "handleLift",
+      "schema": "DigitalFile",
+      "label": "손잡이 채취본",
+      "names": [
+        {
+          "language": 1,
+          "name": "손잡이채취본"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "R-301~326 보관 가방. 흰 가루가 남은 황동 이음쇠를 끈이 감긴 채로 촬영했다.",
+            "label": "R-301~326 보관 가방. 흰 가루가 남은 황동 이음쇠를 끈이 감긴 채로 촬영했다."
+          }
+        }
+      ],
+      "diskKB": 320
+    },
+    {
+      "id": "foldLift",
+      "schema": "DigitalFile",
+      "label": "쪽지 채취본",
+      "names": [
+        {
+          "language": 1,
+          "name": "쪽지채취본"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "가방 안주머니에서 꺼낸 인계 쪽지 안쪽. 서명과 떨어진 종이 귀퉁이에서 채취했다.",
+            "label": "가방 안주머니에서 꺼낸 인계 쪽지 안쪽. 서명과 떨어진 종이 귀퉁이에서 채취했다."
+          }
+        }
+      ],
+      "diskKB": 240
+    },
+    {
+      "id": "partialLift",
+      "schema": "Document",
+      "label": "손잡이 부분 지문",
+      "names": [
+        {
+          "language": 1,
+          "name": "손잡이부분지문"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "황동 표면에 둥근 자국 세 개가 겹친다. 가장자리에 있는 왼엄지 일부만 대조 가능. 흰 가루가 종이에 눌린 모양이 남아 있다.",
+            "label": "황동 표면에 둥근 자국 세 개가 겹친다. 가장자리에 있는 왼엄지 일부만 대조 가능. 흰 가루가 종이에 눌린 모양이 남아 있다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ridgeMatch",
+      "schema": "Document",
+      "label": "손잡이 지문 대조표",
+      "names": [
+        {
+          "language": 1,
+          "name": "손잡이지문대조표"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "황동 이음쇠를 두 바퀴 감은 끈 사이에서 나온 엄지 자국이 인계 쪽지 안쪽 귀퉁이와 일치한다. 겹쳐진 다른 두 자국은 판독할 수 없다. 등록된 성명 없음.",
+            "label": "황동 이음쇠를 두 바퀴 감은 끈 사이에서 나온 엄지 자국이 인계 쪽지 안쪽 귀퉁이와 일치한다. 겹쳐진 다른 두 자국은 판독할 수 없다. 등록된 성명 없음."
+          }
+        }
+      ]
     }
   ],
   "nodes": [
@@ -1426,8 +1535,8 @@
       "response": {
         "result": {
           "kind": 3,
-          "text": "왼쪽 못이 하나 없습니다. 들춰 보니 가방이 있습니다. [[bag|봉투 26개]], 안주머니에서 [[note|접힌 쪽지]]를 수거합니다.",
-          "label": "왼쪽 못이 하나 없습니다. 들춰 보니 가방이 있습니다. [[bag|봉투 26개]], 안주머니에서 [[note|접힌 쪽지]]를 수거합니다."
+          "text": "왼쪽 못이 하나 없습니다. 들춰 보니 가방이 있습니다. [[bag|봉투 26개]], 안주머니에서 [[note|접힌 쪽지]]를 수거합니다. 손잡이 이음쇠에 흰 손자국이 남아 있습니다.",
+          "label": "왼쪽 못이 하나 없습니다. 들춰 보니 가방이 있습니다. [[bag|봉투 26개]], 안주머니에서 [[note|접힌 쪽지]]를 수거합니다. 손잡이 이음쇠에 흰 손자국이 남아 있습니다."
         },
         "onReport": {
           "triggers": [],
@@ -2062,12 +2171,24 @@
                         "code": "description"
                       }
                     ]
+                  },
+                  {
+                    "entityId": "ridgeMatch",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ]
                   }
                 ],
                 "corrections": [
                   {
                     "entityId": "bag",
                     "message": "급여 봉투의 일련번호는 확인됩니다. 자수자가 손으로 한 일을 확인하십시오."
+                  },
+                  {
+                    "entityId": "partialLift",
+                    "message": "손잡이에는 여러 자국이 있습니다. 가방 안에서 접힌 채로 나온 종이의 안쪽도 살펴보십시오."
                   }
                 ]
               }
@@ -2910,6 +3031,272 @@
         }
       },
       "phase": "05  자기 몫의 봉투"
+    },
+    {
+      "id": "info_ridgeReader",
+      "kind": 7,
+      "title": "지문 판독기",
+      "x": 7770,
+      "y": 1280,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "ridgeReader",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "02  매듭을 아는 손"
+    },
+    {
+      "id": "info_handleLift",
+      "kind": 7,
+      "title": "손잡이 채취본",
+      "x": 7770,
+      "y": 1450,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "handleLift",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "02  매듭을 아는 손"
+    },
+    {
+      "id": "info_foldLift",
+      "kind": 7,
+      "title": "쪽지 채취본",
+      "x": 7770,
+      "y": 1870,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "foldLift",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "02  매듭을 아는 손"
+    },
+    {
+      "id": "info_partialLift",
+      "kind": 7,
+      "title": "손잡이 부분 지문",
+      "x": 9186,
+      "y": 1260,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "partialLift",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "02  매듭을 아는 손"
+    },
+    {
+      "id": "info_ridgeMatch",
+      "kind": 7,
+      "title": "손잡이 지문 대조표",
+      "x": 9186,
+      "y": 1680,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "ridgeMatch",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "02  매듭을 아는 손"
+    },
+    {
+      "id": "run_liftHandle",
+      "kind": 0,
+      "title": "회수한 급여 봉투 · 살펴보기()",
+      "x": 6826,
+      "y": 1280,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "bag",
+        "templateKey": "look()",
+        "argumentIds": [],
+        "workMinutes": 2
+      },
+      "phase": "02  매듭을 아는 손"
+    },
+    {
+      "id": "liftHandle",
+      "kind": 1,
+      "title": "응답 · 회수한 급여 봉투 · 살펴보기()",
+      "x": 7298,
+      "y": 1280,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "급여 가방의 가죽 손잡이가 떨어져 나가서 누가 끈을 감아 놨습니다. 이음쇠는 닦지 않고 [[handleLift|채취본]]을 떴습니다. [[ridgeReader|지문 판독기]]로 보시죠.",
+          "label": "급여 가방의 가죽 손잡이가 떨어져 나가서 누가 끈을 감아 놨습니다. 이음쇠는 닦지 않고 [[handleLift|채취본]]을 떴습니다. [[ridgeReader|지문 판독기]]로 보시죠."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "02  매듭을 아는 손"
+    },
+    {
+      "id": "run_liftFold",
+      "kind": 0,
+      "title": "가방 속 인계 쪽지 · 살펴보기()",
+      "x": 6826,
+      "y": 1750,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "note",
+        "templateKey": "look()",
+        "argumentIds": [],
+        "workMinutes": 1
+      },
+      "phase": "02  매듭을 아는 손"
+    },
+    {
+      "id": "liftFold",
+      "kind": 1,
+      "title": "응답 · 가방 속 인계 쪽지 · 살펴보기()",
+      "x": 7298,
+      "y": 1750,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "글씨 쪽은 물에 번졌는데 안쪽에 조그맣게 흰 반달이 남았어요. 쪽지를 펼쳐서 [[foldLift|안쪽 자국]]을 보냅니다.",
+          "label": "글씨 쪽은 물에 번졌는데 안쪽에 조그맣게 흰 반달이 남았어요. 쪽지를 펼쳐서 [[foldLift|안쪽 자국]]을 보냅니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "02  매듭을 아는 손"
+    },
+    {
+      "id": "run_liftAlone",
+      "kind": 0,
+      "title": "지문 판독기 · 실행(손잡이 채취본)",
+      "x": 8242,
+      "y": 1260,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "ridgeReader",
+        "templateKey": "run(Any:DigitalFile)",
+        "argumentIds": [
+          "handleLift"
+        ],
+        "workMinutes": 2
+      },
+      "phase": "02  매듭을 아는 손"
+    },
+    {
+      "id": "liftAlone",
+      "kind": 1,
+      "title": "응답 · 지문 판독기 · 실행(손잡이 채취본)",
+      "x": 8714,
+      "y": 1260,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[partialLift|손잡이 부분 지문]]\n황동 표면에 둥근 자국 세 개가 겹친다. 가장자리에 있는 왼엄지 일부만 대조 가능. 흰 가루가 종이에 눌린 모양이 남아 있다.",
+          "label": "[[partialLift|손잡이 부분 지문]]\n황동 표면에 둥근 자국 세 개가 겹친다. 가장자리에 있는 왼엄지 일부만 대조 가능. 흰 가루가 종이에 눌린 모양이 남아 있다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "02  매듭을 아는 손"
+    },
+    {
+      "id": "run_pairLifts",
+      "kind": 0,
+      "title": "지문 판독기 · 실행(손잡이 채취본, 쪽지 채취본)",
+      "x": 8242,
+      "y": 1680,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "ridgeReader",
+        "templateKey": "run(Any:DigitalFile,Any:DigitalFile)",
+        "argumentIds": [
+          "handleLift",
+          "foldLift"
+        ],
+        "workMinutes": 4
+      },
+      "phase": "02  매듭을 아는 손"
+    },
+    {
+      "id": "pairLifts",
+      "kind": 1,
+      "title": "응답 · 지문 판독기 · 실행(손잡이 채취본, 쪽지 채취본)",
+      "x": 8714,
+      "y": 1680,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[ridgeMatch|손잡이 지문 대조표]]\n황동 이음쇠를 두 바퀴 감은 끈 사이에서 나온 엄지 자국이 인계 쪽지 안쪽 귀퉁이와 일치한다. 겹쳐진 다른 두 자국은 판독할 수 없다. 등록된 성명 없음.",
+          "label": "[[ridgeMatch|손잡이 지문 대조표]]\n황동 이음쇠를 두 바퀴 감은 끈 사이에서 나온 엄지 자국이 인계 쪽지 안쪽 귀퉁이와 일치한다. 겹쳐진 다른 두 자국은 판독할 수 없다. 등록된 성명 없음."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "02  매듭을 아는 손"
+    },
+    {
+      "id": "run_benchPrint",
+      "kind": 0,
+      "title": "벤 로 · 제시하기(손잡이 지문 대조표)",
+      "x": 10770,
+      "y": 1680,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "Ben",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "ridgeMatch"
+        ]
+      },
+      "phase": "03  신문에 없는 것"
+    },
+    {
+      "id": "benchPrint",
+      "kind": 1,
+      "title": "응답 · 벤 로 · 제시하기(손잡이 지문 대조표)",
+      "x": 11242,
+      "y": 1680,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "그거 붙들고 있던 손이 하나였던 건 알아요. 위에서 잡아 주려고 했더니 다른 손은 난간에서 안 떼더군요. 그때 제가 뭐라고 했는지는 [[take|무전기 녹음]]에 남았을 겁니다.",
+          "label": "그거 붙들고 있던 손이 하나였던 건 알아요. 위에서 잡아 주려고 했더니 다른 손은 난간에서 안 떼더군요. 그때 제가 뭐라고 했는지는 [[take|무전기 녹음]]에 남았을 겁니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "03  신문에 없는 것"
     }
   ],
   "links": [
@@ -3440,6 +3827,86 @@
     {
       "to": "page3",
       "from": "info_bill"
+    },
+    {
+      "to": "run_liftHandle",
+      "from": "info_bag"
+    },
+    {
+      "to": "liftHandle",
+      "from": "run_liftHandle"
+    },
+    {
+      "to": "info_ridgeReader",
+      "from": "liftHandle"
+    },
+    {
+      "to": "info_handleLift",
+      "from": "liftHandle"
+    },
+    {
+      "to": "run_liftFold",
+      "from": "info_note"
+    },
+    {
+      "to": "liftFold",
+      "from": "run_liftFold"
+    },
+    {
+      "to": "info_foldLift",
+      "from": "liftFold"
+    },
+    {
+      "to": "run_liftAlone",
+      "from": "info_ridgeReader"
+    },
+    {
+      "to": "run_liftAlone",
+      "from": "info_handleLift"
+    },
+    {
+      "to": "liftAlone",
+      "from": "run_liftAlone"
+    },
+    {
+      "to": "info_partialLift",
+      "from": "liftAlone"
+    },
+    {
+      "to": "run_pairLifts",
+      "from": "info_ridgeReader"
+    },
+    {
+      "to": "run_pairLifts",
+      "from": "info_handleLift"
+    },
+    {
+      "to": "run_pairLifts",
+      "from": "info_foldLift"
+    },
+    {
+      "to": "pairLifts",
+      "from": "run_pairLifts"
+    },
+    {
+      "to": "info_ridgeMatch",
+      "from": "pairLifts"
+    },
+    {
+      "to": "run_benchPrint",
+      "from": "info_Ben"
+    },
+    {
+      "to": "run_benchPrint",
+      "from": "info_ridgeMatch"
+    },
+    {
+      "to": "benchPrint",
+      "from": "run_benchPrint"
+    },
+    {
+      "to": "info_take",
+      "from": "benchPrint"
     }
   ]
 }

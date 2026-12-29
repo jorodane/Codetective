@@ -53,12 +53,16 @@ namespace Codetective.Terminal
             feedback.text = error.text = "";
             caption.text = title;
             prompt.text = message;
-            card.sizeDelta = new Vector2(640, moving ? 540 : 336);
-            card.anchoredPosition = new Vector2(240, moving ? -42 : -144);
-            error.rectTransform.anchoredPosition = new Vector2(24, moving ? -402 : -194);
-            cancel.GetComponent<RectTransform>().anchoredPosition = moving ? new Vector2(470, -472) : new Vector2(308, -266);
+            // The import form includes the known purpose of a file before it takes up disk space.
+            float extra = typing && !moving ? Mathf.Clamp(Mathf.Ceil(prompt.preferredHeight) - 40, 0, 204) : 0;
+            prompt.rectTransform.sizeDelta = new Vector2(592, typing && !moving ? 40 + extra : 108);
+            card.sizeDelta = new Vector2(640, moving ? 540 : 336 + extra);
+            card.anchoredPosition = new Vector2(240, moving ? -42 : -144 + extra / 2);
+            error.rectTransform.anchoredPosition = new Vector2(24, moving ? -402 : -194 - extra);
+            cancel.GetComponent<RectTransform>().anchoredPosition = moving ? new Vector2(470, -472) : new Vector2(308, -266 - extra);
+            confirm.GetComponent<RectTransform>().anchoredPosition = new Vector2(470, -266 - extra);
             cancel.GetComponentInChildren<Text>(true).text = "취소";
-            nameInput.GetComponent<RectTransform>().anchoredPosition = new Vector2(24, moving && typing ? -338 : -128);
+            nameInput.GetComponent<RectTransform>().anchoredPosition = new Vector2(24, moving && typing ? -338 : -128 - extra);
             ((RectTransform)destinations.parent).sizeDelta = new Vector2(592, typing ? 198 : 270);
             destinations.parent.gameObject.SetActive(moving);
             if (nameInput.placeholder is Text hint) hint.text = moving ? "결과를 저장할 변수 이름 (선택)" : "이름 입력";
@@ -163,7 +167,7 @@ namespace Codetective.Terminal
             {
                 bool shared = slots.Any(s => s.id != slot.id && s.localFile && s.value.id == file.Id);
                 var job = runtime.RunningProgram;
-                bool running = job != null && (job.programId == file.Id || job.fileId == file.Id);
+                bool running = job?.Uses(file.Id) == true;
                 effect = shared ? "같은 파일을 가리키는 다른 이름이 있어 용량은 유지됩니다." :
                     (running ? "작업이 끝나면 " : "") + file.SizeKB + " KB가 비워집니다. 원본은 다시 가져올 수 있습니다.";
             }

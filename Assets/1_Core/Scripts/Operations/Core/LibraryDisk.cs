@@ -46,7 +46,7 @@ namespace Codetective.Operations
             .OrderByDescending(f => f.Program).ThenBy(f => KnownName(f.Id), StringComparer.Ordinal);
 
         public bool OnDisk(string id) => data.Values.Any(s => s.localFile && s.value.id == id);
-        private bool InUse(string id) => analysis != null && (id == analysis.programId || id == analysis.fileId);
+        private bool InUse(string id) => analysis?.Uses(id) == true;
         public int DiskScratchKB => analysis == null ? 0 : digitalFiles[analysis.programId].ScratchKB;
         public int DiskUsedKB => DiskUsage(null);
         public int DiskFreeKB => DiskCapacityKB - DiskUsedKB;
@@ -57,7 +57,12 @@ namespace Codetective.Operations
             foreach (var slot in data.Values)
                 if (slot != replacing && slot.localFile) ids.Add(slot.value.id);
             // Keep the opened copies until the process exits, even if its aliases are overwritten.
-            if (analysis != null) { ids.Add(analysis.programId); ids.Add(analysis.fileId); }
+            if (analysis != null)
+            {
+                ids.Add(analysis.programId);
+                ids.Add(analysis.fileId);
+                if (analysis.HasReference) ids.Add(analysis.referenceId);
+            }
             return DiskScratchKB + ids.Sum(id => digitalFiles[id].SizeKB);
         }
 
@@ -103,14 +108,23 @@ namespace Codetective.Operations
             return CloneSlot(data[name]);
         }
 
-        // Authoring checks one program and one input. All other copies can be removed.
-        public void ValidateProgramPair(string programId, string fileId)
+        // Check that the authored job fits after all unrelated files are removed.
+        public void ValidateProgramInputs(string programId, params string[] fileIds)
         {
-            if (!digitalFiles.TryGetValue(programId, out var program) || !program.Program ||
-                !digitalFiles.TryGetValue(fileId, out var file) || file.Program)
-                throw new CommandException("프로그램과 입력 파일을 확인하세요. " + programId + " / " + fileId);
-            if (program.SizeKB + program.ScratchKB + file.SizeKB > DiskCapacityKB)
-                throw new CommandException($"디스크 {DiskCapacityKB} KB에 프로그램, 입력 파일과 작업 공간이 함께 들어가지 않습니다. {programId} / {fileId}");
+            if (string.IsNullOrEmpty(programId) || !digitalFiles.TryGetValue(programId, out var program) || !program.Program ||
+                fileIds == null || fileIds.Length < 1 || fileIds.Length > 2)
+                throw new CommandException("프로그램과 입력 파일을 확인하세요. " + programId);
+            if (fileIds.Length == 2 && fileIds[0] == fileIds[1])
+                throw new CommandException("대조할 두 파일은 원본이 서로 달라야 합니다.");
+            int required = program.SizeKB + program.ScratchKB;
+            foreach (string id in fileIds)
+            {
+                if (string.IsNullOrEmpty(id) || !digitalFiles.TryGetValue(id, out var file) || file.Program)
+                    throw new CommandException("입력 파일을 확인하세요. " + programId + " / " + id);
+                required += file.SizeKB;
+            }
+            if (required > DiskCapacityKB)
+                throw new CommandException($"프로그램과 입력 파일, 임시 공간에 {required} KB가 필요합니다. 디스크 한도 {DiskCapacityKB} KB / {programId}");
         }
     }
 }

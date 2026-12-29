@@ -227,11 +227,12 @@ namespace Codetective.CaseEditor
                 if (operation?.IsProgramRun == true)
                 {
                     var program = document.objects.Find(item => item.id == node.command.targetId);
-                    var file = document.objects.Find(item => item.id == node.command.argumentIds?.FirstOrDefault());
-                    if (program != null && file != null)
+                    var files = (node.command.argumentIds ?? Array.Empty<string>()).Select(id => document.objects.Find(item => item.id == id)).ToArray();
+                    if (program != null && files.Length == operation.Parameters.Length && files.All(file => file != null))
                     {
-                        long kb = (long)program.diskKB + file.diskKB + program.scratchKB;
-                        EditorGUILayout.HelpBox($"커널에서 실행   {program.diskKB} + {file.diskKB} + 임시 {program.scratchKB} = {kb} / {KernelRuntime.DiskCapacityKB} KB",
+                        long kb = program.diskKB + files.Sum(file => (long)file.diskKB) + program.scratchKB;
+                        string sizes = string.Join(" + ", files.Select(file => file.diskKB));
+                        EditorGUILayout.HelpBox($"커널에서 실행   {program.diskKB} + {sizes} + 임시 {program.scratchKB} = {kb} / {KernelRuntime.DiskCapacityKB} KB",
                             kb > KernelRuntime.DiskCapacityKB ? MessageType.Error : MessageType.None);
                     }
                 }

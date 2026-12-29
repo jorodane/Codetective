@@ -250,6 +250,9 @@ namespace Codetective.Gameplay
                         node.command?.targetId == target.id && node.command.templateKey == template.Key)
                         .Select(node => node.command.argumentIds ?? Array.Empty<string>()).ToArray();
                     string[][] choices = ArgumentChoices(template, available, target.id);
+                    // Exclude a file paired with itself from both the menu and the missing branch count.
+                    if (template.IsProgramRun && choices.Length == 2)
+                        existing = existing.Concat(choices[0].Select(id => new[] { id, id })).ToArray();
                     if (target.kind == DataKind.Item && template.Code == "combine" && choices.Length == 1)
                     {
                         // A two-item recipe works in both orders. Count and offer it only once,

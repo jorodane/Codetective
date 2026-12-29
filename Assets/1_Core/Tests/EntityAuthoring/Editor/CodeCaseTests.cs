@@ -248,6 +248,37 @@ namespace Codetective.Tests.Authoring
         }
 
         [Test]
+        public void EditorOffersInputAndReferenceInEitherOrderAndBudgetsBothFiles()
+        {
+            var document = CaseWithConversation();
+            CaseNode File(string id, int kb, bool program = false)
+            {
+                document.objects.Add(new CaseObject { id = id, label = id, schema = program ? "Program" : "DigitalFile",
+                    diskKB = kb, scratchKB = program ? 200 : 0 });
+                return Reveal(document, "info" + id, "intro", id);
+            }
+            var tool = File("compareTool", 240, true);
+            var primary = File("source", 600);
+            var catalog = new KernelRuntime();
+            var oneFile = new CodeCaseBranchPlan(document, catalog);
+            var single = oneFile.UnlockedCommands(new[] { tool, primary }).Single(c => c.code == "run");
+            Assert.That(single.argumentIds, Is.EqualTo(new[] { "source" }));
+            var reference = File("control", 400);
+            var plan = new CodeCaseBranchPlan(document, catalog);
+            var sources = new[] { tool, primary, reference };
+            var pairs = plan.UnlockedCommands(sources).Where(c => c.code == "run").ToArray();
+            Assert.That(pairs.Select(c => string.Join("/", c.argumentIds)), Is.EquivalentTo(new[] { "source/control", "control/source" }));
+            var command = Add(document, CaseNodeKind.Command, "comparePair");
+            command.command = pairs.Single(c => c.argumentIds[0] == "source");
+            foreach (var info in sources) Wire(document, info.id, command.id);
+            Add(document, CaseNodeKind.Response, "analysis").response.result = Datum.Text("대조 완료");
+            Wire(document, command.id, "analysis");
+            CodeCaseCompiler.Install(new KernelRuntime(), new[] { document });
+            document.objects.Single(o => o.id == "control").diskKB++;
+            Assert.Throws<CommandException>(() => CodeCaseCompiler.Install(new KernelRuntime(), new[] { document }));
+        }
+
+        [Test]
         public void EditorOffersOneRecipeForTwoPartsAndKeepsToolUseDirectional()
         {
             var document = CaseWithConversation();

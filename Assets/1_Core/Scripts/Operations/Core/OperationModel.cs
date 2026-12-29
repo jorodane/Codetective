@@ -119,7 +119,8 @@ namespace Codetective.Operations
         public Func<Invocation, Datum> Invoke;
         public bool DispatchToThread;
         internal bool ReadOnly;
-        public bool IsProgramRun => Code == "run" && Parameters.Length == 1 && Parameters[0].SchemaId == "DigitalFile";
+        public bool IsProgramRun => Code == "run" && (Parameters.Length == 1 || Parameters.Length == 2) &&
+            Parameters.All(p => p.SchemaId == "DigitalFile");
         internal bool IsExamination => Code == "examine" && !Property && !Variadic && Parameters.Length == 0;
         internal Func<Invocation, string> RepeatContent;
         internal Func<Invocation, (Operation Operation, Invocation Call)> RepeatRedirect;
@@ -132,7 +133,8 @@ namespace Codetective.Operations
         public string NameFor(CommandLocale language) => CommandVocabulary.Name(Code, Names, language);
         public string LabelFor(CommandLocale language) => CommandVocabulary.Description(Label, Names, language);
         public string SignatureFor(CommandLocale language, string name = null) => Property ? name ?? NameFor(language) : (name ?? NameFor(language)) + "(" +
-            string.Join(", ", Parameters.Select(p => CommandVocabulary.KindName(p.Kind, language) + " " + CommandVocabulary.ParameterName(p.Name, language))) + (Variadic ? ", ..." : "") + ")";
+            string.Join(", ", Parameters.Select(p => p.SchemaId == "DigitalFile" ? CommandVocabulary.ParameterName(p.Name, language) :
+                CommandVocabulary.KindName(p.Kind, language) + " " + CommandVocabulary.ParameterName(p.Name, language))) + (Variadic ? ", ..." : "") + ")";
         public IEnumerable<string> AllNames => CommandVocabulary.Names(Code, Aliases, Names);
         public bool Matches(string name) => AllNames.Contains(name);
     }
