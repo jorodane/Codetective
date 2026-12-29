@@ -106,7 +106,8 @@ namespace Codetective.Operations
             string key = ProgramDiskId(file.ProgramDisk);
             if (disks.ContainsKey(key)) return;
             disks.Add(key, new FloppyDisk { id = key, program = true, number = file.ProgramDisk,
-                title = file.ProgramDisk == 1 ? "감식 도구" : file.ProgramDisk == 2 ? "통신 도구" : "프로그램" });
+                title = file.ProgramDisk == 1 ? "감식 도구" : file.ProgramDisk == 2 ? "통신 도구" :
+                       file.ProgramDisk == 3 ? "전표 연계" : "프로그램" });
             MediaRevision++;
             Revision++;
         }

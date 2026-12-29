@@ -106,11 +106,64 @@
           "code": "description",
           "value": {
             "kind": 3,
-            "text": "임상 경과 57, 81 → 연구 18호. 물품 반출 W-612와 같은 운송편. 복사 범위 별도 지정.",
-            "label": "임상 경과 57, 81 → 연구 18호. 물품 반출 W-612와 같은 운송편. 복사 범위 별도 지정."
+            "text": "임상 경과 57, 81 → 연구 18호. 물품 반출 W-612와 같은 운송편. 복사 범위 별도 지정. 뒷면 아래 전송 용지 한 폭이 붙어 있다.",
+            "label": "임상 경과 57, 81 → 연구 18호. 물품 반출 W-612와 같은 운송편. 복사 범위 별도 지정. 뒷면 아래 전송 용지 한 폭이 붙어 있다."
           }
         }
-      ]
+      ],
+      "inspection": {
+        "shape": 2,
+        "faces": [
+          {
+            "side": 0,
+            "parts": [
+              {
+                "id": "stamp",
+                "x": 199,
+                "y": 158,
+                "w": 297,
+                "h": 84,
+                "label": "발송 항목",
+                "note": "연구 18호 두 장. 화물과 동승한다."
+              }
+            ],
+            "marks": [
+              {
+                "kind": 3,
+                "x": 224,
+                "y": 186,
+                "w": 260,
+                "h": 28,
+                "text": "18       57 / 81     02"
+              }
+            ]
+          },
+          {
+            "side": 2,
+            "parts": [
+              {
+                "id": "routing",
+                "x": 195,
+                "y": 288,
+                "w": 338,
+                "h": 65,
+                "label": "운반용 띠지",
+                "note": "종이 두께만큼 뒤쪽이 솟아 있다."
+              }
+            ],
+            "marks": [
+              {
+                "kind": 3,
+                "x": 206,
+                "y": 301,
+                "w": 314,
+                "h": 28,
+                "text": "N-6      18        02      /   B"
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "export",
@@ -258,6 +311,49 @@
           }
         }
       ]
+    },
+    {
+      "id": "clinicSlip",
+      "schema": "DigitalFile",
+      "label": "경과표 운반 색인",
+      "names": [
+        {
+          "language": 1,
+          "name": "경과표운반색인"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "발신  재단 뇌신경외과   /   18 원문 2매   /   색인 입력  N-6   /   납품함  B. 명단과 문답은 포함되지 않는다.",
+            "label": "발신  재단 뇌신경외과   /   18 원문 2매   /   색인 입력  N-6   /   납품함  B. 명단과 문답은 포함되지 않는다."
+          }
+        }
+      ],
+      "diskKB": 176
+    },
+    {
+      "id": "pairedReceipt",
+      "schema": "Document",
+      "label": "연구 18호 인수 대조표",
+      "names": [
+        {
+          "language": 1,
+          "name": "연구18호인수대조표"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "색인 입력은 N-6. 봉투 수령은 NSF 활동 본부 연구지원실. 임상 경과 2매의 인계번호와 수신 직인이 일치한다.",
+            "label": "색인 입력은 N-6. 봉투 수령은 NSF 활동 본부 연구지원실. 임상 경과 2매의 인계번호와 수신 직인이 일치한다."
+          }
+        }
+      ]
     }
   ],
   "nodes": [
@@ -381,6 +477,20 @@
                       }
                     ],
                     "acceptedTrigger": ""
+                  },
+                  {
+                    "entityId": "pairedReceipt",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ]
+                  }
+                ],
+                "corrections": [
+                  {
+                    "entityId": "clinicSlip",
+                    "message": "띠지의 기호는 색인을 입력하는 자리입니다. 실제 수령 부서가 찍은 직인을 확인하십시오."
                   }
                 ]
               }
@@ -463,8 +573,8 @@
       "response": {
         "result": {
           "kind": 3,
-          "text": "이번 달 [[outbox|반출 색인]]입니다. [[Mira|폴 선생님]]이 두 분의 [[therapy|경과표]]를 보내셨어요. 비품과 같은 차에 실어서 [[manifest|기기 반출대장]]에도 번호가 있어요. 진료 기록은 본인이 서명해야 해요.",
-          "label": "이번 달 [[outbox|반출 색인]]입니다. [[Mira|폴 선생님]]이 두 분의 [[therapy|경과표]]를 보내셨어요. 비품과 같은 차에 실어서 [[manifest|기기 반출대장]]에도 번호가 있어요. 진료 기록은 본인이 서명해야 해요."
+          "text": "이번 달 [[outbox|반출 색인]]입니다. [[Mira|폴 선생님]]이 두 분의 [[therapy|경과표]]를 보내셨어요. 비품과 같은 차에 실어서 [[manifest|기기 반출대장]]에도 번호가 있어요. 진료 기록은 본인이 서명해야 해요. 차에 실은 장수는 발송 색인 뒷면의 가는 줄에 따로 찍혀요.",
+          "label": "이번 달 [[outbox|반출 색인]]입니다. [[Mira|폴 선생님]]이 두 분의 [[therapy|경과표]]를 보내셨어요. 비품과 같은 차에 실어서 [[manifest|기기 반출대장]]에도 번호가 있어요. 진료 기록은 본인이 서명해야 해요. 차에 실은 장수는 발송 색인 뒷면의 가는 줄에 따로 찍혀요."
         },
         "onReport": {
           "triggers": [],
@@ -998,6 +1108,111 @@
         "description"
       ],
       "phase": "06  같은 차에 실린 두 종류의 기록"
+    },
+    {
+      "id": "info_clinicSlip",
+      "kind": 7,
+      "title": "경과표 운반 색인",
+      "x": 3802,
+      "y": 1800,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "clinicSlip",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "06  같은 차에 실린 두 종류의 기록"
+    },
+    {
+      "id": "run_routeBand",
+      "kind": 0,
+      "title": "문서 반출 색인 · 조사하기()",
+      "x": 2858,
+      "y": 1800,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "outbox",
+        "templateKey": "examine()",
+        "argumentIds": []
+      },
+      "phase": "06  같은 차에 실린 두 종류의 기록"
+    },
+    {
+      "id": "routeBand",
+      "kind": 1,
+      "title": "응답 · 문서 반출 색인 · 조사하기()",
+      "x": 3330,
+      "y": 1800,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "얇은 띠지에 붙은 번호로 [[clinicSlip|운반 색인]]을 받았습니다. 57번과 81번 이름은 보이지 않아요. N-6가 수신 부서냐고 물었더니 기사님이 그냥 퇴근 시간을 알려 주시네요.",
+          "label": "얇은 띠지에 붙은 번호로 [[clinicSlip|운반 색인]]을 받았습니다. 57번과 81번 이름은 보이지 않아요. N-6가 수신 부서냐고 물었더니 기사님이 그냥 퇴근 시간을 알려 주시네요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        },
+        "partId": "routing"
+      },
+      "phase": "06  같은 차에 실린 두 종류의 기록"
+    },
+    {
+      "id": "info_pairedReceipt",
+      "kind": 7,
+      "title": "연구 18호 인수 대조표",
+      "x": 5690,
+      "y": 1800,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "pairedReceipt",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "06  같은 차에 실린 두 종류의 기록"
+    },
+    {
+      "id": "run_receiptDesk",
+      "kind": 0,
+      "title": "미라 폴 · 제시하기(수령 확인 팩스)",
+      "x": 4746,
+      "y": 1800,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "Mira",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "fax"
+        ]
+      },
+      "phase": "06  같은 차에 실린 두 종류의 기록"
+    },
+    {
+      "id": "receiptDesk",
+      "kind": 1,
+      "title": "응답 · 미라 폴 · 제시하기(수령 확인 팩스)",
+      "x": 5218,
+      "y": 1800,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "N-6는 밤마다 위에 붙일 번호만 쳐 주는 분들이에요. 옆 도장하고 헷갈리면 안 돼요. 제가 [[pairedReceipt|인계번호를 맞춰]] 볼게요. 저희가 환자에게 드린 건 [[releaseScope|이쪽 한 장]]뿐이에요.",
+          "label": "N-6는 밤마다 위에 붙일 번호만 쳐 주는 분들이에요. 옆 도장하고 헷갈리면 안 돼요. 제가 [[pairedReceipt|인계번호를 맞춰]] 볼게요. 저희가 환자에게 드린 건 [[releaseScope|이쪽 한 장]]뿐이에요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "06  같은 차에 실린 두 종류의 기록"
     }
   ],
   "links": [
@@ -1176,6 +1391,42 @@
     {
       "to": "info_leaf",
       "from": "rider"
+    },
+    {
+      "to": "run_routeBand",
+      "from": "info_outbox"
+    },
+    {
+      "to": "routeBand",
+      "from": "run_routeBand"
+    },
+    {
+      "to": "info_clinicSlip",
+      "from": "routeBand"
+    },
+    {
+      "to": "run_receiptDesk",
+      "from": "info_Mira"
+    },
+    {
+      "to": "run_receiptDesk",
+      "from": "info_fax"
+    },
+    {
+      "to": "run_receiptDesk",
+      "from": "routeBand"
+    },
+    {
+      "to": "receiptDesk",
+      "from": "run_receiptDesk"
+    },
+    {
+      "to": "info_pairedReceipt",
+      "from": "receiptDesk"
+    },
+    {
+      "to": "info_releaseScope",
+      "from": "receiptDesk"
     }
   ]
 }

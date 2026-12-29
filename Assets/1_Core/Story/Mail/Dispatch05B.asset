@@ -101,3 +101,10 @@ MonoBehaviour:
             - medicine.safe
           quests: []
         text: 일반 진료 자료도 격리되었습니다. 치료 재개 일자는 미정입니다.
+      - condition:
+          triggersOn:
+            - c05.accountsFiled
+            - c05.parkSigned
+          triggersOff: []
+          quests: []
+        text: 네 건의 전표와 은 박의 수령 확인서를 대조했습니다. 야간 기록조 명단을 원문 열람자 명부에서 뺐습니다. 반송했던 급여 봉투는 내일 각자 주소로 다시 보냅니다.

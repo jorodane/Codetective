@@ -133,14 +133,17 @@ namespace Codetective.Terminal
 
         private void PinSound(int index)
         {
-            if (!Interactive || soundPage == null || soundPage.Lines[index].Origin == null) return;
+            if (!Interactive || soundPage == null || index < 0 || index >= soundPage.Lines.Count ||
+                soundPage.Lines[index].Origin == null) return;
             Hold();
             pin = index == pin ? -1 : index;
             wave.Highlight(pin);
             if (pin >= 0)
             {
                 soundPage.Select(pin);
-                display.TraceSound(soundPage.Lines[pin].Origin, true);
+                var origin = soundPage.Lines[pin].Origin;
+                runtime.MarkFieldSound(origin);
+                display.TraceSound(origin, true);
             }
             RefreshWave(true);
             Describe();
@@ -174,7 +177,10 @@ namespace Codetective.Terminal
             pauseLabel.text = Paused ? (live || room == null ? "실시간" : "최신 기록") :
                 (live ? "일시정지" : "수신 종료");
             pageNumber.text = archive == null ? "-" : back == 0 ? "최근" : back + "쪽 전";
-            reception.text = "현장음   /   " + (Paused ? "일시정지" : live ? "LIVE" : archive != null ? "마지막 수신" : "대기");
+            bool marked = pin >= 0 && soundPage != null && pin < soundPage.Lines.Count &&
+                          runtime.IsFieldSoundMarked(soundPage.Lines[pin].Origin);
+            reception.text = "현장음   /   " + (marked ? "채록 완료" : Paused ? "일시정지" :
+                live ? "LIVE" : archive != null ? "마지막 수신" : "대기");
             reception.color = Paused ? new Color(1, 0.79f, 0.35f) : MonitorWidgets.Foreground;
             if (archive == null) range.text = Paused ? "정지 시점에 수신 기록 없음" :
                 live ? "현장음 수신 중" : "Thread를 현장에 보내세요.";
@@ -189,7 +195,8 @@ namespace Codetective.Terminal
         private bool DescribeSound()
         {
             int index = wave.HoveredIndex >= 0 ? wave.HoveredIndex : pin;
-            RecordingLine line = soundPage != null && index >= 0 && moving == null ? soundPage.Lines[index] : null;
+            RecordingLine line = soundPage != null && index >= 0 && index < soundPage.Lines.Count &&
+                                 moving == null ? soundPage.Lines[index] : null;
             display.TraceSound(line?.Origin);
             if (line == null) return false;
             FieldSoundOrigin point = line.Origin;
@@ -198,6 +205,8 @@ namespace Codetective.Terminal
             if (point != null) detail.text += "   X " + point.X.ToString("00") + "   Y " + point.Y.ToString("00");
             hint.text = line.SignalLost ? "이 구간에는 현장과 연결되지 않았습니다." :
                 point == null ? "이 구간에는 소리가 없었습니다." : line.Text;
+            if (point?.CanMark == true && index != pin)
+                hint.text += runtime.IsFieldSoundMarked(point) ? "  [채록됨]" : "  [클릭해 채록]";
             return true;
         }
     }

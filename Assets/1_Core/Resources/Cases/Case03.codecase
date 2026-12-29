@@ -170,11 +170,12 @@
             "segment": {
               "kind": 1,
               "seconds": 23,
-              "text": "나무를 밟을 때마다 한쪽에서 삐걱거린다.",
-              "peaks": "01248320014520"
+              "text": "발을 디딜 때 나무가 길게 운다. 발을 떼자 짧게 쇳소리가 난다.",
+              "peaks": "02786531000004910"
             },
             "x": 66,
-            "y": 36
+            "y": 36,
+            "pinTrigger": "c03.stepHeard"
           },
           {
             "segment": {
@@ -866,6 +867,12 @@
           "peaks": "0973153432213121"
         },
         {
+          "kind": 1,
+          "seconds": 1.7,
+          "text": "길게 끌리는 소리. 조금 뒤 금속이 한 번 튄다.",
+          "peaks": "02786531000004910"
+        },
+        {
           "seconds": 2.5,
           "text": "위에서 그분 손을 잡아 주셨다고요?",
           "voiceTag": "무전"
@@ -1001,6 +1008,95 @@
             "kind": 3,
             "text": "황동 이음쇠를 두 바퀴 감은 끈 사이에서 나온 엄지 자국이 인계 쪽지 안쪽 귀퉁이와 일치한다. 겹쳐진 다른 두 자국은 판독할 수 없다. 등록된 성명 없음.",
             "label": "황동 이음쇠를 두 바퀴 감은 끈 사이에서 나온 엄지 자국이 인계 쪽지 안쪽 귀퉁이와 일치한다. 겹쳐진 다른 두 자국은 판독할 수 없다. 등록된 성명 없음."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stepWave",
+      "schema": "DigitalFile",
+      "label": "계단 하중 시험 파형",
+      "names": [
+        {
+          "language": 1,
+          "name": "계단하중시험파형"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "현재 리버 극장. 왼쪽 널판을 밟고 발을 뗀 뒤 짧은 금속음이 남는다. 오른쪽을 밟을 때는 조용하다.",
+            "label": "현재 리버 극장. 왼쪽 널판을 밟고 발을 뗀 뒤 짧은 금속음이 남는다. 오른쪽을 밟을 때는 조용하다."
+          }
+        }
+      ],
+      "diskKB": 256
+    },
+    {
+      "id": "radioWave",
+      "schema": "DigitalFile",
+      "label": "영사실 무전 도입부",
+      "names": [
+        {
+          "language": 1,
+          "name": "영사실무전도입부"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "침수 당일 20시 12분. 무전기 잡음이 잦아든 뒤 질문이 들어오기 전까지 1.7초. 두 번째 소리가 날 때도 무전기 버튼은 눌린 상태였다.",
+            "label": "침수 당일 20시 12분. 무전기 잡음이 잦아든 뒤 질문이 들어오기 전까지 1.7초. 두 번째 소리가 날 때도 무전기 버튼은 눌린 상태였다."
+          }
+        }
+      ],
+      "diskKB": 112
+    },
+    {
+      "id": "waveComparator",
+      "schema": "Program",
+      "label": "파형 대조기",
+      "names": [
+        {
+          "language": 1,
+          "name": "파형대조기"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "녹음 사본과 원본 순으로 두 파형을 겹친다. 말과 배경음이 함께 겹치는 구간을 표시한다. 화자 식별 기능은 없다.",
+            "label": "녹음 사본과 원본 순으로 두 파형을 겹친다. 말과 배경음이 함께 겹치는 구간을 표시한다. 화자 식별 기능은 없다."
+          }
+        }
+      ],
+      "diskKB": 208,
+      "scratchKB": 256,
+      "shared": true
+    },
+    {
+      "id": "stepMatch",
+      "schema": "Document",
+      "label": "영사실 잔향 대조표",
+      "names": [
+        {
+          "language": 1,
+          "name": "영사실잔향대조표"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "두 번의 소리 간격은 각각 0.6초. 무전기 버튼과는 모양이 다르다. 현재 왼쪽 널판에서만 두 번째 소리가 난다. 벤의 무전은 계단 위에서 송신됐다.",
+            "label": "두 번의 소리 간격은 각각 0.6초. 무전기 버튼과는 모양이 다르다. 현재 왼쪽 널판에서만 두 번째 소리가 난다. 벤의 무전은 계단 위에서 송신됐다."
           }
         }
       ]
@@ -1484,8 +1580,8 @@
       "response": {
         "result": {
           "kind": 3,
-          "text": "들뜨는 건 맞아요. 문 닫고 제가 못을 반쯤 빼놨어요. 말씀드린 사람은 출납 쪽 한 분이고요. [[nail|수리 대장]] 맨 밑에 있을 겁니다.",
-          "label": "들뜨는 건 맞아요. 문 닫고 제가 못을 반쯤 빼놨어요. 말씀드린 사람은 출납 쪽 한 분이고요. [[nail|수리 대장]] 맨 밑에 있을 겁니다."
+          "text": "들뜨는 건 맞아요. 문 닫고 제가 왼쪽 못을 뽑아 놨어요. 말씀드린 사람은 출납 쪽 한 분이고요. [[nail|수리 대장]] 맨 밑에 있을 겁니다. 발 올릴 때랑 떼실 때 소리가 달라요.",
+          "label": "들뜨는 건 맞아요. 문 닫고 제가 왼쪽 못을 뽑아 놨어요. 말씀드린 사람은 출납 쪽 한 분이고요. [[nail|수리 대장]] 맨 밑에 있을 겁니다. 발 올릴 때랑 떼실 때 소리가 달라요."
         },
         "onReport": {
           "triggers": [],
@@ -1535,8 +1631,8 @@
       "response": {
         "result": {
           "kind": 3,
-          "text": "왼쪽 못이 하나 없습니다. 들춰 보니 가방이 있습니다. [[bag|봉투 26개]], 안주머니에서 [[note|접힌 쪽지]]를 수거합니다. 손잡이 이음쇠에 흰 손자국이 남아 있습니다.",
-          "label": "왼쪽 못이 하나 없습니다. 들춰 보니 가방이 있습니다. [[bag|봉투 26개]], 안주머니에서 [[note|접힌 쪽지]]를 수거합니다. 손잡이 이음쇠에 흰 손자국이 남아 있습니다."
+          "text": "왼쪽 못이 하나 없습니다. 들춰 보니 가방이 있습니다. [[bag|봉투 26개]], 안주머니에서 [[note|접힌 쪽지]]를 수거합니다. 손잡이 이음쇠에 흰 손자국이 남아 있습니다. 내려올 때 마지막으로 발을 뗀 뒤에도 소리가 한 번 더 납니다. 스케치에 그 칸을 표시해 두죠.",
+          "label": "왼쪽 못이 하나 없습니다. 들춰 보니 가방이 있습니다. [[bag|봉투 26개]], 안주머니에서 [[note|접힌 쪽지]]를 수거합니다. 손잡이 이음쇠에 흰 손자국이 남아 있습니다. 내려올 때 마지막으로 발을 뗀 뒤에도 소리가 한 번 더 납니다. 스케치에 그 칸을 표시해 두죠."
         },
         "onReport": {
           "triggers": [],
@@ -1642,7 +1738,7 @@
             ]
           }
         ],
-        "lead": "침수 소식이 실린 날의 석간이 극장 매표소에 남아 있습니다."
+        "lead": "기사에 실린 사진과 자수자가 그린 계단을 확인하십시오. 영사기사는 그날 무전기를 지니고 있었습니다."
       },
       "phase": "02  매듭을 아는 손"
     },
@@ -2143,12 +2239,29 @@
                         "code": "description"
                       }
                     ]
+                  },
+                  {
+                    "entityId": "stepMatch",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": "c03.soundFiled"
                   }
                 ],
                 "corrections": [
                   {
                     "entityId": "step",
                     "message": "자수자가 그린 그림입니다. 사건 당일에 남긴 별도의 기록이 필요합니다."
+                  },
+                  {
+                    "entityId": "stepWave",
+                    "message": "지금도 소리가 난다는 사실은 확인했습니다. 사건 당시 계단 위에서 송신한 녹음과 비교하십시오."
+                  },
+                  {
+                    "entityId": "radioWave",
+                    "message": "무전기 자체에서 난 소리인지, 현장에서 난 소리인지 구별할 근거가 필요합니다."
                   }
                 ]
               },
@@ -2250,8 +2363,8 @@
       "response": {
         "result": {
           "kind": 3,
-          "text": "계단 올라오는 게 보였어요. 무전기는 그때도 켜져 있었어요. 경찰 보관함에 남아 있는 게 [[take|그 무전 녹음]]이랍니다.",
-          "label": "계단 올라오는 게 보였어요. 무전기는 그때도 켜져 있었어요. 경찰 보관함에 남아 있는 게 [[take|그 무전 녹음]]이랍니다."
+          "text": "계단 올라오는 게 보였어요. 무전기는 그때도 켜져 있었어요. 경찰 보관함에 남아 있는 게 [[take|그 무전 녹음]]이랍니다. 첫마디 전에 쇳소리가 들어갔네요. 그때 전 위에 있었어요.",
+          "label": "계단 올라오는 게 보였어요. 무전기는 그때도 켜져 있었어요. 경찰 보관함에 남아 있는 게 [[take|그 무전 녹음]]이랍니다. 첫마디 전에 쇳소리가 들어갔네요. 그때 전 위에 있었어요."
         },
         "onReport": {
           "triggers": [],
@@ -3288,8 +3401,333 @@
       "response": {
         "result": {
           "kind": 3,
-          "text": "그거 붙들고 있던 손이 하나였던 건 알아요. 위에서 잡아 주려고 했더니 다른 손은 난간에서 안 떼더군요. 그때 제가 뭐라고 했는지는 [[take|무전기 녹음]]에 남았을 겁니다.",
-          "label": "그거 붙들고 있던 손이 하나였던 건 알아요. 위에서 잡아 주려고 했더니 다른 손은 난간에서 안 떼더군요. 그때 제가 뭐라고 했는지는 [[take|무전기 녹음]]에 남았을 겁니다."
+          "text": "그거 붙들고 있던 손이 하나였던 건 알아요. 위에서 잡아 주려고 했더니 다른 손은 난간에서 안 떼더군요. 그때 제가 뭐라고 했는지는 [[take|무전기 녹음]]에 남았을 겁니다. 처음에 끼어든 소리는 제가 마이크를 잘못 건드린 걸까요?",
+          "label": "그거 붙들고 있던 손이 하나였던 건 알아요. 위에서 잡아 주려고 했더니 다른 손은 난간에서 안 떼더군요. 그때 제가 뭐라고 했는지는 [[take|무전기 녹음]]에 남았을 겁니다. 처음에 끼어든 소리는 제가 마이크를 잘못 건드린 걸까요?"
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "03  신문에 없는 것"
+    },
+    {
+      "id": "info_stepWave",
+      "kind": 7,
+      "title": "계단 하중 시험 파형",
+      "x": 12000,
+      "y": 2240,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "stepWave",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "03  신문에 없는 것"
+    },
+    {
+      "id": "info_radioWave",
+      "kind": 7,
+      "title": "영사실 무전 도입부",
+      "x": 12000,
+      "y": 2670,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "radioWave",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "03  신문에 없는 것"
+    },
+    {
+      "id": "info_waveComparator",
+      "kind": 7,
+      "title": "파형 대조기",
+      "x": 12000,
+      "y": 2830,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "waveComparator",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "03  신문에 없는 것"
+    },
+    {
+      "id": "run_pressStep",
+      "kind": 0,
+      "title": "계단 단면 스케치 · 살펴보기()",
+      "x": 10602,
+      "y": 2230,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "step",
+        "templateKey": "look()",
+        "argumentIds": []
+      },
+      "phase": "03  신문에 없는 것"
+    },
+    {
+      "id": "pressStep",
+      "kind": 1,
+      "title": "응답 · 계단 단면 스케치 · 살펴보기()",
+      "x": 11074,
+      "y": 2230,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "영사실 계단 맨 위입니다. 지도의 리버 극장 채널에서 발소리가 끝나는 구간을 클릭해 채록해 주세요. 표시한 자리를 다시 살펴보겠습니다.",
+          "label": "영사실 계단 맨 위입니다. 지도의 리버 극장 채널에서 발소리가 끝나는 구간을 클릭해 채록해 주세요. 표시한 자리를 다시 살펴보겠습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "03  신문에 없는 것"
+    },
+    {
+      "id": "heardStep",
+      "kind": 2,
+      "title": "극장 · 널판 소리 채록",
+      "x": 10602,
+      "y": 2050,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "condition": {
+        "kind": 0,
+        "subject": "c03.stepHeard",
+        "negate": false
+      },
+      "phase": "03  신문에 없는 것"
+    },
+    {
+      "id": "checkStep",
+      "kind": 1,
+      "title": "응답 · 계단 단면 스케치 · 살펴보기()",
+      "x": 11528,
+      "y": 2190,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 4,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "지도에 찍힌 자리 바로 위에서 널판 왼쪽을 눌러 봤어요. 발을 떼니 고정이 풀린 쇠띠가 난간 받침을 때립니다. [[stepWave|하중 시험 파형]]입니다. 오른쪽을 밟을 때는 조용해요.",
+          "label": "지도에 찍힌 자리 바로 위에서 널판 왼쪽을 눌러 봤어요. 발을 떼니 고정이 풀린 쇠띠가 난간 받침을 때립니다. [[stepWave|하중 시험 파형]]입니다. 오른쪽을 밟을 때는 조용해요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "03  신문에 없는 것"
+    },
+    {
+      "id": "run_takeRadio",
+      "kind": 0,
+      "title": "영사기사의 미공개 녹음 · 살펴보기()",
+      "x": 11056,
+      "y": 2670,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "take",
+        "templateKey": "look()",
+        "argumentIds": []
+      },
+      "phase": "03  신문에 없는 것"
+    },
+    {
+      "id": "takeRadio",
+      "kind": 1,
+      "title": "응답 · 영사기사의 미공개 녹음 · 살펴보기()",
+      "x": 11528,
+      "y": 2670,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[radioWave|무전 앞부분]]을 잘라 보냈습니다. 버튼 소리는 이보다 앞에 있어요. [[waveComparator|파형 대조기]]에는 이걸 먼저 넣어 주세요. 계단 쪽은 스케치를 살펴보시면 됩니다.",
+          "label": "[[radioWave|무전 앞부분]]을 잘라 보냈습니다. 버튼 소리는 이보다 앞에 있어요. [[waveComparator|파형 대조기]]에는 이걸 먼저 넣어 주세요. 계단 쪽은 스케치를 살펴보시면 됩니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "03  신문에 없는 것"
+    },
+    {
+      "id": "info_stepMatch",
+      "kind": 7,
+      "title": "영사실 잔향 대조표",
+      "x": 13416,
+      "y": 2420,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "stepMatch",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "03  신문에 없는 것"
+    },
+    {
+      "id": "run_matchStep",
+      "kind": 0,
+      "title": "파형 대조기 · 실행(영사실 무전 도입부, 계단 하중 시험 파형)",
+      "x": 12472,
+      "y": 2420,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "waveComparator",
+        "templateKey": "run(Any:DigitalFile,Any:DigitalFile)",
+        "argumentIds": [
+          "radioWave",
+          "stepWave"
+        ],
+        "workMinutes": 4,
+        "workRamKB": 304,
+        "programStep": "두 피크 사이 간격"
+      },
+      "phase": "03  신문에 없는 것"
+    },
+    {
+      "id": "matchStep",
+      "kind": 1,
+      "title": "응답 · 파형 대조기 · 실행(영사실 무전 도입부, 계단 하중 시험 파형)",
+      "x": 12944,
+      "y": 2420,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[stepMatch|영사실 잔향 대조표]]\n무전  0.32초 ━━━━━ 0.92초  /  왼쪽  0.15초 ━━━━━ 0.75초\n오른쪽에는 뒤쪽 봉우리가 없다. 두 번째 봉우리는 버튼을 놓기 전에 생겼다.",
+          "label": "[[stepMatch|영사실 잔향 대조표]]\n무전  0.32초 ━━━━━ 0.92초  /  왼쪽  0.15초 ━━━━━ 0.75초\n오른쪽에는 뒤쪽 봉우리가 없다. 두 번째 봉우리는 버튼을 놓기 전에 생겼다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "03  신문에 없는 것"
+    },
+    {
+      "id": "run_echoOwen",
+      "kind": 0,
+      "title": "오언 리 · 제시하기(영사실 잔향 대조표)",
+      "x": 13900,
+      "y": 2020,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "Owen",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "stepMatch"
+        ]
+      },
+      "phase": "03  신문에 없는 것"
+    },
+    {
+      "id": "echoOwen",
+      "kind": 1,
+      "title": "응답 · 오언 리 · 제시하기(영사실 잔향 대조표)",
+      "x": 14372,
+      "y": 2020,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "저거 두 번째 소리 나기 전에 오른발부터 들어야 해요. 안 그러면 구두 뒤축이 걸려요. 이상하네요. 그때 신은 구두는 생각나는데 계단 올라서서 문을 민 기억이 없어요.",
+          "label": "저거 두 번째 소리 나기 전에 오른발부터 들어야 해요. 안 그러면 구두 뒤축이 걸려요. 이상하네요. 그때 신은 구두는 생각나는데 계단 올라서서 문을 민 기억이 없어요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "03  신문에 없는 것"
+    },
+    {
+      "id": "run_echoBen",
+      "kind": 0,
+      "title": "벤 로 · 제시하기(영사실 잔향 대조표)",
+      "x": 13900,
+      "y": 2400,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "Ben",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "stepMatch"
+        ]
+      },
+      "phase": "03  신문에 없는 것"
+    },
+    {
+      "id": "echoBen",
+      "kind": 1,
+      "title": "응답 · 벤 로 · 제시하기(영사실 잔향 대조표)",
+      "x": 14372,
+      "y": 2400,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "발을 뗄 때 나는 소리죠. 전 그 소리 듣고 문을 더 열었어요. [[attest|조서]]에 매표소 사람이라고 적은 건 표를 묶는 끈 때문이에요. 그때도 얼굴은 안 보였습니다.",
+          "label": "발을 뗄 때 나는 소리죠. 전 그 소리 듣고 문을 더 열었어요. [[attest|조서]]에 매표소 사람이라고 적은 건 표를 묶는 끈 때문이에요. 그때도 얼굴은 안 보였습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "03  신문에 없는 것"
+    },
+    {
+      "id": "heardFoot",
+      "kind": 2,
+      "title": "계단 파형 채택",
+      "x": 13900,
+      "y": 2820,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "condition": {
+        "kind": 0,
+        "subject": "c03.soundFiled",
+        "negate": false
+      },
+      "phase": "03  신문에 없는 것"
+    },
+    {
+      "id": "doorway",
+      "kind": 1,
+      "title": "응답 · 벤 로 · 제시하기(영사기사의 목격 조서)",
+      "x": 14372,
+      "y": 2820,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 4,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "그 소리 뒤로 문을 잡고 있던 시간이 꽤 길어요. 손이 모자라서 무전기를 어깨에 끼웠거든요. [[clockIn|점호표]]에서 그때 학교에 도착하지 않은 사람을 찾아보세요. 제 이름 먼저 나올 거예요.",
+          "label": "그 소리 뒤로 문을 잡고 있던 시간이 꽤 길어요. 손이 모자라서 무전기를 어깨에 끼웠거든요. [[clockIn|점호표]]에서 그때 학교에 도착하지 않은 사람을 찾아보세요. 제 이름 먼저 나올 거예요."
         },
         "onReport": {
           "triggers": [],
@@ -3907,6 +4345,106 @@
     {
       "to": "info_take",
       "from": "benchPrint"
+    },
+    {
+      "to": "run_pressStep",
+      "from": "info_step"
+    },
+    {
+      "to": "run_pressStep",
+      "from": "search"
+    },
+    {
+      "to": "pressStep",
+      "from": "run_pressStep"
+    },
+    {
+      "to": "checkStep",
+      "from": "run_pressStep"
+    },
+    {
+      "to": "checkStep",
+      "from": "heardStep"
+    },
+    {
+      "to": "info_stepWave",
+      "from": "checkStep"
+    },
+    {
+      "to": "run_takeRadio",
+      "from": "info_take"
+    },
+    {
+      "to": "takeRadio",
+      "from": "run_takeRadio"
+    },
+    {
+      "to": "info_radioWave",
+      "from": "takeRadio"
+    },
+    {
+      "to": "info_waveComparator",
+      "from": "takeRadio"
+    },
+    {
+      "to": "run_matchStep",
+      "from": "info_waveComparator"
+    },
+    {
+      "to": "run_matchStep",
+      "from": "info_radioWave"
+    },
+    {
+      "to": "run_matchStep",
+      "from": "info_stepWave"
+    },
+    {
+      "to": "matchStep",
+      "from": "run_matchStep"
+    },
+    {
+      "to": "info_stepMatch",
+      "from": "matchStep"
+    },
+    {
+      "to": "run_echoOwen",
+      "from": "info_Owen"
+    },
+    {
+      "to": "run_echoOwen",
+      "from": "info_stepMatch"
+    },
+    {
+      "to": "echoOwen",
+      "from": "run_echoOwen"
+    },
+    {
+      "to": "run_echoBen",
+      "from": "info_Ben"
+    },
+    {
+      "to": "run_echoBen",
+      "from": "info_stepMatch"
+    },
+    {
+      "to": "echoBen",
+      "from": "run_echoBen"
+    },
+    {
+      "to": "info_attest",
+      "from": "echoBen"
+    },
+    {
+      "to": "doorway",
+      "from": "run_muster"
+    },
+    {
+      "to": "doorway",
+      "from": "heardFoot"
+    },
+    {
+      "to": "info_clockIn",
+      "from": "doorway"
     }
   ]
 }

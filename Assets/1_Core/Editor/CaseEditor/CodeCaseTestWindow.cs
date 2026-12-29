@@ -327,11 +327,22 @@ namespace Codetective.CaseEditor
             var lines = audio.Page(soundBack).Lines;
             soundIndex = Math.Min(soundIndex, lines.Count - 1);
             RecordingPreview.Draw(lines.Select(l => l.End).ToArray(), lines.Select(l => l.Peaks).ToArray(), soundIndex, 0,
-                (index, _) => { soundIndex = index; Repaint(); });
+                (index, _) =>
+                {
+                    soundIndex = index;
+                    var origin = lines[index].Origin;
+                    if (origin?.CanMark == true && !preview.IsFieldSoundMarked(origin))
+                        PreviewChange(() =>
+                        {
+                            if (preview.MarkFieldSound(origin)) LogPreview("현장음 채록 · " + lines[index].Text);
+                        });
+                    Repaint();
+                });
             var line = lines[soundIndex];
             var point = line.Origin;
             string place = point == null ? "" : FieldSoundArchive.Clock(point.Time) + "  (" + point.X + ", " + point.Y + ")  ";
-            EditorGUILayout.LabelField(place + line.Label + "  " + line.Text, EditorStyles.wordWrappedLabel);
+            string status = point?.CanMark != true ? "" : preview.IsFieldSoundMarked(point) ? "  [채록됨]" : "  [클릭해 채록]";
+            EditorGUILayout.LabelField(place + line.Label + "  " + line.Text + status, EditorStyles.wordWrappedLabel);
         }
 
         private void DrawRecordingTest(RecordingPlayback track)

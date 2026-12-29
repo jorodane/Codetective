@@ -218,6 +218,7 @@ namespace Codetective.Gameplay
                     Reference(ref cue.sourceId, objectId);
                     Reference(ref cue.startTrigger, signal);
                     Reference(ref cue.stopTrigger, signal);
+                    Reference(ref cue.pinTrigger, signal);
                     if (cue.segment == null) continue;
                     Reference(ref cue.segment.speakerId, objectId);
                     Reference(ref cue.segment.textKey, textKey);

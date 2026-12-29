@@ -163,6 +163,10 @@ namespace Codetective.CaseEditor
             else EditorGUILayout.LabelField("이 방에서 관측된 대상의 수신 당시 위치를 기록합니다.", EditorStyles.wordWrappedMiniLabel);
             FieldSignal("수신 시작 조건", cue.startTrigger, flag => cue.startTrigger = flag);
             FieldSignal("수신 종료 조건", cue.stopTrigger, flag => cue.stopTrigger = flag);
+            string pin = EditorGUILayout.DelayedTextField("채록 시 조건 ID", cue.pinTrigger ?? "").Trim();
+            if (pin != (cue.pinTrigger ?? "")) Change("Set sound marker", () => cue.pinTrigger = pin);
+            if (pin.Length > 0)
+                EditorGUILayout.LabelField("구간 전체를 수신한 뒤 파형을 클릭하면 이 조건이 켜집니다.", EditorStyles.wordWrappedMiniLabel);
         }
 
         private void FieldSignal(string label, string current, Action<string> assign)

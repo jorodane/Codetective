@@ -414,7 +414,8 @@
               "peaks": "083002009510"
             },
             "x": 16,
-            "y": 38
+            "y": 38,
+            "pinTrigger": "c05.frame"
           },
           {
             "segment": {
@@ -513,7 +514,8 @@
             },
             "x": 84,
             "y": 73,
-            "stopTrigger": "case.c05.response.people"
+            "stopTrigger": "case.c05.response.people",
+            "pinTrigger": "c05.band"
           },
           {
             "segment": {
@@ -1993,6 +1995,368 @@
           }
         }
       ]
+    },
+    {
+      "id": "twinReport",
+      "schema": "Document",
+      "label": "두 회선의 위치 확인서",
+      "names": [
+        {
+          "language": 1,
+          "name": "두회선의위치확인서"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "03  창틀 왼쪽 / 걸린 흰옷의 금속 번호판 12.\n07  지하 구석 / 의자에 앉은 사람의 플라스틱 손목표 12. 승강기에서 내린 사람 중 한 명으로 확인.",
+            "label": "03  창틀 왼쪽 / 걸린 흰옷의 금속 번호판 12.\n07  지하 구석 / 의자에 앉은 사람의 플라스틱 손목표 12. 승강기에서 내린 사람 중 한 명으로 확인."
+          }
+        }
+      ]
+    },
+    {
+      "id": "joinReader",
+      "schema": "Program",
+      "label": "전표 연계기",
+      "names": [
+        {
+          "language": 1,
+          "name": "전표연계기"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "서식이나 납품 번호가 이어지는 두 전표에서 같은 번호의 정산 행을 옮겨 적는다. 근거가 된 서류를 먼저, 뒤에 발행된 서류를 대조본으로 넣는다.",
+            "label": "서식이나 납품 번호가 이어지는 두 전표에서 같은 번호의 정산 행을 옮겨 적는다. 근거가 된 서류를 먼저, 뒤에 발행된 서류를 대조본으로 넣는다."
+          }
+        }
+      ],
+      "diskKB": 352,
+      "scratchKB": 320,
+      "programDisk": 3
+    },
+    {
+      "id": "archiveSheet",
+      "schema": "Document",
+      "label": "수탁 전표 보관표",
+      "names": [
+        {
+          "language": 1,
+          "name": "수탁전표보관표"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "원본 순서대로 보관된 전표 사본 네 건. 누락된 사본은 해당 행을 짚어 재교부받을 수 있다. 뒷면에는 청구 기호의 범례가 있다.",
+            "label": "원본 순서대로 보관된 전표 사본 네 건. 누락된 사본은 해당 행을 짚어 재교부받을 수 있다. 뒷면에는 청구 기호의 범례가 있다."
+          }
+        }
+      ],
+      "inspection": {
+        "shape": 2,
+        "faces": [
+          {
+            "side": 0,
+            "parts": [
+              {
+                "id": "entry0",
+                "x": 171,
+                "y": 126,
+                "w": 380,
+                "h": 46,
+                "label": "전시장 접수대",
+                "note": "보관분 재교부 / FAIR.PRN     J-41"
+              },
+              {
+                "id": "entry1",
+                "x": 171,
+                "y": 181,
+                "w": 380,
+                "h": 46,
+                "label": "커리어 센터",
+                "note": "보관분 재교부 / DESK.092   N-6"
+              },
+              {
+                "id": "entry2",
+                "x": 171,
+                "y": 236,
+                "w": 380,
+                "h": 46,
+                "label": "재단 병원",
+                "note": "보관분 재교부 / B  /  18       N-6"
+              },
+              {
+                "id": "entry3",
+                "x": 171,
+                "y": 291,
+                "w": 380,
+                "h": 46,
+                "label": "배차기",
+                "note": "보관분 재교부 / R-14          J-41"
+              }
+            ],
+            "marks": [
+              {
+                "kind": 3,
+                "x": 184,
+                "y": 86,
+                "w": 352,
+                "h": 28,
+                "text": "No.        FORM               COPY"
+              },
+              {
+                "kind": 3,
+                "x": 192,
+                "y": 134,
+                "w": 338,
+                "h": 28,
+                "text": "01      FAIR.PRN     J-41"
+              },
+              {
+                "kind": 3,
+                "x": 192,
+                "y": 189,
+                "w": 338,
+                "h": 28,
+                "text": "02      DESK.092   N-6"
+              },
+              {
+                "kind": 3,
+                "x": 192,
+                "y": 244,
+                "w": 338,
+                "h": 28,
+                "text": "03      B  /  18       N-6"
+              },
+              {
+                "kind": 3,
+                "x": 192,
+                "y": 299,
+                "w": 338,
+                "h": 28,
+                "text": "04      R-14          J-41"
+              }
+            ]
+          },
+          {
+            "side": 2,
+            "parts": [
+              {
+                "id": "key",
+                "x": 174,
+                "y": 144,
+                "w": 372,
+                "h": 126,
+                "label": "청구 기호",
+                "note": "위 행은 발행처, 아래 행은 입금처. 같은 기호의 전표를 발행 순서대로 읽는다."
+              }
+            ],
+            "marks": [
+              {
+                "kind": 3,
+                "x": 192,
+                "y": 154,
+                "w": 320,
+                "h": 28,
+                "text": "1   /   ISSUER"
+              },
+              {
+                "kind": 3,
+                "x": 192,
+                "y": 204,
+                "w": 320,
+                "h": 28,
+                "text": "2   /   PAY TO"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "printCache",
+      "schema": "DigitalFile",
+      "label": "접수대 인쇄 사본",
+      "names": [
+        {
+          "language": 1,
+          "name": "접수대인쇄사본"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "FAIR.PRN  /  640 KB\n접수대에서 보관하던 오늘자 인쇄 대기열의 사본. 연속용지의 마지막 일련번호는 047이다. 연속용지 첫 장에 서식 J-41. 발신처는 행사장 접수대.",
+            "label": "FAIR.PRN  /  640 KB\n접수대에서 보관하던 오늘자 인쇄 대기열의 사본. 연속용지의 마지막 일련번호는 047이다. 연속용지 첫 장에 서식 J-41. 발신처는 행사장 접수대."
+          }
+        }
+      ],
+      "diskKB": 640,
+      "shared": true
+    },
+    {
+      "id": "centerQueue",
+      "schema": "DigitalFile",
+      "label": "발송함 인쇄 사본",
+      "names": [
+        {
+          "language": 1,
+          "name": "발송함인쇄사본"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "발송함 2 / 접수창구와 복사실이 공용으로 쓰는 연속용지 인쇄기. 출력 대기열과 서식 2장. 야간 기록조 보관용 색인 N-6도 들어 있다.",
+            "label": "발송함 2 / 접수창구와 복사실이 공용으로 쓰는 연속용지 인쇄기. 출력 대기열과 서식 2장. 야간 기록조 보관용 색인 N-6도 들어 있다."
+          }
+        }
+      ],
+      "diskKB": 192,
+      "shared": true
+    },
+    {
+      "id": "clinicSlip",
+      "schema": "DigitalFile",
+      "label": "경과표 운반 색인",
+      "names": [
+        {
+          "language": 1,
+          "name": "경과표운반색인"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "발신  재단 뇌신경외과   /   18 원문 2매   /   색인 입력  N-6   /   납품함  B. 명단과 문답은 포함되지 않는다.",
+            "label": "발신  재단 뇌신경외과   /   18 원문 2매   /   색인 입력  N-6   /   납품함  B. 명단과 문답은 포함되지 않는다."
+          }
+        }
+      ],
+      "diskKB": 176,
+      "shared": true
+    },
+    {
+      "id": "routeFax",
+      "schema": "DigitalFile",
+      "label": "배차기 인쇄 사본",
+      "names": [
+        {
+          "language": 1,
+          "name": "배차기인쇄사본"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "R-14   B-9. 동일한 차량의 두 번의 배차. 둘째 출력에만 J-41 참조. 배차기에는 탑승자와 동의 근거를 따로 인쇄한다.",
+            "label": "R-14   B-9. 동일한 차량의 두 번의 배차. 둘째 출력에만 J-41 참조. 배차기에는 탑승자와 동의 근거를 따로 인쇄한다."
+          }
+        }
+      ],
+      "diskKB": 192,
+      "shared": true
+    },
+    {
+      "id": "delegation",
+      "schema": "Document",
+      "label": "서명 전재 내역",
+      "names": [
+        {
+          "language": 1,
+          "name": "서명전재내역"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "J-41   행사 때 받은 법인 대표 직인 14개 → R-14의 개별 동의란 14칸. 도장만 같은 순서로 옮겼다. 환자 성명은 배차 뒤 따로 인쇄했다.\nH-17 시연품 두 대 / 부속 명단 인쇄비   각 입금처 W-612.",
+            "label": "J-41   행사 때 받은 법인 대표 직인 14개 → R-14의 개별 동의란 14칸. 도장만 같은 순서로 옮겼다. 환자 성명은 배차 뒤 따로 인쇄했다.\nH-17 시연품 두 대 / 부속 명단 인쇄비   각 입금처 W-612."
+          }
+        }
+      ]
+    },
+    {
+      "id": "nightRoute",
+      "schema": "Document",
+      "label": "야간조 납품 내역",
+      "names": [
+        {
+          "language": 1,
+          "name": "야간조납품내역"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "N-6   야간 기록조에는 색인 번호만 맡겼다. 18호 원문 두 장은 봉투에 넣어 납품함 B에서 별도로 수령했다.\n색인 수당 / 18호 원문 대금   각 입금처 W-612.",
+            "label": "N-6   야간 기록조에는 색인 번호만 맡겼다. 18호 원문 두 장은 봉투에 넣어 납품함 B에서 별도로 수령했다.\n색인 수당 / 18호 원문 대금   각 입금처 W-612."
+          }
+        }
+      ]
+    },
+    {
+      "id": "rollTest",
+      "schema": "Document",
+      "label": "인쇄기 대여 전표",
+      "names": [
+        {
+          "language": 1,
+          "name": "인쇄기대여전표"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "두 창구가 같은 업체에서 용지를 공급받았다. 이 거래의 수령인은 종이 도매상이다. 두 기계의 정산 번호는 다르다.",
+            "label": "두 창구가 같은 업체에서 용지를 공급받았다. 이 거래의 수령인은 종이 도매상이다. 두 기계의 정산 번호는 다르다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "linkedLedger",
+      "schema": "Document",
+      "label": "네 건의 입금처 대조표",
+      "names": [
+        {
+          "language": 1,
+          "name": "네건의입금처대조표"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "서명 전재 내역과 야간조 납품 내역 양쪽에 찍힌 W-612. 서로 다른 네 건을 모두 구 수질시험동 계좌에서 받았다. 시연품 두 대, 명단 인쇄, 색인 수당, 18호 원문 대금.",
+            "label": "서명 전재 내역과 야간조 납품 내역 양쪽에 찍힌 W-612. 서로 다른 네 건을 모두 구 수질시험동 계좌에서 받았다. 시연품 두 대, 명단 인쇄, 색인 수당, 18호 원문 대금."
+          }
+        }
+      ]
     }
   ],
   "nodes": [
@@ -2715,8 +3079,8 @@
       "response": {
         "result": {
           "kind": 3,
-          "text": "03 / [[window|관찰실]] 맞은편 검사실입니다. 12번 위에 흰 소매가 보입니다. [[bed|사진]] 보냅니다.\n07 / 아래층 [[waiting|지하 대기실]] 앞입니다. 방금 무전에서 12번을 회수하라는 말을 들었습니다. 제 쪽에서 [[platform|전달지]]를 주웠습니다.",
-          "label": "03 / [[window|관찰실]] 맞은편 검사실입니다. 12번 위에 흰 소매가 보입니다. [[bed|사진]] 보냅니다.\n07 / 아래층 [[waiting|지하 대기실]] 앞입니다. 방금 무전에서 12번을 회수하라는 말을 들었습니다. 제 쪽에서 [[platform|전달지]]를 주웠습니다."
+          "text": "03 / [[window|관찰실]] 맞은편 검사실입니다. 12번 위에 흰 소매가 보입니다. [[bed|사진]] 보냅니다.\n07 / 아래층 [[waiting|지하 대기실]] 앞입니다. 방금 무전에서 12번을 회수하라는 말을 들었습니다. 제 쪽에서 [[platform|전달지]]를 주웠습니다.\n03 / 위층에선 바람 불 때마다 뭔가 창틀을 칩니다.\n07 / 여긴 의자 쪽에서요. 어느 자리인지 두 회선의 현장음에 짚어 주시면 확인해 볼게요.",
+          "label": "03 / [[window|관찰실]] 맞은편 검사실입니다. 12번 위에 흰 소매가 보입니다. [[bed|사진]] 보냅니다.\n07 / 아래층 [[waiting|지하 대기실]] 앞입니다. 방금 무전에서 12번을 회수하라는 말을 들었습니다. 제 쪽에서 [[platform|전달지]]를 주웠습니다.\n03 / 위층에선 바람 불 때마다 뭔가 창틀을 칩니다.\n07 / 여긴 의자 쪽에서요. 어느 자리인지 두 회선의 현장음에 짚어 주시면 확인해 볼게요."
         },
         "onReport": {
           "triggers": [],
@@ -2866,6 +3230,14 @@
                   },
                   {
                     "entityId": "wrist",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ]
+                  },
+                  {
+                    "entityId": "twinReport",
                     "fields": [
                       {
                         "code": "description"
@@ -3111,8 +3483,8 @@
       "response": {
         "result": {
           "kind": 3,
-          "text": "07 / 승강기 계기반에서 [[lift|마지막 운행지]]를 찾았습니다. 침대용 난간을 펴면 바닥에 걸쇠가 튀어나오는데 한 번도 올라오지 않았어요.",
-          "label": "07 / 승강기 계기반에서 [[lift|마지막 운행지]]를 찾았습니다. 침대용 난간을 펴면 바닥에 걸쇠가 튀어나오는데 한 번도 올라오지 않았어요."
+          "text": "07 / 승강기 계기반에서 [[lift|마지막 운행지]]를 찾았습니다. 침대용 난간을 펴면 바닥에 걸쇠가 튀어나오는데 한 번도 올라오지 않았어요. 두 회선의 위치를 짚어 주신 뒤에 운행지 뒷면도 한 번 조사해 보세요. 거기에 좌석을 그리겠습니다.",
+          "label": "07 / 승강기 계기반에서 [[lift|마지막 운행지]]를 찾았습니다. 침대용 난간을 펴면 바닥에 걸쇠가 튀어나오는데 한 번도 올라오지 않았어요. 두 회선의 위치를 짚어 주신 뒤에 운행지 뒷면도 한 번 조사해 보세요. 거기에 좌석을 그리겠습니다."
         },
         "onReport": {
           "triggers": [],
@@ -3637,8 +4009,8 @@
       "response": {
         "result": {
           "kind": 3,
-          "text": "승인자란에 [[Sage|세이지 로웰]]이라고 적혀 있습니다. [[seal|시행 승인 원본]] 서명 위에 붉은 엄지 자국이 있습니다. 연구실 책임자는 [[Park|은 박]]. 시행 대장은 [[vault|기록 금고]]에 있습니다.",
-          "label": "승인자란에 [[Sage|세이지 로웰]]이라고 적혀 있습니다. [[seal|시행 승인 원본]] 서명 위에 붉은 엄지 자국이 있습니다. 연구실 책임자는 [[Park|은 박]]. 시행 대장은 [[vault|기록 금고]]에 있습니다."
+          "text": "승인자란에 [[Sage|세이지 로웰]]이라고 적혀 있습니다. [[seal|시행 승인 원본]] 서명 위에 붉은 엄지 자국이 있습니다. 연구실 책임자는 [[Park|은 박]]. 시행 대장은 [[vault|기록 금고]]에 있습니다. 편철 끈에 종이가 한 장 매달려 있는데, 글씨가 작네요. 계획서를 가까이서 살펴보겠습니다.",
+          "label": "승인자란에 [[Sage|세이지 로웰]]이라고 적혀 있습니다. [[seal|시행 승인 원본]] 서명 위에 붉은 엄지 자국이 있습니다. 연구실 책임자는 [[Park|은 박]]. 시행 대장은 [[vault|기록 금고]]에 있습니다. 편철 끈에 종이가 한 장 매달려 있는데, 글씨가 작네요. 계획서를 가까이서 살펴보겠습니다."
         },
         "onReport": {
           "triggers": [],
@@ -3963,6 +4335,15 @@
                         "code": "description"
                       }
                     ]
+                  },
+                  {
+                    "entityId": "linkedLedger",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": "c05.accountsFiled"
                   }
                 ],
                 "corrections": [
@@ -3973,6 +4354,14 @@
                   {
                     "entityId": "boardLedger",
                     "message": "전시 건의 운송장 번호가 찍힌 인수증으로 품명을 확인하십시오."
+                  },
+                  {
+                    "entityId": "nightRoute",
+                    "message": "야간조와 원문 대금 두 줄이 확인됩니다. 같은 입금처를 쓴 다른 명세를 찾아 주십시오."
+                  },
+                  {
+                    "entityId": "rollTest",
+                    "message": "용지를 함께 주문한 내역입니다. 인쇄할 자료 자체를 맡긴 곳이 어느 계좌로 돈을 보냈습니까?"
                   }
                 ]
               },
@@ -3987,12 +4376,24 @@
                         "code": "description"
                       }
                     ]
+                  },
+                  {
+                    "entityId": "delegation",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ]
                   }
                 ],
                 "corrections": [
                   {
                     "entityId": "charter",
                     "message": "행사 때 서명한 원본입니다. 이번 시행에 그 서명이 어떻게 쓰였는지 대조하십시오."
+                  },
+                  {
+                    "entityId": "routeFax",
+                    "message": "차에 실은 명단에 동의의 근거로 첨부한 것은 누구의 서명입니까?"
                   }
                 ]
               }
@@ -5927,6 +6328,706 @@
         }
       },
       "phase": "04  누구의 말인가"
+    },
+    {
+      "id": "atWindow",
+      "kind": 2,
+      "title": "관찰실 · 창틀에서 난 소리",
+      "x": 4530,
+      "y": 2460,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "condition": {
+        "kind": 0,
+        "subject": "c05.frame",
+        "negate": false
+      },
+      "phase": "02  두 회선의 12번"
+    },
+    {
+      "id": "atChair",
+      "kind": 2,
+      "title": "지하 대기실 · 의자에서 난 소리",
+      "x": 4530,
+      "y": 2610,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "condition": {
+        "kind": 0,
+        "subject": "c05.band",
+        "negate": false
+      },
+      "phase": "02  두 회선의 12번"
+    },
+    {
+      "id": "run_backFeed",
+      "kind": 0,
+      "title": "승강기 운행지 · 조사하기()",
+      "x": 4530,
+      "y": 2830,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "lift",
+        "templateKey": "examine()",
+        "argumentIds": []
+      },
+      "phase": "02  두 회선의 12번"
+    },
+    {
+      "id": "backFeed",
+      "kind": 1,
+      "title": "응답 · 승강기 운행지 · 조사하기()",
+      "x": 5002,
+      "y": 2830,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "먹지 위로 03과 07이 그린 약도가 반씩 있습니다. 관찰실에서 창틀을 울리는 소리와 지하 의자 쪽 소리를 각각 채록하면 두 사람에게 자리를 확인시킬 수 있습니다.",
+          "label": "먹지 위로 03과 07이 그린 약도가 반씩 있습니다. 관찰실에서 창틀을 울리는 소리와 지하 의자 쪽 소리를 각각 채록하면 두 사람에게 자리를 확인시킬 수 있습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        },
+        "partId": "back"
+      },
+      "phase": "02  두 회선의 12번"
+    },
+    {
+      "id": "pinPair",
+      "kind": 1,
+      "title": "응답 · 승강기 운행지 · 조사하기()",
+      "x": 5002,
+      "y": 2460,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 6,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "03 / 창틀 왼쪽입니다. 옷핀에 쇠 번호판이 달렸어요. 안에는 옷걸이뿐입니다.\n07 / 맨 끝 의자요. 방금 팔을 옮겨서 손목표를 봤어요. 12번. 약도를 맞춰서 [[twinReport|확인한 두 자리]]를 표시했습니다.",
+          "label": "03 / 창틀 왼쪽입니다. 옷핀에 쇠 번호판이 달렸어요. 안에는 옷걸이뿐입니다.\n07 / 맨 끝 의자요. 방금 팔을 옮겨서 손목표를 봤어요. 12번. 약도를 맞춰서 [[twinReport|확인한 두 자리]]를 표시했습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        },
+        "partId": "back"
+      },
+      "phase": "02  두 회선의 12번"
+    },
+    {
+      "id": "info_twinReport",
+      "kind": 7,
+      "title": "두 회선의 위치 확인서",
+      "x": 5474,
+      "y": 2460,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "twinReport",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "02  두 회선의 12번"
+    },
+    {
+      "id": "info_joinReader",
+      "kind": 7,
+      "title": "전표 연계기",
+      "x": 6354,
+      "y": 2500,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "joinReader",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "04  누구의 말인가"
+    },
+    {
+      "id": "info_archiveSheet",
+      "kind": 7,
+      "title": "수탁 전표 보관표",
+      "x": 6354,
+      "y": 2660,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "archiveSheet",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "04  누구의 말인가"
+    },
+    {
+      "id": "run_tagBook",
+      "kind": 0,
+      "title": "집단 시행 계획서 · 살펴보기()",
+      "x": 5410,
+      "y": 3220,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "sequence",
+        "templateKey": "look()",
+        "argumentIds": []
+      },
+      "phase": "04  누구의 말인가"
+    },
+    {
+      "id": "tagBook",
+      "kind": 1,
+      "title": "응답 · 집단 시행 계획서 · 살펴보기()",
+      "x": 5882,
+      "y": 3220,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "02 / 이건 [[archiveSheet|수탁 전표 보관표]]예요. 원래 맡긴 데랑 돈을 받은 데를 두 줄에 나눠 적었어요. [[joinReader|전표 연계기]]가 B03에 있습니다. 전에 A 드라이브에 남겨 둔 사본을 쓸 수 있어요. 빠진 건 보관표에서 해당 줄을 짚어 주세요.",
+          "label": "02 / 이건 [[archiveSheet|수탁 전표 보관표]]예요. 원래 맡긴 데랑 돈을 받은 데를 두 줄에 나눠 적었어요. [[joinReader|전표 연계기]]가 B03에 있습니다. 전에 A 드라이브에 남겨 둔 사본을 쓸 수 있어요. 빠진 건 보관표에서 해당 줄을 짚어 주세요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "04  누구의 말인가"
+    },
+    {
+      "id": "info_printCache",
+      "kind": 7,
+      "title": "접수대 인쇄 사본",
+      "x": 7770,
+      "y": 2430,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "printCache",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "04  누구의 말인가"
+    },
+    {
+      "id": "run_reissue0",
+      "kind": 0,
+      "title": "수탁 전표 보관표 · 조사하기()",
+      "x": 6826,
+      "y": 2430,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "archiveSheet",
+        "templateKey": "examine()",
+        "argumentIds": []
+      },
+      "phase": "04  누구의 말인가"
+    },
+    {
+      "id": "reissue0",
+      "kind": 1,
+      "title": "응답 · 수탁 전표 보관표 · 조사하기()",
+      "x": 7298,
+      "y": 2430,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "전시장 접수대 / [[printCache|접수대 인쇄 사본]]\n행사장에서 보낸 첫 장. 14곳의 수신처와 서식 번호가 붙어 있습니다.",
+          "label": "전시장 접수대 / [[printCache|접수대 인쇄 사본]]\n행사장에서 보낸 첫 장. 14곳의 수신처와 서식 번호가 붙어 있습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        },
+        "partId": "entry0"
+      },
+      "phase": "04  누구의 말인가"
+    },
+    {
+      "id": "file0",
+      "kind": 2,
+      "title": "보관 기록 · 접수대 인쇄 사본",
+      "x": 7770,
+      "y": 2570,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "condition": {
+        "kind": 1,
+        "subject": "printCache",
+        "negate": false
+      },
+      "phase": "04  누구의 말인가"
+    },
+    {
+      "id": "info_centerQueue",
+      "kind": 7,
+      "title": "발송함 인쇄 사본",
+      "x": 7770,
+      "y": 2760,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "centerQueue",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "04  누구의 말인가"
+    },
+    {
+      "id": "reissue1",
+      "kind": 1,
+      "title": "응답 · 수탁 전표 보관표 · 조사하기()",
+      "x": 7298,
+      "y": 2760,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "커리어 센터 / [[centerQueue|발송함 인쇄 사본]]\n접수창구 마감 사본입니다. 야간 기록조 색인이 남아 있습니다.",
+          "label": "커리어 센터 / [[centerQueue|발송함 인쇄 사본]]\n접수창구 마감 사본입니다. 야간 기록조 색인이 남아 있습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        },
+        "partId": "entry1"
+      },
+      "phase": "04  누구의 말인가"
+    },
+    {
+      "id": "file1",
+      "kind": 2,
+      "title": "보관 기록 · 발송함 인쇄 사본",
+      "x": 7770,
+      "y": 2900,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "condition": {
+        "kind": 1,
+        "subject": "centerQueue",
+        "negate": false
+      },
+      "phase": "04  누구의 말인가"
+    },
+    {
+      "id": "info_clinicSlip",
+      "kind": 7,
+      "title": "경과표 운반 색인",
+      "x": 7770,
+      "y": 3090,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "clinicSlip",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "04  누구의 말인가"
+    },
+    {
+      "id": "reissue2",
+      "kind": 1,
+      "title": "응답 · 수탁 전표 보관표 · 조사하기()",
+      "x": 7298,
+      "y": 3090,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "재단 병원 / [[clinicSlip|경과표 운반 색인]]\n이름과 문답을 제외한 운반 색인입니다. 입력한 자리와 실제로 받은 곳이 다릅니다.",
+          "label": "재단 병원 / [[clinicSlip|경과표 운반 색인]]\n이름과 문답을 제외한 운반 색인입니다. 입력한 자리와 실제로 받은 곳이 다릅니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        },
+        "partId": "entry2"
+      },
+      "phase": "04  누구의 말인가"
+    },
+    {
+      "id": "file2",
+      "kind": 2,
+      "title": "보관 기록 · 경과표 운반 색인",
+      "x": 7770,
+      "y": 3230,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "condition": {
+        "kind": 1,
+        "subject": "clinicSlip",
+        "negate": false
+      },
+      "phase": "04  누구의 말인가"
+    },
+    {
+      "id": "info_routeFax",
+      "kind": 7,
+      "title": "배차기 인쇄 사본",
+      "x": 7770,
+      "y": 3420,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "routeFax",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "04  누구의 말인가"
+    },
+    {
+      "id": "reissue3",
+      "kind": 1,
+      "title": "응답 · 수탁 전표 보관표 · 조사하기()",
+      "x": 7298,
+      "y": 3420,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "배차기 / [[routeFax|배차기 인쇄 사본]]\n두 번째 배차에 한 장이 딸려 왔습니다. 그 장의 서식 번호만 따로 인쇄되어 있습니다.",
+          "label": "배차기 / [[routeFax|배차기 인쇄 사본]]\n두 번째 배차에 한 장이 딸려 왔습니다. 그 장의 서식 번호만 따로 인쇄되어 있습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        },
+        "partId": "entry3"
+      },
+      "phase": "04  누구의 말인가"
+    },
+    {
+      "id": "file3",
+      "kind": 2,
+      "title": "보관 기록 · 배차기 인쇄 사본",
+      "x": 7770,
+      "y": 3560,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "condition": {
+        "kind": 1,
+        "subject": "routeFax",
+        "negate": false
+      },
+      "phase": "04  누구의 말인가"
+    },
+    {
+      "id": "info_delegation",
+      "kind": 7,
+      "title": "서명 전재 내역",
+      "x": 9186,
+      "y": 2520,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "delegation",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "04  누구의 말인가"
+    },
+    {
+      "id": "info_nightRoute",
+      "kind": 7,
+      "title": "야간조 납품 내역",
+      "x": 9186,
+      "y": 3070,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "nightRoute",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "04  누구의 말인가"
+    },
+    {
+      "id": "info_rollTest",
+      "kind": 7,
+      "title": "인쇄기 대여 전표",
+      "x": 9186,
+      "y": 3580,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "rollTest",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "04  누구의 말인가"
+    },
+    {
+      "id": "run_joinSign",
+      "kind": 0,
+      "title": "전표 연계기 · 실행(접수대 인쇄 사본, 배차기 인쇄 사본)",
+      "x": 8242,
+      "y": 2520,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "joinReader",
+        "templateKey": "run(Any:DigitalFile,Any:DigitalFile)",
+        "argumentIds": [
+          "printCache",
+          "routeFax"
+        ],
+        "workMinutes": 3,
+        "workRamKB": 368,
+        "programStep": "전표 두 장 대조"
+      },
+      "phase": "04  누구의 말인가"
+    },
+    {
+      "id": "joinSign",
+      "kind": 1,
+      "title": "응답 · 전표 연계기 · 실행(접수대 인쇄 사본, 배차기 인쇄 사본)",
+      "x": 8714,
+      "y": 2520,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[delegation|서명 전재 내역]]\nJ-41   행사 때 받은 법인 대표 직인 14개 → R-14의 개별 동의란 14칸. 도장만 같은 순서로 옮겼다. 환자 성명은 배차 뒤 따로 인쇄했다.\nH-17 시연품 두 대 / 부속 명단 인쇄비   각 입금처 W-612.",
+          "label": "[[delegation|서명 전재 내역]]\nJ-41   행사 때 받은 법인 대표 직인 14개 → R-14의 개별 동의란 14칸. 도장만 같은 순서로 옮겼다. 환자 성명은 배차 뒤 따로 인쇄했다.\nH-17 시연품 두 대 / 부속 명단 인쇄비   각 입금처 W-612."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "04  누구의 말인가"
+    },
+    {
+      "id": "run_joinNight",
+      "kind": 0,
+      "title": "전표 연계기 · 실행(발송함 인쇄 사본, 경과표 운반 색인)",
+      "x": 8242,
+      "y": 3070,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "joinReader",
+        "templateKey": "run(Any:DigitalFile,Any:DigitalFile)",
+        "argumentIds": [
+          "centerQueue",
+          "clinicSlip"
+        ],
+        "workMinutes": 4,
+        "workRamKB": 368,
+        "programStep": "전표 두 장 대조"
+      },
+      "phase": "04  누구의 말인가"
+    },
+    {
+      "id": "joinNight",
+      "kind": 1,
+      "title": "응답 · 전표 연계기 · 실행(발송함 인쇄 사본, 경과표 운반 색인)",
+      "x": 8714,
+      "y": 3070,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[nightRoute|야간조 납품 내역]]\nN-6   야간 기록조에는 색인 번호만 맡겼다. 18호 원문 두 장은 봉투에 넣어 납품함 B에서 별도로 수령했다.\n색인 수당 / 18호 원문 대금   각 입금처 W-612.",
+          "label": "[[nightRoute|야간조 납품 내역]]\nN-6   야간 기록조에는 색인 번호만 맡겼다. 18호 원문 두 장은 봉투에 넣어 납품함 B에서 별도로 수령했다.\n색인 수당 / 18호 원문 대금   각 입금처 W-612."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "04  누구의 말인가"
+    },
+    {
+      "id": "run_joinPaper",
+      "kind": 0,
+      "title": "전표 연계기 · 실행(발송함 인쇄 사본, 배차기 인쇄 사본)",
+      "x": 8242,
+      "y": 3580,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "joinReader",
+        "templateKey": "run(Any:DigitalFile,Any:DigitalFile)",
+        "argumentIds": [
+          "centerQueue",
+          "routeFax"
+        ],
+        "workMinutes": 2,
+        "workRamKB": 368,
+        "programStep": "전표 두 장 대조"
+      },
+      "phase": "04  누구의 말인가"
+    },
+    {
+      "id": "joinPaper",
+      "kind": 1,
+      "title": "응답 · 전표 연계기 · 실행(발송함 인쇄 사본, 배차기 인쇄 사본)",
+      "x": 8714,
+      "y": 3580,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[rollTest|인쇄기 대여 전표]]\n두 창구가 같은 업체에서 용지를 공급받았다. 이 거래의 수령인은 종이 도매상이다. 두 기계의 정산 번호는 다르다.",
+          "label": "[[rollTest|인쇄기 대여 전표]]\n두 창구가 같은 업체에서 용지를 공급받았다. 이 거래의 수령인은 종이 도매상이다. 두 기계의 정산 번호는 다르다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "04  누구의 말인가"
+    },
+    {
+      "id": "info_linkedLedger",
+      "kind": 7,
+      "title": "네 건의 입금처 대조표",
+      "x": 8242,
+      "y": 4230,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "linkedLedger",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "04  누구의 말인가"
+    },
+    {
+      "id": "run_twoBills",
+      "kind": 0,
+      "title": "서명 전재 내역 · 대조하기(야간조 납품 내역)",
+      "x": 7298,
+      "y": 4040,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "delegation",
+        "templateKey": "compare(Document:)",
+        "argumentIds": [
+          "nightRoute"
+        ]
+      },
+      "phase": "04  누구의 말인가"
+    },
+    {
+      "id": "twoBills",
+      "kind": 1,
+      "title": "응답 · 서명 전재 내역 · 대조하기(야간조 납품 내역)",
+      "x": 7770,
+      "y": 4040,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "서식 번호는 다릅니다. 아래쪽 입금처를 나란히 놓으면 W-612가 네 번 찍혀요. 별관 인수증에 적힌 바로 그 수질시험동입니다. [[linkedLedger|네 건의 입금처 대조표]]를 보냅니다.",
+          "label": "서식 번호는 다릅니다. 아래쪽 입금처를 나란히 놓으면 W-612가 네 번 찍혀요. 별관 인수증에 적힌 바로 그 수질시험동입니다. [[linkedLedger|네 건의 입금처 대조표]]를 보냅니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "04  누구의 말인가"
+    },
+    {
+      "id": "run_bothBills",
+      "kind": 0,
+      "title": "야간조 납품 내역 · 대조하기(서명 전재 내역)",
+      "x": 7298,
+      "y": 4360,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "nightRoute",
+        "templateKey": "compare(Document:)",
+        "argumentIds": [
+          "delegation"
+        ]
+      },
+      "phase": "04  누구의 말인가"
+    },
+    {
+      "id": "bothBills",
+      "kind": 1,
+      "title": "응답 · 야간조 납품 내역 · 대조하기(서명 전재 내역)",
+      "x": 7770,
+      "y": 4360,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "서식 번호는 다릅니다. 아래쪽 입금처를 나란히 놓으면 W-612가 네 번 찍혀요. 별관 인수증에 적힌 바로 그 수질시험동입니다. [[linkedLedger|네 건의 입금처 대조표]]를 보냅니다.",
+          "label": "서식 번호는 다릅니다. 아래쪽 입금처를 나란히 놓으면 W-612가 네 번 찍혀요. 별관 인수증에 적힌 바로 그 수질시험동입니다. [[linkedLedger|네 건의 입금처 대조표]]를 보냅니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "04  누구의 말인가"
+    },
+    {
+      "id": "run_namesOff",
+      "kind": 0,
+      "title": "은 박 · 제시하기(네 건의 입금처 대조표)",
+      "x": 8714,
+      "y": 4230,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "Park",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "linkedLedger"
+        ]
+      },
+      "phase": "04  누구의 말인가"
+    },
+    {
+      "id": "namesOff",
+      "kind": 1,
+      "title": "응답 · 은 박 · 제시하기(네 건의 입금처 대조표)",
+      "x": 9186,
+      "y": 4230,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "야간조에선 봉투를 열지도 못해요. 이걸 왜 그 사람들 이름으로… 아, 청구서하고 작업자 명부를 한꺼번에 넘겼군요. 잠깐만요. 제가 서명하겠습니다. [[baseline|흰 표지]] 안쪽에 있던 수령증도 같이 쓰세요.",
+          "label": "야간조에선 봉투를 열지도 못해요. 이걸 왜 그 사람들 이름으로… 아, 청구서하고 작업자 명부를 한꺼번에 넘겼군요. 잠깐만요. 제가 서명하겠습니다. [[baseline|흰 표지]] 안쪽에 있던 수령증도 같이 쓰세요."
+        },
+        "onReport": {
+          "triggers": [
+            {
+              "id": "c05.parkSigned",
+              "value": true
+            }
+          ],
+          "quests": []
+        }
+      },
+      "phase": "04  누구의 말인가"
     }
   ],
   "links": [
@@ -6929,6 +8030,194 @@
     {
       "to": "board_glassTime",
       "from": "run_boardPrint"
+    },
+    {
+      "to": "run_backFeed",
+      "from": "info_lift"
+    },
+    {
+      "to": "backFeed",
+      "from": "run_backFeed"
+    },
+    {
+      "to": "pinPair",
+      "from": "run_backFeed"
+    },
+    {
+      "to": "pinPair",
+      "from": "atWindow"
+    },
+    {
+      "to": "pinPair",
+      "from": "atChair"
+    },
+    {
+      "to": "info_twinReport",
+      "from": "pinPair"
+    },
+    {
+      "to": "run_tagBook",
+      "from": "info_sequence"
+    },
+    {
+      "to": "tagBook",
+      "from": "run_tagBook"
+    },
+    {
+      "to": "info_archiveSheet",
+      "from": "tagBook"
+    },
+    {
+      "to": "info_joinReader",
+      "from": "tagBook"
+    },
+    {
+      "to": "run_reissue0",
+      "from": "info_archiveSheet"
+    },
+    {
+      "to": "reissue0",
+      "from": "run_reissue0"
+    },
+    {
+      "to": "info_printCache",
+      "from": "reissue0"
+    },
+    {
+      "to": "reissue1",
+      "from": "run_reissue0"
+    },
+    {
+      "to": "info_centerQueue",
+      "from": "reissue1"
+    },
+    {
+      "to": "reissue2",
+      "from": "run_reissue0"
+    },
+    {
+      "to": "info_clinicSlip",
+      "from": "reissue2"
+    },
+    {
+      "to": "reissue3",
+      "from": "run_reissue0"
+    },
+    {
+      "to": "info_routeFax",
+      "from": "reissue3"
+    },
+    {
+      "to": "run_joinSign",
+      "from": "info_joinReader"
+    },
+    {
+      "to": "run_joinSign",
+      "from": "file0"
+    },
+    {
+      "to": "run_joinSign",
+      "from": "file3"
+    },
+    {
+      "to": "joinSign",
+      "from": "run_joinSign"
+    },
+    {
+      "to": "info_delegation",
+      "from": "joinSign"
+    },
+    {
+      "to": "run_joinNight",
+      "from": "info_joinReader"
+    },
+    {
+      "to": "run_joinNight",
+      "from": "file1"
+    },
+    {
+      "to": "run_joinNight",
+      "from": "file2"
+    },
+    {
+      "to": "joinNight",
+      "from": "run_joinNight"
+    },
+    {
+      "to": "info_nightRoute",
+      "from": "joinNight"
+    },
+    {
+      "to": "run_joinPaper",
+      "from": "info_joinReader"
+    },
+    {
+      "to": "run_joinPaper",
+      "from": "file1"
+    },
+    {
+      "to": "run_joinPaper",
+      "from": "file3"
+    },
+    {
+      "to": "joinPaper",
+      "from": "run_joinPaper"
+    },
+    {
+      "to": "info_rollTest",
+      "from": "joinPaper"
+    },
+    {
+      "to": "run_twoBills",
+      "from": "info_delegation"
+    },
+    {
+      "to": "run_twoBills",
+      "from": "info_nightRoute"
+    },
+    {
+      "to": "twoBills",
+      "from": "run_twoBills"
+    },
+    {
+      "to": "info_linkedLedger",
+      "from": "twoBills"
+    },
+    {
+      "to": "run_bothBills",
+      "from": "info_nightRoute"
+    },
+    {
+      "to": "run_bothBills",
+      "from": "info_delegation"
+    },
+    {
+      "to": "bothBills",
+      "from": "run_bothBills"
+    },
+    {
+      "to": "info_linkedLedger",
+      "from": "bothBills"
+    },
+    {
+      "to": "run_namesOff",
+      "from": "info_Park"
+    },
+    {
+      "to": "run_namesOff",
+      "from": "info_linkedLedger"
+    },
+    {
+      "to": "run_namesOff",
+      "from": "until_saveMedicine"
+    },
+    {
+      "to": "namesOff",
+      "from": "run_namesOff"
+    },
+    {
+      "to": "info_baseline",
+      "from": "namesOff"
     }
   ]
 }

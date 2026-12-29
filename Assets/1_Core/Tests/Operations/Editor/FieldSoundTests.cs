@@ -21,7 +21,7 @@ namespace Codetective.Tests.Operations
                 new FieldSoundCue { x = 14, y = 88, segment = new RecordingSegment
                     { kind = RecordingPart.Sound, seconds = 30, text = "낙숫물", peaks = "91000" } },
                 new FieldSoundCue { segment = new RecordingSegment { kind = RecordingPart.Silence, seconds = 30 } },
-                new FieldSoundCue { sourceId = "worker", segment = new RecordingSegment
+                new FieldSoundCue { sourceId = "worker", pinTrigger = "heard.worker", segment = new RecordingSegment
                     { speakerId = "worker", text = "동문에서 기다려요", seconds = 60, peaks = "912345" } }
             } });
             r.RegisterFieldRoom("office", "a", new FieldLayout { column = 1, sounds = new[]
@@ -34,6 +34,40 @@ namespace Codetective.Tests.Operations
                 patrolMinutes = 2, alternateX = 76, alternateY = 56 });
             r.ValidateFieldMap();
             return r;
+        }
+
+        [Test]
+        public void OnlyPinningACompleteReceivedCueRecordsTheObservation()
+        {
+            var r = World();
+            r.MoveThread("thread01", "dock");
+            r.Tick(1.5);
+            var held = r.FieldAudio("dock");
+            Assert.That(r.MarkFieldSound(held.Page().Current.Origin), Is.False);
+            r.Tick(1);
+            Assert.That(r.MarkFieldSound(held.Page().Lines.Last().Origin), Is.False);
+            Assert.That(r.GetTrigger("heard.worker"), Is.False);
+            r.Disconnect("thread01");
+            r.Restore(r.Capture());
+            var line = r.FieldAudio("dock").Page().Lines.Single(l => l.HasVoice);
+            Assert.That(r.MarkFieldSound(line.Origin), Is.True);
+            Assert.That(r.MarkFieldSound(line.Origin), Is.False);
+            r.Restore(r.Capture());
+            Assert.That(r.GetTrigger("heard.worker"), Is.True);
+        }
+
+        [Test]
+        public void ArrivingHalfwayThroughAClipCannotSatisfyTheCaseCondition()
+        {
+            var r = World();
+            r.Tick(.5);
+            r.MoveThread("thread01", "dock");
+            r.Tick(1.5);
+            var tail = r.FieldAudio("dock").Page().Lines.Last();
+            Assert.That(tail.Origin, Is.Not.Null);
+            Assert.That(tail.Origin.CanMark, Is.False);
+            Assert.That(r.MarkFieldSound(tail.Origin), Is.False);
+            Assert.That(r.GetTrigger("heard.worker"), Is.False);
         }
 
         [Test]

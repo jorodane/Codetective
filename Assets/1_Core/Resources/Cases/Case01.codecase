@@ -428,8 +428,8 @@
           "code": "description",
           "value": {
             "kind": 3,
-            "text": "10시 06분 빅터 헤일 61번 수령. 10시 08분 집게 파손. 바로 아래 줄에 64번, 성명란에 반복 부호. 담당 R. Kim.",
-            "label": "10시 06분 빅터 헤일 61번 수령. 10시 08분 집게 파손. 바로 아래 줄에 64번, 성명란에 반복 부호. 담당 R. Kim."
+            "text": "10시 06분 빅터 헤일 61번 수령. 10시 08분 집게 파손. 바로 아래 줄에 64번, 성명란에 반복 부호. 담당 R. Kim. 뒷면의 투명 테이프가 한쪽만 들떠 있다.",
+            "label": "10시 06분 빅터 헤일 61번 수령. 10시 08분 집게 파손. 바로 아래 줄에 64번, 성명란에 반복 부호. 담당 R. Kim. 뒷면의 투명 테이프가 한쪽만 들떠 있다."
           }
         }
       ],
@@ -4267,8 +4267,8 @@
           "code": "description",
           "value": {
             "kind": 3,
-            "text": "FAIR.PRN  /  640 KB\n접수대에서 보관하던 오늘자 인쇄 대기열의 사본. 연속용지의 마지막 일련번호는 047이다.",
-            "label": "FAIR.PRN  /  640 KB\n접수대에서 보관하던 오늘자 인쇄 대기열의 사본. 연속용지의 마지막 일련번호는 047이다."
+            "text": "FAIR.PRN  /  640 KB\n접수대에서 보관하던 오늘자 인쇄 대기열의 사본. 연속용지의 마지막 일련번호는 047이다. 연속용지 첫 장에 서식 J-41. 발신처는 행사장 접수대.",
+            "label": "FAIR.PRN  /  640 KB\n접수대에서 보관하던 오늘자 인쇄 대기열의 사본. 연속용지의 마지막 일련번호는 047이다. 연속용지 첫 장에 서식 J-41. 발신처는 행사장 접수대."
           }
         }
       ],
@@ -4312,8 +4312,8 @@
           "code": "description",
           "value": {
             "kind": 3,
-            "text": "045   14:51   접수 대조용    입장 / 서명\n046   14:56   접수 대조용    취소\n047   15:00   배포용    서명 / 참석",
-            "label": "045   14:51   접수 대조용    입장 / 서명\n046   14:56   접수 대조용    취소\n047   15:00   배포용    서명 / 참석"
+            "text": "045   14:51   접수 대조용    입장 / 서명\n046   14:56   접수 대조용    취소\n047   15:00   배포용    서명 / 참석\n공통 머리글  J-41  /  수신처 14",
+            "label": "045   14:51   접수 대조용    입장 / 서명\n046   14:56   접수 대조용    취소\n047   15:00   배포용    서명 / 참석\n공통 머리글  J-41  /  수신처 14"
           }
         }
       ]
@@ -4356,6 +4356,48 @@
             "kind": 3,
             "text": "045번 접수용 명부에서 메리디언과 강변은행은 입장 1, 서명 0이다. 047번 배포용 명부는 입장란이 없다. 서명 0인 두 회사 옆에는 똑같이 개인 사정이 인쇄됐다.",
             "label": "045번 접수용 명부에서 메리디언과 강변은행은 입장 1, 서명 0이다. 047번 배포용 명부는 입장란이 없다. 서명 0인 두 회사 옆에는 똑같이 개인 사정이 인쇄됐다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "clipTicket",
+      "schema": "Document",
+      "label": "수선대 꼬리표",
+      "names": [
+        {
+          "language": 1,
+          "name": "수선대꼬리표"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "수선 08 / 원래 번호 61, 다시 단 번호 64. 왼쪽 집게가 부러져 손수건으로 감았다. 수선대 시계 10시 08분. 수령인 V. Hale.",
+            "label": "수선 08 / 원래 번호 61, 다시 단 번호 64. 왼쪽 집게가 부러져 손수건으로 감았다. 수선대 시계 10시 08분. 수령인 V. Hale."
+          }
+        }
+      ]
+    },
+    {
+      "id": "holder",
+      "schema": "Document",
+      "label": "명찰 재교부 대조표",
+      "names": [
+        {
+          "language": 1,
+          "name": "명찰재교부대조표"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "수선대 61 → 64   V. Hale   /   11시 48분 유리창 옆 64번. 재교부 날인 아래에도 처음에 받은 61번이 작게 남아 있다.",
+            "label": "수선대 61 → 64   V. Hale   /   11시 48분 유리창 옆 64번. 재교부 날인 아래에도 처음에 받은 61번이 작게 남아 있다."
           }
         }
       ]
@@ -5000,8 +5042,8 @@
       "response": {
         "result": {
           "kind": 3,
-          "text": "헤일, 메리디언… 오늘 안 오셨는데요? [[OfficialAttendance|세 시 명부]]에는 불참으로 돼 있어요. 잠깐만요. 그럼 제가 그분 우산을 누구한테 돌려 드려야 하죠?",
-          "label": "헤일, 메리디언… 오늘 안 오셨는데요? [[OfficialAttendance|세 시 명부]]에는 불참으로 돼 있어요. 잠깐만요. 그럼 제가 그분 우산을 누구한테 돌려 드려야 하죠?"
+          "text": "헤일, 메리디언… 오늘 안 오셨는데요? [[OfficialAttendance|세 시 명부]]에는 불참으로 돼 있어요. 잠깐만요. 그럼 제가 그분 우산을 누구한테 돌려 드려야 하죠? 오른쪽에 찍힌 047이요? 접수대에서 뽑은 건 번호가 더 작았는데.",
+          "label": "헤일, 메리디언… 오늘 안 오셨는데요? [[OfficialAttendance|세 시 명부]]에는 불참으로 돼 있어요. 잠깐만요. 그럼 제가 그분 우산을 누구한테 돌려 드려야 하죠? 오른쪽에 찍힌 047이요? 접수대에서 뽑은 건 번호가 더 작았는데."
         },
         "onReport": {
           "triggers": [],
@@ -5022,8 +5064,8 @@
       "response": {
         "result": {
           "kind": 3,
-          "text": "61번 바늘이 손을 찔렀어요. 약통 여는 동안 그분이 다른 손으로 종이를 누르고 계셨고요. [[badge|교부표]] 아래 두 줄 보이세요?",
-          "label": "61번 바늘이 손을 찔렀어요. 약통 여는 동안 그분이 다른 손으로 종이를 누르고 계셨고요. [[badge|교부표]] 아래 두 줄 보이세요?"
+          "text": "61번 바늘이 손을 찔렀어요. 약통 여는 동안 그분이 다른 손으로 종이를 누르고 계셨고요. [[badge|교부표]] 아래 두 줄 보이세요? 교부표 뒤에다 그 집게를 붙여 뒀어요. 오늘 깨진 건 다 모아 오라고 해서요.",
+          "label": "61번 바늘이 손을 찔렀어요. 약통 여는 동안 그분이 다른 손으로 종이를 누르고 계셨고요. [[badge|교부표]] 아래 두 줄 보이세요? 교부표 뒤에다 그 집게를 붙여 뒀어요. 오늘 깨진 건 다 모아 오라고 해서요."
         },
         "onReport": {
           "triggers": [],
@@ -5542,6 +5584,15 @@
                         "code": "description"
                       }
                     ]
+                  },
+                  {
+                    "entityId": "holder",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": "c01.pinVerified"
                   }
                 ],
                 "corrections": [
@@ -5552,6 +5603,10 @@
                   {
                     "entityId": "photo",
                     "message": "뒷면에 적힌 46번은 다른 부서입니다. 인화 방향과 유리 속 시계를 확인하십시오."
+                  },
+                  {
+                    "entityId": "clipTicket",
+                    "message": "수선 시각은 택시가 오기 전입니다. 새로 단 번호가 나중에도 현장에 있었는지 확인하십시오."
                   }
                 ]
               }
@@ -9427,7 +9482,9 @@
         "argumentIds": [
           "printCache"
         ],
-        "workMinutes": 2
+        "workMinutes": 2,
+        "programStep": "작업 색인",
+        "workRamKB": 48
       },
       "phase": "02  축사한 불참자"
     },
@@ -9443,8 +9500,8 @@
       "response": {
         "result": {
           "kind": 3,
-          "text": "[[jobIndex|인쇄 작업 색인]]   /   FAIR.PRN\n045   14:51   접수 대조용    입장 / 서명\n046   14:56   접수 대조용    취소\n047   15:00   배포용    서명 / 참석",
-          "label": "[[jobIndex|인쇄 작업 색인]]   /   FAIR.PRN\n045   14:51   접수 대조용    입장 / 서명\n046   14:56   접수 대조용    취소\n047   15:00   배포용    서명 / 참석"
+          "text": "[[jobIndex|인쇄 작업 색인]]   /   FAIR.PRN\n045   14:51   접수 대조용    입장 / 서명\n046   14:56   접수 대조용    취소\n047   15:00   배포용    서명 / 참석\n공통 머리글  J-41  /  수신처 14",
+          "label": "[[jobIndex|인쇄 작업 색인]]   /   FAIR.PRN\n045   14:51   접수 대조용    입장 / 서명\n046   14:56   접수 대조용    취소\n047   15:00   배포용    서명 / 참석\n공통 머리글  J-41  /  수신처 14"
         },
         "onReport": {
           "triggers": [],
@@ -9467,7 +9524,9 @@
         "argumentIds": [
           "printCache"
         ],
-        "workMinutes": 4
+        "workMinutes": 4,
+        "workRamKB": 96,
+        "programStep": "인쇄 행 복원"
       },
       "phase": "02  축사한 불참자"
     },
@@ -9563,6 +9622,265 @@
           "kind": 3,
           "text": "047번 용지를 한 칸 옆으로 옮기자 045번의 두 번째 숫자와 첫 번째 숫자가 맞아떨어집니다. [[formMatch|두 서식의 대조표]]입니다.",
           "label": "047번 용지를 한 칸 옆으로 옮기자 045번의 두 번째 숫자와 첫 번째 숫자가 맞아떨어집니다. [[formMatch|두 서식의 대조표]]입니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "02  축사한 불참자"
+    },
+    {
+      "id": "info_clipTicket",
+      "kind": 7,
+      "title": "수선대 꼬리표",
+      "x": 6826,
+      "y": 1830,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "clipTicket",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "02  축사한 불참자"
+    },
+    {
+      "id": "run_peelClip",
+      "kind": 0,
+      "title": "명찰 교부표 · 조사하기()",
+      "x": 5882,
+      "y": 1830,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "badge",
+        "templateKey": "examine()",
+        "argumentIds": []
+      },
+      "phase": "02  축사한 불참자"
+    },
+    {
+      "id": "peelClip",
+      "kind": 1,
+      "title": "응답 · 명찰 교부표 · 조사하기()",
+      "x": 6354,
+      "y": 1830,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "테이프에 작은 종이가 붙어 있습니다. “옷에 구멍이 더 나면 곤란합니다.” 반대쪽에 [[clipTicket|수선대 꼬리표]]가 접혀 있습니다.",
+          "label": "테이프에 작은 종이가 붙어 있습니다. “옷에 구멍이 더 나면 곤란합니다.” 반대쪽에 [[clipTicket|수선대 꼬리표]]가 접혀 있습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        },
+        "partId": "pin"
+      },
+      "phase": "02  축사한 불참자"
+    },
+    {
+      "id": "info_holder",
+      "kind": 7,
+      "title": "명찰 재교부 대조표",
+      "x": 9354,
+      "y": 1780,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "holder",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "03  61번이 탄 택시"
+    },
+    {
+      "id": "run_clipPhoto",
+      "kind": 0,
+      "title": "행사 사진 판독표 · 대조하기(수선대 꼬리표)",
+      "x": 7770,
+      "y": 1630,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "print64",
+        "templateKey": "compare(Document:)",
+        "argumentIds": [
+          "clipTicket"
+        ]
+      },
+      "phase": "03  61번이 탄 택시"
+    },
+    {
+      "id": "clipPhoto",
+      "kind": 1,
+      "title": "응답 · 행사 사진 판독표 · 대조하기(수선대 꼬리표)",
+      "x": 8242,
+      "y": 1630,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[holder|명찰 재교부 대조표]]\n수선대 61 → 64   V. Hale   /   11시 48분 유리창 옆 64번. 재교부 날인 아래에도 처음에 받은 61번이 작게 남아 있다.",
+          "label": "[[holder|명찰 재교부 대조표]]\n수선대 61 → 64   V. Hale   /   11시 48분 유리창 옆 64번. 재교부 날인 아래에도 처음에 받은 61번이 작게 남아 있다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "03  61번이 탄 택시"
+    },
+    {
+      "id": "run_photoClip",
+      "kind": 0,
+      "title": "수선대 꼬리표 · 대조하기(행사 사진 판독표)",
+      "x": 7770,
+      "y": 1945,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "clipTicket",
+        "templateKey": "compare(Document:)",
+        "argumentIds": [
+          "print64"
+        ]
+      },
+      "phase": "03  61번이 탄 택시"
+    },
+    {
+      "id": "photoClip",
+      "kind": 1,
+      "title": "응답 · 수선대 꼬리표 · 대조하기(행사 사진 판독표)",
+      "x": 8242,
+      "y": 1945,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[holder|명찰 재교부 대조표]]\n수선대 61 → 64   V. Hale   /   11시 48분 유리창 옆 64번. 재교부 날인 아래에도 처음에 받은 61번이 작게 남아 있다.",
+          "label": "[[holder|명찰 재교부 대조표]]\n수선대 61 → 64   V. Hale   /   11시 48분 유리창 옆 64번. 재교부 날인 아래에도 처음에 받은 61번이 작게 남아 있다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "03  61번이 탄 택시"
+    },
+    {
+      "id": "run_coat",
+      "kind": 0,
+      "title": "레이철 김 · 제시하기(명찰 재교부 대조표)",
+      "x": 9826,
+      "y": 1780,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "Rachel",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "holder"
+        ]
+      },
+      "phase": "03  61번이 탄 택시"
+    },
+    {
+      "id": "coat",
+      "kind": 1,
+      "title": "응답 · 레이철 김 · 제시하기(명찰 재교부 대조표)",
+      "x": 10298,
+      "y": 1780,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "그 손수건은 제 거예요. 택시 쪽으로 뛰어간 건 그분이 떨어뜨린 집게를 주우러 간 거고요. 돌아오니까 벌써 저기 서서 손을 흔드시던데. [[route|제가 볼펜으로 적은 시각]]하고 사진이 일 분 차이네요.",
+          "label": "그 손수건은 제 거예요. 택시 쪽으로 뛰어간 건 그분이 떨어뜨린 집게를 주우러 간 거고요. 돌아오니까 벌써 저기 서서 손을 흔드시던데. [[route|제가 볼펜으로 적은 시각]]하고 사진이 일 분 차이네요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "03  61번이 탄 택시"
+    },
+    {
+      "id": "checkedClip",
+      "kind": 2,
+      "title": "재교부 근거 제출",
+      "x": 10800,
+      "y": 1720,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "condition": {
+        "kind": 0,
+        "subject": "c01.pinVerified",
+        "negate": false
+      },
+      "phase": "03  61번이 탄 택시"
+    },
+    {
+      "id": "handkerchief",
+      "kind": 1,
+      "title": "응답 · 핼시언 시연대 · 살펴보기",
+      "x": 11410,
+      "y": 1780,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 6,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "시연대 난간에 손수건 한 장이 말라붙어 있습니다. 구석에 R.K. 자수가 있어요. 그 아래로 종이가 삐져나와 있군요.\n철수한 자리입니다. [[ad|시연 안내지]]와 [[h17|기기 인수증]]이 바퀴 자국에 눌려 있어요. 시연 담당 [[Daniel|대니얼 머서]] 씨가 직접 안내하겠답니다.",
+          "label": "시연대 난간에 손수건 한 장이 말라붙어 있습니다. 구석에 R.K. 자수가 있어요. 그 아래로 종이가 삐져나와 있군요.\n철수한 자리입니다. [[ad|시연 안내지]]와 [[h17|기기 인수증]]이 바퀴 자국에 눌려 있어요. 시연 담당 [[Daniel|대니얼 머서]] 씨가 직접 안내하겠답니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "03  61번이 탄 택시"
+    },
+    {
+      "id": "run_countCopies",
+      "kind": 0,
+      "title": "에벌린 워드 · 제시하기(인쇄 서식 대조표)",
+      "x": 11242,
+      "y": 2490,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "Evelyn",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "formMatch"
+        ]
+      },
+      "phase": "02  축사한 불참자"
+    },
+    {
+      "id": "countCopies",
+      "kind": 1,
+      "title": "응답 · 에벌린 워드 · 제시하기(인쇄 서식 대조표)",
+      "x": 11714,
+      "y": 2490,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "사회자 원고에는 열네 분으로 적었어요. 강변은행장님이 축사를 하셨는데 그 줄까지 빼면 순서가 안 맞잖아요. 그래서 축사비 명세는 그대로 뒀죠. [[charter|서명 원본]]에 제가 붙인 [[wardNote|집계 기준]]도 보시겠어요?",
+          "label": "사회자 원고에는 열네 분으로 적었어요. 강변은행장님이 축사를 하셨는데 그 줄까지 빼면 순서가 안 맞잖아요. 그래서 축사비 명세는 그대로 뒀죠. [[charter|서명 원본]]에 제가 붙인 [[wardNote|집계 기준]]도 보시겠어요?"
         },
         "onReport": {
           "triggers": [],
@@ -10956,6 +11274,106 @@
     {
       "to": "info_formMatch",
       "from": "pairFormsBack"
+    },
+    {
+      "to": "run_peelClip",
+      "from": "info_badge"
+    },
+    {
+      "to": "peelClip",
+      "from": "run_peelClip"
+    },
+    {
+      "to": "info_clipTicket",
+      "from": "peelClip"
+    },
+    {
+      "to": "run_clipPhoto",
+      "from": "info_print64"
+    },
+    {
+      "to": "run_clipPhoto",
+      "from": "info_clipTicket"
+    },
+    {
+      "to": "clipPhoto",
+      "from": "run_clipPhoto"
+    },
+    {
+      "to": "info_holder",
+      "from": "clipPhoto"
+    },
+    {
+      "to": "run_photoClip",
+      "from": "info_clipTicket"
+    },
+    {
+      "to": "run_photoClip",
+      "from": "info_print64"
+    },
+    {
+      "to": "photoClip",
+      "from": "run_photoClip"
+    },
+    {
+      "to": "info_holder",
+      "from": "photoClip"
+    },
+    {
+      "to": "run_coat",
+      "from": "info_Rachel"
+    },
+    {
+      "to": "run_coat",
+      "from": "info_holder"
+    },
+    {
+      "to": "coat",
+      "from": "run_coat"
+    },
+    {
+      "to": "info_route",
+      "from": "coat"
+    },
+    {
+      "to": "handkerchief",
+      "from": "run_display"
+    },
+    {
+      "to": "handkerchief",
+      "from": "checkedClip"
+    },
+    {
+      "to": "info_h17",
+      "from": "handkerchief"
+    },
+    {
+      "to": "info_ad",
+      "from": "handkerchief"
+    },
+    {
+      "to": "info_Daniel",
+      "from": "handkerchief"
+    },
+    {
+      "to": "run_countCopies",
+      "from": "info_Evelyn"
+    },
+    {
+      "to": "run_countCopies",
+      "from": "info_formMatch"
+    },
+    {
+      "to": "countCopies",
+      "from": "run_countCopies"
+    },
+    {
+      "to": "info_charter",
+      "from": "countCopies"
+    },
+    {
+      "to": "info_wardNote",
+      "from": "countCopies"
     }
   ]
 }

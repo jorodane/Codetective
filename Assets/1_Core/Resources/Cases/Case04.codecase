@@ -211,7 +211,9 @@
               "peaks": "045400454004540"
             },
             "x": 32,
-            "y": 65
+            "y": 65,
+            "pinTrigger": "c04.roller",
+            "startTrigger": "case.c04.response.undo"
           },
           {
             "segment": {
@@ -681,8 +683,8 @@
           "code": "description",
           "value": {
             "kind": 3,
-            "text": "첨부 J-41 끝 장에 직인 14개. 문구는 “우리 모두 한뜻으로, 어느 한 사람도 남겨두지 않는다.” 잘린 윗부분에 ‘…대표’ 두 글자.",
-            "label": "첨부 J-41 끝 장에 직인 14개. 문구는 “우리 모두 한뜻으로, 어느 한 사람도 남겨두지 않는다.” 잘린 윗부분에 ‘…대표’ 두 글자."
+            "text": "첨부 J-41 끝 장에 직인 14개. 문구는 “우리 모두 한뜻으로, 어느 한 사람도 남겨두지 않는다.” 잘린 윗부분에 ‘…대표’ 두 글자. 머리글의 절반이 잘렸다. 운전석에는 배차 때마다 자동으로 남겨 두는 부본이 있다.",
+            "label": "첨부 J-41 끝 장에 직인 14개. 문구는 “우리 모두 한뜻으로, 어느 한 사람도 남겨두지 않는다.” 잘린 윗부분에 ‘…대표’ 두 글자. 머리글의 절반이 잘렸다. 운전석에는 배차 때마다 자동으로 남겨 두는 부본이 있다."
           }
         }
       ]
@@ -1230,6 +1232,325 @@
           }
         }
       ]
+    },
+    {
+      "id": "dispatchBox",
+      "schema": "Item",
+      "label": "운행일지 보관함",
+      "names": [
+        {
+          "language": 1,
+          "name": "운행일지보관함"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "운전석 옆 철제함. 운행이 끝나기 전에는 기사 입회하에 열 수 있다. 열쇠 구멍에 R이라고 새겨져 있다.",
+            "label": "운전석 옆 철제함. 운행이 끝나기 전에는 기사 입회하에 열 수 있다. 열쇠 구멍에 R이라고 새겨져 있다."
+          }
+        }
+      ],
+      "placement": {
+        "placeId": "bus",
+        "x": 28,
+        "y": 28,
+        "fixedObject": true,
+        "form": "잠김",
+        "changeTrigger": "case.c04.response.turnRouteKey",
+        "changedForm": "열림"
+      },
+      "inspection": {
+        "shape": 5,
+        "faces": [
+          {
+            "side": 0,
+            "parts": [
+              {
+                "id": "keyhole",
+                "x": 319,
+                "y": 258,
+                "w": 82,
+                "h": 73,
+                "label": "R 각인 열쇠 구멍",
+                "note": "기사가 준 작은 열쇠가 들어갈 만한 폭이다.",
+                "referenceId": "dispatchBox"
+              }
+            ],
+            "marks": [
+              {
+                "kind": 3,
+                "x": 305,
+                "y": 140,
+                "w": 134,
+                "h": 28,
+                "text": "R - 14"
+              },
+              {
+                "kind": 1,
+                "x": 302,
+                "y": 255,
+                "w": 116,
+                "h": 79
+              },
+              {
+                "kind": 2,
+                "x": 360,
+                "y": 279,
+                "w": 14,
+                "h": 14
+              },
+              {
+                "kind": 1,
+                "x": 355,
+                "y": 287,
+                "w": 10,
+                "h": 29
+              }
+            ]
+          },
+          {
+            "side": 0,
+            "parts": [
+              {
+                "id": "fileStrip",
+                "x": 247,
+                "y": 133,
+                "w": 238,
+                "h": 169,
+                "label": "둘째 칸의 먹지",
+                "note": "배차 때마다 마지막 부본이 이 칸으로 떨어진다.",
+                "requiresPresence": true
+              },
+              {
+                "id": "empty",
+                "x": 135,
+                "y": 133,
+                "w": 92,
+                "h": 169,
+                "label": "첫째 칸",
+                "note": "휴대용 무전기 자리. 지금은 비어 있다."
+              }
+            ],
+            "marks": [
+              {
+                "kind": 1,
+                "x": 110,
+                "y": 104,
+                "w": 500,
+                "h": 244
+              },
+              {
+                "kind": 1,
+                "x": 118,
+                "y": 113,
+                "w": 484,
+                "h": 226
+              },
+              {
+                "kind": 1,
+                "x": 130,
+                "y": 124,
+                "w": 102,
+                "h": 196
+              },
+              {
+                "kind": 1,
+                "x": 241,
+                "y": 124,
+                "w": 253,
+                "h": 196
+              },
+              {
+                "kind": 1,
+                "x": 504,
+                "y": 124,
+                "w": 84,
+                "h": 196
+              },
+              {
+                "kind": 1,
+                "x": 251,
+                "y": 139,
+                "w": 231,
+                "h": 162
+              },
+              {
+                "kind": 3,
+                "x": 276,
+                "y": 152,
+                "w": 151,
+                "h": 28,
+                "text": "R-14    B-9"
+              },
+              {
+                "kind": 3,
+                "x": 276,
+                "y": 197,
+                "w": 156,
+                "h": 28,
+                "text": "08:10  08:32"
+              },
+              {
+                "kind": 3,
+                "x": 276,
+                "y": 255,
+                "w": 159,
+                "h": 28,
+                "text": "J-41    14"
+              }
+            ],
+            "after": "case.c04.response.turnRouteKey",
+            "blank": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "routeKey",
+      "schema": "Item",
+      "label": "차량 기록함 열쇠",
+      "names": [
+        {
+          "language": 1,
+          "name": "차량기록함열쇠"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "R-14. 운전석 열쇠고리에서 기사가 직접 빼 주었다.",
+            "label": "R-14. 운전석 열쇠고리에서 기사가 직접 빼 주었다."
+          }
+        }
+      ],
+      "placement": {
+        "placeId": "bus",
+        "x": 60,
+        "y": 18,
+        "handToThread": true
+      },
+      "inspection": {
+        "shape": 6,
+        "faces": [
+          {
+            "side": 0,
+            "parts": [
+              {
+                "id": "tag",
+                "x": 110,
+                "y": 164,
+                "w": 144,
+                "h": 126,
+                "label": "꼬리표",
+                "note": "차량용 R-14. 사무실 열쇠보다 짧다."
+              }
+            ],
+            "marks": [
+              {
+                "kind": 3,
+                "x": 148,
+                "y": 211,
+                "w": 108,
+                "h": 28,
+                "text": "R-14"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "routeFax",
+      "schema": "DigitalFile",
+      "label": "배차기 인쇄 사본",
+      "names": [
+        {
+          "language": 1,
+          "name": "배차기인쇄사본"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "R-14   B-9. 동일한 차량의 두 번의 배차. 둘째 출력에만 J-41 참조. 배차기에는 탑승자와 동의 근거를 따로 인쇄한다.",
+            "label": "R-14   B-9. 동일한 차량의 두 번의 배차. 둘째 출력에만 J-41 참조. 배차기에는 탑승자와 동의 근거를 따로 인쇄한다."
+          }
+        }
+      ],
+      "diskKB": 192
+    },
+    {
+      "id": "queueIndex",
+      "schema": "Program",
+      "label": "인쇄 색인기",
+      "names": [
+        {
+          "language": 1,
+          "name": "인쇄색인기"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "연속용지 인쇄기의 작업 번호와 전송 시각, 사용한 서식을 읽는다. 취소된 작업도 번호는 남는다.",
+            "label": "연속용지 인쇄기의 작업 번호와 전송 시각, 사용한 서식을 읽는다. 취소된 작업도 번호는 남는다."
+          }
+        }
+      ],
+      "diskKB": 192,
+      "scratchKB": 128,
+      "shared": true
+    },
+    {
+      "id": "riderIndex",
+      "schema": "Document",
+      "label": "배차기 첨부 색인",
+      "names": [
+        {
+          "language": 1,
+          "name": "배차기첨부색인"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "08:10   B-9   개별 신청서   시립행\n08:31   J-41  법인 대표 14인   서명란 전재\n08:32   B-9   별관행   첨부 1매\n두 번째 배차 때 개인 서명란을 다시 인쇄한 내역은 없다.",
+            "label": "08:10   B-9   개별 신청서   시립행\n08:31   J-41  법인 대표 14인   서명란 전재\n08:32   B-9   별관행   첨부 1매\n두 번째 배차 때 개인 서명란을 다시 인쇄한 내역은 없다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "feedLog",
+      "schema": "Document",
+      "label": "서부 재급지 기록",
+      "names": [
+        {
+          "language": 1,
+          "name": "서부재급지기록"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "본부 안쪽 2호기. 51/09 원본 수신 뒤 용지 걸림. 같은 번호로 재송을 요청하고 용지를 다시 넣었다. 다섯째와 여섯째 장에 전송 번호와 접힌 자리가 같다. 남부 16의 수신란은 공란.",
+            "label": "본부 안쪽 2호기. 51/09 원본 수신 뒤 용지 걸림. 같은 번호로 재송을 요청하고 용지를 다시 넣었다. 다섯째와 여섯째 장에 전송 번호와 접힌 자리가 같다. 남부 16의 수신란은 공란."
+          }
+        }
+      ]
     }
   ],
   "nodes": [
@@ -1352,7 +1673,7 @@
             ]
           }
         ],
-        "lead": "복지팀에서 두 번째 공문에 붙은 첨부를 보관하고 있습니다."
+        "lead": "두 번째 공문의 첨부를 복지팀에서 보관합니다. 이송 차량 안에도 배차 당시의 서식이 남아 있습니다."
       },
       "phase": "01  두 장의 직인"
     },
@@ -1731,8 +2052,8 @@
       "response": {
         "result": {
           "kind": 3,
-          "text": "[[copyJ|동의서]]까지 들어 있는데요. 문서 맨 위가 잘렸어요. [[headOffice|활동 본부]]의 [[Holt|홀트]] 씨는 시립에 빈자리가 하나도 없대요. [[vacancy|여기 회신]]도 붙어 있어요.",
-          "label": "[[copyJ|동의서]]까지 들어 있는데요. 문서 맨 위가 잘렸어요. [[headOffice|활동 본부]]의 [[Holt|홀트]] 씨는 시립에 빈자리가 하나도 없대요. [[vacancy|여기 회신]]도 붙어 있어요."
+          "text": "[[copyJ|동의서]]까지 들어 있는데요. 문서 맨 위가 잘렸어요. [[headOffice|활동 본부]]의 [[Holt|홀트]] 씨는 시립에 빈자리가 하나도 없대요. [[vacancy|여기 회신]]도 붙어 있어요. 차 안 보관함에 어제까지 돌리던 서식도 있을 텐데. 차를 확보해 놓으시면 열쇠를 맡길게요.",
+          "label": "[[copyJ|동의서]]까지 들어 있는데요. 문서 맨 위가 잘렸어요. [[headOffice|활동 본부]]의 [[Holt|홀트]] 씨는 시립에 빈자리가 하나도 없대요. [[vacancy|여기 회신]]도 붙어 있어요. 차 안 보관함에 어제까지 돌리던 서식도 있을 텐데. 차를 확보해 놓으시면 열쇠를 맡길게요."
         },
         "onReport": {
           "triggers": [],
@@ -1897,6 +2218,21 @@
                       }
                     ],
                     "acceptedTrigger": ""
+                  },
+                  {
+                    "entityId": "riderIndex",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": "c04.formFiled"
+                  }
+                ],
+                "corrections": [
+                  {
+                    "entityId": "routeFax",
+                    "message": "차량 번호와 첨부 번호를 확인했습니다. 서명란을 어떤 서식에서 가져왔습니까?"
                   }
                 ]
               }
@@ -3043,8 +3379,8 @@
       "response": {
         "result": {
           "kind": 3,
-          "text": "지역별로 취소를 보냈습니다. 여섯 장 왔어요. 마지막 한 장이 걸려서 종이를 잡아당겼더니 위에가 좀 찢어졌네요. [[acks|회신]]은 수신 순서대로 편철했어요.",
-          "label": "지역별로 취소를 보냈습니다. 여섯 장 왔어요. 마지막 한 장이 걸려서 종이를 잡아당겼더니 위에가 좀 찢어졌네요. [[acks|회신]]은 수신 순서대로 편철했어요."
+          "text": "지역별로 취소를 보냈습니다. 여섯 장 왔어요. 마지막 한 장이 걸려서 종이를 잡아당겼더니 위에가 좀 찢어졌네요. [[acks|회신]]은 수신 순서대로 편철했어요. 본부 안쪽에서 롤러가 자꾸 헛돌아요. 지도의 현장음에서 어느 기계인지 짚으면 그쪽 기록도 읽겠습니다.",
+          "label": "지역별로 취소를 보냈습니다. 여섯 장 왔어요. 마지막 한 장이 걸려서 종이를 잡아당겼더니 위에가 좀 찢어졌네요. [[acks|회신]]은 수신 순서대로 편철했어요. 본부 안쪽에서 롤러가 자꾸 헛돌아요. 지도의 현장음에서 어느 기계인지 짚으면 그쪽 기록도 읽겠습니다."
         },
         "onReport": {
           "triggers": [],
@@ -3133,6 +3469,14 @@
                   },
                   {
                     "entityId": "dispatchLog",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ]
+                  },
+                  {
+                    "entityId": "feedLog",
                     "fields": [
                       {
                         "code": "description"
@@ -3909,6 +4253,439 @@
         }
       },
       "phase": "03  만실"
+    },
+    {
+      "id": "info_dispatchBox",
+      "kind": 7,
+      "title": "운행일지 보관함",
+      "x": 4350,
+      "y": 2760,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "dispatchBox",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "02  한뜻으로"
+    },
+    {
+      "id": "info_routeKey",
+      "kind": 7,
+      "title": "차량 기록함 열쇠",
+      "x": 4350,
+      "y": 2910,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "routeKey",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "02  한뜻으로"
+    },
+    {
+      "id": "run_lockBook",
+      "kind": 0,
+      "title": "이송 차량 · 확보하기()",
+      "x": 3406,
+      "y": 2760,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "bus",
+        "templateKey": "secure()",
+        "argumentIds": []
+      },
+      "phase": "02  한뜻으로"
+    },
+    {
+      "id": "lockBook",
+      "kind": 1,
+      "title": "응답 · 이송 차량 · 확보하기()",
+      "x": 3878,
+      "y": 2760,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "기사님이 [[routeKey|작은 열쇠]]를 넘겼습니다. [[dispatchBox|운행일지 보관함]] 안에 같은 종이가 두 장씩 떨어진대요. 열어도 기사님 몫은 두고 오랍니다.",
+          "label": "기사님이 [[routeKey|작은 열쇠]]를 넘겼습니다. [[dispatchBox|운행일지 보관함]] 안에 같은 종이가 두 장씩 떨어진대요. 열어도 기사님 몫은 두고 오랍니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "02  한뜻으로"
+    },
+    {
+      "id": "run_turnRouteKey",
+      "kind": 0,
+      "title": "운행일지 보관함 · 열기(차량 기록함 열쇠)",
+      "x": 4822,
+      "y": 2780,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "dispatchBox",
+        "templateKey": "open(Item:)",
+        "argumentIds": [
+          "routeKey"
+        ],
+        "workMinutes": 1,
+        "toolPartId": "keyhole"
+      },
+      "phase": "02  한뜻으로"
+    },
+    {
+      "id": "turnRouteKey",
+      "kind": 1,
+      "title": "응답 · 운행일지 보관함 · 열기(차량 기록함 열쇠)",
+      "x": 5294,
+      "y": 2780,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "열쇠가 반 바퀴 돌아갔습니다. 첫째 칸은 비어 있고, 둘째 칸에서 종이 끝이 삐져나와 있습니다.",
+          "label": "열쇠가 반 바퀴 돌아갔습니다. 첫째 칸은 비어 있고, 둘째 칸에서 종이 끝이 삐져나와 있습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "02  한뜻으로"
+    },
+    {
+      "id": "info_routeFax",
+      "kind": 7,
+      "title": "배차기 인쇄 사본",
+      "x": 7182,
+      "y": 2760,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "routeFax",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "02  한뜻으로"
+    },
+    {
+      "id": "info_queueIndex",
+      "kind": 7,
+      "title": "인쇄 색인기",
+      "x": 7182,
+      "y": 2920,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "queueIndex",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "02  한뜻으로"
+    },
+    {
+      "id": "run_pullCarbon",
+      "kind": 0,
+      "title": "운행일지 보관함 · 조사하기()",
+      "x": 6238,
+      "y": 2760,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "dispatchBox",
+        "templateKey": "examine()",
+        "argumentIds": []
+      },
+      "phase": "02  한뜻으로"
+    },
+    {
+      "id": "pullCarbon",
+      "kind": 1,
+      "title": "응답 · 운행일지 보관함 · 조사하기()",
+      "x": 6710,
+      "y": 2760,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "위에 겹친 두 장은 똑같아요. 밑에 깔린 먹지에서 [[routeFax|배차기 인쇄 사본]]을 받았습니다. 표지에 붙은 J-41은 첨부 번호예요. [[queueIndex|인쇄 색인기]]로 작업 시각을 읽을 수 있습니다.",
+          "label": "위에 겹친 두 장은 똑같아요. 밑에 깔린 먹지에서 [[routeFax|배차기 인쇄 사본]]을 받았습니다. 표지에 붙은 J-41은 첨부 번호예요. [[queueIndex|인쇄 색인기]]로 작업 시각을 읽을 수 있습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        },
+        "partId": "fileStrip"
+      },
+      "phase": "02  한뜻으로"
+    },
+    {
+      "id": "info_riderIndex",
+      "kind": 7,
+      "title": "배차기 첨부 색인",
+      "x": 8598,
+      "y": 2770,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "riderIndex",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "02  한뜻으로"
+    },
+    {
+      "id": "run_faxSequence",
+      "kind": 0,
+      "title": "인쇄 색인기 · 실행(배차기 인쇄 사본)",
+      "x": 7654,
+      "y": 2770,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "queueIndex",
+        "templateKey": "run(Any:DigitalFile)",
+        "argumentIds": [
+          "routeFax"
+        ],
+        "workMinutes": 2,
+        "workRamKB": 96,
+        "programStep": "첨부 시각 확인"
+      },
+      "phase": "02  한뜻으로"
+    },
+    {
+      "id": "faxSequence",
+      "kind": 1,
+      "title": "응답 · 인쇄 색인기 · 실행(배차기 인쇄 사본)",
+      "x": 8126,
+      "y": 2770,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[riderIndex|배차기 첨부 색인]]\n08:10   B-9   개별 신청서   시립행\n08:31   J-41  법인 대표 14인   서명란 전재\n08:32   B-9   별관행   첨부 1매\n두 번째 배차 때 개인 서명란을 다시 인쇄한 내역은 없다.",
+          "label": "[[riderIndex|배차기 첨부 색인]]\n08:10   B-9   개별 신청서   시립행\n08:31   J-41  법인 대표 14인   서명란 전재\n08:32   B-9   별관행   첨부 1매\n두 번째 배차 때 개인 서명란을 다시 인쇄한 내역은 없다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "02  한뜻으로"
+    },
+    {
+      "id": "run_riderCall",
+      "kind": 0,
+      "title": "클레어 홀트 · 제시하기(배차기 첨부 색인)",
+      "x": 9070,
+      "y": 2780,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "Holt",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "riderIndex"
+        ]
+      },
+      "phase": "02  한뜻으로"
+    },
+    {
+      "id": "riderCall",
+      "kind": 1,
+      "title": "응답 · 클레어 홀트 · 제시하기(배차기 첨부 색인)",
+      "x": 9542,
+      "y": 2780,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "다들 그날 무대에서 약속했어요. 한 분도 두고 가지 않기로. 제가 환자분들께 한 분씩 전화를 드리려면… [[closing|정오까지 비우라]]고 한 건 저희가 아니잖아요. [[bedOffer|빈 침대]]는 여기 있는데요.",
+          "label": "다들 그날 무대에서 약속했어요. 한 분도 두고 가지 않기로. 제가 환자분들께 한 분씩 전화를 드리려면… [[closing|정오까지 비우라]]고 한 건 저희가 아니잖아요. [[bedOffer|빈 침대]]는 여기 있는데요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "02  한뜻으로"
+    },
+    {
+      "id": "run_bedNames",
+      "kind": 0,
+      "title": "레나 최 · 제시하기(병상 조회 복원본)",
+      "x": 9550,
+      "y": 2140,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "Lena",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "priorBeds"
+        ]
+      },
+      "phase": "03  만실"
+    },
+    {
+      "id": "bedNames",
+      "kind": 1,
+      "title": "응답 · 레나 최 · 제시하기(병상 조회 복원본)",
+      "x": 10022,
+      "y": 2140,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "아, 그 말은 저희 원무 쪽에서 줄였을 거예요. “도착 시까지 유지”가 한 줄을 다 차지해서요. 병실 번호 옆에 연필로 성을 써 놨어요. [[hold|한 분씩 불러드릴까요?]]",
+          "label": "아, 그 말은 저희 원무 쪽에서 줄였을 거예요. “도착 시까지 유지”가 한 줄을 다 차지해서요. 병실 번호 옆에 연필로 성을 써 놨어요. [[hold|한 분씩 불러드릴까요?]]"
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "03  만실"
+    },
+    {
+      "id": "usedAttachment",
+      "kind": 2,
+      "title": "배차 첨부 시각 제출",
+      "x": 15826,
+      "y": 2650,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "condition": {
+        "kind": 0,
+        "subject": "c04.formFiled",
+        "negate": false
+      },
+      "phase": "05  여섯 번째 회신"
+    },
+    {
+      "id": "callFromBus",
+      "kind": 1,
+      "title": "응답 · 솔 강 · 대화하기",
+      "x": 16298,
+      "y": 2650,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 4,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "기사들한테도 아까 그 종이 보여 줬어요. 저도 행사 때 저기 도장 받으러 다녔거든요. 그때는 차가 몇 대인지도 몰랐어요. 근데 지금 제 무전기엔 아직 6번으로 들어가래요. 지시 내린 쪽에서 직접 취소해 주셔야 해요.",
+          "label": "기사들한테도 아까 그 종이 보여 줬어요. 저도 행사 때 저기 도장 받으러 다녔거든요. 그때는 차가 몇 대인지도 몰랐어요. 근데 지금 제 무전기엔 아직 6번으로 들어가래요. 지시 내린 쪽에서 직접 취소해 주셔야 해요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "05  여섯 번째 회신"
+    },
+    {
+      "id": "heardRoll",
+      "kind": 2,
+      "title": "활동 본부 · 급지 롤러 채록",
+      "x": 13952,
+      "y": 2220,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "condition": {
+        "kind": 0,
+        "subject": "c04.roller",
+        "negate": false
+      },
+      "phase": "05  여섯 번째 회신"
+    },
+    {
+      "id": "info_feedLog",
+      "kind": 7,
+      "title": "서부 재급지 기록",
+      "x": 15368,
+      "y": 2220,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "feedLog",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "05  여섯 번째 회신"
+    },
+    {
+      "id": "jamLog",
+      "kind": 1,
+      "title": "응답 · 회신 여섯 장 · 읽기",
+      "x": 14424,
+      "y": 2220,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 4,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "표시한 쪽은 안쪽 팩스입니다. 뜯긴 윗줄이 롤러에 감겼어요. [[feedLog|2호기 이력]]을 보니 51/09가 걸렸을 때 서부에 한 번 더 보내 달라고 했군요.",
+          "label": "표시한 쪽은 안쪽 팩스입니다. 뜯긴 윗줄이 롤러에 감겼어요. [[feedLog|2호기 이력]]을 보니 51/09가 걸렸을 때 서부에 한 번 더 보내 달라고 했군요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "05  여섯 번째 회신"
+    },
+    {
+      "id": "run_callDepot",
+      "kind": 0,
+      "title": "레이 오 · 제시하기(서부 재급지 기록)",
+      "x": 15840,
+      "y": 2220,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "Ray",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "feedLog"
+        ]
+      },
+      "phase": "05  여섯 번째 회신"
+    },
+    {
+      "id": "callDepot",
+      "kind": 1,
+      "title": "응답 · 레이 오 · 제시하기(서부 재급지 기록)",
+      "x": 16312,
+      "y": 2220,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "그래서 서부 기사님이 종이 한 장 더 나온 걸 아시냐고 물으셨구나. 16번 차는 오늘 [[Sol|솔 강]] 씨가 대신 몰아요. 아침에 바꿔 쓴 [[southern|배차증]]이 저한테 있어요.",
+          "label": "그래서 서부 기사님이 종이 한 장 더 나온 걸 아시냐고 물으셨구나. 16번 차는 오늘 [[Sol|솔 강]] 씨가 대신 몰아요. 아침에 바꿔 쓴 [[southern|배차증]]이 저한테 있어요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "05  여섯 번째 회신"
     }
   ],
   "links": [
@@ -4651,6 +5428,150 @@
     {
       "to": "info_priorBeds",
       "from": "restoreBeds"
+    },
+    {
+      "to": "run_lockBook",
+      "from": "info_bus"
+    },
+    {
+      "to": "run_lockBook",
+      "from": "annexOrder"
+    },
+    {
+      "to": "lockBook",
+      "from": "run_lockBook"
+    },
+    {
+      "to": "info_dispatchBox",
+      "from": "lockBook"
+    },
+    {
+      "to": "info_routeKey",
+      "from": "lockBook"
+    },
+    {
+      "to": "run_turnRouteKey",
+      "from": "info_dispatchBox"
+    },
+    {
+      "to": "run_turnRouteKey",
+      "from": "info_routeKey"
+    },
+    {
+      "to": "turnRouteKey",
+      "from": "run_turnRouteKey"
+    },
+    {
+      "to": "run_pullCarbon",
+      "from": "info_dispatchBox"
+    },
+    {
+      "to": "run_pullCarbon",
+      "from": "turnRouteKey"
+    },
+    {
+      "to": "pullCarbon",
+      "from": "run_pullCarbon"
+    },
+    {
+      "to": "info_routeFax",
+      "from": "pullCarbon"
+    },
+    {
+      "to": "info_queueIndex",
+      "from": "pullCarbon"
+    },
+    {
+      "to": "run_faxSequence",
+      "from": "info_queueIndex"
+    },
+    {
+      "to": "run_faxSequence",
+      "from": "info_routeFax"
+    },
+    {
+      "to": "faxSequence",
+      "from": "run_faxSequence"
+    },
+    {
+      "to": "info_riderIndex",
+      "from": "faxSequence"
+    },
+    {
+      "to": "run_riderCall",
+      "from": "info_Holt"
+    },
+    {
+      "to": "run_riderCall",
+      "from": "info_riderIndex"
+    },
+    {
+      "to": "riderCall",
+      "from": "run_riderCall"
+    },
+    {
+      "to": "info_closing",
+      "from": "riderCall"
+    },
+    {
+      "to": "info_bedOffer",
+      "from": "riderCall"
+    },
+    {
+      "to": "run_bedNames",
+      "from": "info_Lena"
+    },
+    {
+      "to": "run_bedNames",
+      "from": "info_priorBeds"
+    },
+    {
+      "to": "bedNames",
+      "from": "run_bedNames"
+    },
+    {
+      "to": "info_hold",
+      "from": "bedNames"
+    },
+    {
+      "to": "callFromBus",
+      "from": "run_driverCall"
+    },
+    {
+      "to": "callFromBus",
+      "from": "usedAttachment"
+    },
+    {
+      "to": "jamLog",
+      "from": "run_count"
+    },
+    {
+      "to": "jamLog",
+      "from": "heardRoll"
+    },
+    {
+      "to": "info_feedLog",
+      "from": "jamLog"
+    },
+    {
+      "to": "run_callDepot",
+      "from": "info_Ray"
+    },
+    {
+      "to": "run_callDepot",
+      "from": "info_feedLog"
+    },
+    {
+      "to": "callDepot",
+      "from": "run_callDepot"
+    },
+    {
+      "to": "info_Sol",
+      "from": "callDepot"
+    },
+    {
+      "to": "info_southern",
+      "from": "callDepot"
     }
   ]
 }

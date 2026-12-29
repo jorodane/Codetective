@@ -10,7 +10,7 @@ namespace Codetective.Operations
     {
         public RecordingSegment segment = new RecordingSegment { kind = RecordingPart.Sound, seconds = 30 };
         public int x = 50, y = 50;
-        public string sourceId = "", startTrigger = "", stopTrigger = "";
+        public string sourceId = "", startTrigger = "", stopTrigger = "", pinTrigger = "";
 
         internal FieldSoundCue Copy()
         {
@@ -25,7 +25,7 @@ namespace Codetective.Operations
     [Serializable]
     public sealed class FieldSoundSample
     {
-        public string roomId, text, feature, peaks, voiceKey;
+        public string roomId, text, feature, peaks, voiceKey, pinTrigger;
         public RecordingPart kind;
         public double start, end, clipStart, duration;
         public int x, y;
@@ -41,8 +41,16 @@ namespace Codetective.Operations
         public int Y { get; }
         public bool Person { get; }
 
-        internal FieldSoundOrigin(FieldSoundSample sample)
+        internal string PinTrigger { get; }
+        public bool CanMark => !string.IsNullOrWhiteSpace(PinTrigger);
+
+        internal FieldSoundOrigin(FieldSoundSample sample, double oldest)
         {
+            // Page boundaries may split an intact recording. A late arrival, an early
+            // departure or a frozen partial utterance must never count as the full cue.
+            if (Math.Max(oldest, sample.start) <= sample.clipStart + FieldSoundArchive.Epsilon &&
+                sample.end + FieldSoundArchive.Epsilon >= sample.clipStart + sample.duration)
+                PinTrigger = sample.pinTrigger;
             RoomId = sample.roomId; Time = sample.start;
             X = sample.x; Y = sample.y; Person = sample.person;
         }
@@ -129,7 +137,7 @@ namespace Codetective.Operations
                     labels.TryGetValue(sample.voiceKey ?? "", out string alias);
                     string voice = sample.kind == RecordingPart.Speech ? sample.voiceKey : null;
                     lines.Add(new RecordingLine(clip, from - start, text, sample.feature, voice, alias ?? "")
-                        { Origin = new FieldSoundOrigin(sample) });
+                        { Origin = new FieldSoundOrigin(sample, Head - RetainedSeconds) });
                 }
                 cursor = to;
             }
@@ -152,6 +160,20 @@ namespace Codetective.Operations
             if (!IsMapped(roomId) || !FieldKnown(roomId) || !fieldSounds.TryGetValue(roomId, out var samples) ||
                 samples.Count == 0 || samples[0].start >= through) return null;
             return new FieldSoundArchive(roomId, samples, voiceAliases, through);
+        }
+
+        public bool IsFieldSoundMarked(FieldSoundOrigin origin) =>
+            origin?.CanMark == true && GetTrigger(origin.PinTrigger);
+
+        // Pinning records an observation. The case graph decides what it enables.
+        public bool MarkFieldSound(FieldSoundOrigin origin)
+        {
+            if (origin?.CanMark != true || IsFieldSoundMarked(origin) || !FieldKnown(origin.RoomId) ||
+                !fieldRooms.TryGetValue(origin.RoomId, out var room) ||
+                !room.Sounds.Any(cue => cue.pinTrigger == origin.PinTrigger)) return false;
+            SetTrigger(origin.PinTrigger, true);
+            CheckCaseOutcomes();
+            return true;
         }
 
         private FieldSoundCue[] PrepareFieldSounds(string id, FieldSoundCue[] sounds)
@@ -232,6 +254,7 @@ namespace Codetective.Operations
                     {
                         RecordingLine line = ReadRecordingLine(cue.segment, "field:" + room.Id, i, 0);
                         sample.clipStart = origin; sample.duration = cue.segment.seconds;
+                        sample.pinTrigger = cue.pinTrigger;
                         sample.kind = cue.segment.kind; sample.text = line.Text; sample.feature = line.Feature;
                         sample.peaks = string.IsNullOrEmpty(line.Peaks) ? "0" : line.Peaks;
                         sample.voiceKey = line.VoiceKey;

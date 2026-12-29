@@ -616,8 +616,8 @@
           "code": "description",
           "value": {
             "kind": 3,
-            "text": "C-83 / 업무 분류 N-6 갱신 / 복사실 발송 2호. 봉인 위로 이어지는 두 줄의 자주색 잉크. 수신란에 8일 서명.",
-            "label": "C-83 / 업무 분류 N-6 갱신 / 복사실 발송 2호. 봉인 위로 이어지는 두 줄의 자주색 잉크. 수신란에 8일 서명."
+            "text": "C-83 / 업무 분류 N-6 갱신 / 복사실 발송 2호. 봉인 위로 이어지는 두 줄의 자주색 잉크. 수신란에 8일 서명. 접힌 날개 한쪽이 두껍다.",
+            "label": "C-83 / 업무 분류 N-6 갱신 / 복사실 발송 2호. 봉인 위로 이어지는 두 줄의 자주색 잉크. 수신란에 8일 서명. 접힌 날개 한쪽이 두껍다."
           }
         }
       ],
@@ -694,6 +694,14 @@
                 "y": 195,
                 "w": 18,
                 "h": 84
+              },
+              {
+                "kind": 3,
+                "x": 321,
+                "y": 288,
+                "w": 94,
+                "h": 28,
+                "text": "C-83"
               }
             ]
           }
@@ -1078,6 +1086,139 @@
           }
         }
       ]
+    },
+    {
+      "id": "centerQueue",
+      "schema": "DigitalFile",
+      "label": "발송함 인쇄 사본",
+      "names": [
+        {
+          "language": 1,
+          "name": "발송함인쇄사본"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "발송함 2 / 접수창구와 복사실이 공용으로 쓰는 연속용지 인쇄기. 출력 대기열과 서식 2장. 야간 기록조 보관용 색인 N-6도 들어 있다.",
+            "label": "발송함 2 / 접수창구와 복사실이 공용으로 쓰는 연속용지 인쇄기. 출력 대기열과 서식 2장. 야간 기록조 보관용 색인 N-6도 들어 있다."
+          }
+        }
+      ],
+      "diskKB": 192
+    },
+    {
+      "id": "queueIndex",
+      "schema": "Program",
+      "label": "인쇄 색인기",
+      "names": [
+        {
+          "language": 1,
+          "name": "인쇄색인기"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "연속용지 인쇄기의 작업 번호와 전송 시각, 사용한 서식을 읽는다. 취소된 작업도 번호는 남는다.",
+            "label": "연속용지 인쇄기의 작업 번호와 전송 시각, 사용한 서식을 읽는다. 취소된 작업도 번호는 남는다."
+          }
+        }
+      ],
+      "diskKB": 192,
+      "scratchKB": 128,
+      "shared": true
+    },
+    {
+      "id": "formReader",
+      "schema": "Program",
+      "label": "행 복원기",
+      "names": [
+        {
+          "language": 1,
+          "name": "행복원기"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "인쇄 대기열에 남은 행을 작업 번호별로 복원한다. 용지에 미리 인쇄된 항목 이름은 포함되지 않는다.",
+            "label": "인쇄 대기열에 남은 행을 작업 번호별로 복원한다. 용지에 미리 인쇄된 항목 이름은 포함되지 않는다."
+          }
+        }
+      ],
+      "diskKB": 320,
+      "scratchKB": 384,
+      "shared": true
+    },
+    {
+      "id": "sortIndex",
+      "schema": "Document",
+      "label": "복사실 작업 색인",
+      "names": [
+        {
+          "language": 1,
+          "name": "복사실작업색인"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "7일  /  발송함 2\n086   15:45   방문 수리\n087   15:53   교체 접수 · 확인란\n088   16:00   마감 · 마지막 번호\n092   17:04   복사 지시 · 갱신",
+            "label": "7일  /  발송함 2\n086   15:45   방문 수리\n087   15:53   교체 접수 · 확인란\n088   16:00   마감 · 마지막 번호\n092   17:04   복사 지시 · 갱신"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sortRows",
+      "schema": "Document",
+      "label": "복사실 인쇄 행",
+      "names": [
+        {
+          "language": 1,
+          "name": "복사실인쇄행"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "086   310    고무인\n087   311    N-6    본인 거절 녹취  [V]\n088   312\n092   C-83   N-6    031~034",
+            "label": "086   310    고무인\n087   311    N-6    본인 거절 녹취  [V]\n088   312\n092   C-83   N-6    031~034"
+          }
+        }
+      ]
+    },
+    {
+      "id": "queueTiming",
+      "schema": "Document",
+      "label": "인쇄 순서 대조표",
+      "names": [
+        {
+          "language": 1,
+          "name": "인쇄순서대조표"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "7일 15시 53분, 087번 작업에서 311번 접수증과 거절 확인 표시를 함께 인쇄했다. 16시 마감은 312번까지. C-83 복사 지시가 들어온 것은 17시 04분이다.",
+            "label": "7일 15시 53분, 087번 작업에서 311번 접수증과 거절 확인 표시를 함께 인쇄했다. 16시 마감은 312번까지. C-83 복사 지시가 들어온 것은 17시 04분이다."
+          }
+        }
+      ]
     }
   ],
   "nodes": [
@@ -1419,8 +1560,8 @@
       "response": {
         "result": {
           "kind": 3,
-          "text": "[[cassette|녹음]]은 한 문장뿐입니다. “이번 달까지만 하겠습니다.” 우리 쪽에서는 [[receipt|봉투를 받은 시간]]과 [[roster|근무표]]를 보관해요. 괜히 저한테 그러시는 게, 제가 옮겨 적은 말이 하나도 안 틀렸거든요.",
-          "label": "[[cassette|녹음]]은 한 문장뿐입니다. “이번 달까지만 하겠습니다.” 우리 쪽에서는 [[receipt|봉투를 받은 시간]]과 [[roster|근무표]]를 보관해요. 괜히 저한테 그러시는 게, 제가 옮겨 적은 말이 하나도 안 틀렸거든요."
+          "text": "[[cassette|녹음]]은 한 문장뿐입니다. “이번 달까지만 하겠습니다.” 우리 쪽에서는 [[receipt|봉투를 받은 시간]]과 [[roster|근무표]]를 보관해요. 괜히 저한테 그러시는 게, 제가 옮겨 적은 말이 하나도 안 틀렸거든요. 인수할 때 봉투 양면을 찍어 놓습니다. 지난번에 풀자국 때문에 크게 혼난 뒤로요.",
+          "label": "[[cassette|녹음]]은 한 문장뿐입니다. “이번 달까지만 하겠습니다.” 우리 쪽에서는 [[receipt|봉투를 받은 시간]]과 [[roster|근무표]]를 보관해요. 괜히 저한테 그러시는 게, 제가 옮겨 적은 말이 하나도 안 틀렸거든요. 인수할 때 봉투 양면을 찍어 놓습니다. 지난번에 풀자국 때문에 크게 혼난 뒤로요."
         },
         "onReport": {
           "triggers": [],
@@ -1742,7 +1883,7 @@
             ]
           }
         ],
-        "lead": "복사실이 질문을 뺀 이유는 상담사와 복사 담당자가 알고 있습니다."
+        "lead": "복사실에서는 구간을 적은 종이와 발송 봉투를 따로 둡니다. 보낸 사람과 받은 사람이 보관한 면을 맞춰 보십시오."
       },
       "phase": "02  사라진 질문"
     },
@@ -2343,8 +2484,8 @@
       "response": {
         "result": {
           "kind": 3,
-          "text": "케이스에 붙은 딱지는 저희가 붙였어요. 앞에 뭐라고 쓰여 왔느냐고요? 뜯기 전에 [[cover|봉투 앞면]]을 복사해 두는 게 규칙입니다.",
-          "label": "케이스에 붙은 딱지는 저희가 붙였어요. 앞에 뭐라고 쓰여 왔느냐고요? 뜯기 전에 [[cover|봉투 앞면]]을 복사해 두는 게 규칙입니다."
+          "text": "케이스에 붙은 딱지는 저희가 붙였어요. 앞에 뭐라고 쓰여 왔느냐고요? 뜯기 전에 [[cover|봉투 앞면]]을 복사해 두는 게 규칙입니다. 뒤에 접힌 날개까지 펼쳐 찍었죠.",
+          "label": "케이스에 붙은 딱지는 저희가 붙였어요. 앞에 뭐라고 쓰여 왔느냐고요? 뜯기 전에 [[cover|봉투 앞면]]을 복사해 두는 게 규칙입니다. 뒤에 접힌 날개까지 펼쳐 찍었죠."
         },
         "onReport": {
           "triggers": [],
@@ -2387,8 +2528,8 @@
       "response": {
         "result": {
           "kind": 3,
-          "text": "앞뒤를 잘랐다고요? 저희는 봉투에 적힌 번호대로 분류해요. 그날 찍은 [[cover|봉투 사본]]을 찾았어요.",
-          "label": "앞뒤를 잘랐다고요? 저희는 봉투에 적힌 번호대로 분류해요. 그날 찍은 [[cover|봉투 사본]]을 찾았어요."
+          "text": "앞뒤를 잘랐다고요? 저희는 봉투에 적힌 번호대로 분류해요. 그날 찍은 [[cover|봉투 사본]]을 찾았어요. 뒤집어 보시면 풀칠한 데까지 나와요.",
+          "label": "앞뒤를 잘랐다고요? 저희는 봉투에 적힌 번호대로 분류해요. 그날 찍은 [[cover|봉투 사본]]을 찾았어요. 뒤집어 보시면 풀칠한 데까지 나와요."
         },
         "onReport": {
           "triggers": [],
@@ -2507,8 +2648,8 @@
       "response": {
         "result": {
           "kind": 3,
-          "text": "제가 잘랐어요. 남의 집 애 얘기까지 회사에 보낼 수는 없잖아요. 벨 선생님이 복사 요령을 가르쳐 주셨어요. 저 아직 [[training|연습했던 종이]]도 갖고 있어요.",
-          "label": "제가 잘랐어요. 남의 집 애 얘기까지 회사에 보낼 수는 없잖아요. 벨 선생님이 복사 요령을 가르쳐 주셨어요. 저 아직 [[training|연습했던 종이]]도 갖고 있어요."
+          "text": "제가 잘랐어요. 남의 집 애 얘기까지 회사에 보낼 수는 없잖아요. 벨 선생님이 복사 요령을 가르쳐 주셨어요. 저 아직 [[training|연습했던 종이]]도 갖고 있어요. 원본하고 같은 색으로 안 나오니까요.",
+          "label": "제가 잘랐어요. 남의 집 애 얘기까지 회사에 보낼 수는 없잖아요. 벨 선생님이 복사 요령을 가르쳐 주셨어요. 저 아직 [[training|연습했던 종이]]도 갖고 있어요. 원본하고 같은 색으로 안 나오니까요."
         },
         "onReport": {
           "triggers": [],
@@ -2950,7 +3091,7 @@
           },
           {
             "id": "stampQ2",
-            "prompt": "311번이 실제로 접수된 시각의 범위를 정하십시오.",
+            "prompt": "신청인이 적은 시각을 창구 마감과 함께 확인하십시오.",
             "slots": [
               {
                 "id": "stampQ2S1",
@@ -2983,6 +3124,21 @@
                         "code": "description"
                       }
                     ]
+                  },
+                  {
+                    "entityId": "queueTiming",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": "c02.usedCarbon"
+                  }
+                ],
+                "corrections": [
+                  {
+                    "entityId": "sortIndex",
+                    "message": "마감 시각은 맞습니다. 311번이 그 전표 묶음에 있었는지 인쇄 행을 확인하십시오."
                   }
                 ]
               }
@@ -3435,6 +3591,14 @@
                         "code": "description"
                       }
                     ]
+                  },
+                  {
+                    "entityId": "queueTiming",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ]
                   }
                 ],
                 "corrections": [
@@ -3445,6 +3609,10 @@
                   {
                     "entityId": "voucher",
                     "message": "날짜 도장이 어긋났습니다. 거절 표시와 실제 작성 시각이 함께 남은 장을 제출하십시오."
+                  },
+                  {
+                    "entityId": "sortRows",
+                    "message": "인쇄 순서만 보입니다. 접수증의 시각은 어느 작업에 찍혔습니까?"
                   }
                 ]
               }
@@ -3765,6 +3933,376 @@
         }
       },
       "phase": "02  사라진 질문"
+    },
+    {
+      "id": "info_centerQueue",
+      "kind": 7,
+      "title": "발송함 인쇄 사본",
+      "x": 14074,
+      "y": 1800,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "centerQueue",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "03  지켜진 규정"
+    },
+    {
+      "id": "info_queueIndex",
+      "kind": 7,
+      "title": "인쇄 색인기",
+      "x": 14074,
+      "y": 1960,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "queueIndex",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "03  지켜진 규정"
+    },
+    {
+      "id": "info_formReader",
+      "kind": 7,
+      "title": "행 복원기",
+      "x": 14074,
+      "y": 2120,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "formReader",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "03  지켜진 규정"
+    },
+    {
+      "id": "run_flapCopy",
+      "kind": 0,
+      "title": "인계 봉투 앞면 · 조사하기()",
+      "x": 13130,
+      "y": 1800,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "cover",
+        "templateKey": "examine()",
+        "argumentIds": []
+      },
+      "phase": "03  지켜진 규정"
+    },
+    {
+      "id": "flapCopy",
+      "kind": 1,
+      "title": "응답 · 인계 봉투 앞면 · 조사하기()",
+      "x": 13602,
+      "y": 1800,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "봉인선 아래로 잘린 번호 092. 발송함 옆 인쇄기에서 [[centerQueue|마감 사본]]을 받았습니다. 행사 때 쓰던 [[queueIndex|인쇄 색인기]]와 [[formReader|행 복원기]]가 이 기종도 읽습니다.",
+          "label": "봉인선 아래로 잘린 번호 092. 발송함 옆 인쇄기에서 [[centerQueue|마감 사본]]을 받았습니다. 행사 때 쓰던 [[queueIndex|인쇄 색인기]]와 [[formReader|행 복원기]]가 이 기종도 읽습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        },
+        "partId": "flap"
+      },
+      "phase": "03  지켜진 규정"
+    },
+    {
+      "id": "info_sortIndex",
+      "kind": 7,
+      "title": "복사실 작업 색인",
+      "x": 15510,
+      "y": 1810,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "sortIndex",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "03  지켜진 규정"
+    },
+    {
+      "id": "info_sortRows",
+      "kind": 7,
+      "title": "복사실 인쇄 행",
+      "x": 15510,
+      "y": 2160,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "sortRows",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "03  지켜진 규정"
+    },
+    {
+      "id": "run_sortJobs",
+      "kind": 0,
+      "title": "인쇄 색인기 · 실행(발송함 인쇄 사본)",
+      "x": 14566,
+      "y": 1810,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "queueIndex",
+        "templateKey": "run(Any:DigitalFile)",
+        "argumentIds": [
+          "centerQueue"
+        ],
+        "workMinutes": 2,
+        "workRamKB": 64,
+        "programStep": "두 창구의 시각"
+      },
+      "phase": "03  지켜진 규정"
+    },
+    {
+      "id": "sortJobs",
+      "kind": 1,
+      "title": "응답 · 인쇄 색인기 · 실행(발송함 인쇄 사본)",
+      "x": 15038,
+      "y": 1810,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[sortIndex|복사실 작업 색인]]\n7일  /  발송함 2\n086   15:45   방문 수리\n087   15:53   교체 접수 · 확인란\n088   16:00   마감 · 마지막 번호\n092   17:04   복사 지시 · 갱신",
+          "label": "[[sortIndex|복사실 작업 색인]]\n7일  /  발송함 2\n086   15:45   방문 수리\n087   15:53   교체 접수 · 확인란\n088   16:00   마감 · 마지막 번호\n092   17:04   복사 지시 · 갱신"
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "03  지켜진 규정"
+    },
+    {
+      "id": "run_sortLines",
+      "kind": 0,
+      "title": "행 복원기 · 실행(발송함 인쇄 사본)",
+      "x": 14566,
+      "y": 2160,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "formReader",
+        "templateKey": "run(Any:DigitalFile)",
+        "argumentIds": [
+          "centerQueue"
+        ],
+        "workMinutes": 3,
+        "workRamKB": 144,
+        "programStep": "먹지 인쇄 행"
+      },
+      "phase": "03  지켜진 규정"
+    },
+    {
+      "id": "sortLines",
+      "kind": 1,
+      "title": "응답 · 행 복원기 · 실행(발송함 인쇄 사본)",
+      "x": 15038,
+      "y": 2160,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[sortRows|복사실 인쇄 행]]\n086   310    고무인\n087   311    N-6    본인 거절 녹취  [V]\n088   312\n092   C-83   N-6    031~034",
+          "label": "[[sortRows|복사실 인쇄 행]]\n086   310    고무인\n087   311    N-6    본인 거절 녹취  [V]\n088   312\n092   C-83   N-6    031~034"
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "03  지켜진 규정"
+    },
+    {
+      "id": "info_queueTiming",
+      "kind": 7,
+      "title": "인쇄 순서 대조표",
+      "x": 16926,
+      "y": 1910,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "informationId": "queueTiming",
+      "informationFields": [
+        "description"
+      ],
+      "phase": "04  하루 느린 도장"
+    },
+    {
+      "id": "run_sortJoin",
+      "kind": 0,
+      "title": "복사실 작업 색인 · 대조하기(복사실 인쇄 행)",
+      "x": 15982,
+      "y": 1860,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "sortIndex",
+        "templateKey": "compare(Document:)",
+        "argumentIds": [
+          "sortRows"
+        ]
+      },
+      "phase": "04  하루 느린 도장"
+    },
+    {
+      "id": "sortJoin",
+      "kind": 1,
+      "title": "응답 · 복사실 작업 색인 · 대조하기(복사실 인쇄 행)",
+      "x": 16454,
+      "y": 1860,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[queueTiming|인쇄 순서 대조표]] / 7일 15시 53분, 087번 작업에서 311번 접수증과 거절 확인 표시를 함께 인쇄했다. 16시 마감은 312번까지. C-83 복사 지시가 들어온 것은 17시 04분이다.",
+          "label": "[[queueTiming|인쇄 순서 대조표]] / 7일 15시 53분, 087번 작업에서 311번 접수증과 거절 확인 표시를 함께 인쇄했다. 16시 마감은 312번까지. C-83 복사 지시가 들어온 것은 17시 04분이다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "04  하루 느린 도장"
+    },
+    {
+      "id": "run_sortReturn",
+      "kind": 0,
+      "title": "복사실 인쇄 행 · 대조하기(복사실 작업 색인)",
+      "x": 15982,
+      "y": 2180,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "sortRows",
+        "templateKey": "compare(Document:)",
+        "argumentIds": [
+          "sortIndex"
+        ]
+      },
+      "phase": "04  하루 느린 도장"
+    },
+    {
+      "id": "sortReturn",
+      "kind": 1,
+      "title": "응답 · 복사실 인쇄 행 · 대조하기(복사실 작업 색인)",
+      "x": 16454,
+      "y": 2180,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[queueTiming|인쇄 순서 대조표]] / 7일 15시 53분, 087번 작업에서 311번 접수증과 거절 확인 표시를 함께 인쇄했다. 16시 마감은 312번까지. C-83 복사 지시가 들어온 것은 17시 04분이다.",
+          "label": "[[queueTiming|인쇄 순서 대조표]] / 7일 15시 53분, 087번 작업에서 311번 접수증과 거절 확인 표시를 함께 인쇄했다. 16시 마감은 312번까지. C-83 복사 지시가 들어온 것은 17시 04분이다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "04  하루 느린 도장"
+    },
+    {
+      "id": "run_askOrder",
+      "kind": 0,
+      "title": "메이 진 · 제시하기(인쇄 순서 대조표)",
+      "x": 17398,
+      "y": 1910,
+      "editorWidth": 302,
+      "editorHeight": 124,
+      "command": {
+        "targetId": "Mae",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "queueTiming"
+        ]
+      },
+      "phase": "04  하루 느린 도장"
+    },
+    {
+      "id": "askOrder",
+      "kind": 1,
+      "title": "응답 · 메이 진 · 제시하기(인쇄 순서 대조표)",
+      "x": 17870,
+      "y": 1910,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "그 칸에 표시가 있어서 전근 가시는 줄 알았어요. 새로 나온 장에다 제 시계 보고 시간을 적었어요. [[stub|제 손으로 쓴 장]]이랑 [[errand|버스표]]도 같이 드릴까요?",
+          "label": "그 칸에 표시가 있어서 전근 가시는 줄 알았어요. 새로 나온 장에다 제 시계 보고 시간을 적었어요. [[stub|제 손으로 쓴 장]]이랑 [[errand|버스표]]도 같이 드릴까요?"
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "04  하루 느린 도장"
+    },
+    {
+      "id": "readCarbon",
+      "kind": 2,
+      "title": "인쇄 순서로 마감 확인",
+      "x": 21180,
+      "y": 1770,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "condition": {
+        "kind": 0,
+        "subject": "c02.usedCarbon",
+        "negate": false
+      },
+      "phase": "05  거절보다 빨랐던 후임"
+    },
+    {
+      "id": "twice",
+      "kind": 1,
+      "title": "응답 · 핀 애벗 · 제시하기(신청인 보관용 부본)",
+      "x": 22510,
+      "y": 1820,
+      "editorWidth": 398,
+      "editorHeight": 276,
+      "priority": 5,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "저장해 두면 나중에 체크 한 번만 하면 돼요. 네 시 반에 녹음 듣고 표시한 건 제 쪽이에요. 진 씨 건 마감 전에 드렸죠. 두 장 다 똑같아야 수당이 나오니까요. [[payRule|계약서]]에도 그렇게 적혀 있어요.",
+          "label": "저장해 두면 나중에 체크 한 번만 하면 돼요. 네 시 반에 녹음 듣고 표시한 건 제 쪽이에요. 진 씨 건 마감 전에 드렸죠. 두 장 다 똑같아야 수당이 나오니까요. [[payRule|계약서]]에도 그렇게 적혀 있어요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "phase": "05  거절보다 빨랐던 후임"
+    },
+    {
+      "id": "heardTerms",
+      "kind": 4,
+      "title": "수당 지급 조건 청취",
+      "x": 23000,
+      "y": 1830,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "phase": "05  거절보다 빨랐던 후임"
     }
   ],
   "links": [
@@ -4413,14 +4951,6 @@
       "from": "info_voucher"
     },
     {
-      "to": "page3",
-      "from": "contract"
-    },
-    {
-      "to": "run_money",
-      "from": "contract"
-    },
-    {
       "to": "run_aftermath",
       "from": "info_Mae"
     },
@@ -4503,6 +5033,142 @@
     {
       "to": "info_minutes",
       "from": "hearChair"
+    },
+    {
+      "to": "run_flapCopy",
+      "from": "info_cover"
+    },
+    {
+      "to": "flapCopy",
+      "from": "run_flapCopy"
+    },
+    {
+      "to": "info_centerQueue",
+      "from": "flapCopy"
+    },
+    {
+      "to": "info_queueIndex",
+      "from": "flapCopy"
+    },
+    {
+      "to": "info_formReader",
+      "from": "flapCopy"
+    },
+    {
+      "to": "run_sortJobs",
+      "from": "info_queueIndex"
+    },
+    {
+      "to": "run_sortJobs",
+      "from": "info_centerQueue"
+    },
+    {
+      "to": "sortJobs",
+      "from": "run_sortJobs"
+    },
+    {
+      "to": "info_sortIndex",
+      "from": "sortJobs"
+    },
+    {
+      "to": "run_sortLines",
+      "from": "info_formReader"
+    },
+    {
+      "to": "run_sortLines",
+      "from": "info_centerQueue"
+    },
+    {
+      "to": "sortLines",
+      "from": "run_sortLines"
+    },
+    {
+      "to": "info_sortRows",
+      "from": "sortLines"
+    },
+    {
+      "to": "run_sortJoin",
+      "from": "info_sortIndex"
+    },
+    {
+      "to": "run_sortJoin",
+      "from": "info_sortRows"
+    },
+    {
+      "to": "sortJoin",
+      "from": "run_sortJoin"
+    },
+    {
+      "to": "info_queueTiming",
+      "from": "sortJoin"
+    },
+    {
+      "to": "run_sortReturn",
+      "from": "info_sortRows"
+    },
+    {
+      "to": "run_sortReturn",
+      "from": "info_sortIndex"
+    },
+    {
+      "to": "sortReturn",
+      "from": "run_sortReturn"
+    },
+    {
+      "to": "info_queueTiming",
+      "from": "sortReturn"
+    },
+    {
+      "to": "run_askOrder",
+      "from": "info_Mae"
+    },
+    {
+      "to": "run_askOrder",
+      "from": "info_queueTiming"
+    },
+    {
+      "to": "run_askOrder",
+      "from": "queue"
+    },
+    {
+      "to": "askOrder",
+      "from": "run_askOrder"
+    },
+    {
+      "to": "info_stub",
+      "from": "askOrder"
+    },
+    {
+      "to": "info_errand",
+      "from": "askOrder"
+    },
+    {
+      "to": "twice",
+      "from": "run_contract"
+    },
+    {
+      "to": "twice",
+      "from": "readCarbon"
+    },
+    {
+      "to": "info_payRule",
+      "from": "twice"
+    },
+    {
+      "to": "heardTerms",
+      "from": "contract"
+    },
+    {
+      "to": "heardTerms",
+      "from": "twice"
+    },
+    {
+      "to": "run_money",
+      "from": "heardTerms"
+    },
+    {
+      "to": "page3",
+      "from": "heardTerms"
     }
   ]
 }
