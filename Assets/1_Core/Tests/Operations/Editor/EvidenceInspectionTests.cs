@@ -136,6 +136,120 @@ namespace Codetective.Tests.Operations
         }
 
         [Test]
+        public void AStateReplacesBothTheDrawingAndItsPartsAndTheLastMatchingReportWins()
+        {
+            var r = new KernelRuntime();
+            r.CreateInstance("Item", "caseBox", "상자");
+            InspectionFace Face(string after, string id, string text) => new InspectionFace {
+                after = after, blank = true,
+                parts = new[] { new InspectionPart { id = id, x = 50, y = 50, w = 50, h = 50 } },
+                marks = new[] { new FrameMark { kind = FrameStroke.Text, text = text, x = 50, y = 50, w = 50, h = 50 } }
+            };
+            r.RegisterInspection("caseBox", new EvidenceLayout { faces = new[] {
+                Face("opened", "latch", "걸쇠"), Face("", "seal", "봉인"), Face("emptied", "bottom", "바닥")
+            } });
+            var effect = new ActionResponseDefinition();
+            r.BindInspectionTool("caseBox", "latch", effect);
+            Assert.That(effect.condition.Matches(r), Is.False);
+            Assert.That(r.Execute("caseBox.examine()").Success, Is.True);
+            var view = r.ActiveInspection;
+            r.InspectPart(75, 75);
+            Assert.That(view.Selected, Is.EqualTo("seal"));
+            Assert.That(view.Drawing.Single().text, Is.EqualTo("봉인"));
+            r.SetTrigger("opened", true);
+            Assert.That(view.Selected, Is.Empty);
+            Assert.That(view.Drawing.Single().text, Is.EqualTo("걸쇠"));
+            Assert.That(effect.condition.Matches(r), Is.True);
+            view.Show(EvidenceSide.Top);
+            r.SetTrigger("emptied", true);
+            Assert.That(view.Side, Is.EqualTo(EvidenceSide.Top));
+            view.Show(EvidenceSide.Front);
+            Assert.That(view.Drawing.Single().text, Is.EqualTo("바닥"));
+            Assert.That(view.PartAt(75, 75), Is.EqualTo("bottom"));
+            Assert.That(effect.condition.Matches(r), Is.False);
+            r.SetTrigger("emptied", false);
+            Assert.That(view.PartAt(75, 75), Is.EqualTo("latch"));
+            r.SetTrigger("opened", false);
+            Assert.That(view.PartAt(75, 75), Is.EqualTo("seal"));
+        }
+
+        [Test]
+        public void ToolChoicesBelongToTheSelectedPartAndAnExplicitLinkWinsOverAShadowedName()
+        {
+            var r = ClinicScenario.Create();
+            r.Language = CommandLocale.Korean;
+            var device = r.CreateInstance("Item", "testMachine", "기록계");
+            var driver = r.CreateInstance("Tool", "testDriver", "드라이버");
+            var spanner = r.CreateInstance("Tool", "testSpanner", "스패너");
+            r.Store("드라이버", r.Reference(spanner));
+            r.RegisterInspection(device.Id, new EvidenceLayout { faces = new[] { new InspectionFace {
+                parts = new[] {
+                    new InspectionPart { id = "screw", label = "나사", w = 80, h = 80 },
+                    new InspectionPart { id = "bolt", label = "볼트", x = 120, w = 80, h = 80 } }
+            } } });
+            ActionResponseDefinition Response(string part, string tool)
+            {
+                var response = new ActionResponseDefinition { argumentIds = new[] { tool }, variantId = part,
+                    result = Datum.Text(part), onReport = new StoryEffects {
+                        triggers = new[] { new TriggerValue { id = part, value = true } } } };
+                r.BindInspectionTool(device.Id, part, response);
+                return response;
+            }
+            device.AddCaseFunction(new OperationDefinition { Code = "disassemble", CaseNodeId = "open",
+                Overrides = true, CaseArgumentsOnly = true, DispatchToThread = true, Minutes = 1,
+                Parameters = new[] { new OperationInput { Name = "tool", SchemaId = "Tool" } },
+                ReturnKind = DataKind.Any, Responses = new[] { Response("screw", driver.Id), Response("bolt", spanner.Id) }
+            }, "disassemble(Any:Tool)");
+            Assert.That(r.Execute("testMachine.조사하기()").Success, Is.True);
+            r.InspectPart(150, 40);
+            var bolt = r.InspectionTools();
+            var boltCommand = bolt.Complete(bolt.Prefix).Single();
+            Assert.That(boltCommand.Label, Does.Contain("스패너"));
+            Assert.That(bolt.Accepts(bolt.Prefix + "드라이버)"), Is.True);
+            r.InspectPart(40, 40);
+            Assert.That(r.UseInspectionTool(bolt, boltCommand.Replacement, "").Success, Is.False);
+            var screw = r.InspectionTools();
+            Assert.That(screw.Draft.Text, Does.EndWith("나사.분해하기("));
+            Assert.That(screw.Accepts(screw.Prefix), Is.False);
+            Assert.That(screw.Accepts(screw.Prefix + "드라이버)"), Is.False);
+            var choice = screw.Complete(screw.Prefix).Single();
+            Assert.That(choice.Replacement, Does.EndWith(CommandObjectReference.Write(driver.Id) + ")"));
+            var sent = r.UseInspectionTool(screw, choice.Replacement, choice.Label);
+            Assert.That(sent.Success, Is.True, sent.Message);
+            Assert.That(r.InspectionTools(), Is.Null);
+            r.Tick(1.1);
+            Assert.That(r.GetTrigger("screw"), Is.True);
+            Assert.That(r.GetTrigger("bolt"), Is.False);
+        }
+
+        [Test]
+        public void APhysicalPickupNeedsAnAvailableThreadInTheRoom()
+        {
+            var r = ClinicScenario.Create();
+            r.CreateInstance("Place", "lab", "실험실");
+            r.RegisterFieldRoom("lab", "a", new FieldLayout { entryMeters = 60 });
+            var box = r.CreateInstance("Item", "caseBox", "상자");
+            r.RegisterFieldObject("caseBox", new FieldPlacement { placeId = "lab", fixedObject = true });
+            r.CreateInstance("Document", "sheet", "종이", false);
+            r.RegisterInspection("caseBox", new EvidenceLayout { faces = new[] { new InspectionFace {
+                parts = new[] { new InspectionPart { id = "sheet", w = 120, h = 120,
+                    referenceId = "sheet", requiresPresence = true } } } } });
+            box.AddCaseFunction(new OperationDefinition { Code = "examine", CaseNodeId = "takeSheet", Overrides = true,
+                CaseArgumentsOnly = true, ReturnKind = DataKind.Any, Responses = new[] {
+                    new ActionResponseDefinition { partId = "sheet", variantId = "take", discoveries = new[] { "sheet" } }
+                } }, "examine()");
+            Assert.That(r.Execute("caseBox.examine()").Success, Is.True);
+            Assert.That(r.InspectPart(60, 60).Success, Is.False);
+            r.MoveThread("thread01", "lab");
+            r.Tick(0.5);
+            Assert.That(r.InspectPart(60, 60).Success, Is.False);
+            Assert.That(r.IsDiscovered("sheet"), Is.False);
+            r.Tick(0.51);
+            Assert.That(r.InspectPart(60, 60).Success, Is.True);
+            Assert.That(r.ActiveInspection.ReferenceId, Is.EqualTo("sheet"));
+        }
+
+        [Test]
         public void InvalidFacesMarksPartIdsAndReferencesAreRejectedAtRegistration()
         {
             var r = new KernelRuntime();

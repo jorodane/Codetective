@@ -1087,6 +1087,75 @@ namespace Codetective.Terminal.Tests.UI
         }
 
         [Test]
+        public void ToolChoiceUsesTheExistingInputAndRestoresLinkedDraftOnCancelAndSend()
+        {
+            WithEventSystem(events =>
+            {
+                runtime.Language = CommandLocale.Korean;
+                var device = runtime.CreateInstance("Item", "testMachine", "기록계");
+                var driver = runtime.CreateInstance("Tool", "testDriver", "드라이버");
+                runtime.Store("공구", runtime.Reference(driver));
+                runtime.RegisterInspection(device.Id, new EvidenceLayout { faces = new[] {
+                    new InspectionFace { parts = new[] { new InspectionPart { id = "screw", label = "나사",
+                        x = 300, y = 180, w = 120, h = 90 } } },
+                    new InspectionFace { after = "opened", blank = true, parts = new[] {
+                        new InspectionPart { id = "strip", x = 300, y = 180, w = 120, h = 90, note = "종이" } } }
+                } });
+                var response = new ActionResponseDefinition { argumentIds = new[] { driver.Id }, variantId = "open",
+                    result = Datum.Text("덮개가 열렸습니다."),
+                    onReport = new StoryEffects { triggers = new[] { new TriggerValue { id = "opened", value = true } } } };
+                runtime.BindInspectionTool(device.Id, "screw", response);
+                device.AddCaseFunction(new OperationDefinition { Code = "disassemble", CaseNodeId = "open",
+                    Overrides = true, CaseArgumentsOnly = true, DispatchToThread = true, Minutes = 1,
+                    Parameters = new[] { new OperationInput { Name = "tool", SchemaId = "Tool" } },
+                    ReturnKind = DataKind.Any, Responses = new[] { response } }, "disassemble(Any:Tool)");
+                terminal.SetInteractionEnabled(true);
+                host.ShowPage("kernel");
+                input.SetTextWithoutNotify("보관 =");
+                Assert.That(input.InsertObjectReference("hq", "지휘소"), Is.True);
+                string saved = input.EncodeReferences(input.text);
+                Assert.That(runtime.Execute("testMachine.조사하기()").Success, Is.True);
+                Invoke(terminal, "LateUpdate");
+                var panel = host.CurrentPage.transform.Find("EvidenceInspection");
+                var diagram = panel.GetComponentInChildren<EvidenceDiagram>();
+                void ClickCenter() => diagram.OnPointerClick(new PointerEventData(events) {
+                    button = PointerEventData.InputButton.Left,
+                    position = RectTransformUtility.WorldToScreenPoint(null, diagram.rectTransform.TransformPoint(diagram.rectTransform.rect.center)) });
+                ClickCenter();
+                Assert.That(input.interactable, Is.True);
+                Assert.That(Field<Button>(terminal, "commandAction").interactable, Is.False);
+                Assert.That(input.text, Does.Contain("나사").And.EndWith(".분해하기("));
+                Assert.That(input.EncodeReferences(input.text), Is.EqualTo(CommandObjectReference.Write(device.Id) + ".분해하기("));
+                Assert.That(Field<GameObject>(terminal, "completionPanel").activeSelf, Is.True);
+                Assert.That(Field<Text[]>(terminal, "completionLabels")[0].text, Does.Contain("공구"));
+                Assert.That(diagram.rectTransform.localScale.x, Is.LessThan(1));
+                panel.Find("InsertOriginal").GetComponent<Button>().onClick.Invoke();
+                Assert.That(input.EncodeReferences(input.text), Is.EqualTo(saved));
+                Assert.That(input.interactable, Is.False);
+                Assert.That(runtime.GetTrigger("opened"), Is.False);
+                ClickCenter();
+                Field<Button[]>(terminal, "completionButtons")[0].onClick.Invoke();
+                typeof(CompletingInputField).GetMethod("ApplyPendingCompletion", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .Invoke(input, null);
+                Assert.That(input.text, Does.EndWith("분해하기(공구)"));
+                var send = Field<Button>(terminal, "commandAction");
+                Assert.That(send.interactable, Is.True);
+                send.onClick.Invoke();
+                Assert.That(input.EncodeReferences(input.text), Is.EqualTo(saved));
+                Assert.That(input.interactable, Is.False);
+                Assert.That(diagram.rectTransform.localScale, Is.EqualTo(Vector3.one));
+                Assert.That(runtime.ActiveInspection.State, Is.Empty);
+                runtime.Tick(1.1);
+                Invoke(terminal, "LateUpdate");
+                Assert.That(runtime.ActiveInspection.State, Is.EqualTo("opened"));
+                ClickCenter();
+                Assert.That(runtime.ActiveInspection.Feedback, Is.EqualTo("종이"));
+                Assert.That(terminal.TryCloseInspection(), Is.True);
+                Assert.That(input.EncodeReferences(input.text), Is.EqualTo(saved));
+            });
+        }
+
+        [Test]
         public void LibraryTurnsTheDocumentOverAndInsertsTheSelectedPartIntoTheDraft()
         {
             WithEventSystem(events =>

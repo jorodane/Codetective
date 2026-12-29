@@ -343,6 +343,11 @@ namespace Codetective.CaseEditor
             if (view.Bounds(view.Selected, out int left, out int top, out int w, out int h))
                 InspectionPreview.Highlight(InspectionPreview.Box(frame, left, top, w, h), true);
             EditorGUILayout.LabelField(view.SelectionLabel, view.Feedback, EditorStyles.wordWrappedLabel);
+            var tools = preview.InspectionTools();
+            if (tools != null)
+                foreach (var choice in tools.Complete(tools.Prefix))
+                    if (GUILayout.Button(choice.Label)) PreviewChange(() =>
+                        LogPreview(preview.UseInspectionTool(tools, choice.Replacement, view.Title + "." + choice.Label).Message));
             using (new EditorGUILayout.HorizontalScope())
             {
                 if (!string.IsNullOrEmpty(view.ReferenceId) && preview.CanLinkObject(view.ReferenceId) &&

@@ -51,6 +51,7 @@ namespace Codetective.Operations
             Operation[] accessible = typed.Where(o => OperationDenial(target, o, locals) == null).ToArray();
             if (!optional && accessible.Length == 0) { CheckOperationAccess(target, typed[0], locals); throw new CommandException("행동 권한이 없습니다."); }
             Operation[] permitted = accessible.Where(operation => operation.CaseBindings == null ||
+                operation.IsExamination && EvidenceLayout.Supports(target.Schema) ||
                 MatchesCaseBinding(operation, target, arguments)).ToArray();
             if (permitted.Length == 0)
             {
@@ -110,6 +111,10 @@ namespace Codetective.Operations
 
         private Datum DispatchResolved(string requested, Entity target, Operation operation, Datum[] arguments)
         {
+            if (operation.CaseBindings?.Any(b => !string.IsNullOrEmpty(b.toolPartId)) == true &&
+                HasPendingInspectionTool(target.Id, operation.Code))
+                throw new CommandException(Language == CommandLocale.Korean ?
+                    "이미 이 작업을 지시했습니다. 현장 보고를 기다리세요." : "This operation is already in progress.");
             var (agent, destination, travel) = SelectFieldAgent(requested, target, operation, arguments);
             string threadId = agent.Id;
             var parameters = operation.Parameters.Select((p, i) => p.TypeName(CommandLocale.English) + " input" + i).ToArray();

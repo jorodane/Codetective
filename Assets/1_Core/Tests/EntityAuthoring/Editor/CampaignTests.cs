@@ -169,8 +169,21 @@ namespace Codetective.Tests.Operations
             else
             {
                 Send("조합(드라이버손잡이, 드라이버심(+))", "crossDriver");
-                Act("punchClock", "분해하기", "crossDriver");
+                Act("punchClock", "조사하기");
+                var closed = game.ActiveInspection;
+                Assert.That(closed.PartAt(330, 268), Is.EqualTo("cover"));
+                Assert.That(game.InspectPart(470, 205).Message, Does.Contain("홈"));
+                var wrong = game.InspectionTools();
+                Assert.That(wrong.Draft.Text, Does.Contain("나사 머리").And.EndWith(".분해하기("));
+                var option = wrong.Complete(wrong.Prefix).Single();
+                Assert.That(option.Label, Does.Contain("십자드라이버"));
+                Assert.That(option.Replacement, Does.EndWith(CommandObjectReference.Write("crossDriver") + ")"));
+                Assert.That(game.UseInspectionTool(wrong, option.Replacement, option.Label).Success, Is.True);
+                game.Tick(1.1);
+                Assert.That(closed.Feedback, Does.Contain("걸려서"));
+                Assert.That(closed.PartAt(470, 205), Is.EqualTo("screw"));
                 Assert.That(game.IsDiscovered("punchTape"), Is.False);
+                game.CloseInspection();
                 Send("공구 = 조합(드라이버심(-), 드라이버손잡이)", "flatDriver");
             }
             Assert.That(game.Data["공구"].value.id, Is.EqualTo("flatDriver"));
@@ -196,9 +209,66 @@ namespace Codetective.Tests.Operations
             Assert.That(game.Data["공구"].value.id, Is.EqualTo("flatDriver"));
             var beforeRepair = game.FieldAudio("guardPost");
             Assert.That(beforeRepair.Page().Lines.Any(l => l.Origin?.X == 24 && l.Origin.Y == 31), Is.True);
-            Assert.That(game.ExecuteLinkedInput("대상.분해하기(공구)", "대상.분해하기(공구)").Success, Is.True);
-            game.Tick(1.1);
+            Assert.That(game.Execute("대상.조사하기()").Success, Is.True);
+            var machine = game.ActiveInspection;
+            var closedDrawing = machine.Drawing;
+            game.InspectPart(330, 268);
+            Assert.That(game.InspectionTools(), Is.Null);
+            game.InspectPart(470, 205);
+            var prompt = game.InspectionTools();
+            var tools = prompt.Complete(prompt.Prefix);
+            Assert.That(tools.Any(c => c.Label.Contains("십자드라이버")), Is.EqualTo(!alternate));
+            var flat = tools.Single(c => c.Label.Contains("일자드라이버"));
+            Assert.That(flat.Replacement, Does.EndWith("분해하기(공구)"));
+            Assert.That(game.UseInspectionTool(prompt, prompt.Prefix + "driverGrip)", "").Success, Is.False);
+            ExecutionResult sent = alternate ? game.ExecuteLinkedInput("대상.분해하기(공구)", "대상.분해하기(공구)") :
+                game.UseInspectionTool(prompt, flat.Replacement, prompt.Draft.Text + "공구)");
+            Assert.That(sent.Success, Is.True, sent.Message);
+            Assert.That(game.UseInspectionTool(prompt, flat.Replacement, "").Success, Is.False);
+            game.Tick(0.4);
+            Assert.That(machine.Drawing, Is.SameAs(closedDrawing));
+            Assert.That(machine.PartAt(330, 268), Is.EqualTo("cover"));
+            if (readBinding) Reload();
+            game.Tick(0.7);
+            if (readBinding)
+            {
+                Assert.That(game.ActiveInspection, Is.Null);
+                Assert.That(game.Execute("대상.조사하기()").Success, Is.True);
+                machine = game.ActiveInspection;
+            }
+            Assert.That(machine.Drawing, Is.Not.SameAs(closedDrawing));
+            Assert.That(machine.State, Is.EqualTo("case.c01.response.openCover"));
+            Assert.That(machine.PartAt(470, 205), Is.Not.EqualTo("screw"));
+            Assert.That(machine.PartAt(330, 268), Is.EqualTo("jammedTape"));
+            Assert.That(game.FieldMap().Single(r => r.Id == "guardPost").Last.contacts.Single(c => c.id == "punchClock").form,
+                Is.EqualTo("덮개 열림"));
+            Assert.That(game.IsDiscovered("punchTape"), Is.False);
+            Assert.That(game.GetTrigger("case.c01.response.paperJam"), Is.False);
+            Assert.That(game.UseInspectionTool(prompt, flat.Replacement, "").Success, Is.False);
+            Assert.That(game.Execute("대상.분해하기(공구)").Success, Is.False);
+            Assert.That(game.Execute("punchTape.read()").Success, Is.False);
+            machine.Show(EvidenceSide.Back);
+            game.InspectPart(330, 268);
+            Assert.That(game.IsDiscovered("punchTape"), Is.False);
+            machine.Show(EvidenceSide.Front);
+            if (alternate)
+            {
+                Reload();
+                Assert.That(game.Execute("대상.조사하기()").Success, Is.True);
+                machine = game.ActiveInspection;
+                Assert.That(machine.PartAt(330, 268), Is.EqualTo("jammedTape"));
+            }
+            var pickup = game.InspectPart(330, 268);
+            Assert.That(pickup.Success, Is.True, pickup.Message);
+            Assert.That(machine.ReferenceId, Is.EqualTo("punchTape"));
+            Assert.That(machine.PartAt(330, 268), Is.EqualTo("emptyGuide"));
             Assert.That(game.IsDiscovered("punchTape"), Is.True);
+            Assert.That(game.GetTrigger("case.c01.response.paperJam"), Is.True);
+            int records = game.Observations.Count();
+            game.InspectPart(330, 268);
+            Assert.That(machine.ReferenceId, Is.Empty);
+            Assert.That(game.Observations.Count(), Is.EqualTo(records));
+            game.CloseInspection();
             Assert.That(game.Execute("임시 = 조합(flatBit, driverGrip)").Success, Is.True);
             if (alternate) game.Free("임시");
             else Assert.That(game.Execute("임시 = guardKey").Success, Is.True);
@@ -218,6 +288,9 @@ namespace Codetective.Tests.Operations
             Assert.That(game.Data["예비공구"].folderId, Is.EqualTo(folder));
             Assert.That(game.Data["예비공구"].value.id, Is.EqualTo("flatDriver"));
             Assert.That(game.Data.ContainsKey("보관"), Is.False);
+            Assert.That(game.Execute("대상.조사하기()").Success, Is.True);
+            Assert.That(game.ActiveInspection.PartAt(330, 268), Is.EqualTo("emptyGuide"));
+            game.CloseInspection();
             Act("passLedger", "읽기");
             Act("punchTape", "읽기");
             Assert.That(game.IsDiscovered("gateRecord"), Is.False);

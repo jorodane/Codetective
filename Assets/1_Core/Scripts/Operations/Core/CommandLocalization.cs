@@ -98,6 +98,7 @@ namespace Codetective.Operations
             "물건에 맞는 도구를 지정합니다. 예) 문.열기(열쇠), 덮개.분해하기(도구)\n" +
             "이름 = 조합(부품1, 부품2)로 완성품을 저장합니다. 현장 보고 후 이름을 사용할 수 있습니다.\n" +
             "도구.조사하기()와 서류.조사하기()로 면을 바꾸고 부위를 눌러 단서를 확인합니다.\n" +
+            "도구를 쓸 수 있는 부위를 누르면 권한 목록에서 도구를 골라 명령을 보낼 수 있습니다.\n" +
             "사진.살펴보기()로 사진을 열어 확대하고 원하는 곳을 조사합니다.\n" +
             "녹취.재생하기()로 소리 없이 파형과 대사를 확인하고 목소리에 이름을 붙입니다.\n\n" + ExampleProtocol : Help)) + "\n\n" + ScreenHelp;
         public string StartupGuide => Language == CommandLocale.Korean ?

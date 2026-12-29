@@ -47,6 +47,12 @@ namespace Codetective.Gameplay
                 throw new CommandException(Flow ? "같은 자료 조합에는 명령 노드 하나를 두고 응답을 추가하세요." :
                     "같은 대상의 같은 행동은 하나의 권한 노드에서 해금하세요.");
             nodes = document.nodes.ToDictionary(node => node.id, StringComparer.Ordinal);
+            string localReport = ReportFlag(document.id, "");
+            foreach (CaseObject item in document.objects)
+                foreach (InspectionFace face in item.inspection?.faces ?? Array.Empty<InspectionFace>())
+                    if (face?.after?.StartsWith(localReport, StringComparison.Ordinal) == true &&
+                        (!nodes.TryGetValue(face.after.Substring(localReport.Length), out var source) || source.kind != CaseNodeKind.Response))
+                        throw new CommandException("조사 도면의 전환 조건에 연결된 응답이 없습니다. " + item.id + " / " + face.after);
             var wires = new HashSet<(string, string, string)>();
             CaseLink[] flowLinks = CodeCaseConversationGraph.Links(document).ToArray();
             foreach (CaseLink link in flowLinks)
@@ -562,7 +568,8 @@ namespace Codetective.Gameplay
                 response.condition.triggersOff = new[] { "case." + document.id + ".resolved" };
             foreach (string id in response.argumentIds.Where(id => !string.IsNullOrEmpty(id)).Concat(response.discoveries))
                 RequireObject(runtime, id);
-            string code = Flow ? CodeCaseBranchPlan.FindTemplate(owner.Schema, trigger.command.templateKey)?.Code : null;
+            var template = Flow ? CodeCaseBranchPlan.FindTemplate(owner.Schema, trigger.command.templateKey) : null;
+            string code = template?.Code;
             if (code == "combine")
             {
                 string[] products = response.discoveries.Where(id => id != owner.Id && !response.argumentIds.Contains(id) &&
@@ -582,6 +589,13 @@ namespace Codetective.Gameplay
                     item.authoredNarrative = !string.IsNullOrEmpty(item.text) || !string.IsNullOrEmpty(item.textKey);
                     response.result = item;
                 }
+            }
+            if (!string.IsNullOrEmpty(trigger.command.toolPartId))
+            {
+                if (!CodeCaseBranchPlan.CanTargetPart(template) || response.argumentIds.Length != 1 ||
+                    runtime.Entity(response.argumentIds[0])?.Kind != DataKind.Item)
+                    throw new CommandException("부위 조작에는 물건 또는 도구 하나를 받는 현장 명령이 필요합니다. " + trigger.DisplayName);
+                runtime.BindInspectionTool(owner.Id, trigger.command.toolPartId, response);
             }
             if (code == "examine")
             {

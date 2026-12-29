@@ -158,7 +158,7 @@ namespace Codetective.Gameplay
     public sealed class CaseCommand
     {
         public string targetId = "", code = "";
-        public string templateKey = "";
+        public string templateKey = "", toolPartId = "";
         public string[] argumentIds = Array.Empty<string>();
         public LocalizedCommandName[] names = Array.Empty<LocalizedCommandName>();
         public OperationInput[] parameters = Array.Empty<OperationInput>();

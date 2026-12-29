@@ -29,6 +29,9 @@ namespace Codetective.Terminal
         private bool pageVisible = true;
         private bool restoreCommandFocus;
         private TerminalInspectionView inspectionView;
+        private InspectionToolPrompt inspectionTools;
+        private (ObjectReferenceText content, int anchor, int caret) originalDraft;
+        private int toolRevision;
         private TerminalPhotoView photoView;
         private TerminalRecordingView recordingView;
         private Button commandAction;
@@ -44,6 +47,7 @@ namespace Codetective.Terminal
             pageVisible = visible;
             if (!visible)
             {
+                CancelInspectionTools();
                 Runtime.CloseInspection();
                 if (inspectionView != null) inspectionView.gameObject.SetActive(false);
                 Runtime.CloseRecording();
@@ -160,6 +164,7 @@ namespace Codetective.Terminal
         public void SetDisplayedReferences(string source, IReadOnlyList<DisplayedObjectReference> references) => session.SetDisplayedReferences(source, references);
         public void AttachRuntime(KernelRuntime runtime)
         {
+            CancelInspectionTools();
             if (inspectionView != null) inspectionView.gameObject.SetActive(false);
             if (photoView != null) photoView.gameObject.SetActive(false);
             if (recordingView != null) recordingView.gameObject.SetActive(false);
@@ -238,14 +243,17 @@ namespace Codetective.Terminal
 
         private void LateUpdate()
         {
+            if (inspectionTools != null && (Runtime.ActiveInspection?.Id != inspectionTools.TargetId ||
+                Runtime.ActiveInspection.Selected != inspectionTools.PartId || CommandInputBlocked)) CancelInspectionTools();
             if (pageVisible && Runtime.ActiveInspection != null)
             {
                 if (photoView != null && photoView.gameObject.activeSelf) photoView.gameObject.SetActive(false);
                 if (recordingView != null && recordingView.gameObject.activeSelf) recordingView.gameObject.SetActive(false);
                 if (inspectionView == null)
                     inspectionView = TerminalInspectionView.Create(input.transform.parent, transcript.font, this, CloseInspection);
-                if (!conversationInputLocked) ApplyInputInteraction();
+                if (conversationInputLocked != CommandInputBlocked) ApplyInputInteraction();
                 inspectionView.Show(Runtime);
+                if (inspectionTools != null) RefreshToolInput();
                 return;
             }
             if (inspectionView != null && inspectionView.gameObject.activeSelf) inspectionView.gameObject.SetActive(false);
@@ -347,7 +355,7 @@ namespace Codetective.Terminal
 
         private void RefreshCommandAction(TerminalCompletionInput current)
         {
-            bool next = current.Text.Length == 0 && !input.IsCompositionProtected && Runtime.TerminalCanContinueLine;
+            bool next = inspectionTools == null && current.Text.Length == 0 && !input.IsCompositionProtected && Runtime.TerminalCanContinueLine;
             if (input.placeholder is Text placeholder)
             {
                 bool english = Runtime.DisplayLanguage == "en";
@@ -360,7 +368,8 @@ namespace Codetective.Terminal
                 if (!pageVisible) return;
                 BuildCommandAction();
             }
-            bool enabled = AcceptsInput && isActiveAndEnabled && Time.timeScale > 0f && (next || !string.IsNullOrWhiteSpace(current.Text));
+            bool enabled = AcceptsInput && isActiveAndEnabled && Time.timeScale > 0f && (next || !string.IsNullOrWhiteSpace(current.Text)) &&
+                (inspectionTools == null || inspectionTools.Accepts(input.EncodeReferences(current.Text)));
             commandAction.interactable = enabled;
             commandActionLabel.text = next ? "Next" : "Send";
             commandActionLabel.color = enabled ? customForeground ?? MonitorWidgets.Foreground : new Color(0.34f, 0.51f, 0.41f);
@@ -383,6 +392,17 @@ namespace Codetective.Terminal
             if (!AcceptsInput) return;
             if (line == "") { TryContinueConversation(); return; }
             if (string.IsNullOrWhiteSpace(line)) return;
+
+            if (inspectionTools != null)
+            {
+                var prompt = inspectionTools;
+                string command = input.EncodeReferences(line);
+                var result = Runtime.UseInspectionTool(prompt, command, line);
+                if (result.Success || prompt.Accepts(command)) CancelInspectionTools();
+                else input.FocusDraft();
+                if (!result.Success) inspectionView.ShowError(result.Message);
+                return;
+            }
 
             restoreCommandFocus = true;
             session.ExecuteLinkedInput(input.EncodeReferences(line), line);
@@ -456,8 +476,10 @@ namespace Codetective.Terminal
                 }
             }
 
-            bool show = visibility.ShouldShow(current, lastFocus, AcceptsInput);
-            if (show && !completionReferenceFrozen && !completionPanel.activeSelf)
+            bool choosingTool = inspectionTools != null;
+            bool selectedInput = choosingTool && EventSystem.current != null && EventSystem.current.currentSelectedGameObject == input.gameObject;
+            bool show = visibility.ShouldShow(current, lastFocus || selectedInput, AcceptsInput);
+            if (show && !choosingTool && !completionReferenceFrozen && !completionPanel.activeSelf)
             {
                 if (!CanvasUpdateRegistry.IsRebuildingLayout() && !CanvasUpdateRegistry.IsRebuildingGraphics()) ApplyQueuedTranscriptScroll();
                 PublishVisibleTranscriptReferences();
@@ -466,9 +488,10 @@ namespace Codetective.Terminal
             string command = input.EncodeReferences(current.Text);
             if (draftCheck != null)
                 draftCheck.gameObject.SetActive(AcceptsInput && !current.IsComposing && session.IsCompletedLinkedCommand(command));
-            completions = show
-                ? session.Complete(command, current.IsComposing, linkObjects: true)
-                : Array.Empty<TerminalCompletion>();
+            completions = !show ? Array.Empty<TerminalCompletion>() :
+                choosingTool ? inspectionTools.Complete(command, current.IsComposing)
+                    .Select(c => new TerminalCompletion(c.Label, c.Replacement, c.PreviouslyCompleted)).ToArray() :
+                session.Complete(command, current.IsComposing, linkObjects: true);
             // A fully typed substitution still wins, but must not hide the
             // explicit object alternative bearing exactly the same caption.
             if (completions.Any(candidate => candidate.ReplacementText == command))
@@ -554,12 +577,13 @@ namespace Codetective.Terminal
 
         private InlineCompletion DisplayCompletion(TerminalCompletion completion) => input.DecodeCompletion(completion.ReplacementText,
             id => Runtime.CanLinkObject(id) ? completion.DisplayedReference is DisplayedObjectReference reference && reference.Id == id
-                ? reference.Label : Runtime.ObjectName(id) : null);
+                ? reference.Label : inspectionTools != null ? Runtime.KnownName(id, Runtime.ObjectName(id)) : Runtime.ObjectName(id) : null);
 
         private void RequestCompletions() { explicitCompletionSelection = true; visibility.Open(); RefreshCompletions(); }
 
         private void CompletionApplied()
         {
+            if (inspectionTools != null) RefreshCommandAction(input.CompletionInput);
             visibility.Edit();
             selectedCompletion = 0;
             explicitCompletionSelection = false;
@@ -588,15 +612,80 @@ namespace Codetective.Terminal
             return true;
         }
 
+        internal bool BeginInspectionTools(InspectionToolPrompt prompt)
+        {
+            if (prompt == null || inspectionTools != null || !interactionEnabled || !pageVisible) return false;
+            inspectionTools = prompt;
+            if (CommandInputBlocked) { inspectionTools = null; return false; }
+
+            // Use the normal input, IME and two-row permission list. An unfinished
+            // command (including its reference spans and caret) is only borrowed.
+            originalDraft = input.CaptureDraft();
+            toolRevision = Runtime.Revision;
+            input.LoadDraft(prompt.Draft, prompt.Draft.Text.Length, prompt.Draft.Text.Length);
+            inspectionView.SetChoosingTool(true);
+            input.transform.SetAsLastSibling();
+            completionPanel.transform.SetAsLastSibling();
+            ApplyInputInteraction();
+            visibility.Edit();
+            selectedCompletion = 0;
+            input.FocusDraft();
+            RefreshCompletions();
+            return true;
+        }
+
+        private void RefreshToolInput()
+        {
+            bool changed = toolRevision != Runtime.Revision;
+            if (changed)
+            {
+                var refreshed = Runtime.InspectionTools();
+                if (refreshed == null || refreshed.Prefix != inspectionTools.Prefix) { CancelInspectionTools(); return; }
+                inspectionTools = refreshed;
+                toolRevision = Runtime.Revision;
+            }
+            var current = input.CompletionInput;
+            bool edited = current.Text != lastText || current.IsComposing != lastComposing;
+            if (edited)
+            {
+                visibility.Edit();
+                selectedCompletion = 0;
+                explicitCompletionSelection = false;
+            }
+            if (changed || edited || lastFocus != input.isFocused || current.Caret != lastCaret || current.Anchor != lastAnchor)
+            {
+                RefreshCommandAction(current);
+                RefreshCompletions(current);
+            }
+        }
+
+        internal void CancelInspectionTools()
+        {
+            if (inspectionTools == null) return;
+            inspectionTools = null;
+            if (AcceptsInput) DismissCompletions();
+            ApplyInputInteraction();
+            input.LoadDraft(originalDraft.content, originalDraft.anchor, originalDraft.caret);
+            originalDraft = default;
+            if (inspectionView != null && inspectionView.gameObject.activeInHierarchy)
+                inspectionView.SetChoosingTool(false);
+        }
+
         public bool TryCloseInspection()
         {
             if (!pageVisible || Runtime.ActiveInspection == null) return false;
+            if (inspectionTools != null)
+            {
+                if (!TryDismissCompletions()) CancelInspectionTools();
+                return true;
+            }
             CloseInspection();
             return true;
         }
 
         private void CloseInspection()
         {
+            CancelInspectionTools();
             Runtime.CloseInspection();
             if (inspectionView != null) inspectionView.gameObject.SetActive(false);
             ApplyInputInteraction();

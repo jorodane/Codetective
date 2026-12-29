@@ -93,7 +93,9 @@ namespace Codetective.Operations
         {
             if (string.IsNullOrWhiteSpace(id)) throw new CommandException("트리거 ID가 필요합니다.");
             if (triggers.TryGetValue(id, out bool previous) && previous == value) return;
-            triggers[id] = value; Revision++; NarrativeUpdated();
+            triggers[id] = value;
+            ActiveInspection?.RefreshFace();
+            Revision++; NarrativeUpdated();
         }
         public void SetQuestStage(string id, int stage, QuestStatus status = QuestStatus.Active)
         {

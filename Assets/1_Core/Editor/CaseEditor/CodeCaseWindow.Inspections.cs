@@ -70,9 +70,92 @@ namespace Codetective.CaseEditor
         private static readonly string[] Tools = { "부위", "선", "사각형", "타원", "글자" };
         private CaseObject diagramOwner;
         private EvidenceSide diagramSide;
-        private int brush, drawingIndex;
+        private int brush, drawingIndex, faceIndex;
         private Vector2Int diagramStart;
         private bool editDiagram;
+
+        private string FaceName(InspectionFace face)
+        {
+            if (string.IsNullOrEmpty(face.after)) return "기본";
+            return document.nodes.Find(n => n.kind == CaseNodeKind.Response &&
+                CodeCaseCompiler.ReportFlag(document.id, n.id) == face.after)?.DisplayName ?? face.after;
+        }
+
+        private bool PartInUse(CaseObject item, InspectionPart part) => document.nodes.Any(node =>
+            node.kind == CaseNodeKind.Command && node.command?.targetId == item.id && node.command.toolPartId == part.id ||
+            node.kind == CaseNodeKind.Response && node.response?.partId == part.id && BranchPlan.Grant(node)?.command?.targetId == item.id);
+
+        private InspectionFace ChooseFaceState(CaseObject item, EvidenceLayout layout, EvidenceSide side)
+        {
+            var faces = layout.faces ?? Array.Empty<InspectionFace>();
+            var states = faces.Where(f => f.side == side && !string.IsNullOrEmpty(f.after))
+                .Prepend(layout.Face(side) ?? new InspectionFace { side = side }).ToArray();
+            faceIndex = Mathf.Clamp(faceIndex, 0, states.Length - 1);
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                GUILayout.Label("도면 상태", GUILayout.Width(68));
+                int selected = EditorGUILayout.Popup(faceIndex, states.Select(FaceName).ToArray(), GUILayout.MinWidth(0));
+                if (faceIndex != selected) { faceIndex = selected; drawingIndex = 0; GUI.FocusControl(null); }
+                var current = states[faceIndex];
+                if (GUILayout.Button(new GUIContent("+", "응답이 도착하면 표시할 도면을 현재 상태에서 복사합니다."), EditorStyles.miniButton, GUILayout.Width(26)))
+                {
+                    var menu = new GenericMenu();
+                    foreach (var node in document.nodes.Where(n => n.kind == CaseNodeKind.Response))
+                    {
+                        string signal = CodeCaseCompiler.ReportFlag(document.id, node.id);
+                        if (states.Any(f => f.after == signal)) continue;
+                        string group = string.IsNullOrWhiteSpace(node.phase) ? "" : node.phase.Replace('/', '·') + "/";
+                        menu.AddItem(new GUIContent(group + node.DisplayName.Replace('/', '·')), false, () =>
+                        {
+                            var copy = JsonUtility.FromJson<InspectionFace>(JsonUtility.ToJson(current));
+                            copy.after = signal;
+                            foreach (var part in copy.parts ?? Array.Empty<InspectionPart>()) part.id = NewId("part");
+                            Change("Add inspection state", () => { item.inspection = layout; layout.faces = faces.Append(copy).ToArray(); });
+                            faceIndex = states.Length;
+                            drawingIndex = 0;
+                            Repaint();
+                        });
+                    }
+                    if (menu.GetItemCount() == 0) menu.AddDisabledItem(new GUIContent("연결할 명령 응답이 없습니다."));
+                    menu.ShowAsContext();
+                }
+                if (faceIndex == 0) return current;
+                if (GUILayout.Button("−", EditorStyles.miniButton, GUILayout.Width(26)))
+                {
+                    if (current.parts?.Any(p => PartInUse(item, p)) == true)
+                        SetStatus("이 도면의 부위를 사용하는 명령이나 응답의 연결을 먼저 변경하세요.", MessageType.Warning);
+                    else
+                    {
+                        Change("Remove inspection state", () => layout.faces = faces.Where(f => f != current).ToArray());
+                        faceIndex = drawingIndex = 0;
+                        return null;
+                    }
+                }
+            }
+            var face = states[faceIndex];
+            FieldSignal("전환할 때", face.after, signal =>
+            {
+                if (string.IsNullOrEmpty(signal) || states.Any(f => f.after == signal))
+                    SetStatus("같은 면에 두 상태가 같은 응답을 사용할 수 없습니다.", MessageType.Warning);
+                else face.after = signal;
+            });
+            if (states.Length > 2)
+            {
+                using (new EditorGUILayout.HorizontalScope())
+                {
+                    EditorGUILayout.LabelField("여러 조건을 충족하면 아래 상태가 우선입니다.", EditorStyles.wordWrappedMiniLabel);
+                    void Move(int step)
+                    {
+                        int i = Array.IndexOf(faces, face), j = Array.IndexOf(faces, states[faceIndex + step]);
+                        Change("Move inspection state", () => (faces[i], faces[j]) = (faces[j], faces[i]));
+                        faceIndex += step;
+                    }
+                    if (faceIndex > 1 && GUILayout.Button("↑", GUILayout.Width(26))) Move(-1);
+                    if (faceIndex < states.Length - 1 && GUILayout.Button("↓", GUILayout.Width(26))) Move(1);
+                }
+            }
+            return face;
+        }
 
         private void DrawInspection(CaseObject item, bool paper)
         {
@@ -80,7 +163,7 @@ namespace Codetective.CaseEditor
             {
                 diagramOwner = item;
                 diagramSide = EvidenceSide.Front;
-                drawingIndex = brush = 0;
+                faceIndex = drawingIndex = brush = 0;
                 editDiagram = item.inspection?.faces?.Length > 0;
             }
             var layout = item.inspection ?? new EvidenceLayout();
@@ -92,8 +175,9 @@ namespace Codetective.CaseEditor
             }
             if (!editDiagram) return;
             EvidenceSide side = InspectionPreview.Choose(diagramSide, paper, inspectorContentWidth);
-            if (side != diagramSide) { diagramSide = side; drawingIndex = 0; GUI.FocusControl(null); }
-            var face = layout.Face(side) ?? new InspectionFace { side = side };
+            if (side != diagramSide) { diagramSide = side; faceIndex = drawingIndex = 0; GUI.FocusControl(null); }
+            var face = ChooseFaceState(item, layout, side);
+            if (face == null) return;
             var parts = face.parts ?? Array.Empty<InspectionPart>();
             var marks = face.marks ?? Array.Empty<FrameMark>();
             void Edit(Action edit)
@@ -101,7 +185,8 @@ namespace Codetective.CaseEditor
                 Change("Edit inspection face", () =>
                 {
                     item.inspection = layout;
-                    if (layout.Face(side) == null) layout.faces = (layout.faces ?? Array.Empty<InspectionFace>()).Append(face).ToArray();
+                    if (layout.faces == null || !layout.faces.Contains(face))
+                        layout.faces = (layout.faces ?? Array.Empty<InspectionFace>()).Append(face).ToArray();
                     edit();
                 });
             }
@@ -115,7 +200,7 @@ namespace Codetective.CaseEditor
             InspectionPart part = brush == 0 && count > 0 ? parts[drawingIndex] : null;
             FrameMark mark = brush > 0 && count > 0 ? strokes[drawingIndex] : null;
             Rect area = InspectionPreview.Draw(InspectionDrawing.Create(layout, paper, side, BranchPlan.Label(item.id),
-                BranchPlan.Text), inspectorContentWidth);
+                BranchPlan.Text, face), inspectorContentWidth);
             if (brush == 0)
                 foreach (var p in parts)
                     InspectionPreview.Highlight(InspectionPreview.Box(area, p.x, p.y, p.w, p.h), p == part);
@@ -152,9 +237,9 @@ namespace Codetective.CaseEditor
                 if (GUILayout.Button("+", EditorStyles.miniButton, GUILayout.Width(26))) { Add(300, 205, 120, brush == 1 ? 0 : 40); return; }
                 if (count > 0 && GUILayout.Button("−", EditorStyles.miniButton, GUILayout.Width(26)))
                 {
-                    if (part != null && document.nodes.Any(n => n.response?.partId == part.id && BranchPlan.Grant(n)?.command?.targetId == item.id))
+                    if (part != null && PartInUse(item, part))
                     {
-                        SetStatus("이 부위를 사용하는 응답에서 먼저 다른 부위를 지정하세요.", MessageType.Warning);
+                        SetStatus("이 부위를 사용하는 명령이나 응답에서 먼저 다른 부위를 지정하세요.", MessageType.Warning);
                         return;
                     }
                     Edit(() =>
@@ -204,9 +289,11 @@ namespace Codetective.CaseEditor
             string noteKey = EditorGUILayout.TextField("설명 번역 키", part.noteKey ?? "");
             if (EditorGUI.EndChangeCheck())
                 Edit(() => { part.label = label; part.labelKey = labelKey; part.note = note; part.noteKey = noteKey; });
+            bool present = EditorGUILayout.Toggle("현장 Thread 필요", part.requiresPresence);
+            if (present != part.requiresPresence) Edit(() => part.requiresPresence = present);
             DrawObjectPicker(part.referenceId, "연결 없음", new Parameter("reference", DataKind.Any),
                 target => Edit(() => part.referenceId = target?.id ?? ""), true, "명령창에 넣을 자료");
-            EditorGUILayout.LabelField("연결한 자료는 발견 후에만 넣을 수 있습니다. 새 단서는 조사하기 응답에 정보 획득 노드를 연결하세요.",
+            EditorGUILayout.LabelField("새 단서는 조사하기 응답에서 정보 획득으로 연결합니다. 도구를 쓰려면 명령 노드의 ‘사용 부위’에서 이곳을 선택하세요.",
                 EditorStyles.wordWrappedMiniLabel);
         }
 
@@ -241,25 +328,26 @@ namespace Codetective.CaseEditor
             return true;
         }
 
-        private void DrawInspectionResponse(SerializedProperty property, string target)
+        private void DrawInspectionResponse(SerializedProperty property, string target, bool tool = false)
         {
             var item = document.objects.Find(o => o.id == target);
             var options = (item?.inspection?.faces ?? Array.Empty<InspectionFace>()).SelectMany(face =>
-                (face.parts ?? Array.Empty<InspectionPart>()).Select(part => (face.side, part))).ToArray();
+                (face.parts ?? Array.Empty<InspectionPart>()).Select(part => (face, part))).ToArray();
             if (options.Length == 0)
             {
-                EditorGUILayout.HelpBox("자료에서 면 편집을 열고 조사할 부위를 먼저 그려 주세요.", MessageType.Info);
+                if (!tool || !string.IsNullOrEmpty(property.stringValue))
+                    EditorGUILayout.HelpBox("자료에서 면 편집을 열고 조사할 부위를 먼저 그려 주세요.", MessageType.Info);
                 return;
             }
             int i = Array.FindIndex(options, entry => entry.part.id == property.stringValue);
-            var titles = options.Select(entry => InspectionPreview.Names[(int)entry.side] + " · " +
-                BranchPlan.Text(entry.part.labelKey, entry.part.label)).Prepend("부위 선택").ToArray();
-            int next = EditorGUILayout.Popup("조사 부위", i + 1, titles) - 1;
+            var titles = options.Select(entry => InspectionPreview.Names[(int)entry.face.side] + " · " + FaceName(entry.face) + " · " +
+                BranchPlan.Text(entry.part.labelKey, entry.part.label)).Prepend(tool ? "대상 전체" : "부위 선택").ToArray();
+            int next = EditorGUILayout.Popup(tool ? "사용 부위" : "조사 부위", i + 1, titles) - 1;
             if (next != i) property.stringValue = next < 0 ? "" : options[next].part.id;
             if (next < 0) return;
             var chosen = options[next];
             var frame = InspectionPreview.Draw(InspectionDrawing.Create(item.inspection,
-                BranchPlan.Schema(target).Kind == DataKind.Document, chosen.side, BranchPlan.Label(target), BranchPlan.Text), inspectorContentWidth);
+                BranchPlan.Schema(target).Kind == DataKind.Document, chosen.face.side, BranchPlan.Label(target), BranchPlan.Text, chosen.face), inspectorContentWidth);
             var p = chosen.part;
             InspectionPreview.Highlight(InspectionPreview.Box(frame, p.x, p.y, p.w, p.h), true);
         }

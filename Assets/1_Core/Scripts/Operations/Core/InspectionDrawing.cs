@@ -12,10 +12,10 @@ namespace Codetective.Operations
             layout.shape != EvidenceShape.Auto ? layout.shape : paper ? EvidenceShape.Sheet : EvidenceShape.Box;
 
         public static IReadOnlyList<FrameMark> Create(EvidenceLayout layout, bool paper, EvidenceSide side, string title,
-            Func<string, string, string> translate)
+            Func<string, string, string> translate, InspectionFace face = null)
         {
             var drawing = new Blueprint();
-            var face = layout.Face(side);
+            face ??= layout.Face(side);
             if (face?.blank != true) drawing.Draw(Shape(layout, paper), side, title);
             foreach (var m in face?.marks ?? Array.Empty<FrameMark>())
             {

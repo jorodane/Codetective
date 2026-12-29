@@ -155,7 +155,7 @@ namespace Codetective.Terminal
             DrawTranscript(ConversationTranscript());
         }
 
-        private bool CanContinueConversation() => AcceptsInput && isActiveAndEnabled && Time.timeScale > 0f && Runtime.TerminalCanContinueLine;
+        private bool CanContinueConversation() => inspectionTools == null && AcceptsInput && isActiveAndEnabled && Time.timeScale > 0f && Runtime.TerminalCanContinueLine;
 
         private void FocusConversationPrompt()
         {

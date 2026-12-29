@@ -26,6 +26,7 @@ namespace Codetective.Operations
     {
         public string id = "", label = "", labelKey = "", note = "", noteKey = "", referenceId = "";
         public int x, y, w, h;
+        public bool requiresPresence;
         public bool Contains(float u, float v) => u >= x && u <= x + w && v >= y && v <= y + h;
         internal InspectionPart Copy() => (InspectionPart)MemberwiseClone();
     }
@@ -34,6 +35,7 @@ namespace Codetective.Operations
     public sealed class InspectionFace
     {
         public EvidenceSide side;
+        public string after = "";
         public bool blank;
         public FrameMark[] marks = Array.Empty<FrameMark>();
         public InspectionPart[] parts = Array.Empty<InspectionPart>();
@@ -44,20 +46,26 @@ namespace Codetective.Operations
     {
         public EvidenceShape shape;
         public InspectionFace[] faces = Array.Empty<InspectionFace>();
-        public InspectionFace Face(EvidenceSide side) => faces?.FirstOrDefault(f => f != null && f.side == side);
+        public InspectionFace Face(EvidenceSide side) =>
+            faces?.FirstOrDefault(f => f != null && f.side == side && string.IsNullOrEmpty(f.after));
+
+        // Later reports take precedence. A replacement owns both the drawing and all hit regions.
+        internal InspectionFace Current(EvidenceSide side, KernelRuntime runtime) =>
+            faces.LastOrDefault(f => f.side == side && !string.IsNullOrEmpty(f.after) && runtime.GetTrigger(f.after)) ?? Face(side);
+
         public static bool Supports(EntitySchema schema) => schema != null &&
             (schema.Kind == DataKind.Item || schema.Kind == DataKind.Document && !schema.Lineage().Any(s => s.Id == "Recording"));
 
         internal EvidenceLayout CopyAndValidate(string id, bool paper, Func<string, Entity> resolve)
         {
-            var sides = new HashSet<EvidenceSide>();
+            var sides = new HashSet<(EvidenceSide, string)>();
             var keys = new HashSet<string>(StringComparer.Ordinal);
             if (!Enum.IsDefined(typeof(EvidenceShape), shape)) throw new CommandException("조사 도면 형식을 확인하세요. " + id);
             var copy = new EvidenceLayout { shape = shape, faces = new InspectionFace[faces?.Length ?? 0] };
             for (int i = 0; i < copy.faces.Length; i++)
             {
                 var f = faces[i];
-                if (f == null || !Enum.IsDefined(typeof(EvidenceSide), f.side) || !sides.Add(f.side) ||
+                if (f == null || !Enum.IsDefined(typeof(EvidenceSide), f.side) || !sides.Add((f.side, f.after ?? "")) ||
                     paper && f.side != EvidenceSide.Front && f.side != EvidenceSide.Back)
                     throw new CommandException("중복되거나 지원하지 않는 조사 방향입니다. " + id);
                 var parts = f.parts ?? Array.Empty<InspectionPart>();
@@ -73,7 +81,7 @@ namespace Codetective.Operations
                     if (!string.IsNullOrEmpty(p.referenceId) && resolve(p.referenceId) == null)
                         throw new CommandException("조사 부위에 연결한 자료가 없습니다. " + id + " / " + p.referenceId);
                 }
-                copy.faces[i] = new InspectionFace { side = f.side, blank = f.blank,
+                copy.faces[i] = new InspectionFace { side = f.side, after = f.after, blank = f.blank,
                     parts = parts.Select(p => p.Copy()).ToArray(), marks = marks.Select(m => m.Copy()).ToArray() };
             }
             return copy;
@@ -86,6 +94,9 @@ namespace Codetective.Operations
         private readonly EvidenceLayout layout;
         private readonly KernelRuntime runtime;
         private EvidenceSide horizontal;
+        private InspectionFace face;
+        internal string ReportingAgent;
+        public string State => face?.after ?? "";
         private InspectionPart[] parts;
         public string Id { get; }
         public string Title { get; }
@@ -118,9 +129,9 @@ namespace Codetective.Operations
             Side = side;
             if ((int)side < 4) horizontal = side;
             Selected = ReferenceId = Feedback = "";
-            var face = layout.Face(side);
+            face = layout.Current(side, runtime);
             parts = face?.parts ?? Array.Empty<InspectionPart>();
-            Drawing = InspectionDrawing.Create(layout, Paper, side, Title, runtime.Text);
+            Drawing = InspectionDrawing.Create(layout, Paper, side, Title, runtime.Text, face);
             if (Paper && side == EvidenceSide.Back && face == null && layout.shape != EvidenceShape.Custom)
                 Feedback = runtime.Language == CommandLocale.Korean ? "뒷면에는 별도 표기가 없습니다." : "No markings on the back.";
             var shape = InspectionDrawing.Shape(layout, Paper);
@@ -134,6 +145,11 @@ namespace Codetective.Operations
                         x = sheet ? 218 : 180, y = sheet ? 26 : 90, w = sheet ? 284 : 360, h = sheet ? 398 : 270 } };
             }
             return true;
+        }
+
+        internal void RefreshFace()
+        {
+            if (layout.Current(Side, runtime) != face) Show(Side);
         }
 
         public void Turn(int step)
@@ -192,8 +208,7 @@ namespace Codetective.Operations
             if (string.IsNullOrEmpty(id) || IsDayEnded) return false;
             var owner = Entity(id);
             return EvidenceLayout.Supports(owner?.Schema) && owner.EffectiveOperations.Any(o => o.IsExamination &&
-                OperationDenial(owner, o, null) == null &&
-                (o.CaseBindings == null || MatchesCaseBinding(o, owner, Array.Empty<Datum>())));
+                OperationDenial(owner, o, null) == null);
         }
 
         internal Datum OpenInspection(Entity owner)
@@ -242,6 +257,12 @@ namespace Codetective.Operations
                     return ExecutionResult.Ok(view.Feedback);
                 }
                 view.Selected = part.id;
+                if (part.requiresPresence && placements.TryGetValue(owner.Id, out var site) &&
+                    !Threads.Any(t => t.State == AgentState.Ready && !t.Travelling &&
+                        (site.carrier == t.Id || string.IsNullOrEmpty(site.carrier) && IsMapped(site.placeId) &&
+                            site.placeId == t.PlaceId && Present(site))))
+                    throw new CommandException(ko ? "이 부위를 조작하려면 대기 중인 Thread가 현장에 있어야 합니다." :
+                        "A ready Thread must be on site to handle this part.");
                 var action = ResolveOperation(owner, "examine", Array.Empty<Datum>(), null);
                 var call = new Invocation { Runtime = this, Target = owner, Arguments = Array.Empty<Datum>() };
                 var binding = action.CaseBindings?.FirstOrDefault(b => b.partId == part.id && b.Matches(call));

@@ -192,6 +192,7 @@ namespace Codetective.Gameplay
             foreach (var face in item.inspection?.faces ?? Array.Empty<InspectionFace>())
             {
                 if (face == null) continue;
+                Reference(ref face.after, signal);
                 foreach (var mark in face.marks ?? Array.Empty<FrameMark>())
                     if (mark != null) Reference(ref mark.textKey, textKey);
                 foreach (var part in face.parts ?? Array.Empty<InspectionPart>())

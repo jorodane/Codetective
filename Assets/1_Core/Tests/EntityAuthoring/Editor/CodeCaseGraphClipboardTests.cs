@@ -64,6 +64,17 @@ namespace Codetective.Tests
         }
 
         [Test]
+        public void RemovingTheResponseThatOpensAnInspectionFaceIsReportedDuringValidation()
+        {
+            var document = Case("original");
+            document.objects.Add(new CaseObject { id = "box", schema = "Item", label = "상자",
+                inspection = new EvidenceLayout { faces = new[] { new InspectionFace {
+                    after = CodeCaseCompiler.ReportFlag(document.id, "missingCover") } } } });
+            Assert.That(() => new CodeCaseCompiler(document),
+                Throws.TypeOf<CommandException>().With.Message.Contains("missingCover"));
+        }
+
+        [Test]
         public void CopyingAnInspectionRemapsItsReferenceAndKeepsTheResponseOnTheSameFace()
         {
             var source = Case("original");
@@ -87,10 +98,15 @@ namespace Codetective.Tests
             Wire(source, source.EntryMail, info);
             Wire(source, info, command);
             Wire(source, command, response);
+            var initial = folder.inspection.faces.Single();
+            folder.inspection.faces = new[] { initial, new InspectionFace { side = EvidenceSide.Back, blank = true,
+                after = CodeCaseCompiler.ReportFlag(source.id, response.id) } };
             var paste = CodeCaseGraphClipboard.PreparePaste(Case("destination"),
                 CodeCaseGraphClipboard.Copy(source, new[] { info.id, command.id, response.id }), 0, 0);
             var copied = PastedObject(paste, "서류");
-            var face = copied.inspection.faces.Single();
+            var face = copied.inspection.Face(EvidenceSide.Back);
+            Assert.That(copied.inspection.faces.Last().after, Is.EqualTo(
+                CodeCaseCompiler.ReportFlag("destination", Pasted(paste, "check").id)));
             var part = face.parts.Single();
             Assert.That(face.side, Is.EqualTo(EvidenceSide.Back));
             Assert.That(part.referenceId, Is.EqualTo(PastedObject(paste, "witness").id).And.Not.EqualTo(witness.id));

@@ -117,6 +117,24 @@ namespace Codetective.Terminal
             FocusAt(Mathf.Clamp(savedCaret < 0 ? text.Length : savedCaret, 0, text.Length));
         }
 
+        internal (ObjectReferenceText content, int anchor, int caret) CaptureDraft()
+        {
+            RememberSelection();
+            draft.Update(text);
+            return (draft.Content, savedAnchor, savedCaret);
+        }
+
+        internal void LoadDraft(ObjectReferenceText content, int anchor, int caret)
+        {
+            draft.Set(content);
+            SetTextWithoutNotify(content.Text);
+            savedAnchor = anchor;
+            savedCaret = caret;
+            m_CaretSelectPosition = anchor < 0 ? text.Length : Mathf.Min(anchor, text.Length);
+            m_CaretPosition = caret < 0 ? text.Length : Mathf.Min(caret, text.Length);
+            UpdateLabel();
+        }
+
         public void ClearDraft()
         {
             draft.Set(new ObjectReferenceText(""));

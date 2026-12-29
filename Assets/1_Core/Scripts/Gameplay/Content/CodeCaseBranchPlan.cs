@@ -60,6 +60,10 @@ namespace Codetective.Gameplay
                 operation.Parameters.All(parameter => CanBindObject(parameter)) && (schema.Kind != DataKind.Thread || !operation.DispatchToThread))
             ?? Enumerable.Empty<Operation>();
 
+        public static bool CanTargetPart(Operation operation) => operation != null && operation.DispatchToThread &&
+            operation.Code != "combine" && operation.Parameters.Length == 1 &&
+            (operation.Parameters[0].Kind == DataKind.Item || operation.Parameters[0].SchemaId == "Item" || operation.Parameters[0].SchemaId == "Tool");
+
         public static Operation FindTemplate(EntitySchema schema, string key) => Templates(schema).FirstOrDefault(operation => operation.Key == key);
 
         private static bool CanBindObject(Parameter parameter) =>

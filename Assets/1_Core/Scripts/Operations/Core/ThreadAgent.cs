@@ -79,6 +79,7 @@ namespace Codetective.Operations
             if (agent == null || agent.State != AgentState.Executing) return;
             agent.State = AgentState.Waiting;
             agent.Message = reason;
+            InspectionReport(agent, reason);
             Report(id + " / WAITING: " + reason);
         }
 
@@ -91,6 +92,7 @@ namespace Codetective.Operations
             agent.DestinationId = "";
             agent.State = AgentState.Disconnected;
             agent.Message = "통신 두절";
+            InspectionReport(agent, agent.Message);
             Report(id + ": 통신 두절");
         }
 
@@ -118,6 +120,7 @@ namespace Codetective.Operations
             agent.DestinationId = "";
             agent.Delay = -1;
             agent.Message = "복귀 완료";
+            InspectionReport(agent, agent.Message);
             Revision++; RefreshFieldSight();
         }
 
@@ -181,6 +184,7 @@ namespace Codetective.Operations
                     agent.Delay = fieldRooms.Count > 0 ? -1 : 0;
                     agent.State = AgentState.Waiting;
                     agent.Message = error.Message;
+                    InspectionReport(agent, agent.Message);
                     Report(agent.Id + " / WAITING: " + error.Message);
                     return;
                 }
@@ -230,6 +234,8 @@ namespace Codetective.Operations
             foreach (StoryEffects effects in agent.ReportEffects) ApplyStoryEffects(effects);
             if (agent.ReportEffects.Any(effects => effects.disconnectReportingThread)) Disconnect(agent.Id);
             agent.ReportEffects.Clear();
+            if (ActiveInspection?.ReportingAgent == agent.Id)
+                InspectionReport(agent, narrative != null ? NarrativeText(narrative).Text : Format(value));
             // A dispatched action returns after the command echo. Preserve clickable spans in
             // the console, without echoing unrelated clinic, system or mail notifications.
             if (narrative != null || bound != null)

@@ -223,6 +223,8 @@ namespace Codetective.CaseEditor
                 EditorGUILayout.LabelField(CallCaption(node, node.command.argumentIds), EditorStyles.wordWrappedLabel);
                 if (BranchPlan.Template(node)?.DispatchToThread == true)
                     Property(field.FindPropertyRelative("command"), "workMinutes", "작업 시간 (분, 0은 기본값)");
+                if (CodeCaseBranchPlan.CanTargetPart(BranchPlan.Template(node)))
+                    DrawInspectionResponse(field.FindPropertyRelative("command").FindPropertyRelative("toolPartId"), node.command.targetId, true);
                 if (CanSendExistingCommand(node) && GUILayout.Button("상위로 보내기"))
                 {
                     SendCommandToParent(node);

@@ -171,7 +171,8 @@ namespace Codetective.Operations
                 return "현재 제공되지 않는 함수입니다.";
             string denial = target.OperationRules(operation).Select(r => r.Denial(this, locals?.Values, target, true)).FirstOrDefault(d => d != null);
             if (denial != null) return denial;
-            return operation.CaseBindings != null && !ActiveCaseBindings(operation).Any() ? "아직 이 명령에 사용할 자료 조합이 없습니다." : null;
+            // A locked detail must not prevent opening the other faces of an acquired object.
+            return !examine && operation.CaseBindings != null && !ActiveCaseBindings(operation).Any() ? "아직 이 명령에 사용할 자료 조합이 없습니다." : null;
         }
 
         private IEnumerable<ActionResponseDefinition> ActiveCaseBindings(Operation operation) =>
