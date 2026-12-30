@@ -82,7 +82,7 @@ namespace Codetective.Terminal
             Vector2 arrowSize = new Vector2(48, 44);
             previousDay = MonitorWidgets.Button(transform, font, new Vector2(382, -90), arrowSize, "<", () => ShowDay(selectedDay - 1));
             var date = MonitorWidgets.Button(transform, font, new Vector2(434, -90), new Vector2(252, 44), "날짜", ToggleCalendar);
-            dateLabel = date.GetComponentInChildren<Text>(true); dateLabel.fontSize = 26;
+            dateLabel = date.GetComponentInChildren<Text>(true); dateLabel.fontSize = 26; dateLabel.color = ConsoleSurface.Mint;
             nextDay = MonitorWidgets.Button(transform, font, new Vector2(690, -90), arrowSize, ">", () => ShowDay(selectedDay + 1));
 
             table = MonitorWidgets.Rect("Timetable", transform, new Vector2(28, -176), new Vector2(TableWidth, Hours * HourHeight));
@@ -120,7 +120,8 @@ namespace Codetective.Terminal
 
             appointmentDetails = MonitorWidgets.Rect("AppointmentDetails", transform, new Vector2(28 + TableWidth + DetailGap, -140),
                 new Vector2(DetailWidth, table.sizeDelta.y + 36));
-            CellLabel(appointmentDetails, new Vector2(0, -2), new Vector2(DetailWidth, 30), "상담 상세", 22);
+            MonitorWidgets.Rule(appointmentDetails, -DetailGap / 2, 0, 2, table.sizeDelta.y + 36);
+            CellLabel(appointmentDetails, new Vector2(0, -2), new Vector2(DetailWidth, 30), "상담 상세", 22).color = ConsoleSurface.Mint;
             appointmentText = MonitorWidgets.ScrollText(appointmentDetails, font, new Vector2(0, -36), new Vector2(DetailWidth, table.sizeDelta.y));
             appointmentScroll = appointmentText.transform.parent.GetComponent<CrtScrollRect>();
             appointmentText.fontSize = 23;
@@ -191,6 +192,9 @@ namespace Codetective.Terminal
                 var booked = bookings.Where(booking => booking.first <= hour && hour < booking.end).Take(2).ToArray();
                 appointmentAtHour[hour] = booked.Length == 1 ? booked[0].visit.id : null;
                 timeCells[hour].interactable = appointmentAtHour[hour] != null;
+                bool now = selectedDay == runtime.Day && runtime.Minute >= ClinicHours.Opening + hour * ClinicHours.MinutesPerSlot &&
+                    runtime.Minute < ClinicHours.Opening + (hour + 1) * ClinicHours.MinutesPerSlot;
+                timeCells[hour].GetComponentInChildren<Text>(true).color = now ? ConsoleSurface.Amber : ConsoleSurface.Paper;
                 timeCells[hour].image.raycastTarget = timeCells[hour].interactable;
             }
 

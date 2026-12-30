@@ -18,11 +18,13 @@ namespace Codetective.Terminal
             root.anchorMin = Vector2.zero; root.anchorMax = Vector2.one; root.offsetMin = root.offsetMax = Vector2.zero;
             Image background = gameObject.AddComponent<Image>(); background.color = new Color(0.018f, 0.035f, 0.025f); gameObject.AddComponent<CrtMeshEffect>();
             title = MonitorWidgets.Label(transform, host.DisplayFont, new Vector2(48, -42), new Vector2(1024, 110), "", 68);
+            title.color = ConsoleSurface.Mint;
+            MonitorWidgets.Rule(transform, 48, 158, 1024, 2);
             subtitle = MonitorWidgets.Label(transform, host.DisplayFont, new Vector2(48, -170), new Vector2(1024, 80), "", 32);
             record = MonitorWidgets.ScrollText(transform, host.DisplayFont, new Vector2(48, -278), new Vector2(1024, 300));
             actions = MonitorWidgets.Rect("DayActions", transform, new Vector2(48, -610), new Vector2(1024, 56)).gameObject;
             MonitorWidgets.Button(actions.transform, host.DisplayFont, Vector2.zero, new Vector2(492, 56), "닫고 기록 정리", close);
-            MonitorWidgets.Button(actions.transform, host.DisplayFont, new Vector2(532, 0), new Vector2(492, 56), "다음 날 시작", next);
+            MonitorWidgets.Button(actions.transform, host.DisplayFont, new Vector2(532, 0), new Vector2(492, 56), "다음 날 시작", next).image.color = MonitorWidgets.SelectedButtonColor;
             gameObject.SetActive(false);
         }
         public void ShowIntro(string day, string description)

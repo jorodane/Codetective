@@ -36,8 +36,10 @@ namespace Codetective.Terminal
             {
                 MonitorPage destination = shortcut.destination;
                 if (destination == null) continue;
-                MonitorWidgets.Button(transform, host.DisplayFont, shortcut.position, shortcut.size,
+                var button = MonitorWidgets.Button(transform, host.DisplayFont, shortcut.position, shortcut.size,
                     destination.Title, () => host.ShowPage(destination.Id));
+                if (shortcut.size.x >= 140)
+                    MonitorWidgets.Icon(button, MonitorWidgets.PageIcon(destination.Id), 22, 16);
             }
         }
         internal void Show() { gameObject.SetActive(true); shown.Invoke(); }

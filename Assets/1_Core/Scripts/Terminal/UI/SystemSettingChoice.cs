@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 namespace Codetective.Terminal
 {
-    public sealed class SystemSettingChoice : Button
+    public sealed class SystemSettingChoice : ConsoleButton
     {
         public Action<int> Adjust;
         public override void OnMove(AxisEventData eventData)

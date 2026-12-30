@@ -181,7 +181,7 @@ namespace Codetective.Terminal
                           runtime.IsFieldSoundMarked(soundPage.Lines[pin].Origin);
             reception.text = "현장음   /   " + (marked ? "채록 완료" : Paused ? "일시정지" :
                 live ? "LIVE" : archive != null ? "마지막 수신" : "대기");
-            reception.color = Paused ? new Color(1, 0.79f, 0.35f) : MonitorWidgets.Foreground;
+            reception.color = Paused ? ConsoleSurface.Amber : live ? FieldMapDisplay.Signal : ConsoleSurface.Muted;
             if (archive == null) range.text = Paused ? "정지 시점에 수신 기록 없음" :
                 live ? "현장음 수신 중" : "Thread를 현장에 보내세요.";
             else

@@ -22,7 +22,7 @@ namespace Codetective.Terminal
         private const string ResponseIndent = " │ ";
         private readonly Dictionary<string, string> responseLayouts = new Dictionary<string, string>(StringComparer.Ordinal);
         private float renderedTranscriptWidth = -1f, responseLayoutWidth = -1f;
-        private const float AnswerInset = 40f;
+        private const float AnswerHeight = 42f, AnswerInset = AnswerHeight + 12f;
         private static readonly Vector2 QuestionPadding = new Vector2(12, 9);
         private RectTransform answerRow, answerChoices, questionPanel;
         private Text answerOptions, answerQuestion;
@@ -291,15 +291,15 @@ namespace Codetective.Terminal
             for (int i = 0; i < keys.Length; i++)
             {
                 string key = keys[i];
-                float width = Mathf.Min(maxWidth, Mathf.Max(48f, 28f + key.Length * 11f));
+                float width = Mathf.Min(maxWidth, Mathf.Max(72f, 32f + key.Length * 14f));
                 Button choice = MonitorWidgets.Button(answerChoices, answerOptions.font, new Vector2(offset, 0),
-                    new Vector2(width - 4f, 30f), "[" + key + "]", () => PickAnswer(key));
+                    new Vector2(width - 6f, AnswerHeight), "[" + key + "]", () => PickAnswer(key));
                 answerButtons[i] = choice;
                 ColorBlock colors = choice.colors;
-                colors.normalColor = colors.disabledColor = MonitorWidgets.ButtonColor;
-                colors.selectedColor = colors.pressedColor = MonitorWidgets.SelectedButtonColor;
-                colors.highlightedColor = Color.Lerp(colors.normalColor, colors.selectedColor, 0.5f);
-                choice.image.color = Color.white;
+                // Keep the tint neutral so it doesn't obscure the focus stripe.
+                colors.normalColor = new Color(0.88f, 0.88f, 0.88f);
+                colors.selectedColor = colors.highlightedColor = Color.white;
+                colors.pressedColor = new Color(0.8f, 0.8f, 0.8f);
                 choice.colors = colors;
                 Text label = choice.GetComponentInChildren<Text>();
                 label.resizeTextForBestFit = true;
@@ -363,8 +363,9 @@ namespace Codetective.Terminal
             answerRow = MonitorWidgets.Rect("TerminalAnswerOptions", field, new Vector2(0, AnswerInset), new Vector2(width, AnswerInset - 4));
             answerRow.gameObject.AddComponent<Image>().color = answerColor;
             answerRow.gameObject.AddComponent<CrtMeshEffect>();
-            answerOptions = MonitorWidgets.Label(answerRow, font, new Vector2(12, -4), new Vector2(88, 28), "", 22);
-            answerChoices = MonitorWidgets.Rect("AnswerChoices", answerRow, new Vector2(102, -3), new Vector2(width - 114, 30));
+            answerOptions = MonitorWidgets.Label(answerRow, font, new Vector2(12, -4), new Vector2(88, AnswerHeight), "", 22);
+            answerOptions.alignment = TextAnchor.MiddleLeft;
+            answerChoices = MonitorWidgets.Rect("AnswerChoices", answerRow, new Vector2(102, -4), new Vector2(width - 114, AnswerHeight));
 
             questionPanel = MonitorWidgets.Rect("TerminalQuestion", answerRow, Vector2.zero, new Vector2(width, 44));
             questionPanel.pivot = Vector2.zero;

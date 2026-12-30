@@ -1,5 +1,6 @@
 using Codetective.Interaction;
 using Codetective.Operations;
+using Codetective.Terminal;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -43,17 +44,20 @@ namespace Codetective.Gameplay
         {
             panel = OverlayWidgets.Rect("HeldObjectDetails", parent, Vector2.zero, Vector2.zero);
             SetBounds(panel, new Vector2(0.65f, 0.15f), new Vector2(0.967f, 0.85f), Vector2.zero, Vector2.zero);
-            panel.gameObject.AddComponent<Image>().color = new Color(0.045f, 0.073f, 0.061f, 0.97f);
+            panel.gameObject.AddComponent<ConsoleSurface>().color = ConsoleSurface.Panel;
             panelVisibility = panel.gameObject.AddComponent<CanvasGroup>();
             RectTransform line = OverlayWidgets.Rect("HeaderRule", panel, Vector2.zero, Vector2.zero);
             SetBounds(line, new Vector2(0, 1), Vector2.one, new Vector2(0, -2), Vector2.zero);
-            Image accent = line.gameObject.AddComponent<Image>(); accent.color = new Color(0.57f, 0.60f, 0.43f); accent.raycastTarget = false;
+            Image accent = line.gameObject.AddComponent<Image>(); accent.color = ConsoleSurface.Amber; accent.raycastTarget = false;
 
             title = Label("ItemName", font, 32, new Vector2(0, 0.78f), new Vector2(1, 1), new Vector2(24, 8), new Vector2(-24, -22));
-            title.color = new Color(0.95f, 0.92f, 0.80f);
-            description = Label("ItemDescription", font, 20, new Vector2(0, 0.49f), new Vector2(1, 0.78f), new Vector2(24, 0), new Vector2(-24, 0));
-            hint = Label("InspectionHint", font, 16, new Vector2(0, 0.32f), new Vector2(1, 0.48f), new Vector2(24, 0), new Vector2(-24, 0));
-            hint.color = new Color(0.60f, 0.73f, 0.64f);
+            title.color = ConsoleSurface.Amber;
+            description = Label("ItemDescription", font, 20, Vector2.zero, new Vector2(1, 0.78f), new Vector2(24, 226), new Vector2(-24, 0));
+            // Reserve the three action rows before flowing description and hints.
+            description.lineSpacing = 1.18f;
+            hint = Label("InspectionHint", font, 17, Vector2.zero, Vector2.right, new Vector2(24, 168), new Vector2(-24, 220));
+            hint.alignment = TextAnchor.MiddleLeft;
+            hint.color = ConsoleSurface.Muted;
 
             use = Action(font, "사용하기", 0, 1, 116, UseItem);
             var viewport = OverlayWidgets.Rect("Handoff", panel, Vector2.zero, Vector2.zero);
@@ -78,7 +82,7 @@ namespace Codetective.Gameplay
             alternateLabel.resizeTextMaxSize = alternateLabel.fontSize;
             close = Action(font, "닫기", 0, 0.5f, 20, game.CloseItemInspection);
             place = Action(font, "배치하기", 0.5f, 1, 20, game.BeginItemPlacement);
-            place.image.color = new Color(0.20f, 0.31f, 0.24f);
+            place.image.color = ConsoleSurface.Active;
         }
 
         private Text Label(string name, Font font, int size, Vector2 min, Vector2 max, Vector2 lower, Vector2 upper)

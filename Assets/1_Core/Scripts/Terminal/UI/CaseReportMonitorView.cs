@@ -104,10 +104,13 @@ namespace Codetective.Terminal
             this.closed = closed;
             root = MonitorWidgets.Rect("InvestigationReport", parent, new Vector2(28, -88), new Vector2(1064, 596));
             Image background = root.gameObject.AddComponent<Image>();
-            background.color = new Color(0.025f, 0.052f, 0.039f, 1f);
+            background.color = ConsoleSurface.Panel;
+            MonitorWidgets.Rule(root, 12, 49, 1040, 2);
+            MonitorWidgets.Rule(root, 12, 532, 1040, 2);
             root.gameObject.AddComponent<CrtMeshEffect>();
             heading = MonitorWidgets.Label(root, font, new Vector2(12, -4), new Vector2(860, 42), "", 25);
             heading.alignment = TextAnchor.MiddleLeft;
+            heading.color = ConsoleSurface.Mint;
             heading.resizeTextForBestFit = true;
             heading.resizeTextMinSize = 18;
             heading.resizeTextMaxSize = 25;
@@ -117,6 +120,7 @@ namespace Codetective.Terminal
             });
             pageHeading = MonitorWidgets.Label(root, font, new Vector2(12, -52), new Vector2(1040, 38), "", 23);
             pageHeading.alignment = TextAnchor.MiddleLeft;
+            ConsoleTypography.Fit(pageHeading, 17);
             finalReview = new FinalReportReview(root, font, new Vector2(12, -52), 1040, returned: false);
             questionHeading = MonitorWidgets.Label(root, font, new Vector2(12, -96), new Vector2(LeftWidth, 28), "", 20);
             materialHeading = MonitorWidgets.Label(root, font, new Vector2(642, -96), new Vector2(260, 28), "", 20);
@@ -128,7 +132,8 @@ namespace Codetective.Terminal
                 materials.parent.GetComponent<ScrollRect>().StopMovement();
                 Refresh(true);
             });
-            changeScope.GetComponentInChildren<Text>().fontSize = 18;
+            questionHeading.color = materialHeading.color = ConsoleSurface.Muted;
+            changeScope.GetComponentInChildren<Text>(true).fontSize = 18;
             questions = MonitorWidgets.ScrollList("ReportQuestions", "Questions", root, new Vector2(12, -126), new Vector2(LeftWidth, ListHeight));
             materials = MonitorWidgets.ScrollList("ReportMaterials", "Materials", root, new Vector2(642, -126), new Vector2(RightWidth, 270));
             detail = MonitorWidgets.ScrollText(root, font, new Vector2(642, -402), new Vector2(RightWidth, 124));
@@ -200,7 +205,6 @@ namespace Codetective.Terminal
             string form = view.IsFinal ? T("최종 보고서", "FINAL REPORT") : T("조사 보고서", "INVESTIGATION REPORT");
             heading.text = view.personal ? view.title : form + (string.IsNullOrWhiteSpace(view.title) ? "" : " · " + view.title);
             ButtonText(back, T("닫기", "Close"));
-            questionHeading.text = T("질문 / 제출 자료", "QUESTIONS / SUBMISSIONS");
             ButtonText(changeScope, allCases ? T("이 사건만", "This case") : T("전체 보기", "Show all"));
             ButtonText(clear, T("선택 해제", "Clear"));
             ButtonText(submit, view.IsFinal ? T("최종 제출", "Submit final") : view.personal ? T("기록 대조", "Check record") : T("이 페이지 제출", "Submit page"));
@@ -252,6 +256,8 @@ namespace Codetective.Terminal
             changeScope.gameObject.SetActive(hasLocal && data.Any(item => !item.inCase));
             materialHeading.text = filter ? T("이 사건의 자료", "CASE DATA") : T("확보한 자료", "ACQUIRED DATA");
             CaseReportSlotView[] slots = view.questions.SelectMany(question => question.slots).ToArray();
+            int filled = slots.Count(slot => !string.IsNullOrEmpty(slot.selectedEntityId));
+            questionHeading.text = T("질문 / 제출 자료", "QUESTIONS / SUBMISSIONS") + $"    {filled} / {slots.Length}";
             var options = data.Select(item => (item.id, item.name, item.type)).ToArray();
             var answers = slots.Select(slot => (slot.id, slot.selectedEntityId)).ToArray();
             // The world clock changes Revision too; avoid recreating UI rows while a
@@ -348,6 +354,7 @@ namespace Codetective.Terminal
             CaseReportSlotView[] slots = view.questions.SelectMany(question => question.slots).ToArray();
             clear.interactable = interactive() && slots.Any(slot => slot.id == selectedSlot && !string.IsNullOrEmpty(slot.selectedEntityId));
             submit.interactable = interactive() && slots.All(slot => !string.IsNullOrEmpty(slot.selectedEntityId));
+            submit.image.color = submit.interactable ? MonitorWidgets.SelectedButtonColor : MonitorWidgets.ButtonColor;
         }
 
         private static void SizeList(RectTransform list, float width, float height, Vector2 offset)

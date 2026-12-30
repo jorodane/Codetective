@@ -23,8 +23,8 @@ namespace Codetective.Terminal
         }
 
         private static readonly Vector2[] Axes = { Vector2.left, Vector2.right, Vector2.up, Vector2.down };
-        private static readonly Color Signal = new Color(0.36f, 1, 0.59f);
-        private static readonly Color Memory = new Color(0.39f, 0.68f, 0.61f);
+        internal static readonly Color Signal = new Color(0.36f, 1, 0.59f);
+        internal static readonly Color Memory = new Color(0.39f, 0.68f, 0.61f);
         private static readonly Color Amber = new Color(1, 0.79f, 0.35f);
         private static readonly Color Grid = new Color(0.054f, 0.15f, 0.105f);
         private static readonly Color Cursor = new Color(0.91f, 1, 0.58f);

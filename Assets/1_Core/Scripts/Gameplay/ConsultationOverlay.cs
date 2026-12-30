@@ -18,6 +18,7 @@ namespace Codetective.Gameplay
         private Camera cameraView;
         private Renderer[] terminalParts;
         private RectTransform viewport, bubble, timeGauge, timeGaugeFill;
+        private Image elapsedInk;
         private RectTransform speechViewport, speechContent, scrollbarRect;
         private ScrollRect speechScroll;
         private Scrollbar speechScrollbar;
@@ -52,12 +53,14 @@ namespace Codetective.Gameplay
             viewport = OverlayWidgets.Rect("PatientSpeechViewport", parent, new Vector2(-Margin, -Margin), new Vector2(560, 216), Vector2.one);
             viewport.gameObject.AddComponent<RectMask2D>();
             bubble = OverlayWidgets.Rect("PatientSpeechBubble", viewport, Vector2.zero, viewport.sizeDelta, Vector2.one);
-            Image image = bubble.gameObject.AddComponent<Image>(); image.color = new Color(0.08f, 0.1f, 0.085f);
+            Image image = bubble.gameObject.AddComponent<ConsoleSurface>(); image.color = ConsoleSurface.Panel;
             main = bubble.gameObject.AddComponent<Button>(); main.targetGraphic = image;
             main.transition = Selectable.Transition.None;
             main.onClick.AddListener(ClickSpeech);
             BuildTimeGauge();
             speaker = OverlayWidgets.Label(bubble, font, new Vector2(16, -8), new Vector2(640, 26), "", 20);
+            speaker.color = ConsoleSurface.Amber;
+            ConsoleTypography.Fit(speaker, 16);
             BuildSpeechBody();
             sentence = OverlayWidgets.Label(speechContent, font, Vector2.zero, new Vector2(640, 96), "", 22);
             sentenceLinks = ObjectReferenceTextView.Attach(sentence, (id, label) =>
@@ -66,8 +69,9 @@ namespace Codetective.Gameplay
             });
             sentence.resizeTextForBestFit = true; sentence.resizeTextMinSize = 16; sentence.resizeTextMaxSize = 22;
             clue = OverlayWidgets.Button(speechContent, font, Vector2.zero, new Vector2(640, 32), "", CollectClue);
-            clue.GetComponentInChildren<Text>().color = new Color(1, 0.38f, 0.32f);
+            clue.GetComponentInChildren<Text>().color = ConsoleSurface.Amber;
             feedback = OverlayWidgets.Label(bubble, font, Vector2.zero, new Vector2(640, 24), "말풍선을 눌러 응답", 17);
+            feedback.color = ConsoleSurface.Muted;
             audioSource = gameObject.AddComponent<AudioSource>(); audioSource.playOnAwake = false; audioSource.spatialBlend = 0;
             Refresh();
         }
@@ -144,9 +148,8 @@ namespace Codetective.Gameplay
             timeGaugeFill = OverlayWidgets.Rect("Fill", timeGauge, Vector2.zero, Vector2.zero, Vector2.zero);
             timeGaugeFill.anchorMax = Vector2.up;
             timeGaugeFill.offsetMin = timeGaugeFill.offsetMax = Vector2.zero;
-            Image fill = timeGaugeFill.gameObject.AddComponent<Image>();
-            fill.color = new Color(0.55f, 0.82f, 0.63f);
-            fill.raycastTarget = false;
+            elapsedInk = timeGaugeFill.gameObject.AddComponent<Image>();
+            elapsedInk.raycastTarget = false;
             timeGauge.gameObject.SetActive(false);
         }
 
@@ -161,6 +164,7 @@ namespace Codetective.Gameplay
             double duration = visit.endMinute - start;
             float elapsed = duration > 0d ? Mathf.Clamp01((float)((minute - start) / duration)) : 1f;
             timeGaugeFill.anchorMax = new Vector2(elapsed, 1f);
+            elapsedInk.color = Color.Lerp(ConsoleSurface.Mint, ConsoleSurface.Amber, Mathf.InverseLerp(0.75f, 0.9f, elapsed));
         }
 
         private void LateUpdate()

@@ -1195,6 +1195,19 @@ namespace Codetective.Terminal.Tests.UI
                 Field<MonitorNoteInput>(page, "search").text = "가설";
                 Assert.That(rows.Count, Is.EqualTo(1));
                 Assert.That(Field<Text>(page, "detail").text, Does.Contain("‹의문›"));
+                var query = Field<MonitorNoteInput>(page, "search");
+                var clear = Field<Button>(page, "clearSearch");
+                query.text = "없는 자료";
+                Assert.That(rows, Is.Empty);
+                Assert.That(Field<Text>(page, "detail").text, Does.Contain("검색 결과가 없습니다."));
+                Assert.That(clear.gameObject.activeInHierarchy, Is.True);
+                var queryRect = (RectTransform)query.transform;
+                Assert.That(queryRect.anchoredPosition.x + queryRect.rect.width, Is.LessThan(clear.image.rectTransform.anchoredPosition.x));
+                clear.onClick.Invoke();
+                Assert.That(query.text, Is.Empty);
+                Assert.That(clear.gameObject.activeSelf, Is.False);
+                Assert.That(rows, Is.Not.Empty);
+                query.text = "가설";
                 terminal.AttachRuntime(ClinicScenario.Create());
                 Assert.That(rows, Is.Empty);
                 Assert.That(Field<MonitorNoteInput>(page, "search").text, Is.Empty);
@@ -2167,6 +2180,116 @@ namespace Codetective.Terminal.Tests.UI
             Assert.That(runtime.TerminalConsolePageKey, Is.EqualTo(KernelRuntime.GeneralConsolePage));
             Assert.That(runtime.TerminalConsoleTranscript().Content.Spans.Select(s => s.Id), Does.Contain("client"));
         }
+        [Test]
+        public void TerminalIconsHaveNonInteractiveQuadMeshesAndFollowTheMonitorCurve()
+        {
+            MethodInfo populate = typeof(ConsoleGlyph).GetMethod("OnPopulateMesh", BindingFlags.NonPublic | BindingFlags.Instance,
+                null, new[] { typeof(VertexHelper) }, null);
+            Assert.That(populate, Is.Not.Null);
+            foreach (ConsoleSymbol symbol in Enum.GetValues(typeof(ConsoleSymbol)))
+            {
+                var icon = ConsoleGlyph.Add(root.transform, symbol, Vector2.zero, 32, Color.white);
+                Assert.That(icon.raycastTarget, Is.False);
+                Assert.That(icon.GetComponent<CanvasRenderer>(), Is.Not.Null);
+                Assert.That(icon.GetComponent<CrtMeshEffect>(), Is.Not.Null);
+                using var mesh = new VertexHelper();
+                populate.Invoke(icon, new object[] { mesh });
+                Assert.That(mesh.currentVertCount, Is.GreaterThan(0), symbol.ToString());
+                Assert.That(mesh.currentVertCount % 4, Is.Zero);
+                Assert.That(mesh.currentIndexCount, Is.EqualTo(mesh.currentVertCount / 4 * 6));
+                UIVertex vertex = default;
+                for (int i = 0; i < mesh.currentVertCount; i++)
+                {
+                    mesh.PopulateUIVertex(ref vertex, i);
+                    Assert.That(vertex.position.x, Is.InRange(0f, 32f));
+                    Assert.That(vertex.position.y, Is.InRange(-32f, 0f));
+                }
+            }
+        }
+
+        [TestCase(true, 5)]
+        [TestCase(false, 7)]
+        public void SystemArtLeavesEveryMenuActionReachableAndClearsForSettings(bool title, int count)
+        {
+            var menu = SystemMenu(new SystemMenuActions
+            {
+                Load = _ => { },
+                ReadSaves = () => new[] { new SystemSaveInfo { Id = "slot-2", Occupied = true, Available = true, Day = 3, GameTime = "12:45" } }
+            });
+            menu.Show(title);
+            var content = Field<RectTransform>(menu, "content");
+            var art = content.Find("NightOffice").GetComponent<RawImage>();
+            Assert.That(art.texture, Is.Not.Null);
+            Assert.That(art.raycastTarget, Is.False);
+            Assert.That(art.GetComponent<CrtMeshEffect>(), Is.Not.Null);
+            var buttons = content.GetComponentsInChildren<Button>();
+            Assert.That(buttons.Length, Is.EqualTo(count));
+            float bottom = 0;
+            foreach (var button in buttons)
+            {
+                Assert.That(button.image, Is.InstanceOf<ConsoleSurface>());
+                Assert.That(button.GetComponentInChildren<ConsoleGlyph>(), Is.Not.Null);
+                var rect = (RectTransform)button.transform;
+                Assert.That(rect.anchoredPosition.x + rect.rect.width, Is.LessThan(art.rectTransform.anchoredPosition.x));
+                Assert.That(-rect.anchoredPosition.y, Is.GreaterThanOrEqualTo(bottom));
+                bottom = -rect.anchoredPosition.y + rect.rect.height;
+            }
+            Assert.That(bottom, Is.LessThanOrEqualTo(content.rect.height));
+            if (title) Assert.That(Field<Text>(menu, "message").text, Does.Contain("슬롯 2").And.Contain("12:45"));
+            MenuButton(menu, "설정").onClick.Invoke();
+            Assert.That(content.GetComponentsInChildren<RawImage>(), Is.Empty);
+        }
+
+        [Test]
+        public void HomeCountsUnreadMailWithoutOpeningItAndKeepsNavigationTitlesIntact()
+        {
+            var home = host.CurrentPage.GetComponent<HomeMonitorPage>();
+            runtime.RegisterMail(new StoryMail { id = "preview", mailbox = Mailbox.Kernel, subject = "비공개 제목" });
+            Invoke(home, "RefreshStatus");
+            var card = home.GetComponentsInChildren<Button>().Single(b => b.name == "메일");
+            int count = runtime.UnreadMailCount(Mailbox.Clinic) + runtime.UnreadMailCount(Mailbox.Kernel);
+            Assert.That(runtime.IsMailRead("preview"), Is.False);
+            Assert.That(card.GetComponentInChildren<Text>().text, Is.EqualTo("메일"));
+            Assert.That(card.GetComponentsInChildren<Text>().Select(t => t.text), Does.Contain($"읽지 않은 메일 {count}통"));
+            Assert.That(card.GetComponentsInChildren<Text>().Select(t => t.text), Does.Not.Contain("비공개 제목"));
+            Assert.That(Field<Button>(host, "back").image.rectTransform.rect.width, Is.GreaterThanOrEqualTo(44));
+            Assert.That(Field<Button>(host, "forward").image.rectTransform.rect.width, Is.GreaterThanOrEqualTo(44));
+        }
+
+        [TestCase(1, 48)]
+        [TestCase(2, 96)]
+        [TestCase(5, 144)]
+        public void MailReservesOnlyVisibleRepliesAndKeepsScrollPositionOutsideTheBody(int count, int visibleHeight)
+        {
+            runtime.RegisterMail(new StoryMail
+            {
+                id = "responses", mailbox = Mailbox.Kernel, subject = "응답 테스트",
+                body = string.Join("\n", Enumerable.Repeat("긴 본문", 70)),
+                choices = Enumerable.Range(0, count).Select(i => new MailChoice { id = "answer" + i, label = "답변 " + i }).ToArray()
+            });
+            terminal.SetInteractionEnabled(true);
+            host.ShowPage("mail");
+            var page = host.CurrentPage.GetComponent<MailMonitorPage>();
+            Assert.That(page.ShowMessage("responses"), Is.True);
+            var choices = Field<RectTransform>(page, "choiceList");
+            var replies = (RectTransform)choices.parent;
+            var scroll = Field<ScrollRect>(page, "bodyScroll");
+            Assert.That(replies.rect.height, Is.EqualTo(visibleHeight));
+            Assert.That(choices.rect.height, Is.EqualTo(count * 48));
+            Assert.That(-scroll.viewport.anchoredPosition.y + scroll.viewport.rect.height, Is.LessThan(-replies.anchoredPosition.y));
+            Canvas.ForceUpdateCanvases();
+            var indicator = (RectTransform)scroll.viewport.Find("ScrollPosition");
+            scroll.onValueChanged.Invoke(Vector2.one);
+            Assert.That(indicator.gameObject.activeSelf, Is.True);
+            Assert.That(indicator.GetComponent<Image>().raycastTarget, Is.False);
+            Assert.That(indicator.anchoredPosition.y, Is.Zero.Within(0.01f));
+            scroll.onValueChanged.Invoke(Vector2.zero);
+            Assert.That(-indicator.anchoredPosition.y + indicator.rect.height, Is.EqualTo(scroll.viewport.rect.height).Within(0.01f));
+            scroll.content.sizeDelta = new Vector2(scroll.content.sizeDelta.x, 12);
+            scroll.onValueChanged.Invoke(Vector2.one);
+            Assert.That(indicator.gameObject.activeSelf, Is.False);
+        }
+
         private static void WithEventSystem(Action<EventSystem> check)
         {
             EventSystem previous = EventSystem.current; var root = new GameObject("Page navigation events", typeof(EventSystem));

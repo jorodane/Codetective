@@ -15,8 +15,8 @@ namespace Codetective.Terminal
     [DefaultExecutionOrder(-150), DisallowMultipleComponent]
     public sealed class MonitorPageHost : MonoBehaviour
     {
-        private static readonly Color UnreadMailColor = Color.Lerp(MonitorWidgets.SelectedButtonColor, MonitorWidgets.Foreground, 0.30f);
-        private static readonly Color IncomingConnectionColor = new Color(0.48f, 0.36f, 0.17f);
+        private static readonly Color UnreadMailColor = Color.Lerp(MonitorWidgets.SelectedButtonColor, MonitorWidgets.Foreground, 0.14f);
+        private static readonly Color IncomingConnectionColor = new Color(0.39f, 0.28f, 0.13f);
         private const float ConnectionBlinkSeconds = 0.55f;
         [SerializeField] private TerminalController terminal;
         [SerializeField] private Text heading;
@@ -41,7 +41,8 @@ namespace Codetective.Terminal
         private readonly Dictionary<string, PhotoAsset> dataPhotos = new Dictionary<string, PhotoAsset>(StringComparer.Ordinal);
         private readonly HashSet<string> worldDataIds = new HashSet<string>(StringComparer.Ordinal);
         private float nextMailRefresh;
-        private int unreadMailCount;
+        private int unreadMailCount = -1;
+        private string shownTitle;
         private int shownAnalysisPercent = -1;
         private float mailBlinkSeconds = 0.55f;
         private float mailBlinkStarted;
@@ -174,6 +175,7 @@ namespace Codetective.Terminal
                 Button tab = MonitorWidgets.Button(tabContent, Font, new Vector2(index * pitch, 0), new Vector2(pitch - 8, 44), page.Title, () => ShowPage(id));
                 Text title = tab.GetComponentInChildren<Text>(true);
                 title.resizeTextForBestFit = true; title.resizeTextMinSize = 16; title.resizeTextMaxSize = 22;
+                MonitorWidgets.Icon(tab, MonitorWidgets.PageIcon(id), 22, 14);
                 tabs.Add(id, tab);
                 tabContent.sizeDelta = new Vector2(tabs.Count * pitch - 8, 44);
             }
@@ -262,11 +264,11 @@ namespace Codetective.Terminal
         }
         private void BuildNavigation()
         {
-            back = MonitorWidgets.Button(navigationRoot, Font, Vector2.zero, new Vector2(32, 44), "<", GoBack);
-            forward = MonitorWidgets.Button(navigationRoot, Font, new Vector2(40, 0), new Vector2(32, 44), ">", GoForward);
-            home = MonitorWidgets.Button(navigationRoot, Font, new Vector2(80, 0), new Vector2(60, 44), "홈", ShowHome);
+            back = MonitorWidgets.Button(navigationRoot, Font, Vector2.zero, new Vector2(44, 44), "<", GoBack);
+            forward = MonitorWidgets.Button(navigationRoot, Font, new Vector2(50, 0), new Vector2(44, 44), ">", GoForward);
+            home = MonitorWidgets.Button(navigationRoot, Font, new Vector2(100, 0), new Vector2(76, 44), "홈", ShowHome);
             back.interactable = forward.interactable = false;
-            RectTransform viewport = MonitorWidgets.Rect("Pages", navigationRoot, new Vector2(156, 0), new Vector2(navigationRoot.rect.width - 156, 44));
+            RectTransform viewport = MonitorWidgets.Rect("Pages", navigationRoot, new Vector2(192, 0), new Vector2(navigationRoot.rect.width - 192, 44));
             viewport.gameObject.AddComponent<Image>().color = new Color(0, 0, 0, 0.01f);
             viewport.gameObject.AddComponent<CrtMeshEffect>(); viewport.gameObject.AddComponent<RectMask2D>();
             tabContent = MonitorWidgets.Rect("Tabs", viewport, Vector2.zero, new Vector2(0, 44));
@@ -286,7 +288,9 @@ namespace Codetective.Terminal
         private void RefreshUnreadMail()
         {
             if (!tabs.TryGetValue("mail", out Button tab)) return;
-            unreadMailCount = runtime != null ? runtime.UnreadMailCount(Mailbox.Kernel) + runtime.UnreadMailCount(Mailbox.Clinic) : 0;
+            int count = runtime != null ? runtime.UnreadMailCount(Mailbox.Kernel) + runtime.UnreadMailCount(Mailbox.Clinic) : 0;
+            if (unreadMailCount == count) return;
+            unreadMailCount = count;
             tab.GetComponentInChildren<Text>(true).text = pages["mail"].Title + (unreadMailCount > 0 ? " (" + unreadMailCount + ")" : "");
         }
         internal bool IncomingConnectionBright(string requestId) => !SystemMenuVisible && requestId != null &&
@@ -309,12 +313,20 @@ namespace Codetective.Terminal
                 Mathf.Repeat(Time.unscaledTime - mailBlinkStarted, mailBlinkSeconds * 2) < mailBlinkSeconds;
             bool blinkConnection = IncomingConnectionBright(request);
             Color selected = MonitorWidgets.SelectedButtonColor;
-            if (heading != null) heading.text = "CODETECTIVE / " + (CurrentPage != null ? CurrentPage.Title : "");
+            if (heading != null && shownTitle != CurrentPage?.Title)
+            {
+                shownTitle = CurrentPage?.Title;
+                heading.alignment = TextAnchor.MiddleLeft;
+                heading.color = ConsoleSurface.Mint;
+                ConsoleTypography.Fit(heading, 18);
+                heading.text = "CODETECTIVE / " + shownTitle;
+            }
             foreach (var tab in tabs)
             {
                 Color color = tab.Key == CurrentMenuId ? selected : MonitorWidgets.ButtonColor;
                 if (blinkMail && tab.Key == "mail") color = UnreadMailColor;
                 if (blinkConnection && tab.Key == "kernel") color = IncomingConnectionColor;
+                if (tab.Value.image is ConsoleSurface surface) surface.Marked = tab.Key == CurrentMenuId;
                 tab.Value.image.color = color;
             }
         }

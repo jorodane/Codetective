@@ -697,7 +697,10 @@ namespace Codetective.Terminal.Tests.UI
             Invoke(typeof(TerminalController), controller, "LateUpdate");
             Assert.That(placeholder.text, Is.EqualTo("Enter를 눌러 다음으로.."));
             Assert.That(label.text, Is.EqualTo("Next")); Assert.That(action.interactable, Is.True);
+            var icon = action.GetComponentInChildren<ConsoleGlyph>();
+            Assert.That(icon.Symbol, Is.EqualTo(ConsoleSymbol.Resume));
             field.text = "도움말";
+            Assert.That(icon.Symbol, Is.EqualTo(ConsoleSymbol.Send));
             Assert.That(label.text, Is.EqualTo("Send")); Assert.That(action.interactable, Is.True);
             field.text = "";
             action.onClick.Invoke();
@@ -780,6 +783,9 @@ namespace Codetective.Terminal.Tests.UI
             Button no = options.Find("AnswerChoices/[n]").GetComponent<Button>();
             Assert.That(events.currentSelectedGameObject, Is.SameAs(yes.gameObject));
             Assert.That(yes.colors.selectedColor.grayscale, Is.GreaterThan(yes.colors.normalColor.grayscale));
+            Assert.That(yes.image, Is.InstanceOf<ConsoleSurface>());
+            Assert.That(yes.image.rectTransform.rect.height, Is.GreaterThanOrEqualTo(40));
+            Assert.That(yes.image.rectTransform.rect.width, Is.GreaterThanOrEqualTo(60));
             Assert.That(yes.navigation.selectOnDown, Is.SameAs(field));
             Assert.That(field.text, Is.Empty);
             Assert.That(runtime.TerminalAwaitingAnswer, Is.True);

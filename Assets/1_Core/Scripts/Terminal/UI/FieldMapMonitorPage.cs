@@ -99,8 +99,12 @@ namespace Codetective.Terminal
             previous = MonitorWidgets.Button(transform, font, new Vector2(22, -88), new Vector2(48, 44), "<", () => Switch(-1));
             heading = Label(76, 88, 195, 44, 25);
             heading.alignment = TextAnchor.MiddleCenter;
+            heading.color = ConsoleSurface.Mint;
+            MonitorWidgets.Rule(transform, 769, 88, 2, 597);
             next = MonitorWidgets.Button(transform, font, new Vector2(277, -88), new Vector2(48, 44), ">", () => Switch(1));
-            Label(345, 88, 193, 44, 19).text = "LIVE 실시간  /  D 기록";
+            MonitorWidgets.Caption(transform, font, new Vector2(342, -88), new Vector2(104, 44), "LIVE 실시간", 18, FieldMapDisplay.Signal);
+            MonitorWidgets.Rule(transform, 447, 98, 2, 24);
+            MonitorWidgets.Caption(transform, font, new Vector2(462, -88), new Vector2(84, 44), "D 기록", 18, FieldMapDisplay.Memory);
             MonitorWidgets.Button(transform, font, new Vector2(550, -88), new Vector2(54, 44), "-", () => display.Scale(0.8f));
             zoom = MonitorWidgets.Button(transform, font, new Vector2(610, -88), new Vector2(90, 44), "100%",
                 () => display.ResetView()).GetComponentInChildren<Text>(true);
@@ -117,6 +121,7 @@ namespace Codetective.Terminal
             hint = Label(22, 656, 738, 31, 19);
             hint.color = new Color(0.48f, 0.74f, 0.59f);
             clock = Label(780, 88, 316, 44, 23);
+            clock.color = ConsoleSurface.Mint;
             roster = MonitorWidgets.ScrollList("ThreadRoster", "Units", transform, new Vector2(780, -146), new Vector2(316, 3 * UnitHeight));
             BuildReceiver();
         }
@@ -139,6 +144,7 @@ namespace Codetective.Terminal
             unit.NameLabel = unit.Name.GetComponentInChildren<Text>(true);
             unit.MoveLabel = unit.Move.GetComponentInChildren<Text>(true);
             unit.NameLabel.fontSize = unit.MoveLabel.fontSize = 19;
+            ConsoleTypography.Fit(unit.NameLabel, 15);
             unit.Position = MonitorWidgets.Label(roster, font, new Vector2(6, -y - 36), new Vector2(305, 25), "", 20);
             unit.Position.resizeTextForBestFit = true;
             unit.Position.resizeTextMinSize = 14; unit.Position.resizeTextMaxSize = 20;
@@ -169,6 +175,8 @@ namespace Codetective.Terminal
                     agent.State == AgentState.Executing ? "작업" : "통신 두절";
                 string eta = agent.MinutesLeft > 0 ? "  " + agent.MinutesLeft.ToString("0.0") + "분" : "";
                 unit.Status.text = state + eta;
+                unit.Status.color = ready ? ConsoleSurface.Mint :
+                    agent.State == AgentState.Executing ? ConsoleSurface.Paper : ConsoleSurface.Amber;
                 unit.Count.text = "소지품 " + unit.Inventory.Length;
             }
         }

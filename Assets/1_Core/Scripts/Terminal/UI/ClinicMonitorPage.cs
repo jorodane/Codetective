@@ -51,14 +51,18 @@ namespace Codetective.Terminal
         }
         private void Build()
         {
-            MonitorWidgets.Label(transform, font, new Vector2(28, -90), new Vector2(120, 36), "인물 목록", 24);
+            MonitorWidgets.Rule(transform, 271, 88, 2, 590);
+            MonitorWidgets.Caption(transform, font, new Vector2(28, -86), new Vector2(120, 40), "인물 목록", 24, ConsoleSurface.Muted);
             profiles = MonitorWidgets.ScrollList("ProfileList", "People", transform, new Vector2(28, -142), new Vector2(ListWidth, ListHeight));
             emptyProfiles = MonitorWidgets.Label(transform, font, new Vector2(286, -88), new Vector2(PaneWidth, 38), "열람할 수 있는 프로필이 없습니다.", 24);
             detailPane = MonitorWidgets.Rect("ProfileDetails", transform, new Vector2(286, -88), new Vector2(PaneWidth, 600));
             status = MonitorWidgets.Label(detailPane, font, Vector2.zero, new Vector2(PaneWidth, 38), "", 26);
+            status.color = ConsoleSurface.Mint;
+            ConsoleTypography.Fit(status, 17);
+            MonitorWidgets.Rule(detailPane, 0, 228, PaneWidth, 2);
             form = ProfileFormView.CreateHeader(detailPane, font, PaneWidth, true);
             ((RectTransform)form.transform).anchoredPosition = new Vector2(0, -50);
-            MonitorWidgets.Label(detailPane, font, new Vector2(0, -242), new Vector2(324, 36), "상담 일지", 26);
+            MonitorWidgets.Label(detailPane, font, new Vector2(0, -242), new Vector2(324, 36), "상담 일지", 26).color = ConsoleSurface.Mint;
             pageLabel = MonitorWidgets.Label(detailPane, font, new Vector2(350, -242), new Vector2(166, 36), "", 20);
             previousPage = MonitorWidgets.Button(detailPane, font, new Vector2(522, -242), new Vector2(132, 36), "이전 페이지", () => ChangePage(-1));
             nextPage = MonitorWidgets.Button(detailPane, font, new Vector2(664, -242), new Vector2(142, 36), "다음 페이지", () => ChangePage(1));
@@ -74,7 +78,7 @@ namespace Codetective.Terminal
                 noteInput = MonitorWidgets.Input(detailPane, font, new Vector2(0, -368), new Vector2(PaneWidth, 138));
                 foreach (MonitorNoteInput input in new[] { noteInput, dayInput, startInput, endInput }) input.onValueChanged.AddListener(_ => freshDraft = false);
                 body = noteInput.textComponent;
-                MonitorWidgets.Button(detailPane, font, new Vector2(0, -522), new Vector2(258, 38), "일지 저장", SaveNote);
+                MonitorWidgets.Button(detailPane, font, new Vector2(0, -522), new Vector2(258, 38), "일지 저장", SaveNote).image.color = MonitorWidgets.SelectedButtonColor;
                 MonitorWidgets.Button(detailPane, font, new Vector2(274, -522), new Vector2(258, 38), "새 페이지", NewPage);
                 MonitorWidgets.Button(detailPane, font, new Vector2(548, -522), new Vector2(258, 38), "프로필 보기", () => host.ShowPage(consultationPageId));
             }

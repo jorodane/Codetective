@@ -33,7 +33,8 @@ namespace Codetective.Terminal
             import = MonitorWidgets.Button(transform, font, new Vector2(28, -462), new Vector2(230, 46), "파일 가져오기", ChooseOriginal);
             process = MonitorWidgets.Button(transform, font, new Vector2(28, -520), new Vector2(230, 48), "", ShowProcess);
             processLabel = process.GetComponentInChildren<Text>();
-            processLabel.fontSize = 16;
+            processLabel.fontSize = 17;
+            ConsoleTypography.Fit(processLabel, 14);
             progressBar = Panel("AnalysisProgress", process.transform, new Vector2(0, -44), Vector2.zero, MonitorWidgets.Foreground);
         }
 
@@ -139,6 +140,7 @@ namespace Codetective.Terminal
             string status = running ? $"{runtime.ProgramPercent}%   ·   남은 {runtime.ProgramMinutesLeft}분   ·   중지" :
                 hasReport ? "최근 분석 결과" : runtime.MountedId(false) == "" ? "커널 메모리 사용 중" : $"A 남음   {runtime.DiskFreeKB} KB";
             processLabel.text = status + $"\nRAM  {runtime.RamUsedKB} / {KernelRuntime.RamCapacityKB} KB";
+            processLabel.color = running ? ConsoleSurface.Amber : MonitorWidgets.Foreground;
             progressBar.sizeDelta = new Vector2(runtime.ProgramPercent * 2.3f, 4);
         }
 

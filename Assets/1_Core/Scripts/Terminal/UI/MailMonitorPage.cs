@@ -27,6 +27,7 @@ namespace Codetective.Terminal
         private string listSignature;
         private RectTransform choiceList;
         private readonly List<Button> choiceButtons = new List<Button>();
+        private readonly List<ConsoleGlyph> choiceChecks = new List<ConsoleGlyph>();
         private string choiceSignature;
         private float nextRefresh;
         private const float InboxWidth = 368, InboxHeight = 458, RowHeight = 76;
@@ -48,8 +49,9 @@ namespace Codetective.Terminal
         }
         private void Build()
         {
-            clinicTab = MonitorWidgets.Button(transform, font, new Vector2(28, -90), new Vector2(156, 44), "상담소 메일", () => ChangeMailbox(Mailbox.Clinic));
-            kernelTab = MonitorWidgets.Button(transform, font, new Vector2(196, -90), new Vector2(156, 44), "Kernel 메일", () => ChangeMailbox(Mailbox.Kernel));
+            clinicTab = MonitorWidgets.Button(transform, font, new Vector2(28, -90), new Vector2(178, 44), "상담소 메일", () => ChangeMailbox(Mailbox.Clinic));
+            kernelTab = MonitorWidgets.Button(transform, font, new Vector2(218, -90), new Vector2(178, 44), "Kernel 메일", () => ChangeMailbox(Mailbox.Kernel));
+            MonitorWidgets.Rule(transform, 406, 90, 2, 538);
             RectTransform headings = MonitorWidgets.Rect("InboxHeadings", transform, new Vector2(28, -140), new Vector2(InboxWidth, 26));
             ListField(headings, 0, DateWidth, 26, "날짜", 20);
             ListField(headings, DateWidth, SubjectWidth, 26, "제목", 20);
@@ -57,12 +59,15 @@ namespace Codetective.Terminal
             list = MonitorWidgets.ScrollList("Inbox", "Messages", transform, new Vector2(28, -170), new Vector2(InboxWidth, InboxHeight));
             RectTransform header = MonitorWidgets.Rect("MailHeader", transform, new Vector2(DetailLeft, -90), new Vector2(DetailWidth, 150));
             Image background = header.gameObject.AddComponent<Image>();
-            background.color = new Color(0.055f, 0.11f, 0.08f); background.raycastTarget = false;
+            background.color = ConsoleSurface.Panel; background.raycastTarget = false;
             header.gameObject.AddComponent<CrtMeshEffect>();
-            sender = HeaderField(header, "보낸 사람", -8, 24);
+            MonitorWidgets.Rule(header, 0, 148, DetailWidth, 2);
+            sender = HeaderField(header, "보낸 사람", -8, 23);
             recipient = HeaderField(header, "받는 사람", -40, 24);
             title = HeaderField(header, "제목", -72, 26);
-            date = HeaderField(header, "날짜", -104, 24);
+            title.color = ConsoleSurface.Mint;
+            date = HeaderField(header, "날짜", -104, 22);
+            date.color = ConsoleSurface.Muted;
             returnNotice = new FinalReportReview(transform, font, new Vector2(DetailLeft, -BodyTop), DetailWidth, returned: true);
             detail = MonitorWidgets.ScrollText(transform, font, new Vector2(DetailLeft, -BodyTop), new Vector2(DetailWidth, 624 - BodyTop));
             bodyLinks = ObjectReferenceTextView.Attach(detail, (id, label) =>
@@ -74,12 +79,18 @@ namespace Codetective.Terminal
             choiceList = MonitorWidgets.ScrollList("MailChoices", "Responses", transform, new Vector2(DetailLeft, -480), new Vector2(DetailWidth, 144));
             feedback = MonitorWidgets.Label(transform, font, new Vector2(28, -648), new Vector2(1064, 36), "", 22);
             reportButton = MonitorWidgets.Button(transform, font, new Vector2(DetailLeft, -578), new Vector2(DetailWidth, 46), "결과물 제출", OpenReport);
+            ConsoleTypography.Fit(accept.GetComponentInChildren<Text>(true), 17);
+            ConsoleTypography.Fit(reportButton.GetComponentInChildren<Text>(true), 17);
+            ConsoleTypography.Fit(feedback, 17);
+            feedback.color = ConsoleSurface.Amber;
+            reportButton.image.color = MonitorWidgets.SelectedButtonColor;
             reportView = new CaseReportMonitorView(transform, font, () => Interactive, () => Refresh(false));
         }
         private Text ListField(Transform row, float left, float width, float height, string value, int fontSize)
         {
             Text field = MonitorWidgets.Label(row, font, new Vector2(left + 5, 0), new Vector2(width - 10, height), value, fontSize);
             field.alignment = TextAnchor.MiddleCenter;
+            field.color = ConsoleSurface.Muted;
             return field;
         }
 
@@ -90,7 +101,7 @@ namespace Codetective.Terminal
         {
             Text label = MonitorWidgets.Label(header, font, new Vector2(12, top), new Vector2(122, 34), caption, 20);
             label.alignment = TextAnchor.MiddleLeft;
-            label.color = Color.Lerp(MonitorWidgets.Foreground, MonitorWidgets.ButtonColor, 0.25f);
+            label.color = ConsoleSurface.Muted;
             Text value = MonitorWidgets.Label(header, font, new Vector2(138, top), new Vector2(DetailWidth - 150, 34), "", fontSize);
             value.alignment = TextAnchor.MiddleLeft;
             value.resizeTextForBestFit = true; value.resizeTextMinSize = 16; value.resizeTextMaxSize = fontSize;
@@ -127,8 +138,8 @@ namespace Codetective.Terminal
                 for (int i = 0; i < messages.Length; i++) AddMessageRow(messages[i], i);
                 list.sizeDelta = new Vector2(InboxWidth, Math.Max(InboxHeight, messages.Length * RowHeight));
             }
-            clinicTab.image.color = mailbox == Mailbox.Clinic ? new Color(0.16f, 0.32f, 0.23f) : MonitorWidgets.ButtonColor;
-            kernelTab.image.color = mailbox == Mailbox.Kernel ? new Color(0.16f, 0.32f, 0.23f) : MonitorWidgets.ButtonColor;
+            clinicTab.image.color = mailbox == Mailbox.Clinic ? MonitorWidgets.SelectedButtonColor : MonitorWidgets.ButtonColor;
+            kernelTab.image.color = mailbox == Mailbox.Kernel ? MonitorWidgets.SelectedButtonColor : MonitorWidgets.ButtonColor;
             StoryMail selected = messages.FirstOrDefault(m => m.id == selectedId);
             sender.text = string.IsNullOrWhiteSpace(selected?.sender) ? "—" : selected.sender;
             recipient.text = string.IsNullOrWhiteSpace(selected?.recipient) ? (mailbox == Mailbox.Kernel ? "Kernel" : "상담소") : selected.recipient;
@@ -173,6 +184,7 @@ namespace Codetective.Terminal
             if (selected != null)
             {
                 accept.interactable = !runtime.IsMailAccepted(selected.id);
+                accept.image.color = accept.interactable ? MonitorWidgets.SelectedButtonColor : MonitorWidgets.ButtonColor;
                 accept.GetComponentInChildren<Text>(true).text = runtime.IsMailAccepted(selected.id) ? selected.acceptLabel + " 완료" : selected.acceptLabel;
             }
         }
@@ -201,6 +213,11 @@ namespace Codetective.Terminal
             sentDate.resizeTextMinSize = 16; sentDate.resizeTextMaxSize = 20;
 
             if (runtime.IsMailRead(message.id)) AddReadCheck(button.transform, height);
+            else
+            {
+                subject.color = ConsoleSurface.Mint;
+                MonitorWidgets.Rule(button.transform, InboxWidth - 26, height / 2 - 4, 8, 8, ConsoleSurface.Amber);
+            }
         }
 
         private static void AddReadCheck(Transform row, float height)
@@ -251,24 +268,39 @@ namespace Codetective.Terminal
         {
             MailChoice[] choices = selected?.choices ?? Array.Empty<MailChoice>();
             choiceList.parent.gameObject.SetActive(choices.Length > 0);
-            float reportOffset = hasReport ? 54 : 0;
-            ((RectTransform)choiceList.parent).anchoredPosition = new Vector2(DetailLeft, -480 + reportOffset);
-            float bottom = choices.Length > 0 ? 466 - reportOffset : selected?.requiresAcceptance == true ? 564 - reportOffset : hasReport ? 564 : 624;
-            bodyScroll.viewport.anchoredPosition = new Vector2(DetailLeft, -top);
-            bodyScroll.viewport.sizeDelta = new Vector2(DetailWidth, bottom - top);
+            // Stack every active action from the bottom. A single reply should
+            // leave the other two rows to the message, even on a returned report.
+            float bottom = 624 - (hasReport ? 54 : 0) - (selected?.requiresAcceptance == true ? 54 : 0);
+            if (choices.Length > 0)
+            {
+                float rows = Math.Min(choices.Length, 3) * 48;
+                var viewport = (RectTransform)choiceList.parent;
+                viewport.anchoredPosition = new Vector2(DetailLeft, rows - bottom);
+                viewport.sizeDelta = new Vector2(DetailWidth, rows);
+                bottom -= rows + 10;
+            }
+            bodyScroll.viewport.anchoredPosition = new Vector2(DetailLeft + 12, -top);
+            bodyScroll.viewport.sizeDelta = new Vector2(DetailWidth - 12, bottom - top);
             string signature = selected?.id + "|" + string.Join("|", choices.Select(c => c.id));
             if (choiceSignature != signature)
             {
                 choiceSignature = signature;
                 MonitorWidgets.ClearRows(choiceList);
                 choiceButtons.Clear();
+                choiceChecks.Clear();
                 for (int i = 0; i < choices.Length; i++)
                 {
                     string choiceId = choices[i].id;
-                    choiceButtons.Add(MonitorWidgets.Button(choiceList, font, new Vector2(0, -i * 48), new Vector2(DetailWidth, 42),
-                        runtime.MailChoiceLabel(choices[i]), () => Choose(choiceId)));
+                    var option = MonitorWidgets.Button(choiceList, font, new Vector2(0, -i * 48), new Vector2(DetailWidth, 42),
+                        runtime.MailChoiceLabel(choices[i]), () => Choose(choiceId));
+                    var caption = option.GetComponentInChildren<Text>(true);
+                    caption.rectTransform.anchoredPosition = new Vector2(42, -4);
+                    caption.rectTransform.sizeDelta = new Vector2(DetailWidth - 84, 34);
+                    ConsoleTypography.Fit(caption, 16);
+                    choiceChecks.Add(ConsoleGlyph.Add(option.transform, ConsoleSymbol.Check, new Vector2(14, -10), 22, ConsoleSurface.Mint));
+                    choiceButtons.Add(option);
                 }
-                choiceList.sizeDelta = new Vector2(DetailWidth, Math.Max(144, choices.Length * 48));
+                choiceList.sizeDelta = new Vector2(DetailWidth, choices.Length * 48);
                 choiceList.anchoredPosition = Vector2.zero;
             }
             for (int i = 0; i < choices.Length; i++)
@@ -276,7 +308,8 @@ namespace Codetective.Terminal
                 string denial = runtime.MailChoiceDenial(selected.id, choices[i].id);
                 choiceButtons[i].interactable = Interactive && denial == null;
                 bool chosen = runtime.SelectedMailChoice(selected.id) == choices[i].id;
-                choiceButtons[i].GetComponentInChildren<Text>(true).text = (chosen ? "✓ " : "") + runtime.MailChoiceLabel(choices[i]) + (chosen ? " [답변 완료]" : "");
+                choiceChecks[i].gameObject.SetActive(chosen);
+                choiceButtons[i].GetComponentInChildren<Text>(true).text = runtime.MailChoiceLabel(choices[i]) + (chosen ? " [답변 완료]" : "");
                 if (string.IsNullOrEmpty(runtime.SelectedMailChoice(selected.id)) && denial != null && runtime.IsMailRead(selected.id))
                 {
                     if (choices[i].approvesReservation) body += "\n\n승인 불가: " + denial;

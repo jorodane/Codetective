@@ -7,9 +7,9 @@ namespace Codetective.Terminal
     /// <summary>Monitor controls share the CRT mesh and curved pointer projection with the console.</summary>
     internal static class MonitorWidgets
     {
-        public static readonly Color Foreground = new Color(0.70f, 0.93f, 0.78f);
-        public static readonly Color ButtonColor = new Color(0.075f, 0.16f, 0.12f);
-        public static readonly Color SelectedButtonColor = new Color(0.16f, 0.32f, 0.23f);
+        public static readonly Color Foreground = ConsoleSurface.Paper;
+        public static readonly Color ButtonColor = ConsoleSurface.Key;
+        public static readonly Color SelectedButtonColor = ConsoleSurface.Active;
         public static readonly Vector2 CheckmarkSize = new Vector2(16, 14);
         public static RectTransform Rect(string name, Transform parent, Vector2 position, Vector2 size)
         {
@@ -50,19 +50,65 @@ namespace Codetective.Terminal
         public static Button Button(Transform parent, Font font, Vector2 position, Vector2 size, string value, Action action)
         {
             RectTransform rect = Rect(value, parent, position, size);
-            Image image = rect.gameObject.AddComponent<Image>(); image.color = ButtonColor;
+            Image image = rect.gameObject.AddComponent<ConsoleSurface>(); image.color = ButtonColor;
             rect.gameObject.AddComponent<CrtMeshEffect>();
-            Button button = rect.gameObject.AddComponent<Button>(); button.targetGraphic = image;
+            var button = rect.gameObject.AddComponent<ConsoleButton>(); button.targetGraphic = image;
             var navigation = button.navigation; navigation.mode = Navigation.Mode.None; button.navigation = navigation;
             button.onClick.AddListener(() => action());
             Text label = Label(rect, font, new Vector2(6, -4), size - new Vector2(12, 8), value, 22);
             label.alignment = TextAnchor.MiddleCenter;
+            button.Caption = label;
             return button;
         }
+        public static Text Caption(Transform parent, Font font, Vector2 position, Vector2 size, string value, int pixels,
+            Color color, TextAnchor alignment = TextAnchor.MiddleLeft)
+        {
+            var label = Label(parent, font, position, size, value, pixels);
+            label.color = color;
+            label.alignment = alignment;
+            ConsoleTypography.Fit(label, 17);
+            return label;
+        }
+
+        public static Image Rule(Transform parent, float x, float y, float width, float height, Color? tint = null)
+        {
+            var rect = Rect("Rule", parent, new Vector2(x, -y), new Vector2(width, height));
+            var line = rect.gameObject.AddComponent<Image>();
+            line.raycastTarget = false;
+            line.color = tint ?? ConsoleSurface.Border;
+            rect.gameObject.AddComponent<CrtMeshEffect>();
+            return line;
+        }
+
+        public static ConsoleSymbol PageIcon(string id) => id switch
+        {
+            "kernel" => ConsoleSymbol.Terminal,
+            "clinic" => ConsoleSymbol.AddressBook,
+            "mail" => ConsoleSymbol.Envelope,
+            "map" => ConsoleSymbol.Map,
+            "schedule" => ConsoleSymbol.Calendar,
+            "library" => ConsoleSymbol.Folder,
+            _ => ConsoleSymbol.NewFile
+        };
+
+        public static ConsoleGlyph Icon(Button button, ConsoleSymbol symbol, int side = 22, float inset = 14)
+        {
+            Rect bounds = button.image.rectTransform.rect;
+            var mark = ConsoleGlyph.Add(button.transform, symbol, new Vector2(inset, (side - bounds.height) / 2), side,
+                button.interactable ? ConsoleSurface.Mint : Color.Lerp(ConsoleSurface.Key, ConsoleSurface.Muted, 0.7f));
+            var text = button.GetComponentInChildren<Text>(true);
+            float start = mark.rectTransform.anchoredPosition.x + side + 10;
+            text.rectTransform.anchoredPosition = new Vector2(start, -3);
+            text.rectTransform.sizeDelta = new Vector2(bounds.width - start - 8, bounds.height - 6);
+            text.alignment = TextAnchor.MiddleLeft;
+            ConsoleTypography.Fit(text, 16);
+            return mark;
+        }
+
         public static MonitorNoteInput Input(Transform parent, Font font, Vector2 position, Vector2 size)
         {
             RectTransform rect = Rect("PersonalNote", parent, position, size);
-            Image image = rect.gameObject.AddComponent<Image>(); image.color = new Color(0.04f, 0.085f, 0.06f);
+            Image image = rect.gameObject.AddComponent<ConsoleSurface>(); image.color = ConsoleSurface.Panel;
             rect.gameObject.AddComponent<CrtMeshEffect>(); rect.gameObject.AddComponent<RectMask2D>();
             var input = rect.gameObject.AddComponent<MonitorNoteInput>(); input.targetGraphic = image;
             Text text = Label(rect, font, new Vector2(12, -8), size - new Vector2(24, 16), "", 24);
@@ -82,7 +128,9 @@ namespace Codetective.Terminal
         public static RectTransform ScrollList(string name, string rowsName, Transform parent, Vector2 position, Vector2 size)
         {
             CrtScrollRect scroll = ScrollViewport(name, parent, position, size);
-            return scroll.content = Rect(rowsName, scroll.viewport, Vector2.zero, size);
+            scroll.content = Rect(rowsName, scroll.viewport, Vector2.zero, size);
+            scroll.AddPositionIndicator();
+            return scroll.content;
         }
         public static void ClearRows(RectTransform content)
         {
@@ -99,8 +147,10 @@ namespace Codetective.Terminal
             Text text = Label(scroll.viewport, font, Vector2.zero, new Vector2(size.x - 14, 0), "", 26);
             text.rectTransform.anchorMax = new Vector2(1, 1); text.rectTransform.sizeDelta = new Vector2(-14, 0);
             text.verticalOverflow = VerticalWrapMode.Overflow;
+            text.lineSpacing = 1.16f;
             text.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             scroll.content = text.rectTransform;
+            scroll.AddPositionIndicator();
             return text;
         }
     }

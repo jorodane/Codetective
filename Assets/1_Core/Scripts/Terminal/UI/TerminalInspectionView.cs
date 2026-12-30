@@ -35,7 +35,7 @@ namespace Codetective.Terminal
         internal static TerminalInspectionView Create(Transform parent, Font font, TerminalController controller, Action dismiss)
         {
             var root = MonitorWidgets.Rect("EvidenceInspection", parent, new Vector2(18, -78), new Vector2(1084, 610));
-            root.gameObject.AddComponent<Image>().color = new Color(0.022f, 0.043f, 0.030f);
+            root.gameObject.AddComponent<Image>().color = ConsoleSurface.Panel;
             root.gameObject.AddComponent<CrtMeshEffect>();
             var panel = root.gameObject.AddComponent<TerminalInspectionView>();
             panel.font = font;
@@ -72,8 +72,10 @@ namespace Codetective.Terminal
                 return bar;
             }
             title = Label(18, 10, 440, 48, 26);
+            title.color = ConsoleSurface.Mint;
             Control("PreviousFace", 480, 12, 52, "<", () => Rotate(-1, 0));
             orientation = Label(536, 12, 140, 44, 22, TextAnchor.MiddleCenter);
+            orientation.color = ConsoleSurface.Amber;
             Control("NextFace", 680, 12, 52, ">", () => Rotate(1, 0));
             original = Control("InsertOriginal", 768, 12, 178, "", () =>
             {

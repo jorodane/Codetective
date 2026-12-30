@@ -22,7 +22,7 @@ namespace Codetective.Terminal
         internal static TerminalRecordingView Create(Transform parent, Font font, Action onClose)
         {
             var root = MonitorWidgets.Rect("RecordingReview", parent, new Vector2(18, -78), new Vector2(1084, 610));
-            root.gameObject.AddComponent<Image>().color = new Color(0.022f, 0.043f, 0.030f);
+            root.gameObject.AddComponent<Image>().color = ConsoleSurface.Panel;
             root.gameObject.AddComponent<CrtMeshEffect>();
             var panel = root.gameObject.AddComponent<TerminalRecordingView>();
             panel.Build(root, font, onClose);
@@ -51,6 +51,7 @@ namespace Codetective.Terminal
                 return rect;
             }
             title = Label(20, 12, 610, 46, 26);
+            title.color = ConsoleSurface.Mint;
             muted = Label(642, 12, 300, 46, 20, TextAnchor.MiddleRight);
             close = ButtonAt(964, 12, 100, "닫기", onClose);
             Rule(root, 20, 70, 1044, 2, MonitorWidgets.SelectedButtonColor);
@@ -60,7 +61,7 @@ namespace Codetective.Terminal
             var graph = MonitorWidgets.Rect("Waveform", root, new Vector2(20, -116), new Vector2(1044, 126));
             wave = graph.gameObject.AddComponent<RecordingWaveform>();
             graph.gameObject.AddComponent<CrtMeshEffect>();
-            cursor = Rule(graph, 0, 0, 3, 126, new Color(0.88f, 1f, 0.73f));
+            cursor = Rule(graph, 0, 0, 3, 126, ConsoleSurface.Amber);
             first = ButtonAt(20, 254, 156, "처음", () => Move(track.First));
             previous = ButtonAt(184, 254, 200, "이전 구간", () => Move(track.Previous));
             play = ButtonAt(392, 254, 300, "재생", () => Move(track.Toggle));
@@ -68,11 +69,12 @@ namespace Codetective.Terminal
             end = ButtonAt(908, 254, 156, "끝", () => Move(track.End));
             Rule(root, 20, 325, 4, 154, MonitorWidgets.SelectedButtonColor);
             speaker = Label(44, 318, 1010, 44, 26);
+            speaker.color = ConsoleSurface.Amber;
             transcript = MonitorWidgets.ScrollText(root, font, new Vector2(44, -366), new Vector2(1020, 118));
             transcript.supportRichText = false;
             Rule(root, 20, 502, 1044, 2, MonitorWidgets.SelectedButtonColor);
             note = Label(20, 506, 1044, 34, 19);
-            muted.color = note.color = new Color(0.49f, 0.72f, 0.55f);
+            muted.color = note.color = ConsoleSurface.Muted;
             alias = MonitorWidgets.Input(root, font, new Vector2(20, -544), new Vector2(692, 48));
             alias.gameObject.name = "VoiceAlias";
             alias.lineType = InputField.LineType.SingleLine;
@@ -81,7 +83,7 @@ namespace Codetective.Terminal
             alias.LineSubmitted += Save;
             alias.onValueChanged.AddListener(_ => track?.Pause());
             hint = MonitorWidgets.Label(alias.transform, font, new Vector2(12, -8), new Vector2(668, 32), "", 22);
-            hint.color = new Color(0.42f, 0.64f, 0.47f);
+            hint.color = ConsoleSurface.Muted;
             alias.placeholder = hint;
             apply = ButtonAt(720, 544, 170, "이름 적용", () => Save(alias.text));
             reset = ButtonAt(898, 544, 166, "원래대로", () => Save(""));

@@ -24,7 +24,7 @@ namespace Codetective.Terminal
         {
             RectTransform root = MonitorWidgets.Rect("PhotoInspection", parent, new Vector2(18, -78), new Vector2(1084, 610));
             var panel = root.gameObject.AddComponent<Image>();
-            panel.color = new Color(0.022f, 0.043f, 0.030f);
+            panel.color = ConsoleSurface.Panel;
             root.gameObject.AddComponent<CrtMeshEffect>();
             var component = root.gameObject.AddComponent<TerminalPhotoView>();
             component.Initialize(root, font, onClose);
@@ -51,9 +51,11 @@ namespace Codetective.Terminal
                 rect.gameObject.AddComponent<CrtMeshEffect>();
             }
             title = Label(16, 10, 444, 48, 25, TextAnchor.MiddleLeft);
+            title.color = ConsoleSurface.Mint;
             title.resizeTextForBestFit = true; title.resizeTextMinSize = 16; title.resizeTextMaxSize = 25;
-            smaller = ButtonAt(470, 46, "−", () => Zoom(0.8f));
+            smaller = ButtonAt(470, 46, "-", () => Zoom(0.8f));
             scale = Label(520, 12, 87, 44, 22, TextAnchor.MiddleCenter);
+            scale.color = ConsoleSurface.Amber;
             larger = ButtonAt(608, 46, "+", () => Zoom(1.25f));
             flip = ButtonAt(670, 144, "좌우 반전", () => { view.Flip(); Refresh(); });
             reset = ButtonAt(822, 134, "원래대로", () => { view.Reset(); Refresh(); });

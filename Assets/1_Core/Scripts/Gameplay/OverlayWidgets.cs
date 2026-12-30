@@ -1,4 +1,5 @@
 using System;
+using Codetective.Terminal;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -17,14 +18,15 @@ namespace Codetective.Gameplay
         {
             Text label = Rect("Label", parent, position, size).gameObject.AddComponent<Text>();
             label.font = font; label.fontSize = fontSize; label.text = text; label.supportRichText = false;
-            label.color = new Color(0.8f, 0.95f, 0.84f); label.raycastTarget = false; return label;
+            label.color = ConsoleSurface.Paper; label.raycastTarget = false; return label;
         }
         public static Button Button(Transform parent, Font font, Vector2 position, Vector2 size, string text, Action action)
         {
             RectTransform rect = Rect(text, parent, position, size);
-            Image image = rect.gameObject.AddComponent<Image>(); image.color = new Color(0.12f, 0.22f, 0.16f);
-            Button button = rect.gameObject.AddComponent<Button>(); button.targetGraphic = image; button.onClick.AddListener(() => action());
+            Image image = rect.gameObject.AddComponent<ConsoleSurface>(); image.color = ConsoleSurface.Key;
+            var button = rect.gameObject.AddComponent<ConsoleButton>(); button.targetGraphic = image; button.onClick.AddListener(() => action());
             Text label = Label(rect, font, new Vector2(6, -3), size - new Vector2(12, 6), text, 20); label.alignment = TextAnchor.MiddleCenter;
+            button.Caption = label;
             return button;
         }
     }

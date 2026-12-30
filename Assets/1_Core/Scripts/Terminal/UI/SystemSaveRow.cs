@@ -5,7 +5,7 @@ using UnityEngine.UI;
 namespace Codetective.Terminal
 {
     /// <summary>A single click selects; double click or keyboard submit loads that same record.</summary>
-    public sealed class SystemSaveRow : Button
+    public sealed class SystemSaveRow : ConsoleButton
     {
         public Action Activated, Focused;
         public override void OnSelect(BaseEventData eventData)

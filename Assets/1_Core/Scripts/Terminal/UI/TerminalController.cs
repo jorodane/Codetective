@@ -36,6 +36,7 @@ namespace Codetective.Terminal
         private TerminalRecordingView recordingView;
         private Button commandAction;
         private Text commandActionLabel;
+        private ConsoleGlyph commandActionIcon;
         private RectTransform draftCheck;
         private RectTransform[] completionChecks;
         private const float CheckSpace = 34f;
@@ -157,8 +158,8 @@ namespace Codetective.Terminal
             input.FocusDraft();
         }
 
-        private static readonly Color SelectedColor = new Color(0.16f, 0.32f, 0.27f, 1f);
-        private static readonly Color NormalColor = new Color(0.055f, 0.10f, 0.09f, 1f);
+        private static readonly Color SelectedColor = ConsoleSurface.Active;
+        private static readonly Color NormalColor = ConsoleSurface.Key;
         private TerminalSession session = new TerminalSession();
         private int runtimeRevision = -1;
         private int referenceRevision = -1;
@@ -339,6 +340,7 @@ namespace Codetective.Terminal
             buttonRect.anchorMin = buttonRect.anchorMax = Vector2.one;
             buttonRect.anchoredPosition = new Vector2(-reservedWidth, -inset);
             commandActionLabel = commandAction.GetComponentInChildren<Text>();
+            commandActionIcon = MonitorWidgets.Icon(commandAction, ConsoleSymbol.Send, 20, 14);
             draftCheck = BuildCompletedCheck(field, reservedWidth + 7f);
             input.textComponent.rectTransform.offsetMax -= new Vector2(reservedWidth + CheckSpace, 0);
             if (input.placeholder != null) input.placeholder.rectTransform.offsetMax -= new Vector2(reservedWidth, 0);
@@ -376,8 +378,14 @@ namespace Codetective.Terminal
             bool enabled = AcceptsInput && isActiveAndEnabled && Time.timeScale > 0f && (next || !string.IsNullOrWhiteSpace(current.Text)) &&
                 (inspectionTools == null || inspectionTools.Accepts(input.EncodeReferences(current.Text)));
             commandAction.interactable = enabled;
+            commandAction.image.color = enabled ? MonitorWidgets.SelectedButtonColor : MonitorWidgets.ButtonColor;
             commandActionLabel.text = busy ? $"{Runtime.ProgramPercent}%" : next ? "Next" : "Send";
-            commandActionLabel.color = enabled ? customForeground ?? MonitorWidgets.Foreground : new Color(0.34f, 0.51f, 0.41f);
+            // The key has its own dark surface, even when the player chooses
+            // a light transcript background and dark text.
+            commandActionLabel.color = enabled && next ? ConsoleSurface.Amber : MonitorWidgets.Foreground;
+            commandActionIcon.Symbol = busy ? ConsoleSymbol.Clock : next ? ConsoleSymbol.Resume : ConsoleSymbol.Send;
+            commandActionIcon.color = busy || (next && enabled) ? ConsoleSurface.Amber :
+                enabled ? ConsoleSurface.Mint : Color.Lerp(ConsoleSurface.Key, ConsoleSurface.Muted, 0.7f);
         }
 
         private void ClickCommandAction()

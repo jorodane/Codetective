@@ -11,16 +11,17 @@ namespace Codetective.Terminal
     {
         private const float ColumnGap = 24f;
         private const float CallIconHeight = 180f;
-        private static readonly Color ConnectionRuleColor = new Color(0.22f, 0.35f, 0.27f);
-        private static readonly Color RequestColor = new Color(0.91f, 0.79f, 0.49f);
+        private static readonly Color ConnectionRuleColor = ConsoleSurface.Border;
+        private static readonly Color RequestColor = ConsoleSurface.Amber;
         private static readonly Color DimRequestColor = new Color(0.51f, 0.43f, 0.27f);
         private static readonly Color RingHighlight = new Color(0.25f, 0.19f, 0.085f, 0.88f);
         private static readonly Color RingShadow = new Color(0.085f, 0.070f, 0.038f, 0.88f);
         private readonly List<(RectTransform rect, float left)> consoleLeftEdges = new List<(RectTransform, float)>();
         private readonly List<(RectTransform rect, float right)> candidateRightEdges = new List<(RectTransform, float)>();
         private RectTransform contactPanel, portraitFrame;
-        private Text contactStatus, contactName, unknownPortrait, contactActionLabel, callIcon;
+        private Text contactStatus, contactName, contactActionLabel, callIcon;
         private Image contactPortrait, ringBackdrop;
+        private ConsoleGlyph unknownPortrait;
         private Button contactAction, reconnectCycle;
         private Text reconnectCycleLabel;
         private string selectedReconnectId;
@@ -78,7 +79,7 @@ namespace Codetective.Terminal
             contactName.text = contact.Name;
             contactName.rectTransform.anchoredPosition = ringing
                 ? new Vector2(connectedNamePosition.x, -(contactPanel.rect.height + CallIconHeight) * 0.5f - 14f) : connectedNamePosition;
-            contactStatus.color = ringing ? RequestColor : MonitorWidgets.Foreground;
+            contactStatus.color = ringing ? RequestColor : ConsoleSurface.Mint;
             contactAction.image.color = ringing ? MonitorWidgets.SelectedButtonColor : MonitorWidgets.ButtonColor;
             if (ringing)
             {
@@ -147,10 +148,10 @@ namespace Codetective.Terminal
             var portraitBacking = ContactGraphic("PortraitBacking", portraitFrame, new Vector2(2, -2), innerSize, new Color(0.04f, 0.075f, 0.058f));
             contactPortrait = ContactGraphic("ContactPortrait", portraitBacking.transform, Vector2.zero, innerSize, Color.white);
             contactPortrait.preserveAspect = true;
-            unknownPortrait = MonitorWidgets.Label(portraitBacking.transform, font, Vector2.zero, innerSize, "?", 64);
+            float side = Mathf.Floor(innerSize.y * 0.7f);
+            unknownPortrait = ConsoleGlyph.Add(portraitBacking.transform, ConsoleSymbol.Person,
+                new Vector2((innerSize.x - side) / 2, (side - innerSize.y) / 2), side, ConsoleSurface.Border);
             unknownPortrait.name = "UnknownPortrait";
-            unknownPortrait.color = ConnectionRuleColor;
-            unknownPortrait.alignment = TextAnchor.MiddleCenter;
 
             callIcon = MonitorWidgets.Label(contactPanel, font, new Vector2(padding, (CallIconHeight - height) * 0.5f), new Vector2(innerWidth, CallIconHeight), "☎", 144);
             callIcon.name = "IncomingCallIcon";

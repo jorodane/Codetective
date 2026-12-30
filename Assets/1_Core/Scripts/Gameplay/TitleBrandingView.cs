@@ -1,4 +1,5 @@
 using Codetective.Interaction;
+using Codetective.Terminal;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -23,8 +24,13 @@ namespace Codetective.Gameplay
             Font font = typeface != null ? typeface : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             Text title = OverlayWidgets.Label(root.transform, font, Vector2.zero, Vector2.zero, "CODETECTIVE", 80);
             title.name = "TitleLogo"; title.alignment = TextAnchor.MiddleCenter; title.resizeTextForBestFit = true;
+            title.color = ConsoleSurface.Paper;
+            var shadow = title.gameObject.AddComponent<Shadow>();
+            shadow.effectColor = new Color(0f, 0.04f, 0.02f, 0.9f);
+            shadow.effectDistance = new Vector2(2, -3);
             title.resizeTextMinSize = 10; title.resizeTextMaxSize = 80; logo = title.rectTransform;
             Text version = OverlayWidgets.Label(root.transform, font, new Vector2(24, 18), new Vector2(560, 36), "v" + Application.version, 20);
+            version.color = ConsoleSurface.Muted;
             version.name = "BuildVersion"; version.rectTransform.anchorMin = version.rectTransform.anchorMax = version.rectTransform.pivot = Vector2.zero;
             root.SetActive(false);
         }

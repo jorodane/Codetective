@@ -22,7 +22,7 @@ namespace Codetective.Terminal
         private RectTransform folderRows, variableRows;
         private Text heading, total, detail, feedback;
         private MonitorNoteInput search;
-        private Button renameFolder, moveFolder, deleteFolder, insert, inspect, move, rename, remove;
+        private Button clearSearch, renameFolder, moveFolder, deleteFolder, insert, inspect, move, rename, remove;
         private Image photo;
         private DataViewerView viewer;
         private readonly Dictionary<int, Button> folders = new Dictionary<int, Button>();
@@ -67,7 +67,10 @@ namespace Codetective.Terminal
 
         private void Build()
         {
-            MonitorWidgets.Label(transform, font, new Vector2(28, -96), new Vector2(104, 40), "폴더", 26);
+            MonitorWidgets.Rule(transform, 266, 90, 2, 592);
+            MonitorWidgets.Rule(transform, 600, 90, 2, 592);
+            ConsoleGlyph.Add(transform, ConsoleSymbol.Folder, new Vector2(28, -100), 24, ConsoleSurface.Mint);
+            MonitorWidgets.Caption(transform, font, new Vector2(60, -90), new Vector2(72, 44), "폴더", 25, ConsoleSurface.Mint);
             MonitorWidgets.Button(transform, font, new Vector2(136, -90), new Vector2(122, 44), "+ 새 폴더", CreateFolder);
             folderRows = MonitorWidgets.ScrollList("LibraryFolders", "FolderRows", transform, new Vector2(28, -148), new Vector2(230, FolderHeight));
             BuildDisk();
@@ -76,6 +79,18 @@ namespace Codetective.Terminal
             deleteFolder = MonitorWidgets.Button(transform, font, new Vector2(148, -638), new Vector2(110, 44), "삭제", DeleteFolder);
 
             search = SingleLine(transform, new Vector2(276, -90), new Vector2(316, 44), "변수 이름 · 자료형 검색");
+            ConsoleGlyph.Add(search.transform, ConsoleSymbol.Search, new Vector2(12, -12), 20, ConsoleSurface.Muted);
+            foreach (var field in new[] { search.textComponent.rectTransform, search.placeholder.rectTransform })
+            {
+                field.anchoredPosition += new Vector2(30, 0);
+                field.sizeDelta -= new Vector2(30, 0);
+            }
+            clearSearch = MonitorWidgets.Button(transform, font, new Vector2(512, -90), new Vector2(80, 44), "지우기", () =>
+            {
+                if (Browsing) search.text = "";
+            });
+            clearSearch.name = "ClearLibrarySearch";
+            clearSearch.GetComponentInChildren<Text>(true).fontSize = 19;
             search.onValueChanged.AddListener(_ =>
             {
                 variableRows.anchoredPosition = Vector2.zero;
@@ -88,6 +103,9 @@ namespace Codetective.Terminal
 
             heading = MonitorWidgets.Label(transform, font, new Vector2(610, -92), new Vector2(266, 42), "", 28);
             heading.alignment = TextAnchor.MiddleLeft;
+            heading.color = ConsoleSurface.Mint;
+            feedback.color = ConsoleSurface.Amber;
+            ConsoleTypography.Fit(feedback, 16);
             detail = MonitorWidgets.ScrollText(transform, font, new Vector2(610, -148), new Vector2(482, ListHeight));
             detail.fontSize = 23;
             photo = MonitorWidgets.Rect("LibraryPhoto", transform, new Vector2(610, -148), new Vector2(136, 170)).gameObject.AddComponent<Image>();
@@ -98,6 +116,9 @@ namespace Codetective.Terminal
             move = MonitorWidgets.Button(transform, font, new Vector2(610, -638), new Vector2(154, 44), "변수 이동", MoveVariable);
             rename = MonitorWidgets.Button(transform, font, new Vector2(774, -638), new Vector2(154, 44), "이름 변경", RenameVariable);
             remove = MonitorWidgets.Button(transform, font, new Vector2(938, -638), new Vector2(154, 44), "변수 삭제", DeleteVariable);
+            deleteFolder.image.color = remove.image.color = ConsoleSurface.Caution;
+            insert.image.color = MonitorWidgets.SelectedButtonColor;
+            ConsoleTypography.Fit(inspect.GetComponentInChildren<Text>(true), 17);
             BuildDialog();
         }
 
@@ -107,7 +128,7 @@ namespace Codetective.Terminal
             input.lineType = InputField.LineType.SingleLine;
             input.textComponent.fontSize = 22;
             Text label = MonitorWidgets.Label(input.transform, font, new Vector2(12, -8), size - new Vector2(24, 16), hint, 21);
-            label.color = new Color(0.42f, 0.63f, 0.49f); input.placeholder = label;
+            label.color = ConsoleSurface.Muted; input.placeholder = label;
             return input;
         }
 
@@ -229,6 +250,13 @@ namespace Codetective.Terminal
 
         private void ShowVariables()
         {
+            bool hasQuery = search.text.Length > 0;
+            clearSearch.gameObject.SetActive(hasQuery);
+            // The clear action sits outside the field to avoid swallowing IME
+            // selection clicks. Keep the full placeholder when search is empty.
+            float inputWidth = hasQuery ? 228 : 316;
+            ((RectTransform)search.transform).sizeDelta = new Vector2(inputWidth, 44);
+            search.textComponent.rectTransform.sizeDelta = new Vector2(inputWidth - 54, 28);
             DataSlot[] shown = slots.Where(Matches).ToArray();
             var job = runtime.RunningProgram;
             int previous = selectedId;
@@ -278,7 +306,7 @@ namespace Codetective.Terminal
 
         private void ShowDetail(DataSlot slot)
         {
-            heading.text = slot == null ? "내 변수" : Shorten(slot.name, 266, 28);
+            heading.text = slot == null ? Shorten(FolderPath(folderId), 266, 28) : Shorten(slot.name, 266, 28);
             Datum value = slot?.value;
             string id = value?.CanReferenceEntity == true ? value.id : null;
             bool recording = runtime.CanReviewRecording(id);
@@ -288,7 +316,8 @@ namespace Codetective.Terminal
             bool media = recording || examine || program;
             if (slot == null)
                 viewer.Clear(slots.Count == 0 ? "저장한 변수가 없습니다.\n\n커널에서 이름을 붙여 저장한 값이 이곳에 표시됩니다." :
-                    search.text.Trim().Length > 0 ? "검색 결과가 없습니다." : "이 폴더에 담긴 변수가 없습니다.");
+                    search.text.Trim().Length > 0 ? "검색 결과가 없습니다.\n\n검색어를 지우거나 다른 폴더에서 찾아보세요." :
+                    "이 폴더에 담긴 변수가 없습니다.\n\n전체에서 변수를 선택한 뒤 이 폴더로 끌어오세요.");
             else
             {
                 string info = (runtime.MountedDisk(false)?.Code ?? "커널 메모리") + "   /   " + FolderPath(slot.folderId);
