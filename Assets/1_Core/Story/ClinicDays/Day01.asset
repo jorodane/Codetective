@@ -35,10 +35,20 @@ MonoBehaviour:
       dialogue:
       - profileId: client
         speaker: 상담 손님
-        sentence: 요즘은 퇴근하고 나서도 회사에서 해야 할 일이 자꾸 떠올라요.
+        sentence: 강변 전시장에서 짐표를 접어요. 퇴근해서도 손이 이러고 있네요. 보세요. 얘기하는 새에 배 한 척이 나왔어요.
+        responses:
+        - 이 배는 어디까지 가요?
+        - 제 책상에 정박시켜도 될까요?
+        responseRoutes:
+        - {}
+        - exchange: 3
+          itemId: paperBoat
       - profileId: client
         speaker: 상담 손님
-        sentence: 집에 돌아오면 쉬고 싶은데, 어디서부터 마음을 놓아야 할지 모르겠어요.
+        sentence: 집이요. 오늘은 집까지 가서 짐이고 뭐고 다 내려놓고 잘래요.
+        reactions:
+        - trigger: clinic.keepsake.paperBoat
+          sentence: 그럼 여기다 ‘오늘은 여기까지’라고 써 둘게요. 저도 이제 퇴근해도 되겠네요.
       condition:
         triggersOn: []
         triggersOff: []

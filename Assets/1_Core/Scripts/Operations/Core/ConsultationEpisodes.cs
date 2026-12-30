@@ -4,7 +4,14 @@ using System.Linq;
 
 namespace Codetective.Operations
 {
-    public enum ConsultationExchange { None, FromGuest, ToGuest }
+    public enum ConsultationExchange { None, FromGuest, ToGuest, Keepsake }
+
+    [Serializable]
+    public sealed class ConsultationReaction
+    {
+        public string trigger = "", sentence = "";
+        public ConsultationReaction Copy() => (ConsultationReaction)MemberwiseClone();
+    }
 
     [Serializable]
     public sealed class ConsultationResponseRoute
@@ -57,6 +64,10 @@ namespace Codetective.Operations
                 throw new CommandException("상담 대사와 응답 선택지를 확인하세요.");
             foreach (var line in lines)
             {
+                var reactions = line.reactions ?? Array.Empty<ConsultationReaction>();
+                if (reactions.Any(r => r == null || string.IsNullOrWhiteSpace(r.trigger) || string.IsNullOrWhiteSpace(r.sentence)) ||
+                    reactions.Select(r => r.trigger).Distinct().Count() != reactions.Length)
+                    throw new CommandException("기억에 따른 대사와 중복된 조건을 확인하세요. " + line.id);
                 var routes = line.responseRoutes ?? Array.Empty<ConsultationResponseRoute>();
                 if (routes.Any(r => r?.ChangesStory == true) && routes.Length != line.ResponseCount)
                     throw new CommandException("응답과 선택 결과 수가 맞지 않습니다: " + line.id);

@@ -13,8 +13,19 @@ namespace Codetective.Operations
         public const string ParcelDelivery = "deliverItem", ParcelPickup = "collectItem";
         public static string ParcelStorageId(string id) => "desk.parcel." + id;
         public int ParcelRevision { get; private set; }
+        // A keepsake belongs only to the room. It has no field placement, entity or command name.
+        private readonly Dictionary<string, string> keepsakes = new Dictionary<string, string>(StringComparer.Ordinal);
+        private const string KeepsakePrefix = "clinic.keepsake.";
+        public static string KeepsakeTrigger(string id) => KeepsakePrefix + id;
+        public void RegisterKeepsake(string id, string title)
+        {
+            if (!CommandParser.IsIdentifier(id) || string.IsNullOrWhiteSpace(title) || keepsakes.ContainsKey(id) || Entity(id) != null)
+                throw new CommandException("상담 기념품의 ID와 이름을 확인하세요. " + id);
+            keepsakes.Add(id, title);
+        }
+        public bool HasKeepsake(string id) => id != null && keepsakes.ContainsKey(id) && GetTrigger(KeepsakeTrigger(id));
         public string[] ClinicItemIds() => placements.Values.Where(p => p.carrier == Headquarters)
-            .Select(p => p.objectId).ToArray();
+            .Select(p => p.objectId).Concat(keepsakes.Keys.Where(HasKeepsake)).ToArray();
         private static bool AtClinic(string carrier) => carrier == Headquarters ||
             carrier != null && carrier.StartsWith(GuestPrefix, StringComparison.Ordinal) && carrier.Length > GuestPrefix.Length;
         internal bool DeliveryBusy => Threads.Any(t => !string.IsNullOrEmpty(t.SceneAction));
@@ -22,7 +33,8 @@ namespace Codetective.Operations
             !string.IsNullOrEmpty(p.carrier) && Agent(p.carrier)?.State == AgentState.Ready && FieldKnown(p.objectId))
             .Select(p => p.objectId);
 
-        public string ClinicItemName(string id) => Entity(id) is Entity item ? Text(item.LabelKey, item.Label) : id;
+        public string ClinicItemName(string id) => keepsakes.TryGetValue(id, out string title) ? title :
+            Entity(id) is Entity item ? Text(item.LabelKey, item.Label) : id;
 
         private bool Reserved(string id) => Threads.Any(t => t.TransferItemId == id);
 
@@ -148,6 +160,11 @@ namespace Codetective.Operations
             if (line == null || index < 0 || index >= line.ResponseCount) return "현재 상담의 응답을 선택하세요.";
             var route = ConsultationFlow.Route(line, index);
             if (route == null || route.exchange == ConsultationExchange.None) return null;
+            if (route.exchange == ConsultationExchange.Keepsake)
+            {
+                if (ActiveVisit == null || string.IsNullOrEmpty(route.itemId) || !keepsakes.ContainsKey(route.itemId)) return "기념품을 확인할 수 없음";
+                return HasKeepsake(route.itemId) ? "이미 받은 기념품" : null;
+            }
             if (Entity(route.itemId)?.Kind != DataKind.Item || ActiveVisit == null) return "물건을 확인할 수 없음";
             placements.TryGetValue(route.itemId, out var item);
             if (route.exchange == ConsultationExchange.FromGuest)
@@ -163,7 +180,8 @@ namespace Codetective.Operations
             var line = CurrentConsultation;
             var route = ConsultationFlow.Route(line, index);
             string caption = line.responses[index];
-            if (route == null || route.exchange == ConsultationExchange.None) return caption;
+            if (route == null || route.exchange == ConsultationExchange.None || route.exchange == ConsultationExchange.Keepsake)
+                return caption;
             string denial = ConsultationChoiceDenial(index, heldItemId);
             string name = route.exchange == ConsultationExchange.FromGuest || IsInClinic(route.itemId) ?
                 ClinicItemName(route.itemId) : FieldName(route.itemId);
@@ -174,7 +192,12 @@ namespace Codetective.Operations
         {
             var route = ConsultationFlow.Route(line, index);
             string record = TimeOfDay(Minute) + "  " + ObjectReferenceText.PlainText(line.responses[index]);
-            if (route != null && route.exchange != ConsultationExchange.None)
+            if (route?.exchange == ConsultationExchange.Keepsake)
+            {
+                SetTrigger(KeepsakeTrigger(route.itemId), true);
+                record += "  [" + ClinicItemName(route.itemId) + "]";
+            }
+            else if (route != null && route.exchange != ConsultationExchange.None)
             {
                 bool incoming = route.exchange == ConsultationExchange.FromGuest;
                 if (incoming && !placements.ContainsKey(route.itemId)) ReceiveNewItem(route.itemId);
@@ -197,6 +220,11 @@ namespace Codetective.Operations
                     foreach (var route in line.responseRoutes ?? Array.Empty<ConsultationResponseRoute>())
                     {
                         if (route == null || route.exchange == ConsultationExchange.None) continue;
+                        if (route.exchange == ConsultationExchange.Keepsake)
+                        {
+                            if (!keepsakes.ContainsKey(route.itemId)) throw new CommandException("등록되지 않은 상담 기념품입니다. " + route.itemId);
+                            continue;
+                        }
                         Entity item = Entity(route.itemId);
                         if (item?.Kind != DataKind.Item || !item.Schema.IsA(Schemas.Require("Item")) ||
                             initialPlacements.TryGetValue(item.Id, out var placement) && placement.fixedObject)

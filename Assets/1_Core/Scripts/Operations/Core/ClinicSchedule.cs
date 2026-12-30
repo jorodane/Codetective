@@ -64,6 +64,10 @@ namespace Codetective.Operations
         public int startMinute, endMinute, lineStart, lineCount, cursor;
         // Per-session route, not just a prefix of the authored line array.
         public int[] heardLines = Array.Empty<int>();
+        // Freeze the words at the time of speaking. Later choices must not rewrite a visit.
+        public string[] spoken = Array.Empty<string>();
+        public string SentenceAt(int index, string fallback) => index >= 0 && index < (spoken?.Length ?? 0) &&
+            !string.IsNullOrEmpty(spoken[index]) ? spoken[index] : fallback;
         public string[] replies = Array.Empty<string>();
         public double startedMinute, finishedMinute, arrivalWaitSeconds;
         public double SessionStart => startedMinute > 0 ? startedMinute : startMinute;
@@ -75,6 +79,7 @@ namespace Codetective.Operations
         {
             var copy = (AppointmentProgress)MemberwiseClone();
             copy.heardLines = heardLines?.ToArray() ?? Array.Empty<int>();
+            copy.spoken = spoken?.ToArray() ?? Array.Empty<string>();
             copy.replies = replies?.ToArray() ?? Array.Empty<string>();
             return copy;
         }
@@ -231,9 +236,27 @@ namespace Codetective.Operations
             clinicDay = BuildClinicDay(Day);
             Revision++;
         }
+        private ConsultationLine spokenLine;
+        private ConsultationLine ScriptLine(AppointmentProgress visit) =>
+            activeEpisodeLines?[visit.cursor] ?? Consultation[visit.lineStart + visit.cursor];
         private ConsultationLine ScheduledConsultation => !IsDayEnded && ActiveVisit is AppointmentProgress active &&
-            active.phase == VisitPhase.Talking && active.cursor < active.lineCount ?
-            activeEpisodeLines?[active.cursor] ?? Consultation[active.lineStart + active.cursor] : null;
+            active.phase == VisitPhase.Talking && active.cursor < active.lineCount ? spokenLine ?? ScriptLine(active) : null;
+
+        private void BindSpokenLine(AppointmentProgress visit, bool firstHearing)
+        {
+            ConsultationLine source = ScriptLine(visit);
+            if (firstHearing && source.reactions?.Length > 0)
+            {
+                var reaction = source.reactions.FirstOrDefault(r => GetTrigger(r.trigger));
+                if (visit.spoken == null || visit.spoken.Length != visit.lineCount) Array.Resize(ref visit.spoken, visit.lineCount);
+                visit.spoken[visit.cursor] = reaction?.sentence ?? source.sentence;
+            }
+            string sentence = visit.SentenceAt(visit.cursor, source.sentence);
+            spokenLine = source;
+            if (sentence == source.sentence) return;
+            spokenLine = source.Copy();
+            spokenLine.sentence = sentence;
+        }
         private double NextClinicBoundary => ActiveVisit?.endMinute ?? NextVisit?.startMinute ?? ClinicHours.Closing;
         private void SyncClinicClock()
         {
@@ -279,6 +302,7 @@ namespace Codetective.Operations
             else if (active.phase == VisitPhase.Departing)
             {
                 active.phase = VisitPhase.Finished; active.finishedMinute = Minute;
+                spokenLine = null;
                 activeEpisodeLines = null;
                 SetTrigger("clinic.present." + active.profileId, false);
                 ApplyStoryEffects(active.outcome == VisitOutcome.Completed ? appointmentDefinitions[active.id].onCompleted : appointmentDefinitions[active.id].onTimeLimit);
@@ -339,6 +363,7 @@ namespace Codetective.Operations
 
         private void HearVisitLine(AppointmentProgress visit)
         {
+            BindSpokenLine(visit, true);
             visit.heardLines = (visit.heardLines ?? Array.Empty<int>()).Append(visit.cursor).ToArray();
             if (!string.IsNullOrEmpty(visit.episodeId)) { ConsultationIndex = -1; return; }
             ConsultationIndex = visit.lineStart + visit.cursor;
@@ -359,6 +384,7 @@ namespace Codetective.Operations
 
         private void RestoreClinic(KernelSnapshot snapshot)
         {
+            spokenLine = null;
             heardConsultationLines.Clear(); heardConsultationLines.UnionWith(snapshot.heardConsultationLines ?? Array.Empty<int>());
             activeEpisodeLines = null;
             if (!HasClinicSchedule) return;
@@ -375,7 +401,11 @@ namespace Codetective.Operations
                     if (updated.appointments.Any(a => appointmentDefinitions[a.id].beforeAssignment)) restored = updated;
                 }
                 clinicDay = restored;
-                if (ActiveVisit is AppointmentProgress active && EpisodeFor(active) is ConsultationEpisode episode) BindVisitEpisode(active, episode);
+                if (ActiveVisit is AppointmentProgress active)
+                {
+                    if (EpisodeFor(active) is ConsultationEpisode episode) BindVisitEpisode(active, episode);
+                    if (active.phase == VisitPhase.Talking && active.cursor < active.lineCount) BindSpokenLine(active, false);
+                }
                 return;
             }
             clinicDay = null; InitializeClinicDay();

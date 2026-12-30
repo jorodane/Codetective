@@ -35,12 +35,12 @@ namespace Codetective.Gameplay
                 if (!clinicItems.TryGetValue(id, out var prop))
                 {
                     prop = new GameObject(KernelRuntime.ParcelStorageId(id)).AddComponent<ClinicItem>();
-                    var profile = scenario != null && scenario.profiles != null ? scenario.profiles.Find(id) as ToolProfileAsset : null;
-                    prop.Initialize(id, Runtime.ClinicItemName(id), profile, Carry, font);
+                    var catalog = scenario != null ? scenario.profiles : null;
+                    prop.Initialize(id, Runtime.ClinicItemName(id), catalog?.Find(id) as ToolProfileAsset, Carry, font, catalog?.Keepsake(id));
                     clinicItems.Add(id, prop);
                 }
                 // The original stays visible while the Thread is coming to collect it.
-                prop.Item.enabled = Runtime.IsInClinic(id);
+                prop.Item.enabled = prop.IsKeepsake || Runtime.IsInClinic(id);
             }
         }
 

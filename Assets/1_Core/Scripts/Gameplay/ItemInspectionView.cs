@@ -199,6 +199,7 @@ namespace Codetective.Gameplay
                 hint.text = (item.Use == HeldItemUse.Newspaper ? "기사를 클릭해 전문 보기\n" : "") + "드래그로 회전 · 휠로 확대/축소";
                 floppy = item.GetComponent<DeskFloppy>();
                 prop = item.GetComponent<ClinicItem>();
+                if (prop != null && prop.IsKeepsake) prop = null;
                 use.gameObject.SetActive(prop != null || floppy != null || item.HasUseAction);
                 use.GetComponentInChildren<Text>(true).text = prop != null ? "건네기" : floppy == null ? "사용하기" :
                     (floppy.Program ? "B" : "A") + " 드라이브에 넣기";

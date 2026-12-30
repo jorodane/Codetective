@@ -187,6 +187,7 @@ namespace Codetective.CaseEditor
             if (!IsConsultationPool)
             {
                 EditorGUILayout.Space(6);
+                DrawReactions(data.FindPropertyRelative("reactions"));
                 EditorGUILayout.LabelField("수집 가능한 단서", EditorStyles.boldLabel);
                 Property(data, "keyword", "단서 이름");
                 Property(data, "fact", "단서 ID");
@@ -252,6 +253,50 @@ namespace Codetective.CaseEditor
             }
             DrawFlowChildren(node, CaseNodeKind.Dialogue, "공통 다음 대사 추가", false);
             if (!DefaultDialogueChildren(node).Any()) EditorGUILayout.LabelField("공통 연결 없음 · 상담 종료", EditorStyles.wordWrappedLabel);
+        }
+
+        private void DrawReactions(SerializedProperty reactions)
+        {
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                EditorGUILayout.LabelField("기억에 따른 대사  " + reactions.arraySize + "개", EditorStyles.boldLabel);
+                if (GUILayout.Button("+", GUILayout.Width(27)))
+                {
+                    int index = reactions.arraySize++;
+                    var added = reactions.GetArrayElementAtIndex(index);
+                    added.FindPropertyRelative("trigger").stringValue = "";
+                    added.FindPropertyRelative("sentence").stringValue = "";
+                }
+            }
+            if (reactions.arraySize == 0) return;
+            EditorGUILayout.HelpBox("위에서부터 처음 일치하는 기록의 대사를 사용합니다. 응답과 다음 대사는 그대로입니다.", MessageType.None);
+            for (int i = 0; i < reactions.arraySize; i++)
+            {
+                var row = reactions.GetArrayElementAtIndex(i);
+                using (new EditorGUILayout.HorizontalScope())
+                {
+                    if (GUILayout.Button("−", GUILayout.Width(24)))
+                    {
+                        reactions.DeleteArrayElementAtIndex(i--);
+                        continue;
+                    }
+                    var flag = row.FindPropertyRelative("trigger");
+                    EditorGUILayout.PropertyField(flag, new GUIContent("기록 ID"));
+                    if (GUILayout.Button("기념품", GUILayout.Width(56)))
+                    {
+                        string path = flag.propertyPath;
+                        var menu = new GenericMenu();
+                        foreach (var gift in ExchangeItems(ConsultationExchange.Keepsake))
+                        {
+                            string trigger = KernelRuntime.KeepsakeTrigger(gift.Key);
+                            menu.AddItem(new GUIContent(gift.Value), flag.stringValue == trigger, () => SetSerializedText(path, trigger));
+                        }
+                        if (menu.GetItemCount() == 0) menu.AddDisabledItem(new GUIContent("등록된 기념품 없음"));
+                        menu.ShowAsContext();
+                    }
+                }
+                DrawLinkedText(row.FindPropertyRelative("sentence"), 56);
+            }
         }
 
         private static void AppendConsultationAnswer(SerializedProperty answers)

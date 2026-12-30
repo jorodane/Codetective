@@ -21,23 +21,30 @@ namespace Codetective.Gameplay
             var collider = part.GetComponent<Collider>();
             collider.enabled = false;
             ProfileModelUtility.Dispose(collider);
+            part.GetComponent<Renderer>().sharedMaterial = Surface(color);
+            return part.transform;
+        }
+
+        protected Material Surface(Color color)
+        {
             if (!materials.TryGetValue(color, out var material))
             {
                 material = new Material(Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard"));
                 material.color = color;
                 materials.Add(color, material);
             }
-            part.GetComponent<Renderer>().sharedMaterial = material;
-            return part.transform;
+            return material;
         }
 
-        protected void AddLabel(ItemCarryController carry, Font font, float width, float face, float z, Color dark, float x = 0)
+        protected void AddLabel(ItemCarryController carry, Font font, float width, float face, float z, Color dark, float x = 0, bool reverse = false)
         {
             var label = (RectTransform)new GameObject("Ink", typeof(RectTransform), typeof(Canvas), typeof(CanvasGroup)).transform;
             label.SetParent(transform, false);
             label.localScale = Vector3.one * 0.00016f;
             label.localRotation = Quaternion.Euler(90, 0, 0);
-            label.localPosition = new Vector3(x, face + 0.00042f, z - 0.002f);
+            // The alternate inspection view turns the object over around its long screen axis.
+            if (reverse) label.localRotation = Quaternion.Euler(0, 0, 180) * label.localRotation;
+            label.localPosition = new Vector3(x, (reverse ? -1 : 1) * (face + 0.00042f), z - 0.002f);
             label.sizeDelta = new Vector2(width / 0.00016f, 164);
             var canvas = label.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.WorldSpace;
@@ -52,7 +59,7 @@ namespace Codetective.Gameplay
             ink.alignment = TextAnchor.MiddleCenter;
         }
 
-        protected void OnDestroy()
+        protected virtual void OnDestroy()
         {
             foreach (var material in materials.Values) ProfileModelUtility.Dispose(material);
         }

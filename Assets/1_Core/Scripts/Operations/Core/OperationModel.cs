@@ -220,11 +220,13 @@ namespace Codetective.Operations
         public DataKind kind = DataKind.Clue;
         public string[] responses = Array.Empty<string>();
         public ConsultationResponseRoute[] responseRoutes = Array.Empty<ConsultationResponseRoute>();
+        public ConsultationReaction[] reactions = Array.Empty<ConsultationReaction>();
         public int ResponseCount => responses?.Length ?? 0;
         public ConsultationLine Copy()
         {
             var copy = (ConsultationLine)MemberwiseClone();
             copy.responses = responses?.ToArray() ?? Array.Empty<string>();
+            copy.reactions = (reactions ?? Array.Empty<ConsultationReaction>()).Select(r => r?.Copy()).ToArray();
             copy.responseRoutes = (responseRoutes ?? Array.Empty<ConsultationResponseRoute>())
                 .Select(route => route?.Copy() ?? new ConsultationResponseRoute()).ToArray();
             return copy;

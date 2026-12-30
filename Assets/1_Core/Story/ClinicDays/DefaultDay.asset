@@ -36,6 +36,9 @@ MonoBehaviour:
       - profileId: client
         speaker: 상담 손님
         sentence: 퇴근하고 잠깐 산책을 해봤어요. 걸을 때는 회사 생각이 좀 줄더라고요.
+        reactions:
+        - trigger: clinic.keepsake.paperBoat
+          sentence: 요즘은 퇴근길에 강을 따라 걸어요. 통통배가 한 척 지나갈 때마다 여기 두고 간 그 작은 배 생각이 나요.
       - profileId: client
         speaker: 상담 손님
         sentence: 집에 오면 다시 해야 할 일이 떠오르긴 해요. 조금씩 익숙해지면 좋겠어요.

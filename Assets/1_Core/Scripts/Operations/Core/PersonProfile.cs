@@ -63,7 +63,7 @@ namespace Codetective.Operations
             foreach (ConsultationLine line in Consultation.Where(l => ProfileOf(l) == profileId && RecordedClues.Contains(l.fact)).GroupBy(l => l.fact).Select(g => g.First()))
             {
                 string statement = ObjectReferenceText.PlainText(line.sentence);
-                if (!observations.Any(o => o.subjectId == profileId && o.statement == statement))
+                if (!observations.Any(o => o.subjectId == profileId && (o.statement == statement || o.value?.id == line.fact)))
                     text.Append("● ").Append(line.keyword).Append('\n').Append(statement).Append("\n\n");
             }
             return text.ToString().TrimEnd();
@@ -113,7 +113,7 @@ namespace Codetective.Operations
             // same episode and branches that skip other authored dialogue.
             ConsultationLine[] dialogue = EpisodeFor(appointment)?.lines ?? definition?.dialogue ?? Array.Empty<ConsultationLine>();
             string[] heard = HeardVisitLines(appointment).Where(index => index >= 0 && index < dialogue.Length)
-                .Select(index => ObjectReferenceText.PlainText(dialogue[index].sentence))
+                .Select(index => ObjectReferenceText.PlainText(appointment.SentenceAt(index, dialogue[index].sentence)))
                 .Where(line => !string.IsNullOrWhiteSpace(line)).ToArray();
             if (heard.Length > 0)
                 details.Append("\n\n상담에서 들은 내용\n").Append(string.Join("\n\n", heard));

@@ -111,7 +111,7 @@ namespace Codetective.Operations
         public Datum RecordClue(int index)
         {
             if (index < 0 || index >= Consultation.Count) throw new CommandException("상담 기록을 찾을 수 없습니다.");
-            ConsultationLine line = Consultation[index];
+            ConsultationLine line = HasClinicSchedule && index == ConsultationIndex ? CurrentConsultation ?? Consultation[index] : Consultation[index];
             if (HasClinicSchedule ? !heardConsultationLines.Contains(index) : index > ConsultationIndex) throw new CommandException("아직 듣지 않은 진술입니다.");
             if (string.IsNullOrWhiteSpace(line.fact) || string.IsNullOrWhiteSpace(line.keyword)) throw new CommandException("기록할 상담 단서가 없습니다.");
             string statement = ObjectReferenceText.PlainText(line.sentence);

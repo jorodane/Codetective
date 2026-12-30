@@ -61,7 +61,9 @@ MonoBehaviour:
               - 오늘은 쉬는 날인가요?
             responseRoutes:
               - nextLineId: r0
+                remember: june.supper
               - nextLineId: r1
+                remember: june.potato
               - nextLineId: r2
           - id: r0
             sentence: 그렇죠? 그런데 늘 가던 집에서 아침 메뉴밖에 안 된대요. 그게 오늘따라 어찌나 서러운지.
@@ -185,7 +187,14 @@ MonoBehaviour:
             motionId: quiet_nod
             nextLineId: last
           - id: last
-            sentence: 다음 진료 마치고 이 시간에 또 올 수 있을까요? 여기까지 혼자 걷는 연습을 하게요.
+            sentence: 다음 진료 마치고 여기까지 혼자 걸어와 볼게요. 그날 약속을 적어 두려는데 지갑에서 이게 나오네요. 옛날 직원 초대권이에요. 한 장 떼어 드릴까요?
+            responses:
+              - 같이 가셨던 분께 한 장 남겨 두면 어떨까요?
+              - 두 장 붙은 채로 간직해도 될까요?
+            responseRoutes:
+              - {}
+              - exchange: 3
+                itemId: cinemaPair
       - id: returnVisit
         profileId: Nora
         patientName: 노라 웰스
@@ -233,6 +242,9 @@ MonoBehaviour:
             nextLineId: last
           - id: last
             sentence: 선생님은 왜 늘 저한테 물어보세요? 제가 한 말을 제가 들으니 좋기는 해요.
+            reactions:
+              - trigger: clinic.keepsake.cinemaPair
+                sentence: 그 표 뒤에 써 놓은 거 읽어 보셨어요? 먼저 온 사람이 두 자리 맡기. 한 번도 제가 먼저 간 적이 없거든요. 다음엔 제가 먼저 가 보려고요.
       - id: lateFamily
         profileId: guardian
         patientName: 조엘 웰스
@@ -274,6 +286,9 @@ MonoBehaviour:
               - nextLineId: r1
           - id: r0
             sentence: 창가래요. 엄마는 볕 드는 쪽에서 뜨개질하는 걸 좋아하세요.
+            reactions:
+              - trigger: clinic.keepsake.cinemaPair
+                sentence: 창가래요. 엄마가 저더러 자리를 잘 맡았대요. 극장에 갈 때마다 제가 먼저 가서 두 자리씩 맡아 뒀거든요.
             motionId: glance_aside
             nextLineId: last
           - id: r1
@@ -281,7 +296,14 @@ MonoBehaviour:
             motionId: look_down
             nextLineId: last
           - id: last
-            sentence: 다음에 이동할 때는 엄마 전화기에 행선지를 직접 적어 드려야겠어요.
+            sentence: 다음에 이동할 때는 엄마 전화기에 행선지를 직접 적어 드려야겠어요. 아, 엄마가 뜬 컵받침이에요. 한 코 늘었다고 다 풀려다가 선생님 잔은 좀 크다면서 그냥 보내셨어요.
+            responses:
+              - 어머니랑 차 드실 때 두 분이 쓰셔도 좋겠어요.
+              - 제 잔에 꼭 맞겠어요. 잘 쓸게요.
+            responseRoutes:
+              - {}
+              - exchange: 3
+                itemId: coaster
       - id: earlyFamily
         profileId: guardian
         patientName: 조엘 웰스
@@ -323,6 +345,9 @@ MonoBehaviour:
               - nextLineId: r1
           - id: r0
             sentence: 창가래요. 엄마는 볕 드는 쪽에서 뜨개질하는 걸 좋아하세요.
+            reactions:
+              - trigger: clinic.keepsake.cinemaPair
+                sentence: 창가래요. 엄마가 저더러 자리를 잘 맡았대요. 극장에 갈 때마다 제가 먼저 가서 두 자리씩 맡아 뒀거든요.
             motionId: glance_aside
             nextLineId: last
           - id: r1
@@ -330,7 +355,14 @@ MonoBehaviour:
             motionId: look_down
             nextLineId: last
           - id: last
-            sentence: 이제 어머니가 가고 싶은 곳을 말씀하시면 제가 뒤따라가려고요.
+            sentence: 이제 어머니가 가고 싶은 곳을 말씀하시면 제가 뒤따라가려고요. 아, 엄마가 뜬 컵받침이에요. 한 코 늘었다고 다 풀려다가 선생님 잔은 좀 크다면서 그냥 보내셨어요.
+            responses:
+              - 어머니랑 차 드실 때 두 분이 쓰셔도 좋겠어요.
+              - 제 잔에 꼭 맞겠어요. 잘 쓸게요.
+            responseRoutes:
+              - {}
+              - exchange: 3
+                itemId: coaster
             motionId: quiet_nod
       - id: lastCaller
         profileId: waitingGuest
@@ -427,15 +459,42 @@ MonoBehaviour:
               - nextLineId: r0
               - nextLineId: r1
           - id: r0
-            sentence: 네, 같은 자리에서 내려요. 광고판만 새로 붙였어요.
+            sentence: 네, 같은 자리에서 내려요. 광고판만 새로 붙였어요. 오늘 식당에서 감자를 먹다가 어머니 생각이 나서요. 냅킨에 만드는 법을 적었는데 드릴까요?
+            reactions:
+              - trigger: june.potato
+                sentence: 네, 같은 자리에서 내려요. 광고판만 새로 붙였어요. 그때 얘기한 감자 있죠. 어머니가 해 주시던 거. 여기 냅킨에 적어 왔는데 드릴까요?
+              - trigger: june.supper
+                sentence: 네, 같은 자리에서 내려요. 광고판만 새로 붙였어요. 아침에 퇴근해도 저녁이라고 해 주셨잖아요. 제 저녁 메뉴를 적어 왔어요. 한 장 드릴까요?
+            responses:
+              - 다음에 오시면 만드는 법을 들려주세요.
+              - 고마워요. 저도 오늘 저녁은 이걸로 할게요.
+            responseRoutes:
+              - {}
+              - exchange: 3
+                itemId: potatoRecipe
             motionId: quiet_nod
             nextLineId: last
           - id: r1
-            sentence: 다음 달 근무표에 제 이름이 있어요. 그거 보고 비는 날에 올게요.
+            sentence: 다음 달 근무표에 제 이름이 있어요. 그거 보고 비는 날에 올게요. 오늘 식당에서 감자를 먹다가 어머니 생각이 나서요. 냅킨에 만드는 법을 적었는데 드릴까요?
+            reactions:
+              - trigger: june.potato
+                sentence: 다음 달 근무표에 제 이름이 있어요. 그거 보고 비는 날에 올게요. 그때 얘기한 감자 있죠. 어머니가 해 주시던 거. 여기 냅킨에 적어 왔는데 드릴까요?
+              - trigger: june.supper
+                sentence: 다음 달 근무표에 제 이름이 있어요. 그거 보고 비는 날에 올게요. 아침에 퇴근해도 저녁이라고 해 주셨잖아요. 제 저녁 메뉴를 적어 왔어요. 한 장 드릴까요?
+            responses:
+              - 다음에 오시면 만드는 법을 들려주세요.
+              - 고마워요. 저도 오늘 저녁은 이걸로 할게요.
+            responseRoutes:
+              - {}
+              - exchange: 3
+                itemId: potatoRecipe
             motionId: quiet_nod
             nextLineId: last
           - id: last
             sentence: 옆에서 운동하시던 분한테 이름을 물어봤어요. 예전엔 번호로 불렸대요. 오늘은 이름을 말해 줬어요.
+            reactions:
+              - trigger: clinic.keepsake.potatoRecipe
+                sentence: 제 이름도 쓸게요. 오늘 옆에서 운동하시던 분한테 처음으로 이름을 물어봤거든요. 예전엔 번호로 불렸대요. 오늘은 이름을 말해 줬어요.
       - id: shortShift
         profileId: June
         patientName: 준 박
@@ -476,15 +535,42 @@ MonoBehaviour:
               - nextLineId: r0
               - nextLineId: r1
           - id: r0
-            sentence: 네, 같은 자리에서 내려요. 광고판만 새로 붙였어요.
+            sentence: 네, 같은 자리에서 내려요. 광고판만 새로 붙였어요. 오늘 식당에서 감자를 먹다가 어머니 생각이 나서요. 냅킨에 만드는 법을 적었는데 드릴까요?
+            reactions:
+              - trigger: june.potato
+                sentence: 네, 같은 자리에서 내려요. 광고판만 새로 붙였어요. 그때 얘기한 감자 있죠. 어머니가 해 주시던 거. 여기 냅킨에 적어 왔는데 드릴까요?
+              - trigger: june.supper
+                sentence: 네, 같은 자리에서 내려요. 광고판만 새로 붙였어요. 아침에 퇴근해도 저녁이라고 해 주셨잖아요. 제 저녁 메뉴를 적어 왔어요. 한 장 드릴까요?
+            responses:
+              - 다음에 오시면 만드는 법을 들려주세요.
+              - 고마워요. 저도 오늘 저녁은 이걸로 할게요.
+            responseRoutes:
+              - {}
+              - exchange: 3
+                itemId: potatoRecipe
             motionId: quiet_nod
             nextLineId: last
           - id: r1
-            sentence: 다음 달 근무표에 제 이름이 있어요. 그거 보고 비는 날에 올게요.
+            sentence: 다음 달 근무표에 제 이름이 있어요. 그거 보고 비는 날에 올게요. 오늘 식당에서 감자를 먹다가 어머니 생각이 나서요. 냅킨에 만드는 법을 적었는데 드릴까요?
+            reactions:
+              - trigger: june.potato
+                sentence: 다음 달 근무표에 제 이름이 있어요. 그거 보고 비는 날에 올게요. 그때 얘기한 감자 있죠. 어머니가 해 주시던 거. 여기 냅킨에 적어 왔는데 드릴까요?
+              - trigger: june.supper
+                sentence: 다음 달 근무표에 제 이름이 있어요. 그거 보고 비는 날에 올게요. 아침에 퇴근해도 저녁이라고 해 주셨잖아요. 제 저녁 메뉴를 적어 왔어요. 한 장 드릴까요?
+            responses:
+              - 다음에 오시면 만드는 법을 들려주세요.
+              - 고마워요. 저도 오늘 저녁은 이걸로 할게요.
+            responseRoutes:
+              - {}
+              - exchange: 3
+                itemId: potatoRecipe
             motionId: quiet_nod
             nextLineId: last
           - id: last
             sentence: 대답을 모르는데도 제가 누군지 물어보면 꼭 이름부터 말씀드려요. 다음에 다시 저를 찾으시라고요.
+            reactions:
+              - trigger: clinic.keepsake.potatoRecipe
+                sentence: 맨 밑에 제 이름도 쓸게요. 전화를 받으면 대답을 모를 때도 꼭 이름부터 말씀드려요. 다음에 다시 저를 찾으시라고요.
             motionId: look_down
       - id: missingShift
         profileId: June
@@ -527,15 +613,42 @@ MonoBehaviour:
               - nextLineId: r0
               - nextLineId: r1
           - id: r0
-            sentence: 네, 같은 자리에서 내려요. 광고판만 새로 붙였어요.
+            sentence: 네, 같은 자리에서 내려요. 광고판만 새로 붙였어요. 오늘 식당에서 감자를 먹다가 어머니 생각이 나서요. 냅킨에 만드는 법을 적었는데 드릴까요?
+            reactions:
+              - trigger: june.potato
+                sentence: 네, 같은 자리에서 내려요. 광고판만 새로 붙였어요. 그때 얘기한 감자 있죠. 어머니가 해 주시던 거. 여기 냅킨에 적어 왔는데 드릴까요?
+              - trigger: june.supper
+                sentence: 네, 같은 자리에서 내려요. 광고판만 새로 붙였어요. 아침에 퇴근해도 저녁이라고 해 주셨잖아요. 제 저녁 메뉴를 적어 왔어요. 한 장 드릴까요?
+            responses:
+              - 다음에 오시면 만드는 법을 들려주세요.
+              - 고마워요. 저도 오늘 저녁은 이걸로 할게요.
+            responseRoutes:
+              - {}
+              - exchange: 3
+                itemId: potatoRecipe
             motionId: quiet_nod
             nextLineId: last
           - id: r1
-            sentence: 다음 달 근무표에 제 이름이 있어요. 그거 보고 비는 날에 올게요.
+            sentence: 다음 달 근무표에 제 이름이 있어요. 그거 보고 비는 날에 올게요. 오늘 식당에서 감자를 먹다가 어머니 생각이 나서요. 냅킨에 만드는 법을 적었는데 드릴까요?
+            reactions:
+              - trigger: june.potato
+                sentence: 다음 달 근무표에 제 이름이 있어요. 그거 보고 비는 날에 올게요. 그때 얘기한 감자 있죠. 어머니가 해 주시던 거. 여기 냅킨에 적어 왔는데 드릴까요?
+              - trigger: june.supper
+                sentence: 다음 달 근무표에 제 이름이 있어요. 그거 보고 비는 날에 올게요. 아침에 퇴근해도 저녁이라고 해 주셨잖아요. 제 저녁 메뉴를 적어 왔어요. 한 장 드릴까요?
+            responses:
+              - 다음에 오시면 만드는 법을 들려주세요.
+              - 고마워요. 저도 오늘 저녁은 이걸로 할게요.
+            responseRoutes:
+              - {}
+              - exchange: 3
+                itemId: potatoRecipe
             motionId: quiet_nod
             nextLineId: last
           - id: last
             sentence: 아무도 안 온 건지, 아직 안 온 건지 모르겠어서 일단 연필로 적었어요.
+            reactions:
+              - trigger: clinic.keepsake.potatoRecipe
+                sentence: 연필이라 좀 번졌죠? 오늘 병상 명단도 연필로 적었어요. 아무도 안 온 건지, 아직 안 온 건지 모르겠어서요.
             motionId: look_down
       - id: maeTold
         profileId: Mae
@@ -560,16 +673,20 @@ MonoBehaviour:
             motionId: glance_aside
             nextLineId: room
           - id: room
-            sentence: 문서 보관소로 나가기로 했던 날부터요. 자다가 일어나 옷을 입으면 그제야 생각나요.
+            sentence: 문서 보관소로 나가기로 했던 날부터요. 자다가 일어나 옷을 입으면 그제야 생각나요. 이 번호표에 낀 건 애가 만든 책갈피예요. 빨간 종이에 양손을 대고 오렸대요. 한 짝은 여기 두고 오래요.
             motionId: adjust_seat
             responses:
               - 언제 연락을 받으셨어요?
               - 다음 자리가 정해졌나요?
               - 아침 다섯 시인가요?
+              - 오른손은 제 책에 끼울게요. 고맙다고 전해 주세요.
             responseRoutes:
               - nextLineId: a
               - nextLineId: b
               - nextLineId: c
+              - nextLineId: last
+                exchange: 3
+                itemId: redMitten
           - id: a
             sentence: 그분 덕에 헛걸음은 안 했어요. 먼저 일하던 분도 야간에만 일할 수 있었나 봐요.
             motionId: quiet_nod
@@ -584,6 +701,9 @@ MonoBehaviour:
             nextLineId: last
           - id: last
             sentence: 거기 문에 입간판이 생겼어요. 신규 알선 중지. 제가 받은 건 대기 번호라 신규래요. 311번이면 한참 기다린 건데.
+            reactions:
+              - trigger: clinic.keepsake.redMitten
+                sentence: 그럼 왼손은 이대로 둬야겠네요. 문에 신규 알선 중지라고 붙었어요. 제가 받은 건 대기 번호라 신규래요. 311번이면 한참 기다린 건데.
             motionId: look_down
       - id: maeWait
         profileId: Mae
@@ -608,16 +728,20 @@ MonoBehaviour:
             motionId: glance_aside
             nextLineId: room
           - id: room
-            sentence: 문서 보관소로 나가기로 했던 날부터요. 자다가 일어나 옷을 입으면 그제야 생각나요.
+            sentence: 문서 보관소로 나가기로 했던 날부터요. 자다가 일어나 옷을 입으면 그제야 생각나요. 이 번호표에 낀 건 애가 만든 책갈피예요. 빨간 종이에 양손을 대고 오렸대요. 한 짝은 여기 두고 오래요.
             motionId: adjust_seat
             responses:
               - 얼마나 기다리셨어요?
               - 다음 자리가 정해졌나요?
               - 아침 다섯 시인가요?
+              - 오른손은 제 책에 끼울게요. 고맙다고 전해 주세요.
             responseRoutes:
               - nextLineId: a
               - nextLineId: b
               - nextLineId: c
+              - nextLineId: last
+                exchange: 3
+                itemId: redMitten
           - id: a
             sentence: 한 시간쯤요. 제 이름이 근무표에서 지워졌다나 봐요. 대신 오신 분은 벌써 안에 계시대요.
             motionId: quiet_nod
@@ -632,6 +756,9 @@ MonoBehaviour:
             nextLineId: last
           - id: last
             sentence: 거기 문에 입간판이 생겼어요. 신규 알선 중지. 제가 받은 건 대기 번호라 신규래요. 311번이면 한참 기다린 건데.
+            reactions:
+              - trigger: clinic.keepsake.redMitten
+                sentence: 그럼 왼손은 이대로 둬야겠네요. 문에 신규 알선 중지라고 붙었어요. 제가 받은 건 대기 번호라 신규래요. 311번이면 한참 기다린 건데.
             motionId: look_down
       - id: borrowedTime
         profileId: regularVisitor

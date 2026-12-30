@@ -100,13 +100,25 @@ namespace Codetective.CaseEditor
             return consultationItems = items;
         }
 
+        private Dictionary<string, string> ExchangeItems(ConsultationExchange exchange)
+        {
+            if (exchange != ConsultationExchange.Keepsake) return ConsultationItems();
+            var gifts = consultationScenario?.profiles?.keepsakes ?? Array.Empty<ClinicKeepsake>();
+            var items = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (var gift in gifts)
+                if (gift != null && !string.IsNullOrWhiteSpace(gift.id))
+                    items[gift.id] = $"CASE {gift.caseNumber:00} / {gift.title}";
+            return items;
+        }
+
         private void ValidateExchangeItems()
         {
             foreach (var line in document.nodes.Where(n => n.kind == CaseNodeKind.Dialogue))
                 foreach (var route in line.consultationLine.responseRoutes ?? Array.Empty<ConsultationResponseRoute>())
                     if (route != null && route.exchange != ConsultationExchange.None &&
-                        (string.IsNullOrEmpty(route.itemId) || !ConsultationItems().ContainsKey(route.itemId)))
-                        throw new CommandException("전달할 수 있는 물건이나 도구를 선택하세요. " + line.id);
+                        (string.IsNullOrEmpty(route.itemId) || !ExchangeItems(route.exchange).ContainsKey(route.itemId)))
+                        throw new CommandException((route.exchange == ConsultationExchange.Keepsake ?
+                            "프로필 목록의 상담 기념품을 선택하세요. " : "전달할 수 있는 물건이나 도구를 선택하세요. ") + line.id);
         }
 
         private static void AppendChoiceOutcome(SerializedProperty outcomes)
@@ -126,24 +138,29 @@ namespace Codetective.CaseEditor
         {
             var kind = route.FindPropertyRelative("exchange");
             var id = route.FindPropertyRelative("itemId");
-            kind.intValue = EditorGUILayout.Popup("물건 전달", kind.intValue, new[] { "없음", "손님에게 받기", "손님에게 건네기" });
+            bool wasGift = kind.intValue == (int)ConsultationExchange.Keepsake;
+            kind.intValue = EditorGUILayout.Popup("물건 전달", kind.intValue, new[] { "없음", "손님에게 받기", "손님에게 건네기", "기념품 받기" });
+            bool gift = kind.intValue == (int)ConsultationExchange.Keepsake;
+            if (gift != wasGift) id.stringValue = "";
             if (kind.intValue != 0)
             {
-                var items = ConsultationItems();
+                var items = ExchangeItems((ConsultationExchange)kind.intValue);
                 string path = id.propertyPath;
                 items.TryGetValue(id.stringValue ?? "", out string caption);
                 EditorGUILayout.BeginHorizontal();
-                EditorGUILayout.PrefixLabel("물건");
-                if (GUILayout.Button(caption ?? "물건이나 도구 선택", WrappedButton))
+                EditorGUILayout.PrefixLabel(gift ? "기념품" : "물건");
+                if (GUILayout.Button(caption ?? (gift ? "상담 기념품 선택" : "물건이나 도구 선택"), WrappedButton))
                 {
                     var menu = new GenericMenu();
                     foreach (var item in items.OrderBy(p => p.Value))
                         menu.AddItem(new GUIContent(item.Value.Replace(" / ", "/") + "  (" + item.Key + ")"),
                             item.Key == id.stringValue, () => SetSerializedText(path, item.Key));
-                    if (items.Count == 0) menu.AddDisabledItem(new GUIContent("케이스에 이동 가능한 물건을 추가하세요."));
+                    if (items.Count == 0) menu.AddDisabledItem(new GUIContent(gift ? "프로필 목록에 상담 기념품을 추가하세요." : "케이스에 이동 가능한 물건을 추가하세요."));
                     menu.ShowAsContext();
                 }
                 EditorGUILayout.EndHorizontal();
+                if (gift && caption != null)
+                    EditorGUILayout.LabelField("받은 기록 · " + KernelRuntime.KeepsakeTrigger(id.stringValue), EditorStyles.wordWrappedLabel);
             }
             else if (!string.IsNullOrEmpty(id.stringValue)) id.stringValue = "";
             EditorGUILayout.PropertyField(route.FindPropertyRelative("remember"),

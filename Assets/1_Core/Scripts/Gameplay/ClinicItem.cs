@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Codetective.Gameplay
 {
     // One holdable per physical item. A field alias never creates another scene object.
-    internal sealed class ClinicItem : LabeledDeskItem
+    internal sealed partial class ClinicItem : LabeledDeskItem
     {
         private static readonly Color Steel = new Color(0.62f, 0.65f, 0.66f);
         private static readonly Color Dark = new Color(0.10f, 0.14f, 0.13f);
@@ -13,10 +13,18 @@ namespace Codetective.Gameplay
         private static readonly Color Green = new Color(0.10f, 0.32f, 0.28f);
         public string ObjectId { get; private set; }
 
-        public void Initialize(string id, string title, ToolProfileAsset profile, ItemCarryController carry, Font font)
+        public bool IsKeepsake { get; private set; }
+
+        public void Initialize(string id, string title, ToolProfileAsset profile, ItemCarryController carry, Font font, ClinicKeepsake keepsake = null)
         {
             ObjectId = id;
-            if (profile == null || profile.modelPrefab == null || !BuildModel(profile))
+            IsKeepsake = keepsake != null;
+            if (IsKeepsake)
+            {
+                if (keepsake.modelPrefab == null || !BuildModel(keepsake.modelPrefab, Vector3.zero, Vector3.one))
+                    BuildKeepsake(keepsake, carry, font);
+            }
+            else if (profile == null || profile.modelPrefab == null || !BuildModel(profile.modelPrefab, profile.modelEuler, profile.modelScale))
             {
                 var shape = profile != null ? profile.deskShape : ClinicItemShape.Unassigned;
                 string mark = profile != null && !string.IsNullOrEmpty(profile.marking) ? profile.marking : title;
@@ -42,7 +50,7 @@ namespace Codetective.Gameplay
             Item = gameObject.AddComponent<HoldableItem>();
             Item.ConfigurePaper(bounds.size);
             Item.Configure(KernelRuntime.ParcelStorageId(id), title, HeldItemUse.Custom,
-                description: profile != null ? profile.deskDescription : "");
+                description: keepsake?.description ?? profile?.deskDescription ?? "");
             Item.ConfigureInspectionView("뒷면 보기", new Vector3(0, 180, 0));
             carry.Register(Item);
         }
@@ -59,13 +67,13 @@ namespace Codetective.Gameplay
             return bounds;
         }
 
-        private bool BuildModel(ToolProfileAsset profile)
+        private bool BuildModel(GameObject prefab, Vector3 euler, Vector3 modelScale)
         {
-            var model = Instantiate(profile.modelPrefab, transform, false);
+            var model = Instantiate(prefab, transform, false);
             ProfileModelUtility.Prepare(model);
             model.transform.localPosition = Vector3.zero;
-            model.transform.localRotation = Quaternion.Euler(profile.modelEuler);
-            model.transform.localScale = Vector3.Scale(model.transform.localScale, profile.modelScale);
+            model.transform.localRotation = Quaternion.Euler(euler);
+            model.transform.localScale = Vector3.Scale(model.transform.localScale, modelScale);
             model.SetActive(true);
             var bounds = ModelBounds();
             float longest = Mathf.Max(bounds.size.x, Mathf.Max(bounds.size.y, bounds.size.z));

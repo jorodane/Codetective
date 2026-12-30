@@ -92,6 +92,45 @@ namespace Codetective.Terminal.Tests.UI
             Click("건네기");
         }
 
+        [TestCase("paperBoat")]
+        [TestCase("redMitten")]
+        [TestCase("cinemaPair")]
+        [TestCase("coaster")]
+        [TestCase("potatoRecipe")]
+        public void KeepsakeCanBeTurnedOverAndPutAwayButNeverSentToTheField(string id)
+        {
+            var scenario = AssetDatabase.LoadAssetAtPath<KernelScenarioDefinition>("Assets/1_Core/Operations/ClinicScenario.asset");
+            var gift = scenario.profiles.Keepsake(id);
+            world.RegisterKeepsake(id, gift.title);
+            world.SetTrigger(KernelRuntime.KeepsakeTrigger(id), true);
+            Call("SyncClinicItems");
+            var item = carry.RegisteredItem(KernelRuntime.ParcelStorageId(id));
+            Assert.That(item, Is.Not.Null);
+            try
+            {
+                Assert.That(item.Storage, Is.SameAs(desk));
+                Assert.That(item.Description, Is.EqualTo(gift.description));
+                Assert.That(item.GetComponentsInChildren<MeshRenderer>().Length, Is.GreaterThan(1));
+                Assert.That(carry.TryPickup(item), Is.True);
+                view.GetType().GetMethod("Show", Instance).Invoke(view, new object[] { item });
+                var actions = root.GetComponentsInChildren<Button>().Select(b => b.GetComponentInChildren<Text>().text).ToArray();
+                Assert.That(actions, Does.Not.Contain("건네기").And.Not.Contain("사용하기"));
+                Click("뒷면 보기");
+                world.SetDrawerOpen("drawer", true);
+                door.Initialize(world, "drawer");
+                Assert.That(carry.BeginPlacement(), Is.True);
+                Assert.That(carry.TryPlaceOn(drawer), Is.True);
+                Call("SyncClinicItems");
+                Assert.That(item.Storage, Is.SameAs(drawer));
+                Assert.That(drawer.ItemCount, Is.EqualTo(1));
+            }
+            finally
+            {
+                if (carry.HeldItem == item) carry.PutDown();
+                if (item != null) Object.DestroyImmediate(item.gameObject);
+            }
+        }
+
         [Test]
         public void ThePassIsDeliveredToTheDeskAndOnlyLeavesWhenTheChosenThreadArrives()
         {

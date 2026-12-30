@@ -32,8 +32,8 @@ namespace Codetective.CaseEditor
             visits = visits.Where(v => string.IsNullOrEmpty(v.episodePoolId)).ToArray();
             if (visits.Length == 0) throw new CommandException("무작위 상담은 연결된 에피소드 모음에서 테스트하세요.");
             var labels = visits.SelectMany(v => v.dialogue).SelectMany(line => line.responseRoutes)
-                .Where(r => r.exchange != ConsultationExchange.None).Select(r => r.itemId).Distinct()
-                .ToDictionary(id => id, id => ConsultationItems()[id].Split('/').Last().Trim());
+                .Where(r => r.exchange != ConsultationExchange.None).GroupBy(r => r.itemId)
+                .ToDictionary(g => g.Key, g => ExchangeItems(g.First().exchange)[g.Key].Split('/').Last().Trim());
             var window = GetWindow<ConsultationPreviewWindow>("상담 테스트");
             window.Open(visits, selected?.consultationKey, labels);
         }
@@ -117,6 +117,13 @@ namespace Codetective.CaseEditor
             }
             else if (active != null)
             {
+                if (visit.phase == VisitPhase.Arriving)
+                    foreach (string flag in visits[selected].dialogue.SelectMany(l => l.reactions).Select(r => r.trigger).Distinct())
+                    {
+                        bool before = preview.GetTrigger(flag);
+                        bool after = EditorGUILayout.ToggleLeft("이전 기록 · " + flag, before);
+                        if (before != after) preview.SetTrigger(flag, after);
+                    }
                 EditorGUILayout.HelpBox(preview.VisitPresentationText, MessageType.None);
                 if (GUILayout.Button("다음")) preview.AdvanceVisitPresentation(visit.id, visit.phase);
             }

@@ -193,14 +193,20 @@ namespace Codetective.Gameplay
         public static KernelRuntime Preview(PatientAppointment source, Func<string, string> itemLabel)
         {
             var visit = source.Copy();
+            visit.condition = new StoryCondition();
             visit.beforeAssignment = true;
             visit.afterConversation = "";
             visit.arrivalDelaySeconds = 0;
             var preview = ClinicScenario.Create();
-            foreach (var id in visit.dialogue.SelectMany(line => line.responseRoutes ?? Array.Empty<ConsultationResponseRoute>())
-                .Where(r => r != null && r.exchange != ConsultationExchange.None).Select(r => r.itemId).Distinct())
-                if (preview.Entity(id) == null) preview.CreateInstance("Item", id, itemLabel(id), false);
+            foreach (var group in visit.dialogue.SelectMany(line => line.responseRoutes ?? Array.Empty<ConsultationResponseRoute>())
+                .Where(r => r != null && r.exchange != ConsultationExchange.None).GroupBy(r => r.itemId))
+            {
+                string id = group.Key;
+                if (group.First().exchange == ConsultationExchange.Keepsake) preview.RegisterKeepsake(id, itemLabel(id));
+                else if (preview.Entity(id) == null) preview.CreateInstance("Item", id, itemLabel(id), false);
+            }
             preview.RegisterClinicDay(new ClinicDayPlan { appointments = new[] { visit } });
+            preview.ValidateConsultationItems();
             preview.InitializeClinicDay();
             preview.WaitForNextAppointment();
             return preview;
