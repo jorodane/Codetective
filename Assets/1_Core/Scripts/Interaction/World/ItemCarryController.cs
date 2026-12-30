@@ -20,6 +20,7 @@ namespace Codetective.Interaction
         public bool IsDragging { get; private set; }
         public bool IsExamining => isActiveAndEnabled && !sessionEnded && presentationVisible && HeldItem != null && !IsPlacing;
         public Camera ViewCamera => hand != null ? hand.GetComponent<Camera>() : null;
+        public bool OverRecipient { get; private set; }
         public bool PlacementValid { get; private set; }
         public Func<bool> ManipulationAllowed { get; set; }
         public bool CanManipulate => isActiveAndEnabled && !sessionEnded && (ManipulationAllowed == null || ManipulationAllowed());
@@ -149,14 +150,36 @@ namespace Codetective.Interaction
             returnDragOnUpdate = true;
             HidePlacementPreview();
         }
-        public void UpdatePlacement(Vector2 point, bool pointerBlocked = false, ItemPlacementSurface tray = null)
+        public bool TryDropOn(ItemDropTarget target)
+        {
+            if (!CanManipulate || !IsPlacing || HeldItem == null || target == null || !target.CanReceive) return false;
+            HoldableItem offered = HeldItem;
+            try { target.Receive(offered); }
+            finally
+            {
+                // Acceptance removes the physical object. A refusal or a stale
+                // target leaves it in hand, so restore the exact pickup position.
+                if (ReferenceEquals(HeldItem, offered)) PutDown();
+            }
+            return true;
+        }
+        public void UpdatePlacement(Vector2 point, bool pointerBlocked = false, ItemPlacementSurface tray = null, ItemDropTarget recipient = null)
         {
             if (!IsPlacing || HeldItem == null || preview == null) return;
-            destination = null; PlacementValid = false;
+            destination = null; PlacementValid = OverRecipient = false;
             if (pointerBlocked) { HidePlacementPreview(); return; }
             Camera camera = ViewCamera;
             if (camera == null) { HidePlacementPreview(); return; }
             Ray ray = camera.ScreenPointToRay(point);
+            if (recipient != null && recipient.CanReceive)
+            {
+                PlacementValid = OverRecipient = true;
+                PlacementHint = recipient.Caption;
+                preview.transform.SetPositionAndRotation(ray.GetPoint(1), Quaternion.identity);
+                preview.SetActive(true);
+                previewMaterial.SetColor("_Tint", new Color(0.18f, 0.91f, 1f, 0.7f));
+                return;
+            }
             Vector3 location = ray.GetPoint(1); Quaternion rotation = Quaternion.identity;
             destination = tray;
             if (destination == null)
@@ -207,10 +230,10 @@ namespace Codetective.Interaction
             if (source != null) source.SettleContents(Placed);
             Placed?.Invoke(item); return true;
         }
-        public void HidePlacementPreview() { if (preview != null) preview.SetActive(false); PlacementValid = false; destination = null; }
+        public void HidePlacementPreview() { if (preview != null) preview.SetActive(false); OverRecipient = PlacementValid = false; destination = null; }
         public void CancelPlacement()
         {
-            IsPlacing = false; IsDragging = false; PlacementValid = false; destination = null;
+            IsPlacing = false; IsDragging = false; OverRecipient = PlacementValid = false; destination = null;
             Discard(preview); Discard(previewMaterial);
             preview = null; previewMaterial = null; SetPresentationVisible(true);
         }

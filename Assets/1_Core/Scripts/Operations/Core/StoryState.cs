@@ -94,7 +94,7 @@ namespace Codetective.Operations
             if (string.IsNullOrWhiteSpace(id)) throw new CommandException("트리거 ID가 필요합니다.");
             if (triggers.TryGetValue(id, out bool previous) && previous == value) return;
             triggers[id] = value;
-            if (id.StartsWith(KeepsakePrefix, StringComparison.Ordinal)) ParcelRevision++;
+            if (id.StartsWith(KeepsakePrefix, StringComparison.Ordinal) || id.StartsWith(GivenPrefix, StringComparison.Ordinal)) ParcelRevision++;
             ActiveInspection?.RefreshFace();
             Revision++; NarrativeUpdated();
         }

@@ -51,39 +51,40 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 77f14cb171a44b869535b14e5bd1debe, type: 2}
   - {fileID: 11400000, guid: f008016c4c794739b07cc0e6657b4701, type: 2}
   - {fileID: 11400000, guid: 5db071d36e9943959a7cc98595147ff5, type: 2}
-  keepsakes:
-  - id: paperBoat
+  keepsakes: []
+  supplies:
+  - id: pocketBook
     caseNumber: 1
-    title: 짐표로 접은 종이배
-    shape: 0
-    front: 오늘은 여기까지
-    back: 강변 전시장
-    description: 한쪽 귀퉁이에 짐표를 꿰던 구멍이 남았다. 마지막으로 접은 자리를 손톱으로 여러 번 눌러 놓았다.
-  - id: redMitten
+    title: 주머니 수첩
+    shape: 5
+    front: 'MEMO'
+    back: ''
+    description: 한 손에 들어오는 작은 줄 수첩. 스프링을 따라 한 장씩 뜯을 수 있다.
+  - id: cardSleeve
     caseNumber: 2
-    title: 빨간 장갑 책갈피
-    shape: 1
-    front: 오른손
-    back: 엄마는 왼손
-    description: 메이의 아이가 제 손을 대고 오린 빨간 도화지. 엄지 쪽에 가위가 한 번 엇나갔다. 짝은 엄마가 갖고 있다.
-  - id: cinemaPair
-    caseNumber: 3
-    title: 나란히 붙은 극장 초대권
-    shape: 2
-    front: 리버 극장
-    back: 먼저 온 사람이 두 자리 맡기
-    description: 노라의 지갑에 꼭 맞게 반으로 접혀 있었다. 가운데 절취선은 하얗게 일어났지만 한 칸도 뜯어지지 않았다.
-  - id: coaster
-    caseNumber: 4
-    title: 한 코 넓은 컵받침
-    shape: 3
+    title: 투명 카드집
+    shape: 6
     front: ''
     back: ''
-    description: 조엘이 어머니 대신 가져다준 컵받침. 한 줄이 다른 줄보다 꼭 한 코 넓다. 뒤로 돌리면 실 끝을 꾹꾹 밀어 넣은 자리가 보인다.
-  - id: potatoRecipe
+    description: 앞면에 작은 창이 있어 얇은 종이표를 꺼내지 않고도 읽을 수 있다.
+  - id: stretchLaces
+    caseNumber: 3
+    title: 고무 신발끈
+    shape: 7
+    front: ''
+    back: ''
+    description: 매듭 대신 작은 조임쇠로 길이를 맞춘다. 한 번 맞춰 놓으면 신발을 신을 때마다 묶을 필요가 없다.
+  - id: handWarmer
+    caseNumber: 4
+    title: 똑딱이 손난로
+    shape: 8
+    front: ''
+    back: ''
+    description: 안쪽의 은색 단추를 꺾으면 따뜻해진다. 물에 데워 두면 다시 쓸 수 있다.
+  - id: lunchBox
     caseNumber: 5
-    title: 준의 저녁 조리법
-    shape: 4
-    front: 식은 감자 하나에 버터 한 조각
-    back: “엄마 깨워. 같이 먹자.”   — 준 박
-    description: 식당 냅킨을 뒤집으니 어머니가 남기곤 했다는 말이 적혀 있다. 버터를 얼마나 넣느냐는 말 대신, 손톱만 한 네모를 그려 놓았다.
+    title: 잠금 도시락통
+    shape: 9
+    front: ''
+    back: ''
+    description: 양옆의 걸쇠를 내리면 뚜껑 안쪽 고무 테가 꼭 맞물린다. 기울여도 국물이 새지 않는다.

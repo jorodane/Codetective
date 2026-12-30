@@ -23,6 +23,7 @@ namespace Codetective.Gameplay
         private Scrollbar speechScrollbar;
         private Text speaker, sentence, feedback;
         private ObjectReferenceTextView sentenceLinks;
+        private string displayedRemark;
         private Button main, clue;
         private Font responseFont;
         private readonly List<Button> responseButtons = new List<Button>();
@@ -353,7 +354,11 @@ namespace Codetective.Gameplay
             }
             if (showingSequence) { showingSequence = false; feedback.text = "말풍선을 눌러 응답"; }
             speaker.text = visit?.patientName ?? line.speaker;
-            sentenceLinks.Show(ObjectReferenceText.Parse(line.sentence), game.Runtime.CanLinkObject);
+            string remark = game.GuestRemark;
+            resetScroll |= displayedRemark != remark;
+            displayedRemark = remark;
+            sentenceLinks.Show(ObjectReferenceText.Parse(string.IsNullOrEmpty(remark) ? line.sentence :
+                remark + "\n\n" + line.sentence), game.Runtime.CanLinkObject);
             game.SetConsultationReferences(sentenceLinks.DisplayedReferences);
             if (hasClue) clue.GetComponentInChildren<Text>().text = "● " + line.keyword + (game.Runtime.RecordedClues.Contains(line.fact) ? "  [기록됨]" : "");
             bool scrollable = Position(showChoices, focusPrompt, hasClue, acknowledgements, choices, resetScroll);

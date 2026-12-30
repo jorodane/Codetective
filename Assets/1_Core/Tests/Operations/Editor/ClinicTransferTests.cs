@@ -56,6 +56,65 @@ namespace Codetective.Tests.Operations
         }
 
         [Test]
+        public void OffersNeverSpendAChoiceOrMoveAnItemUntilTheMatchingHandoff()
+        {
+            var game = Start();
+            Assert.That(game.OfferToGuest("tag").Accepted, Is.False);
+            Assert.That(game.GetTrigger("agreed"), Is.False);
+            game.ReplyToConsultationChoice(0);
+            game.SetItemStorage(KernelRuntime.ParcelStorageId("tag"), "drawer");
+            Assert.That(game.OfferToGuest("key").Accepted, Is.False);
+            Assert.That(game.OfferToGuest(KernelRuntime.GuestCoffeeId).Accepted, Is.True);
+            Assert.That(game.IsInClinic("tag"), Is.True);
+            Assert.That(game.GetTrigger("returned"), Is.False);
+            Assert.That(game.StoredItems.Single().containerId, Is.EqualTo("drawer"));
+            Assert.That(game.OfferToGuest("tag").Accepted, Is.True);
+            Assert.That(game.StoredItems, Is.Empty);
+            Assert.That(game.IsInClinic("tag"), Is.False);
+            Assert.That(game.GetTrigger("returned"), Is.True);
+            Assert.That(game.CurrentAppointment.outcome, Is.EqualTo(VisitOutcome.Completed));
+            Assert.Throws<CommandException>(() => game.OfferToGuest("tag"));
+        }
+
+        [Test]
+        public void GivingTheDeliveredCupLeavesTheOtherCupAndTheCurrentQuestionAlone()
+        {
+            var game = Start();
+            Assert.Throws<CommandException>(() => game.OfferToGuest(KernelRuntime.KernelCoffeeId));
+            game.RequestCoffee();
+            game.CompleteCoffee(game.Threads.Single(t => t.SceneAction == "coffee").Id);
+            game.SetItemStorage(KernelRuntime.KernelCoffeeId, "drawer");
+            game.SetItemStorage(KernelRuntime.GuestCoffeeId, "desk.top");
+            game.Tick(0.2);
+            double before = game.ResponseMinutes;
+            Assert.That(game.OfferToGuest(KernelRuntime.KernelCoffeeId).Accepted, Is.True);
+            Assert.That(game.ResponseMinutes, Is.EqualTo(before));
+            Assert.That(game.CurrentConsultation.id, Is.EqualTo("ask"));
+            game = Reload(game);
+            Assert.That(game.GuestCup, Is.EqualTo(KernelRuntime.KernelCoffeeId));
+            Assert.That(game.CoffeeReceived, Is.False);
+            Assert.That(game.Facts, Does.Contain("coffee_received"));
+            Assert.That(game.OfferToGuest(KernelRuntime.GuestCoffeeId).Accepted, Is.False);
+            Assert.That(game.StoredItems.Single().itemId, Is.EqualTo(KernelRuntime.GuestCoffeeId));
+        }
+
+        [Test]
+        public void InvalidOrUnregisteredWishesCannotConsumeAnything()
+        {
+            var supply = new GuestWish { itemId = "book", reply = "고마워요." };
+            Assert.Throws<CommandException>(() => GuestWish.Validate(new[] { supply, supply }));
+            Assert.Throws<CommandException>(() => GuestWish.Validate(new[] { new GuestWish { itemId = "book" } }));
+            var game = ClinicScenario.Create();
+            game.RegisterClinicDay(new ClinicDayPlan { appointments = new[] { new PatientAppointment
+            {
+                id = "first", wishes = new[] { supply }, dialogue = new[] { new ConsultationLine { sentence = "인사" } }
+            } } });
+            Assert.Throws<CommandException>(() => game.ValidateConsultationItems());
+            game.RegisterClinicSupply("book", "수첩");
+            Assert.DoesNotThrow(() => game.ValidateConsultationItems());
+        }
+
+        [Test]
         public void ActualCarrierReturnsFromFieldAndCurtainCommitIsIdempotentAcrossReloads()
         {
             var w = Start();

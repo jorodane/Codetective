@@ -132,11 +132,15 @@ namespace Codetective.Gameplay
             bool showArchive = !inMenu && modal == null && context == "profile" && game.Carry.HeldItem == null;
             if (showArchive != profileArchive.IsVisible) { if (showArchive) profileArchive.Show(); else profileArchive.Hide(); }
             if (showArchive) profileArchive.SetTopInset(dialogue.TopInset);
-            bool showPlacement = !inMenu && modal == null && game.Carry.IsPlacing && !game.Carry.IsDragging;
+            bool dragFromDrawer = game.Carry.IsDragging && game.CurrentView == "drawer" && game.Runtime.CanOfferToGuest;
+            bool showPlacement = !inMenu && modal == null && game.Carry.IsPlacing &&
+                (!game.Carry.IsDragging || game.Carry.OverRecipient || dragFromDrawer);
             heldBar.gameObject.SetActive(showPlacement);
             if (showPlacement)
             {
-                heldLabel.text = game.Carry.PlacementHint;
+                heldLabel.text = dragFromDrawer && !game.Carry.OverRecipient ?
+                    "화면 위쪽 끝에 잠시 멈추면 손님이 보입니다." : game.Carry.PlacementHint;
+                closeItem.gameObject.SetActive(!game.Carry.IsDragging);
                 closeItem.interactable = game.Carry.CanManipulate;
             }
             nextDayButton.SetActive(game.Runtime.IsDayEnded && !inMenu && modal == null && game.Carry.HeldItem == null);
@@ -278,6 +282,7 @@ namespace Codetective.Gameplay
             heldBar = Box("HeldObject", root.transform, new Vector2(0, 24), new Vector2(1040, 54), new Vector2(0.5f, 0));
             heldBar.GetComponent<Image>().raycastTarget = false;
             heldLabel = Label(heldBar, new Vector2(12, -12), new Vector2(874, 32), "", 15);
+            heldLabel.raycastTarget = false;
             closeItem = Button(heldBar, new Vector2(896, -8), new Vector2(128, 38), "닫기", game.CloseItemInspection);
             heldBar.gameObject.SetActive(false);
         }

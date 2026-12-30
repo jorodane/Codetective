@@ -158,6 +158,7 @@ namespace Codetective.Gameplay
             inspection.BackHandler = ui.Back;
             inspection.QuickSaveRequested = QuickSave;
             inspection.PointerBlocked = ui.BlocksPointer;
+            inspection.CanDragToOverview = () => Runtime.CanOfferToGuest;
             inspection.HoverCaption = HoverCaption;
             inspection.InitializePointerFeedback(font);
             CreateCoffeeCopy();
@@ -177,6 +178,7 @@ namespace Codetective.Gameplay
             visits = GetComponent<ClinicVisitPresentation>();
             if (visits == null) visits = gameObject.AddComponent<ClinicVisitPresentation>();
             visits.Configure(scenario != null ? scenario.profiles : null, Transitions, dialoguePresentation);
+            visits.BindItems(guestCoffeeTemplate, OfferToVisitor);
             visits.Initialize(Runtime);
             if (Runtime.CurrentAppointment != null) SelectedProfileId = Runtime.CurrentAppointment.profileId;
             if (views.ActiveAngle == null && views.AngleSet != null) views.TryGoToIndex(views.AngleSet.InitialIndex, true);
@@ -672,8 +674,8 @@ namespace Codetective.Gameplay
                 foreach (Renderer renderer in cupRenderers) bounds.Encapsulate(renderer.bounds);
                 ownCoffee.transform.position += Vector3.up * (position.y - bounds.min.y);
             }
-            RegisterCoffeeItem(ownCoffee, "desk.coffee", "커피", "Thread가 지휘소 요청을 받고 가져다준 커피. 상담소의 잔에 담겨 있다.");
-            RegisterCoffeeItem(guestCoffeeTemplate.gameObject, "desk.guest-coffee", "손님용 커피", "상담을 기다리는 손님에게 내놓는 커피와 받침.");
+            RegisterCoffeeItem(ownCoffee, KernelRuntime.KernelCoffeeId, "커피", "Thread가 지휘소 요청을 받고 가져다준 커피. 상담소의 잔에 담겨 있다.");
+            RegisterCoffeeItem(guestCoffeeTemplate.gameObject, KernelRuntime.GuestCoffeeId, "손님용 커피", "상담을 기다리는 손님에게 내놓는 커피와 받침.");
             ownCoffee.SetActive(Runtime.CoffeeReceived);
         }
         private void RegisterCoffeeItem(GameObject cup, string id, string label, string description)
@@ -716,7 +718,7 @@ namespace Codetective.Gameplay
             if (Carry != null) { Carry.PickedUp -= PickedUpItem; Carry.Placed -= StoredItem; Carry.Used -= UseFloppy; Carry.ManipulationAllowed = null; Carry.EndSession(); }
             foreach (var prop in clinicItems.Values) if (prop != null) ProfileModelUtility.Dispose(prop.gameObject);
             foreach (var disk in deskDisks.Values) if (disk != null) ProfileModelUtility.Dispose(disk.gameObject);
-            if (inspection != null) { inspection.AngleEntered -= EnterView; inspection.OverviewEntered -= LeaveView; inspection.BackHandler = null; inspection.QuickSaveRequested = null; inspection.PointerBlocked = null; inspection.Carry = null; inspection.Transitions = null; inspection.NavigationBlocked = false; }
+            if (inspection != null) { inspection.AngleEntered -= EnterView; inspection.OverviewEntered -= LeaveView; inspection.BackHandler = null; inspection.QuickSaveRequested = null; inspection.PointerBlocked = null; inspection.Carry = null; inspection.CanDragToOverview = null; inspection.Transitions = null; inspection.NavigationBlocked = false; }
             if (Runtime != null)
             {
                 Runtime.SceneActionRequested -= SceneAction;

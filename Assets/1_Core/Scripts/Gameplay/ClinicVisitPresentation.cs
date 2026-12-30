@@ -1,5 +1,6 @@
 using System.Collections;
 using Codetective.CameraViews;
+using Codetective.Interaction;
 using Codetective.Operations;
 using UnityEngine;
 
@@ -15,6 +16,14 @@ namespace Codetective.Gameplay
         [SerializeField] private ConsultationMotionStage motionStage;
         [SerializeField, Min(0.1f)] private float closingSeconds = 2.4f;
         private GameObject actor;
+        private Transform cupTemplate;
+        private System.Action<HoldableItem> receive;
+        private VisitorHandoff handoff;
+        private bool sharedRig;
+
+        internal void BindItems(Transform cup, System.Action<HoldableItem> onDrop)
+        { cupTemplate = cup; receive = onDrop; }
+
         private Material standInMaterial;
         private ProfileCatalog profiles;
         private DialoguePresentationDefinition dialoguePresentation;
@@ -53,7 +62,7 @@ namespace Codetective.Gameplay
             ProfileModelUtility.Prepare(actor);
             if (motionStage != null && prefab != null && (profile == null || profile.applySeatedPose))
             {
-                if (motionStage.TryAttach(actor, profile, out string error)) { actor.SetActive(true); return; }
+                if (motionStage.TryAttach(actor, profile, out string error)) { sharedRig = true; actor.SetActive(true); return; }
                 Debug.LogWarning("상담 인물 " + id + " · " + error + " (기존 모델 배치 사용)", this);
             }
             Vector3 offset = profile != null ? profile.seatOffset : Vector3.zero;
@@ -67,8 +76,13 @@ namespace Codetective.Gameplay
             actor.SetActive(true);
         }
 
-        internal void Hide()
+        internal void Hide() => ClearVisitor(true);
+
+        private void ClearVisitor(bool restoreCup)
         {
+            handoff?.Clear(restoreCup);
+            handoff = null;
+            sharedRig = false;
             if (motionStage != null) motionStage.ClearAppearance();
             motionLine = null; motionVisitId = null;
             if (actor != null) { actor.SetActive(false); ProfileModelUtility.Dispose(actor); }
@@ -76,6 +90,17 @@ namespace Codetective.Gameplay
         }
 
         public void SyncMotion(KernelRuntime runtime, float deltaTime)
+        {
+            handoff?.BeforeMotion();
+            SampleMotion(runtime, deltaTime);
+            if (actor == null || receive == null) return;
+            if (handoff == null && (runtime.CanOfferToGuest || KernelRuntime.IsCoffeeCup(runtime.GuestCup)))
+                handoff = new VisitorHandoff(sharedRig ? motionStage.SkeletonRoot.gameObject : actor,
+                    cupTemplate, receive, runtime.CurrentAppointment.patientName);
+            handoff?.AfterMotion(runtime, deltaTime);
+        }
+
+        private void SampleMotion(KernelRuntime runtime, float deltaTime)
         {
             if (motionStage == null) return;
             AppointmentProgress visit = runtime.CurrentAppointment;
@@ -101,6 +126,7 @@ namespace Codetective.Gameplay
             IsRunning = true;
             try
             {
+                handoff?.BeforeMotion();
                 motionStage?.StopMotion();
                 if (visit.phase == VisitPhase.Closing)
                     yield return SceneTransitionController.Hold(closingSeconds);
@@ -114,6 +140,6 @@ namespace Codetective.Gameplay
             }
             finally { IsRunning = false; }
         }
-        private void OnDestroy() { Hide(); ProfileModelUtility.Dispose(standInMaterial); }
+        private void OnDestroy() { ClearVisitor(false); ProfileModelUtility.Dispose(standInMaterial); }
     }
 }

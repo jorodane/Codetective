@@ -94,6 +94,8 @@ namespace Codetective.Interaction
         }
         public ItemCarryController Carry { get; set; }
         public ItemPlacementSurface Desktop { get; set; }
+        public Func<bool> CanDragToOverview { get; set; }
+        private float drawerEdgeSeconds;
         public Func<InspectionTarget, string> HoverCaption { get; set; }
         public bool TextInputFocused => TextInputFocus.IsActive || (activeTerminal != null && activeTerminal.IsCompositionProtected);
         public void InitializePointerFeedback(Font font) => hover = hover ?? new InspectionHoverView(font);
@@ -229,7 +231,7 @@ namespace Codetective.Interaction
             bool blocked = PointerBlocked?.Invoke(point) ?? false;
             Component target = blocked ? null : ResolvePointerTarget(point, out _);
             if (Carry != null && Carry.IsPlacing)
-                Carry.UpdatePlacement(point, BlocksPlacement(blocked, target), target as ItemPlacementSurface);
+                Carry.UpdatePlacement(point, BlocksPlacement(blocked, target), target as ItemPlacementSurface, target as ItemDropTarget);
             DrawPointerFeedback(target);
 #endif
         }
@@ -250,7 +252,23 @@ namespace Codetective.Interaction
 
         private void UpdateWorldPointer(Vector2 point, bool pressed, bool held)
         {
+            // Keep the same drag through a deliberate pan out of the drawer.
+            // Releasing mid-transition still restores the original slot.
+            if (held && Carry != null && Carry.IsDragging && returningToOverview && ViewBusy &&
+                !NavigationBlocked && !ModalInputBlocked && !PresentingOnTerminal) return;
             if (!CanInteractWithWorld) { CancelPointerDrag(); return; }
+            if (held && Carry != null && Carry.IsDragging && views.ActiveAngle?.Id == "drawer" &&
+                CanDragToOverview?.Invoke() == true && AtTopEdge(point))
+            {
+                drawerEdgeSeconds += Time.unscaledDeltaTime;
+                if (drawerEdgeSeconds >= 0.35f)
+                {
+                    drawerEdgeSeconds = 0;
+                    ReturnToOverview();
+                    return;
+                }
+            }
+            else drawerEdgeSeconds = 0;
             if (pressed) InteractAtScreenPoint(point, deferItemClick: true, expectedItem: null);
             if (pressedItem != null)
             {
@@ -272,8 +290,16 @@ namespace Codetective.Interaction
             {
                 bool blocked = PointerBlocked?.Invoke(point) ?? false;
                 Component target = blocked ? null : ResolvePointerTarget(point, out _);
+                if (target is ItemDropTarget recipient && Carry.TryDropOn(recipient)) return;
                 Carry.FinishDrag(point, BlocksPlacement(blocked, target), target as ItemPlacementSurface);
             }
+        }
+
+        private bool AtTopEdge(Vector2 point)
+        {
+            Rect screen = views.ControlledCamera.pixelRect;
+            return point.x >= screen.xMin && point.x <= screen.xMax &&
+                point.y >= screen.yMax - screen.height * 0.045f && point.y <= screen.yMax;
         }
 
         private static bool BlocksPlacement(bool pointerBlocked, Component target) =>
@@ -282,6 +308,7 @@ namespace Codetective.Interaction
         private void CancelPointerDrag()
         {
             pressedItem = null;
+            drawerEdgeSeconds = 0;
             Carry?.CancelDrag();
         }
 
@@ -294,6 +321,7 @@ namespace Codetective.Interaction
             if (TextInputFocused) TextInputFocus.ReleaseAll();
             Component target = ResolvePointerTarget(point, out RaycastHit? obstruction);
             if (expectedItem != null && target != expectedItem) return false;
+            if (target is ItemDropTarget recipient) return Carry.TryDropOn(recipient);
             if (deferItemClick && target is HoldableItem item)
             {
                 pressedItem = item;
@@ -343,6 +371,11 @@ namespace Codetective.Interaction
                         return stored;
                     if (part.isTrigger && surface == null && !(action is DrawerFrontTarget)) continue;
                     break;
+                }
+                if (part.TryGetComponent(out ItemDropTarget recipient))
+                {
+                    if (placing && recipient.CanReceive) return recipient;
+                    continue;
                 }
                 if (surface != null)
                 {

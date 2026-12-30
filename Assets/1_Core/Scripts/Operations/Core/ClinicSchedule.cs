@@ -34,6 +34,8 @@ namespace Codetective.Operations
         public int BookingEndMinute => endMinute == 0 ? startMinute + ClinicHours.MinutesPerSlot : endMinute;
         public bool beforeAssignment;
         public bool securityIntervention;
+        public GuestWish[] wishes = Array.Empty<GuestWish>();
+        public string coffeeReply = "", declineReply = "";
         public string afterConversation;
         public double arrivalDelaySeconds;
         public string episodePoolId;
@@ -47,6 +49,7 @@ namespace Codetective.Operations
         public StoryEffects onTimeLimit = new StoryEffects();
         public PatientAppointment Copy() => new PatientAppointment { id = id, profileId = profileId, patientName = patientName, title = title, description = description, startMinute = startMinute,
             beforeAssignment = beforeAssignment, securityIntervention = securityIntervention, afterConversation = afterConversation, arrivalDelaySeconds = arrivalDelaySeconds, episodePoolId = episodePoolId,
+            wishes = GuestWish.CopyAll(wishes), coffeeReply = coffeeReply, declineReply = declineReply,
             endMinute = endMinute, greeting = greeting, farewell = farewell, entryLineId = entryLineId, dialogue = dialogue.Select(l => l.Copy()).ToArray(),
             condition = condition?.Copy() ?? new StoryCondition(), onArrival = onArrival?.Copy() ?? new StoryEffects(),
             onCompleted = onCompleted?.Copy() ?? new StoryEffects(), onTimeLimit = onTimeLimit?.Copy() ?? new StoryEffects() };
@@ -69,6 +72,8 @@ namespace Codetective.Operations
         public string SentenceAt(int index, string fallback) => index >= 0 && index < (spoken?.Length ?? 0) &&
             !string.IsNullOrEmpty(spoken[index]) ? spoken[index] : fallback;
         public string[] replies = Array.Empty<string>();
+        public string coffeeCupId;
+        public int declinedOffers;
         public double startedMinute, finishedMinute, arrivalWaitSeconds;
         public double SessionStart => startedMinute > 0 ? startedMinute : startMinute;
         public double SessionEnd => finishedMinute > 0 ? finishedMinute : SessionStart;
@@ -217,6 +222,7 @@ namespace Codetective.Operations
                 throw new CommandException("일상 상담 예약에는 등록된 에피소드 모음 하나를 지정하세요.");
             if (!string.IsNullOrEmpty(a.afterConversation) && !terminalConversations.ContainsKey(a.afterConversation))
                 throw new CommandException("상담 예약의 선행 터미널 대화가 없습니다: " + a.afterConversation);
+            GuestWish.Validate(a.wishes);
             ConsultationFlow.Validate(a.dialogue, a.entryLineId);
             a.condition?.ValidateChecks();
             a.onArrival?.Validate(); a.onCompleted?.Validate(); a.onTimeLimit?.Validate();
@@ -374,6 +380,7 @@ namespace Codetective.Operations
         {
             if (!appointmentDefinitions.TryGetValue(visit.id, out PatientAppointment definition) || visit.cursor < 0 || visit.cursor > visit.lineCount ||
                 visit.arrivalWaitSeconds < 0 || double.IsNaN(visit.arrivalWaitSeconds) || double.IsInfinity(visit.arrivalWaitSeconds) ||
+                (!string.IsNullOrEmpty(visit.coffeeCupId) && !IsCoffeeCup(visit.coffeeCupId)) ||
                 visit.lineStart != appointmentLines[visit.id] || !Enum.IsDefined(typeof(VisitPhase), visit.phase) ||
                 (visit.heardLines ?? Array.Empty<int>()).Any(index => index < 0 || index >= visit.lineCount)) return false;
             ConsultationEpisode episode = EpisodeFor(visit);

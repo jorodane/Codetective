@@ -282,16 +282,21 @@ namespace Codetective.CaseEditor
                     }
                     var flag = row.FindPropertyRelative("trigger");
                     EditorGUILayout.PropertyField(flag, new GUIContent("기록 ID"));
-                    if (GUILayout.Button("기념품", GUILayout.Width(56)))
+                    if (GUILayout.Button("물건", GUILayout.Width(48)))
                     {
                         string path = flag.propertyPath;
                         var menu = new GenericMenu();
+                        foreach (var item in ConsultationSupplies())
+                        {
+                            string trigger = KernelRuntime.SupplyGivenTrigger(item.Key);
+                            menu.AddItem(new GUIContent("건넨 비품/" + item.Value), flag.stringValue == trigger, () => SetSerializedText(path, trigger));
+                        }
                         foreach (var gift in ExchangeItems(ConsultationExchange.Keepsake))
                         {
                             string trigger = KernelRuntime.KeepsakeTrigger(gift.Key);
-                            menu.AddItem(new GUIContent(gift.Value), flag.stringValue == trigger, () => SetSerializedText(path, trigger));
+                            menu.AddItem(new GUIContent("받은 기념품/" + gift.Value), flag.stringValue == trigger, () => SetSerializedText(path, trigger));
                         }
-                        if (menu.GetItemCount() == 0) menu.AddDisabledItem(new GUIContent("등록된 기념품 없음"));
+                        if (menu.GetItemCount() == 0) menu.AddDisabledItem(new GUIContent("등록된 물건 없음"));
                         menu.ShowAsContext();
                     }
                 }

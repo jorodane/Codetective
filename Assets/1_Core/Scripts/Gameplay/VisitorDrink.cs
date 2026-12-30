@@ -1,0 +1,119 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Codetective.Gameplay
+{
+    // Temporary pose layer over the authored room animation. The body and head
+    // keep their original motion while the right arm reaches for the rim.
+    internal sealed class VisitorDrink
+    {
+        private readonly Transform head, shoulder, left, elbow, wrist, mug;
+        private readonly List<Transform> joints = new List<Transform>();
+        private readonly Quaternion[] original;
+        private readonly float radius, halfHeight;
+        private float elapsed;
+        private bool posed;
+
+        public VisitorDrink(GameObject rig, Transform template)
+        {
+            Transform Bone(HumanBodyBones type, string name) => ProfileModelUtility.Bone(rig, type, name);
+            head = Bone(HumanBodyBones.Head, "Head");
+            shoulder = Bone(HumanBodyBones.RightUpperArm, "RightArm");
+            left = Bone(HumanBodyBones.LeftUpperArm, "LeftArm");
+            elbow = Bone(HumanBodyBones.RightLowerArm, "RightForeArm");
+            wrist = Bone(HumanBodyBones.RightHand, "RightHand");
+            if (shoulder != null && elbow != null && wrist != null)
+            {
+                joints.Add(shoulder);
+                joints.Add(elbow);
+                joints.Add(wrist);
+                foreach (Transform t in wrist.GetComponentsInChildren<Transform>())
+                    if (t.name.StartsWith("RightHand") && t.name != "RightHand" && !t.name.Contains("Thumb") &&
+                        (t.name.EndsWith("1") || t.name.EndsWith("2") || t.name.EndsWith("3"))) joints.Add(t);
+            }
+            original = new Quaternion[joints.Count];
+
+            // Reuse the mug and its contents without cloning the saucer, holdable,
+            // colliders or rigidbodies. Centre the pivot using the visible geometry.
+            mug = new GameObject("VisitorMug").transform;
+            Bounds bounds = default;
+            foreach (var source in template.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (source.transform == template || source.sharedMesh == null ||
+                    !source.TryGetComponent(out MeshRenderer renderer)) continue;
+                var part = new GameObject(source.name, typeof(MeshFilter), typeof(MeshRenderer));
+                part.transform.SetParent(mug, false);
+                part.transform.localPosition = Quaternion.Inverse(template.rotation) * (source.transform.position - template.position);
+                part.transform.localRotation = Quaternion.Inverse(template.rotation) * source.transform.rotation;
+                part.transform.localScale = source.transform.lossyScale;
+                part.GetComponent<MeshFilter>().sharedMesh = source.sharedMesh;
+                var copy = part.GetComponent<MeshRenderer>();
+                copy.sharedMaterials = renderer.sharedMaterials;
+                if (bounds.size == Vector3.zero) bounds = copy.bounds;
+                else bounds.Encapsulate(copy.bounds);
+            }
+            foreach (Transform child in mug) child.localPosition -= bounds.center;
+            mug.SetParent(rig.transform, true);
+            radius = Mathf.Max(0.025f, Mathf.Min(bounds.extents.x, bounds.extents.z));
+            halfHeight = Mathf.Max(0.025f, bounds.extents.y);
+            if (head == null) mug.position = template.position;
+        }
+
+        public void Sample(float deltaTime)
+        {
+            if (head == null) return;
+            elapsed += deltaTime;
+            Vector3 up = Vector3.up;
+            Vector3 right = shoulder != null && left != null ? Vector3.ProjectOnPlane(shoulder.position - left.position, up).normalized : head.right;
+            Vector3 forward = Vector3.Cross(right, up).normalized;
+            float phase = elapsed % 12f;
+            float sip = Mathf.SmoothStep(0, 1, (phase - 0.8f) / 1.05f) * Mathf.SmoothStep(0, 1, (3.8f - phase) / 1.2f);
+            if (joints.Count == 0) sip = 0;
+            Quaternion tilt = Quaternion.AngleAxis(-23 * sip, right);
+            Vector3 rest = head.position + forward * 0.25f + right * 0.12f - up * 0.19f;
+            Vector3 lip = head.position + head.forward * 0.105f + head.up * 0.028f;
+            Vector3 center = Vector3.Lerp(rest, lip - tilt * (up * halfHeight - forward * radius), sip);
+            mug.SetPositionAndRotation(center, tilt * Quaternion.LookRotation(forward, up));
+            if (joints.Count == 0) return;
+            for (int i = 0; i < joints.Count; i++) original[i] = joints[i].localRotation;
+            posed = true;
+            Vector3 grip = tilt * (right * (radius + 0.022f) - forward * 0.073f - up * 0.012f);
+            AimArm(center + grip, right);
+            // The common visitor rig's fingers extend along +X, with the index
+            // on the -Z side. Curl toward the cup along the palm's local +Y.
+            wrist.rotation = tilt * Quaternion.LookRotation(-up, -right);
+            for (int i = 3; i < joints.Count; i++)
+                joints[i].localRotation *= Quaternion.AngleAxis(joints[i].name.EndsWith("1") ? 28 : 38, Vector3.forward);
+            mug.position = wrist.position - grip;
+        }
+
+        private void AimArm(Vector3 goal, Vector3 right)
+        {
+            Vector3 origin = shoulder.position;
+            float a = Vector3.Distance(origin, elbow.position), b = Vector3.Distance(elbow.position, wrist.position);
+            Vector3 direction = (goal - origin).normalized;
+            float d = Mathf.Clamp(Vector3.Distance(origin, goal), Mathf.Abs(a - b) + 0.001f, a + b - 0.001f);
+            float along = (a * a - b * b + d * d) / (2 * d);
+            Vector3 pole = Vector3.ProjectOnPlane(Vector3.down + right * 0.65f, direction).normalized;
+            Vector3 bend = direction * along + pole * Mathf.Sqrt(Mathf.Max(0, a * a - along * along));
+            shoulder.rotation = Quaternion.FromToRotation(elbow.position - origin, bend) * shoulder.rotation;
+            elbow.rotation = Quaternion.FromToRotation(wrist.position - elbow.position, origin + direction * d - elbow.position) * elbow.rotation;
+        }
+
+        public void RestorePose()
+        {
+            if (!posed) return;
+            for (int i = 0; i < joints.Count; i++)
+                if (joints[i] != null) joints[i].localRotation = original[i];
+            posed = false;
+        }
+
+        public void Clear()
+        {
+            RestorePose();
+            if (mug == null) return;
+            mug.gameObject.SetActive(false);
+            ProfileModelUtility.Dispose(mug.gameObject);
+        }
+    }
+}

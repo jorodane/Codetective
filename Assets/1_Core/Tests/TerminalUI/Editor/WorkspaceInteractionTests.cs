@@ -657,6 +657,33 @@ namespace Codetective.Terminal.Tests.UI
                 Assert.That(item.Storage, Is.SameAs(surface));
                 Assert.That(prop.transform.localPosition, Is.EqualTo(previous));
                 Assert.That(placed, Is.EqualTo(1));
+
+                var guest = new GameObject("Guest", typeof(CapsuleCollider));
+                guest.transform.SetParent(desk.transform, false);
+                guest.transform.position = origin + Vector3.forward * 3;
+                var volume = guest.GetComponent<CapsuleCollider>();
+                volume.isTrigger = true;
+                volume.radius = 0.16f;
+                volume.height = 0.55f;
+                var recipient = guest.AddComponent<ItemDropTarget>();
+                int offers = 0;
+                recipient.Receive = held => { Assert.That(held, Is.SameAs(item)); offers++; };
+                Physics.SyncTransforms();
+                Vector2 torso = camera.WorldToScreenPoint(guest.transform.position);
+                Mouse(torso, true, true); Mouse(torso, false, false);
+                Assert.That(offers, Is.Zero);
+                Mouse(stored, true, true); Mouse(torso, false, true);
+                Assert.That(offers, Is.Zero);
+                Mouse(torso, false, false);
+                Assert.That(offers, Is.EqualTo(1));
+                Assert.That(item.Storage, Is.SameAs(surface));
+                Assert.That(prop.transform.localPosition, Is.EqualTo(previous));
+                Assert.That(carry.TryPickup(item), Is.True);
+                Assert.That(carry.BeginPlacement(), Is.True);
+                Assert.That(Call(inspection, "InteractAtScreenPoint", torso), Is.True);
+                Assert.That(offers, Is.EqualTo(2));
+                Assert.That(carry.HeldItem, Is.Null);
+                Assert.That(placed, Is.EqualTo(1));
             }
             finally
             {

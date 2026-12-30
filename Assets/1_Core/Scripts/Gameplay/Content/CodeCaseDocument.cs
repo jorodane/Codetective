@@ -72,6 +72,8 @@ namespace Codetective.Gameplay
         public StoryCondition condition;
         public StoryEffects onArrival, onCompleted, onTimeLimit;
         public bool securityIntervention;
+        public GuestWish[] wishes = Array.Empty<GuestWish>();
+        public string coffeeReply = "", declineReply = "";
     }
 
     [Serializable]

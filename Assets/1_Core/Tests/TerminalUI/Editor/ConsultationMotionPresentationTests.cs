@@ -3,6 +3,7 @@ using System;
 using System.Linq;
 using System.Reflection;
 using Codetective.Gameplay;
+using Codetective.Interaction;
 using Codetective.Operations;
 using NUnit.Framework;
 using UnityEditor;
@@ -185,6 +186,65 @@ namespace Codetective.Terminal.Tests.UI
                 }
             }
             finally { Object.DestroyImmediate(reference); }
+        }
+
+        [Test]
+        public void AGuestCupFollowsTheCommonRightHandAndLeavingRestoresTheAuthoredPose()
+        {
+            var character = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/npc_casual_set_00/Prefabs/npc_csl_00_character_02m_01.prefab"));
+            var cup = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/1930s Office Pack/Prefabs/Saucer_Mug.prefab"));
+            var root = character.transform.Find("Root");
+            Transform Bone(string id) => root.GetComponentsInChildren<Transform>().Single(t => t.name == id);
+            Transform wrist = Bone("RightHand"), arm = Bone("RightArm"), head = Bone("Head");
+            var original = arm.localRotation;
+            object interaction = null;
+            try
+            {
+                var game = ClinicScenario.Create();
+                game.RegisterClinicDay(new ClinicDayPlan { appointments = new[] { new PatientAppointment
+                {
+                    id = "cup", dialogue = new[] { new ConsultationLine { sentence = "안녕하세요." } }
+                } } });
+                game.Tick(1);
+                game.AdvanceVisitPresentation(game.CurrentAppointment.id, VisitPhase.Arriving);
+                interaction = Activator.CreateInstance(FindType("Codetective.Gameplay.VisitorHandoff"), root.gameObject,
+                    cup.transform, new Action<HoldableItem>(_ => { }), "손님");
+                Call(interaction, "AfterMotion", game, 0f);
+                Assert.That(root.GetComponentsInChildren<ItemDropTarget>().All(t => t.CanReceive), Is.True);
+                Assert.That(head.GetComponentInChildren<ItemDropTarget>(), Is.Not.Null);
+                Assert.That(game.OfferToGuest(KernelRuntime.GuestCoffeeId).Accepted, Is.True);
+                Call(interaction, "AfterMotion", game, 0f);
+                Assert.That(cup.activeSelf, Is.False);
+                var mug = root.Find("VisitorMug");
+                Assert.That(mug, Is.Not.Null);
+                Assert.That(mug.Find("Mug_2"), Is.Not.Null);
+                Assert.That(mug.Find("Tea_2"), Is.Not.Null);
+                Assert.That(mug.GetComponentsInChildren<Collider>(), Is.Empty);
+                Assert.That(Vector3.Distance(mug.position, wrist.position), Is.LessThan(0.18f));
+                float rest = Vector3.Distance(mug.position, head.position);
+                Call(interaction, "BeforeMotion");
+                Assert.That(Quaternion.Angle(original, arm.localRotation), Is.LessThan(0.1f));
+                Call(interaction, "AfterMotion", game, 2f);
+                Assert.That(Vector3.Distance(mug.position, head.position), Is.LessThan(rest));
+                game.Reply();
+                Call(interaction, "BeforeMotion");
+                Call(interaction, "AfterMotion", game, 0f);
+                Assert.That(root.GetComponentsInChildren<ItemDropTarget>(), Is.Empty);
+                Call(interaction, "Clear", true);
+                interaction = null;
+                Assert.That(Quaternion.Angle(original, arm.localRotation), Is.LessThan(0.1f));
+                Assert.That(cup.activeSelf, Is.True);
+                Assert.That(mug == null, Is.True);
+                Assert.That(root.GetComponentsInChildren<ItemDropTarget>(true), Is.Empty);
+            }
+            finally
+            {
+                if (interaction != null) Call(interaction, "Clear", true);
+                Object.DestroyImmediate(character);
+                Object.DestroyImmediate(cup);
+            }
         }
 
         [Test]

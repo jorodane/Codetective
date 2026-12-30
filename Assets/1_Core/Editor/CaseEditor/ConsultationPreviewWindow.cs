@@ -34,8 +34,10 @@ namespace Codetective.CaseEditor
             var labels = visits.SelectMany(v => v.dialogue).SelectMany(line => line.responseRoutes)
                 .Where(r => r.exchange != ConsultationExchange.None).GroupBy(r => r.itemId)
                 .ToDictionary(g => g.Key, g => ExchangeItems(g.First().exchange)[g.Key].Split('/').Last().Trim());
+            var supplies = ConsultationSupplies();
+            foreach (var item in supplies) labels[item.Key] = item.Value.Split('/').Last().Trim();
             var window = GetWindow<ConsultationPreviewWindow>("상담 테스트");
-            window.Open(visits, selected?.consultationKey, labels);
+            window.Open(visits, selected?.consultationKey, labels, supplies.Keys.ToArray());
         }
     }
 
@@ -46,15 +48,21 @@ namespace Codetective.CaseEditor
         private Dictionary<string, string> labels;
         private int selected;
         private KernelRuntime preview;
-        private string error;
+        private string error, reaction;
+        private string[] supplyIds;
+        private int supplyIndex;
         private Vector2 scroll;
         private GUIStyle button;
 
-        internal void Open(PatientAppointment[] sources, string current, Dictionary<string, string> itemLabels)
+        internal void Open(PatientAppointment[] sources, string current, Dictionary<string, string> itemLabels, string[] supplies)
         {
             minSize = new Vector2(340, 320);
             visits = sources;
             labels = itemLabels;
+            supplyIds = new[] { KernelRuntime.GuestCoffeeId, "desk.paper" }.Concat(supplies).ToArray();
+            supplyIndex = 0;
+            labels[KernelRuntime.GuestCoffeeId] = "커피";
+            labels["desk.paper"] = "신문";
             StartVisit(Math.Max(0, Array.FindIndex(visits, v => v.id == current)));
             Focus();
         }
@@ -65,7 +73,13 @@ namespace Codetective.CaseEditor
             scroll = Vector2.zero;
             preview = null;
             error = "";
-            try { preview = CodeCaseConsultationGraph.Preview(visits[index], id => labels[id]); }
+            reaction = "";
+            try
+            {
+                preview = CodeCaseConsultationGraph.Preview(visits[index], id => labels[id]);
+                foreach (var id in supplyIds.Skip(2))
+                    if (!preview.IsClinicSupply(id)) preview.RegisterClinicSupply(id, labels[id]);
+            }
             catch (CommandException problem) { error = problem.Message; }
         }
 
@@ -98,6 +112,15 @@ namespace Codetective.CaseEditor
             {
                 if (!string.IsNullOrEmpty(line.motionId)) EditorGUILayout.LabelField("모션", line.motionId);
                 EditorGUILayout.HelpBox(ObjectReferenceText.PlainText(line.sentence), MessageType.None);
+                using (new EditorGUILayout.HorizontalScope())
+                {
+                    supplyIndex = EditorGUILayout.Popup(supplyIndex, supplyIds.Select(id => labels[id]).ToArray());
+                    string id = supplyIds[supplyIndex];
+                    using (new EditorGUI.DisabledScope(preview.IsClinicSupply(id) && !preview.SupplyAvailable(id)))
+                        if (GUILayout.Button("건네기", GUILayout.Width(68)))
+                            reaction = preview.OfferToGuest(id).Reply;
+                }
+                if (!string.IsNullOrEmpty(reaction)) EditorGUILayout.HelpBox(reaction, MessageType.Info);
                 for (int i = 0; i < line.ResponseCount; i++)
                 {
                     var route = ConsultationFlow.Route(line, i);
@@ -108,11 +131,12 @@ namespace Codetective.CaseEditor
                     using (new EditorGUI.DisabledScope(preview.ConsultationChoiceDenial(i, held) != null))
                         if (GUILayout.Button(preview.ConsultationChoiceCaption(i, held), button))
                         {
+                            reaction = "";
                             preview.ReplyToConsultationChoice(i, held);
                             return;
                         }
                 }
-                if (line.ResponseCount == 0 && GUILayout.Button("다음 대사")) preview.Reply();
+                if (line.ResponseCount == 0 && GUILayout.Button("다음 대사")) { reaction = ""; preview.Reply(); }
                 if (GUILayout.Button("제한 시간까지 진행")) preview.Tick(visit.endMinute - preview.Minute);
             }
             else if (active != null)

@@ -230,6 +230,16 @@ namespace Codetective.Interaction
             return true;
         }
 
+        // Initial supplies go side by side, starting at the drawer front. Reserve
+        // the upper layer for the player's own arrangement.
+        public bool TryStockDrawer(HoldableItem item)
+        {
+            if (!IsContainer || item == null || item.IsHeld || item.IsStored) return false;
+            for (int slot = SlotsPerLayer; slot > 0; slot--)
+                if (PlaceAt(item, new Placement(Vector3.zero, slot), true)) return true;
+            return false;
+        }
+
         internal bool RestorePlacement(HoldableItem item, Vector3? position = null, int drawerSlot = 0)
         {
             if (item == null) return false;

@@ -92,23 +92,25 @@ namespace Codetective.Terminal.Tests.UI
             Click("건네기");
         }
 
-        [TestCase("paperBoat")]
-        [TestCase("redMitten")]
-        [TestCase("cinemaPair")]
-        [TestCase("coaster")]
-        [TestCase("potatoRecipe")]
-        public void KeepsakeCanBeTurnedOverAndPutAwayButNeverSentToTheField(string id)
+        [TestCase("pocketBook")]
+        [TestCase("cardSleeve")]
+        [TestCase("stretchLaces")]
+        [TestCase("handWarmer")]
+        [TestCase("lunchBox")]
+        public void SuppliesStartInADrawerAndCanBeExaminedButNotSentToTheField(string id)
         {
             var scenario = AssetDatabase.LoadAssetAtPath<KernelScenarioDefinition>("Assets/1_Core/Operations/ClinicScenario.asset");
-            var gift = scenario.profiles.Keepsake(id);
-            world.RegisterKeepsake(id, gift.title);
-            world.SetTrigger(KernelRuntime.KeepsakeTrigger(id), true);
+            var gift = scenario.profiles.RoomProp(id);
+            world.RegisterClinicSupply(id, gift.title);
             Call("SyncClinicItems");
             var item = carry.RegisteredItem(KernelRuntime.ParcelStorageId(id));
             Assert.That(item, Is.Not.Null);
             try
             {
-                Assert.That(item.Storage, Is.SameAs(desk));
+                Assert.That(item.Storage, Is.SameAs(drawer));
+                Assert.That(carry.TryPickup(item), Is.False);
+                world.SetDrawerOpen("drawer", true);
+                door.Initialize(world, "drawer");
                 Assert.That(item.Description, Is.EqualTo(gift.description));
                 Assert.That(item.GetComponentsInChildren<MeshRenderer>().Length, Is.GreaterThan(1));
                 Assert.That(carry.TryPickup(item), Is.True);
@@ -116,8 +118,6 @@ namespace Codetective.Terminal.Tests.UI
                 var actions = root.GetComponentsInChildren<Button>().Select(b => b.GetComponentInChildren<Text>().text).ToArray();
                 Assert.That(actions, Does.Not.Contain("건네기").And.Not.Contain("사용하기"));
                 Click("뒷면 보기");
-                world.SetDrawerOpen("drawer", true);
-                door.Initialize(world, "drawer");
                 Assert.That(carry.BeginPlacement(), Is.True);
                 Assert.That(carry.TryPlaceOn(drawer), Is.True);
                 Call("SyncClinicItems");
@@ -157,7 +157,69 @@ namespace Codetective.Terminal.Tests.UI
         }
 
         [Test]
-        public void RestoredDrawerMustBeOpenedBeforeGivingTheActualPassToTheGuest()
+        public void SuppliesAreWithinReachOnTheBottomLayerWithoutDisplacingSavedItems()
+        {
+            world.ReceiveNewItem("nightPass");
+            world.SetItemStorage(KernelRuntime.ParcelStorageId("nightPass"), drawer.Id);
+            Call("RegisterClinicItems");
+            Call("RestoreStoredItems");
+            int original = Pass.DrawerSlot;
+            var scenario = AssetDatabase.LoadAssetAtPath<KernelScenarioDefinition>("Assets/1_Core/Operations/ClinicScenario.asset");
+            foreach (var item in scenario.profiles.supplies) world.RegisterClinicSupply(item.id, item.title);
+            Call("SyncClinicItems");
+            Assert.That(Pass.DrawerSlot, Is.EqualTo(original));
+            Assert.That(drawer.ItemCount, Is.EqualTo(1 + scenario.profiles.supplies.Length));
+            int cells = ItemPlacementSurface.DrawerSize.x * ItemPlacementSurface.DrawerSize.z;
+            Assert.That(drawer.Contents.All(item => item.DrawerSlot > 0 && item.DrawerSlot <= cells), Is.True);
+        }
+
+        private ItemDropTarget Recipient()
+        {
+            var recipient = Child("Recipient").gameObject.AddComponent<ItemDropTarget>();
+            recipient.Receive = item => controller.GetType().GetMethod("OfferToVisitor", Instance)
+                .Invoke(controller, new object[] { item });
+            return recipient;
+        }
+
+        [Test]
+        public void DirectDragRestoresTheDeclinedSlotAndRemovesOnlyTheAcceptedSupply()
+        {
+            world.RegisterClinicSupply("pocketBook", "주머니 수첩");
+            world.RegisterClinicSupply("cardSleeve", "카드집");
+            world.RegisterClinicDay(new ClinicDayPlan { appointments = new[] { new PatientAppointment
+            {
+                id = "guest", wishes = new[] { new GuestWish { itemId = "pocketBook", reply = "고맙습니다." } },
+                dialogue = new[] { new ConsultationLine { sentence = "인사" } }
+            } } });
+            world.Tick(1);
+            world.AdvanceVisitPresentation(world.CurrentAppointment.id, VisitPhase.Arriving);
+            Call("SyncClinicItems");
+            world.SetDrawerOpen("drawer", true);
+            door.Initialize(world, "drawer");
+            var recipient = Recipient();
+            var sleeve = carry.RegisteredItem(KernelRuntime.ParcelStorageId("cardSleeve"));
+            var book = carry.RegisteredItem(KernelRuntime.ParcelStorageId("pocketBook"));
+            int slot = sleeve.DrawerSlot;
+            Vector3 spot = sleeve.transform.localPosition;
+            Assert.That(carry.BeginDrag(sleeve), Is.True);
+            Assert.That(carry.TryDropOn(recipient), Is.True);
+            Assert.That(carry.IsDragging, Is.False);
+            Assert.That(carry.HeldItem, Is.Null);
+            Assert.That(sleeve.Storage, Is.SameAs(drawer));
+            Assert.That(sleeve.DrawerSlot, Is.EqualTo(slot));
+            Assert.That(sleeve.transform.localPosition, Is.EqualTo(spot));
+            Assert.That(carry.BeginDrag(book), Is.True);
+            Assert.That(carry.TryDropOn(recipient), Is.True);
+            Assert.That(carry.HeldItem, Is.Null);
+            Assert.That(drawer.ItemCount, Is.EqualTo(1));
+            Assert.That(world.ClinicItemIds(), Is.EqualTo(new[] { "cardSleeve" }));
+            Assert.That(world.CurrentConsultation.sentence, Is.EqualTo("인사"));
+            Assert.That(controller.GetType().GetProperty("GuestRemark", Instance).GetValue(controller), Is.EqualTo("고맙습니다."));
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void RestoredDrawerMustBeOpenedBeforeGivingTheActualPassToTheGuest(bool drag)
         {
             world.RegisterClinicDay(new ClinicDayPlan { appointments = new[] { new PatientAppointment
             {
@@ -168,7 +230,7 @@ namespace Codetective.Terminal.Tests.UI
                 } }
             } } });
             world.Tick(0.1);
-            world.AdvanceVisitPresentation("collect", VisitPhase.Arriving);
+            world.AdvanceVisitPresentation(world.CurrentAppointment.id, VisitPhase.Arriving);
             world.ReceiveNewItem("nightPass");
             world.SetItemStorage(KernelRuntime.ParcelStorageId("nightPass"), drawer.Id);
             Call("RegisterClinicItems");
@@ -179,8 +241,16 @@ namespace Codetective.Terminal.Tests.UI
             Assert.That(world.ConsultationChoiceDenial(0), Does.Contain("집어서"));
             world.SetDrawerOpen("drawer", true);
             door.Initialize(world, "drawer");
-            Inspect();
-            Click("여기 있어요.");
+            if (drag)
+            {
+                Assert.That(carry.BeginDrag(Pass), Is.True);
+                Assert.That(carry.TryDropOn(Recipient()), Is.True);
+            }
+            else
+            {
+                Inspect();
+                Click("여기 있어요.");
+            }
             Assert.That(world.GetTrigger("returned"), Is.True);
             Assert.That(carry.HeldItem, Is.Null);
             Assert.That(Pass, Is.Null);

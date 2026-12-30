@@ -48,6 +48,7 @@ namespace Codetective.Gameplay
                 onArrival = appointment.onArrival?.Copy() ?? new StoryEffects(),
                 onCompleted = appointment.onCompleted?.Copy() ?? new StoryEffects(),
                 onTimeLimit = appointment.onTimeLimit?.Copy() ?? new StoryEffects(),
+                wishes = GuestWish.CopyAll(appointment.wishes), coffeeReply = appointment.coffeeReply, declineReply = appointment.declineReply,
                 securityIntervention = appointment.securityIntervention
             };
         }
@@ -198,6 +199,7 @@ namespace Codetective.Gameplay
             visit.afterConversation = "";
             visit.arrivalDelaySeconds = 0;
             var preview = ClinicScenario.Create();
+            foreach (var wish in visit.wishes) preview.RegisterClinicSupply(wish.itemId, itemLabel(wish.itemId));
             foreach (var group in visit.dialogue.SelectMany(line => line.responseRoutes ?? Array.Empty<ConsultationResponseRoute>())
                 .Where(r => r != null && r.exchange != ConsultationExchange.None).GroupBy(r => r.itemId))
             {
@@ -244,6 +246,9 @@ namespace Codetective.Gameplay
                     copy.onCompleted = rules.onCompleted?.Copy() ?? new StoryEffects();
                     copy.onTimeLimit = rules.onTimeLimit?.Copy() ?? new StoryEffects();
                     copy.securityIntervention = rules.securityIntervention;
+                    GuestWish.Validate(rules.wishes);
+                    copy.wishes = GuestWish.CopyAll(rules.wishes);
+                    copy.coffeeReply = rules.coffeeReply; copy.declineReply = rules.declineReply;
                 }
                 if (string.IsNullOrWhiteSpace(copy.profileId) || string.IsNullOrWhiteSpace(copy.patientName))
                     throw new CommandException("상담 손님의 프로필과 이름을 확인하세요. " + copy.id);

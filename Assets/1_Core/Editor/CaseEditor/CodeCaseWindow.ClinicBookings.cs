@@ -60,6 +60,7 @@ namespace Codetective.CaseEditor
             Property(rules, "title", "상담 제목");
             if (EditorGUI.EndChangeCheck()) field.FindPropertyRelative("title").stringValue = name.stringValue + " · " + title.stringValue;
             Property(rules, "description", "예약 내용");
+            DrawGuestWishes(rules);
             if (consultationAsset is ClinicDayPlanAsset && !IsWalkInPlan)
             {
                 var start = rules.FindPropertyRelative("startMinute");
@@ -76,6 +77,41 @@ namespace Codetective.CaseEditor
                 }
             }
             if (IsWalkInPlan) EditorGUILayout.HelpBox("방문 조건을 충족하면 예약 사이 빈 시간에 한 번 찾아옵니다.", MessageType.None);
+        }
+
+        private void DrawGuestWishes(SerializedProperty rules)
+        {
+            Property(rules, "coffeeReply", "커피를 받으면");
+            Property(rules, "declineReply", "사양할 때");
+            var wishes = rules.FindPropertyRelative("wishes");
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                EditorGUILayout.LabelField("필요한 비품  " + wishes.arraySize + "개", EditorStyles.boldLabel);
+                if (GUILayout.Button("+", GUILayout.Width(27)))
+                {
+                    int index = wishes.arraySize++;
+                    var added = wishes.GetArrayElementAtIndex(index);
+                    added.FindPropertyRelative("itemId").stringValue = "";
+                    added.FindPropertyRelative("reply").stringValue = "";
+                }
+            }
+            if (wishes.arraySize == 0) return;
+            var supplies = ConsultationSupplies();
+            for (int i = 0; i < wishes.arraySize; i++)
+            {
+                var row = wishes.GetArrayElementAtIndex(i);
+                using (new EditorGUILayout.HorizontalScope())
+                {
+                    if (GUILayout.Button("−", GUILayout.Width(24)))
+                    {
+                        wishes.DeleteArrayElementAtIndex(i--);
+                        continue;
+                    }
+                    DrawItemPicker(row.FindPropertyRelative("itemId"), supplies, "상담 비품 선택",
+                        "프로필 목록에 상담 비품을 추가하세요.");
+                }
+                Property(row, "reply", "받았을 때");
+            }
         }
 
         private Dictionary<string, string> ConsultationItems()
@@ -103,7 +139,14 @@ namespace Codetective.CaseEditor
         private Dictionary<string, string> ExchangeItems(ConsultationExchange exchange)
         {
             if (exchange != ConsultationExchange.Keepsake) return ConsultationItems();
-            var gifts = consultationScenario?.profiles?.keepsakes ?? Array.Empty<ClinicKeepsake>();
+            return PropLabels(consultationScenario?.profiles?.keepsakes);
+        }
+
+        private Dictionary<string, string> ConsultationSupplies() => PropLabels(consultationScenario?.profiles?.supplies);
+
+        private static Dictionary<string, string> PropLabels(ClinicProp[] props)
+        {
+            var gifts = props ?? Array.Empty<ClinicProp>();
             var items = new Dictionary<string, string>(StringComparer.Ordinal);
             foreach (var gift in gifts)
                 if (gift != null && !string.IsNullOrWhiteSpace(gift.id))
@@ -113,6 +156,14 @@ namespace Codetective.CaseEditor
 
         private void ValidateExchangeItems()
         {
+            var supplies = ConsultationSupplies();
+            foreach (var root in document.nodes.Where(n => n.kind == CaseNodeKind.Conversation))
+            {
+                GuestWish.Validate(root.visitRules?.wishes);
+                foreach (var wish in root.visitRules?.wishes ?? Array.Empty<GuestWish>())
+                    if (!supplies.ContainsKey(wish.itemId))
+                        throw new CommandException("프로필 목록의 상담 비품을 선택하세요. " + root.title);
+            }
             foreach (var line in document.nodes.Where(n => n.kind == CaseNodeKind.Dialogue))
                 foreach (var route in line.consultationLine.responseRoutes ?? Array.Empty<ConsultationResponseRoute>())
                     if (route != null && route.exchange != ConsultationExchange.None &&
@@ -134,6 +185,19 @@ namespace Codetective.CaseEditor
             route.FindPropertyRelative("nextLineId").stringValue = "";
         }
 
+        private void DrawItemPicker(SerializedProperty id, Dictionary<string, string> items, string prompt, string empty)
+        {
+            items.TryGetValue(id.stringValue ?? "", out string caption);
+            if (!GUILayout.Button(caption ?? prompt, WrappedButton)) return;
+            string path = id.propertyPath;
+            var menu = new GenericMenu();
+            foreach (var item in items.OrderBy(p => p.Value))
+                menu.AddItem(new GUIContent(item.Value.Replace(" / ", "/") + "  (" + item.Key + ")"),
+                    item.Key == id.stringValue, () => SetSerializedText(path, item.Key));
+            if (items.Count == 0) menu.AddDisabledItem(new GUIContent(empty));
+            menu.ShowAsContext();
+        }
+
         private void DrawChoiceOutcome(SerializedProperty route)
         {
             var kind = route.FindPropertyRelative("exchange");
@@ -145,21 +209,13 @@ namespace Codetective.CaseEditor
             if (kind.intValue != 0)
             {
                 var items = ExchangeItems((ConsultationExchange)kind.intValue);
-                string path = id.propertyPath;
-                items.TryGetValue(id.stringValue ?? "", out string caption);
-                EditorGUILayout.BeginHorizontal();
-                EditorGUILayout.PrefixLabel(gift ? "기념품" : "물건");
-                if (GUILayout.Button(caption ?? (gift ? "상담 기념품 선택" : "물건이나 도구 선택"), WrappedButton))
+                using (new EditorGUILayout.HorizontalScope())
                 {
-                    var menu = new GenericMenu();
-                    foreach (var item in items.OrderBy(p => p.Value))
-                        menu.AddItem(new GUIContent(item.Value.Replace(" / ", "/") + "  (" + item.Key + ")"),
-                            item.Key == id.stringValue, () => SetSerializedText(path, item.Key));
-                    if (items.Count == 0) menu.AddDisabledItem(new GUIContent(gift ? "프로필 목록에 상담 기념품을 추가하세요." : "케이스에 이동 가능한 물건을 추가하세요."));
-                    menu.ShowAsContext();
+                    EditorGUILayout.PrefixLabel(gift ? "기념품" : "물건");
+                    DrawItemPicker(id, items, gift ? "상담 기념품 선택" : "물건이나 도구 선택",
+                        gift ? "프로필 목록에 상담 기념품을 추가하세요." : "케이스에 이동 가능한 물건을 추가하세요.");
                 }
-                EditorGUILayout.EndHorizontal();
-                if (gift && caption != null)
+                if (gift && items.ContainsKey(id.stringValue ?? ""))
                     EditorGUILayout.LabelField("받은 기록 · " + KernelRuntime.KeepsakeTrigger(id.stringValue), EditorStyles.wordWrappedLabel);
             }
             else if (!string.IsNullOrEmpty(id.stringValue)) id.stringValue = "";

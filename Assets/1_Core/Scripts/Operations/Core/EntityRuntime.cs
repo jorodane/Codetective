@@ -264,7 +264,7 @@ namespace Codetective.Operations
             foreach (TerminalConversationDefinition definition in terminalConversations.Values) copy.RegisterTerminalConversation(definition);
             foreach (var plan in clinicPlans) copy.clinicPlans.Add(plan.Key, plan.Value.Copy());
             copy.walkIns.AddRange(walkIns);
-            foreach (var gift in keepsakes) copy.RegisterKeepsake(gift.Key, gift.Value);
+            foreach (var prop in clinicProps) copy.RegisterClinicProp(prop.Key, prop.Value.title, prop.Value.supply);
             foreach (var pool in consultationPools) copy.RegisterConsultationPool(pool.Key, pool.Value);
             foreach (var definition in appointmentDefinitions) copy.appointmentDefinitions.Add(definition.Key, definition.Value.Copy());
             foreach (var offset in appointmentLines) copy.appointmentLines.Add(offset.Key, offset.Value);

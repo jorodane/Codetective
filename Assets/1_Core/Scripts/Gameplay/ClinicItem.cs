@@ -13,16 +13,16 @@ namespace Codetective.Gameplay
         private static readonly Color Green = new Color(0.10f, 0.32f, 0.28f);
         public string ObjectId { get; private set; }
 
-        public bool IsKeepsake { get; private set; }
+        public bool IsRoomProp { get; private set; }
 
-        public void Initialize(string id, string title, ToolProfileAsset profile, ItemCarryController carry, Font font, ClinicKeepsake keepsake = null)
+        public void Initialize(string id, string title, ToolProfileAsset profile, ItemCarryController carry, Font font, ClinicProp roomProp = null)
         {
             ObjectId = id;
-            IsKeepsake = keepsake != null;
-            if (IsKeepsake)
+            IsRoomProp = roomProp != null;
+            if (IsRoomProp)
             {
-                if (keepsake.modelPrefab == null || !BuildModel(keepsake.modelPrefab, Vector3.zero, Vector3.one))
-                    BuildKeepsake(keepsake, carry, font);
+                if (roomProp.modelPrefab == null || !BuildModel(roomProp.modelPrefab, Vector3.zero, Vector3.one))
+                    BuildRoomProp(roomProp, carry, font);
             }
             else if (profile == null || profile.modelPrefab == null || !BuildModel(profile.modelPrefab, profile.modelEuler, profile.modelScale))
             {
@@ -50,7 +50,7 @@ namespace Codetective.Gameplay
             Item = gameObject.AddComponent<HoldableItem>();
             Item.ConfigurePaper(bounds.size);
             Item.Configure(KernelRuntime.ParcelStorageId(id), title, HeldItemUse.Custom,
-                description: keepsake?.description ?? profile?.deskDescription ?? "");
+                description: roomProp?.description ?? profile?.deskDescription ?? "");
             Item.ConfigureInspectionView("뒷면 보기", new Vector3(0, 180, 0));
             carry.Register(Item);
         }

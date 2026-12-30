@@ -36,11 +36,11 @@ namespace Codetective.Gameplay
                 {
                     prop = new GameObject(KernelRuntime.ParcelStorageId(id)).AddComponent<ClinicItem>();
                     var catalog = scenario != null ? scenario.profiles : null;
-                    prop.Initialize(id, Runtime.ClinicItemName(id), catalog?.Find(id) as ToolProfileAsset, Carry, font, catalog?.Keepsake(id));
+                    prop.Initialize(id, Runtime.ClinicItemName(id), catalog?.Find(id) as ToolProfileAsset, Carry, font, catalog?.RoomProp(id));
                     clinicItems.Add(id, prop);
                 }
                 // The original stays visible while the Thread is coming to collect it.
-                prop.Item.enabled = prop.IsKeepsake || Runtime.IsInClinic(id);
+                prop.Item.enabled = prop.IsRoomProp || Runtime.IsInClinic(id);
             }
         }
 
@@ -51,6 +51,14 @@ namespace Codetective.Gameplay
             {
                 HoldableItem item = prop.Item;
                 if (item.IsStored || item.IsHeld) continue;
+                // Saved locations have already been restored. New supplies use empty
+                // drawer cells, with the desktop as a fallback in a full office.
+                if (Runtime.IsClinicSupply(prop.ObjectId) && storageSurfaces.AsEnumerable().Reverse()
+                    .Any(s => s.TryStockDrawer(item)))
+                {
+                    StoredItem(item);
+                    continue;
+                }
                 var anchor = coffeeAnchor != null ? coffeeAnchor.position : new Vector3(0.25f, 0.9f, -2.55f);
                 var point = anchor - Vector3.right * 0.20f;
                 if (desktopPlacement != null)
@@ -67,7 +75,7 @@ namespace Codetective.Gameplay
                     }
                 }
                 // A full tabletop leaves the delivery within reach on top of the pile.
-                // Recheck when the player moves something. Only player placement can fill a drawer.
+                // Recheck when the player moves something.
                 hasOverflow = true;
                 Runtime.SetItemStorage(item.Id, null);
                 float height = point.y;
@@ -112,6 +120,32 @@ namespace Codetective.Gameplay
                         if (desktopPlacement.TryGetPosition(item, candidate, out var local) && Place(local)) return true;
                     }
             return desktopPlacement.TryGetPosition(item, out var fallback) && Place(fallback);
+        }
+
+        private string guestRemark;
+        private float guestRemarkUntil;
+        private ConsultationLine remarkLine;
+        internal string GuestRemark => Time.unscaledTime < guestRemarkUntil &&
+            ReferenceEquals(remarkLine, Runtime.CurrentConsultation) ? guestRemark : null;
+
+        private void OfferToVisitor(HoldableItem item)
+        {
+            if (!Runtime.CanOfferToGuest || Runtime.IsDayEnded || !Carry.CanManipulate ||
+                !Carry.IsPlacing || Carry.HeldItem != item) return;
+            var prop = item.GetComponent<ClinicItem>();
+            string id = prop != null ? prop.ObjectId : item.Id;
+            if (string.IsNullOrWhiteSpace(id)) return;
+            GuestOffer result = Runtime.OfferToGuest(id);
+            guestRemark = result.Reply;
+            guestRemarkUntil = Time.unscaledTime + 3.5f;
+            remarkLine = Runtime.CurrentConsultation;
+            if (!result.Accepted) return;
+            if (KernelRuntime.IsCoffeeCup(id))
+            {
+                Carry.ReturnToDesk(item);
+                item.gameObject.SetActive(false);
+            }
+            else SyncClinicItems();
         }
 
         internal void GiveToThread(ClinicItem prop, ThreadAgent agent)
