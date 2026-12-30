@@ -36,7 +36,7 @@ namespace Codetective.Gameplay
             return material;
         }
 
-        protected void AddLabel(ItemCarryController carry, Font font, float width, float face, float z, Color dark, float x = 0, bool reverse = false)
+        protected void AddLabel(ItemCarryController carry, Font font, float width, float face, float z, Color dark, float x = 0, bool reverse = false, float height = 0.02624f)
         {
             var label = (RectTransform)new GameObject("Ink", typeof(RectTransform), typeof(Canvas), typeof(CanvasGroup)).transform;
             label.SetParent(transform, false);
@@ -44,8 +44,8 @@ namespace Codetective.Gameplay
             label.localRotation = Quaternion.Euler(90, 0, 0);
             // The alternate inspection view turns the object over around its long screen axis.
             if (reverse) label.localRotation = Quaternion.Euler(0, 0, 180) * label.localRotation;
-            label.localPosition = new Vector3(x, (reverse ? -1 : 1) * (face + 0.00042f), z - 0.002f);
-            label.sizeDelta = new Vector2(width / 0.00016f, 164);
+            label.localPosition = new Vector3(x, (reverse ? -1 : 1) * (face + 0.00042f), z);
+            label.sizeDelta = new Vector2(width / 0.00016f, height / 0.00016f);
             var canvas = label.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.WorldSpace;
             canvas.worldCamera = carry.ViewCamera;

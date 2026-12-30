@@ -37,9 +37,10 @@ namespace Codetective.Gameplay
             // colliders or rigidbodies. Centre the pivot using the visible geometry.
             mug = new GameObject("VisitorMug").transform;
             Bounds bounds = default;
+            Vector3? liquidCenter = null;
             foreach (var source in template.GetComponentsInChildren<MeshFilter>(true))
             {
-                if (source.transform == template || source.sharedMesh == null ||
+                if (source.transform == template || source.name.StartsWith("Saucer_") || source.sharedMesh == null ||
                     !source.TryGetComponent(out MeshRenderer renderer)) continue;
                 var part = new GameObject(source.name, typeof(MeshFilter), typeof(MeshRenderer));
                 part.transform.SetParent(mug, false);
@@ -49,10 +50,14 @@ namespace Codetective.Gameplay
                 part.GetComponent<MeshFilter>().sharedMesh = source.sharedMesh;
                 var copy = part.GetComponent<MeshRenderer>();
                 copy.sharedMaterials = renderer.sharedMaterials;
+                if (source.name.StartsWith("Tea_")) liquidCenter = copy.bounds.center;
                 if (bounds.size == Vector3.zero) bounds = copy.bounds;
                 else bounds.Encapsulate(copy.bounds);
             }
-            foreach (Transform child in mug) child.localPosition -= bounds.center;
+            // A protruding handle offsets the mesh bounds. Keep the rim centred on the mouth.
+            Vector3 center = bounds.center;
+            if (liquidCenter.HasValue) center = new Vector3(liquidCenter.Value.x, center.y, liquidCenter.Value.z);
+            foreach (Transform child in mug) child.localPosition -= center;
             mug.SetParent(rig.transform, true);
             radius = Mathf.Max(0.025f, Mathf.Min(bounds.extents.x, bounds.extents.z));
             halfHeight = Mathf.Max(0.025f, bounds.extents.y);

@@ -651,6 +651,7 @@ namespace Codetective.Gameplay
         private void CreateCoffeeCopy()
         {
             if (guestCoffeeTemplate == null) return;
+            guestCoffeeTemplate = ClinicPropModels.CoffeeAt(guestCoffeeTemplate);
             ownCoffee = Instantiate(guestCoffeeTemplate.gameObject);
             ownCoffee.name = "KernelCoffee";
             ownCoffee.transform.SetParent(transform, true);

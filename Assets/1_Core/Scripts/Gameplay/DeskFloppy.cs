@@ -17,32 +17,16 @@ namespace Codetective.Gameplay
             Item = gameObject.AddComponent<HoldableItem>();
             Item.ConfigurePaper(size);
             Item.ConfigureInspectionView("뒷면 보기", new Vector3(0, 180, 0));
-            float face = size.y * 0.5f - 0.00055f;
+            float face = Program ? 0.00227f : 0.00150f;
+            float width = Program ? 0.064f : 0.096f;
+            float z = Program ? -0.018f : 0.043f;
             Color dark = new Color(0.045f, 0.042f, 0.035f);
-            Color steel = new Color(0.61f, 0.63f, 0.60f);
-            Color sleeve = Program ? new Color(0.16f, 0.26f, 0.34f) : new Color(0.12f, 0.105f, 0.095f);
-            Part("Jacket", sleeve, 0, 0, size.x, size.z, 0, 2 * face);
-            if (Program)
+            if (!ClinicPropModels.TryAttach(transform, Program ? "Floppy35" : "Floppy525"))
             {
-                Part("Shutter", steel, 0, 0.031f, 0.047f, 0.032f, 0, 2 * face + 0.0004f);
-                Part("Window", dark, 0.012f, 0.033f, 0.012f, 0.025f, face + 0.00029f);
-                Part("Hub", steel, 0, 0, 0.026f, 0.026f, -face, round: true);
-                Part("Spindle", dark, 0, 0, 0.005f, 0.005f, -face - 0.00019f);
-                Part("Lock", dark, -0.039f, -0.038f, 0.006f, 0.008f, face);
-                Part("Density", dark, 0.039f, -0.038f, 0.006f, 0.008f, face);
+                Part("Jacket", dark, 0, 0, size.x, size.z, 0, 2 * face);
+                Part("Label", Color.white, 0, z, width, 0.027f, face);
             }
-            else
-            {
-                Part("Index", dark, 0.024f, 0.009f, 0.005f, 0.005f, face, round: true);
-                Part("Head slot", dark, 0, -0.042f, 0.012f, 0.035f, 0, 2 * face + 0.00024f);
-                Part("Hub", steel, 0, 0, 0.038f, 0.038f, 0, 2 * face + 0.00024f, true);
-                Part("Spindle", dark, 0, 0, 0.029f, 0.029f, 0, 2 * face + 0.00060f, true);
-            }
-            float width = Program ? 0.068f : 0.114f, z = Program ? -0.016f : 0.045f;
-            Part("Label", new Color(0.89f, 0.85f, 0.71f), 0, z, width, 0.032f, face);
-            Part("Stripe", Program ? new Color(0.14f, 0.37f, 0.53f) : new Color(0.68f, 0.26f, 0.12f),
-                0, z + 0.014f, width, 0.004f, face + 0.0002f);
-            AddLabel(carry, font, width, face, z, dark);
+            AddLabel(carry, font, width, face, z, dark, height: 0.024f);
             SetLabel(disk);
             carry.Register(Item);
         }

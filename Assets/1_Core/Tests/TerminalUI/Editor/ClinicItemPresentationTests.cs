@@ -138,7 +138,8 @@ namespace Codetective.Terminal.Tests.UI
             Call("SyncClinicItems");
             var original = Pass;
             Assert.That(Pass.Storage, Is.SameAs(desk));
-            Assert.That(Pass.transform.Find("Stripe"), Is.Not.Null);
+            var stripe = Pass.GetComponentsInChildren<MeshRenderer>().Single(r => r.sharedMaterial.name == "Black");
+            Assert.That(Pass.transform.InverseTransformPoint(stripe.bounds.center).y, Is.LessThan(0), "Magnetic stripe on the reverse");
             Assert.That(Pass.DisplayName, Is.EqualTo("야간조 통근증"));
             Assert.That(drawer.ItemCount, Is.Zero);
             var spot = original.transform.position;

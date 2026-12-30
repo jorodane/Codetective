@@ -57,16 +57,12 @@ namespace Codetective.Gameplay
         {
             Item = item; carry = controller; font = typeface != null ? typeface : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             pageSize = size / 0.0004f; Item.ConfigurePaper(new Vector3(size.x, 0.004f, size.y));
-            stock = new Material(Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard")); stock.color = new Color(0.83f, 0.80f, 0.69f);
-            sheet = GameObject.CreatePrimitive(PrimitiveType.Cube); sheet.name = "PaperSheet"; sheet.transform.SetParent(transform, false);
-            sheet.transform.localScale = new Vector3(size.x, 0.004f, size.y); sheet.GetComponent<Renderer>().sharedMaterial = stock;
-            if (Item.Use == HeldItemUse.Newspaper)
+            bool newspaper = Item.Use == HeldItemUse.Newspaper;
+            sheet = PaperShape("PaperSheet", newspaper ? "NewspaperOpen" : null, new Vector3(size.x, 0.004f, size.y),
+                new Vector3(0.52f, 0.004f, 0.35f));
+            if (newspaper)
             {
-                Vector3 rollSize = HoldableItem.NewspaperRollSize;
-                roll = GameObject.CreatePrimitive(PrimitiveType.Cylinder); roll.name = "RolledNewspaper"; roll.transform.SetParent(transform, false);
-                roll.transform.localRotation = Quaternion.Euler(0, 0, 90);
-                roll.transform.localScale = new Vector3(rollSize.y, rollSize.x * 0.5f, rollSize.z);
-                roll.GetComponent<Renderer>().sharedMaterial = stock;
+                roll = PaperShape("RolledNewspaper", "NewspaperRoll", HoldableItem.NewspaperRollSize, HoldableItem.NewspaperRollSize);
                 Item.SetPlacementVisual(roll.transform);
             }
             ink = (RectTransform)new GameObject("PrintedDocument", typeof(RectTransform), typeof(Canvas), typeof(GraphicRaycaster), typeof(CanvasGroup)).transform;
@@ -87,6 +83,34 @@ namespace Codetective.Gameplay
             }
             Item.PoseChanged += RefreshShape; RefreshShape();
         }
+        private GameObject PaperShape(string name, string model, Vector3 size, Vector3 modelSize)
+        {
+            if (model != null)
+            {
+                var shape = new GameObject(name);
+                shape.transform.SetParent(transform, false);
+                if (ClinicPropModels.TryAttach(shape.transform, model))
+                {
+                    shape.AddComponent<BoxCollider>().size = modelSize;
+                    shape.transform.localScale = new Vector3(size.x / modelSize.x, 1, size.z / modelSize.z);
+                    return shape;
+                }
+                Discard(shape);
+            }
+
+            if (stock == null)
+            {
+                stock = new Material(Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard"));
+                stock.color = new Color(0.83f, 0.80f, 0.69f);
+            }
+            var backing = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            backing.name = name;
+            backing.transform.SetParent(transform, false);
+            backing.transform.localScale = size;
+            backing.GetComponent<Renderer>().sharedMaterial = stock;
+            return backing;
+        }
+
         public void SetContent(string heading, IReadOnlyList<PaperSection> sections)
             => SetContentCore(heading, sections, false, 0);
         public void SetPagedContent(string heading, IReadOnlyList<PaperSection> pages, int pageIndex)
