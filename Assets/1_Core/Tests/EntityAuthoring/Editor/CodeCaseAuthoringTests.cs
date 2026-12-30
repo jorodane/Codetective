@@ -27,6 +27,162 @@ namespace Codetective.Tests.Authoring
         }
 
         [Test]
+        public void ObjectNamesRoundTripWithoutChangingOriginalIdsOrOtherLocales()
+        {
+            var doc = Draft();
+            var actor = new CaseObject { id = "data_1", label = "기존 이름", schema = "Person",
+                names = new[] { new LocalizedCommandName(CommandLocale.English, "Sloan", "contact"),
+                    new LocalizedCommandName(CommandLocale.English, "Maggie") } };
+            Give(doc, actor);
+            var plan = new CodeCaseBranchPlan(doc, new KernelRuntime());
+            plan.SetObjectTranslation(actor, CommandLocale.Korean, "매기 슬론");
+            string key = actor.labelKey;
+            Assert.That(key, Is.Not.Empty);
+            plan.SetObjectTranslation(actor, CommandLocale.English, "Margaret Sloan");
+            plan.SetObjectTranslation(actor, CommandLocale.Korean, "마거릿 슬론");
+            plan.SetObjectCommandName(actor, CommandLocale.Korean, "매기슬론");
+            plan.SetObjectCommandName(actor, CommandLocale.English, "Margaret");
+            Assert.That(doc.translations.Length, Is.EqualTo(2));
+            Assert.That(actor.labelKey, Is.EqualTo(key));
+            Assert.That(actor.names.First().description, Is.EqualTo("contact"));
+            var copy = CodeCaseAsset.Read(JsonUtility.ToJson(doc));
+            var runtime = ClinicScenario.Create();
+            CodeCaseCompiler.Install(runtime, new[] { copy });
+            var person = runtime.Entity("data_1");
+            Assert.That(runtime.DisplayName(person), Is.EqualTo("마거릿 슬론"));
+            Assert.That(person.NameFor(CommandLocale.Korean), Is.EqualTo("매기슬론"));
+            runtime.DisplayLanguage = "en";
+            Assert.That(runtime.DisplayName(person), Is.EqualTo("Margaret Sloan"));
+            Assert.That(person.NameFor(CommandLocale.English), Is.EqualTo("Margaret"));
+            Assert.That(person.AllNames, Does.Contain("Maggie"));
+            Assert.That(new CodeCaseBranchPlan(copy, new KernelRuntime()).Label(actor.id), Is.EqualTo("마거릿 슬론"));
+            plan.SetObjectTranslation(actor, CommandLocale.Korean, "");
+            Assert.That(doc.translations.Single().language, Is.EqualTo("en"));
+            Assert.That(new CodeCaseBranchPlan(doc, new KernelRuntime()).Label(actor.id), Is.EqualTo("기존 이름"));
+        }
+
+        [Test]
+        public void SharedTranslationKeysAndCommandCollisionsAreHandledSeparately()
+        {
+            var doc = Draft();
+            var left = new CaseObject { id = "one", labelKey = "shared.name" };
+            var right = new CaseObject { id = "two", labelKey = "shared.name" };
+            doc.objects.AddRange(new[] { left, right });
+            var plan = new CodeCaseBranchPlan(doc, new KernelRuntime());
+            plan.SetObjectTranslation(left, CommandLocale.Korean, "공용 문구");
+            Assert.That(plan.ObjectTranslation(right, CommandLocale.Korean).text, Is.EqualTo("공용 문구"));
+            plan.SetObjectCommandName(left, CommandLocale.Korean, "드라이버심(-)");
+            plan.SetObjectCommandName(right, CommandLocale.Korean, "원본");
+            foreach (var invalid in new[] { "one", "드라이버심(-)", "도움말", "new", "두 단어", "3번" })
+                Assert.Throws<CommandException>(() => plan.SetObjectCommandName(right, CommandLocale.Korean, invalid));
+            Assert.That(right.names.Single().name, Is.EqualTo("원본"));
+            plan.SetObjectCommandName(right, CommandLocale.Korean, "");
+            Assert.That(right.names, Is.Empty);
+        }
+
+        [Test]
+        public void MapPlacementRespectsRoomOccupancyPassageDirectionAndPatrolSettings()
+        {
+            var doc = Draft();
+            var entrance = new CaseObject { id = "hall", schema = "Place" };
+            var office = new CaseObject { id = "office", schema = "Place" };
+            var visitor = new CaseObject { id = "visitor", schema = "Person" };
+            var box = new CaseObject { id = "box", schema = "Item", placement = new FieldPlacement { fixedObject = true, form = "닫힘" } };
+            var reference = new CaseObject { id = "other", schema = "Place", shared = true };
+            doc.objects.AddRange(new[] { entrance, office, visitor, box, reference });
+            var plan = new CodeCaseBranchPlan(doc, new KernelRuntime());
+            plan.PlaceOnMap(entrance, 4);
+            Assert.That(entrance.map.entryMeters, Is.Positive);
+            Assert.That(plan.CanPlace(reference, 2), Is.False);
+            Assert.Throws<CommandException>(() => plan.PlaceOnMap(office, 4));
+            Assert.Throws<CommandException>(() => plan.PlaceOnMap(visitor, 5));
+            plan.PlaceOnMap(office, 5);
+            Assert.That(plan.AccessibleRooms(), Is.EquivalentTo(new[] { entrance.id }));
+            plan.ConnectRooms(office, entrance, 72);
+            Assert.Throws<CommandException>(() => plan.ConnectRooms(entrance, office, 72));
+            Assert.Throws<CommandException>(() => plan.ConnectRooms(entrance, entrance, 1));
+            Assert.That(plan.AccessibleRooms(), Is.EquivalentTo(new[] { office.id, entrance.id }));
+            plan.PlaceOnMap(visitor, 4, 90, 10);
+            visitor.placement.patrolMinutes = 3;
+            plan.PlaceOnMap(visitor, 4, 15, 20, true);
+            Assert.Throws<CommandException>(() => plan.PlaceOnMap(visitor, 5, 75, 60, true));
+            Assert.That(visitor.placement.alternateX, Is.EqualTo(15));
+            plan.PlaceOnMap(box, 5, 0, 100);
+            plan.PlaceOnMap(office, 0);
+            Assert.That(plan.RoomAt(0), Is.SameAs(office));
+            Assert.That(plan.RoomAt(5), Is.Null);
+            Assert.That(office.map.passages.Single().meters, Is.EqualTo(72));
+            Assert.That(box.placement.placeId, Is.EqualTo("office"));
+            Assert.That(box.placement.fixedObject, Is.True);
+            Assert.That(box.placement.form, Is.EqualTo("닫힘"));
+            var game = ClinicScenario.Create();
+            CodeCaseCompiler.Install(game, new[] { CodeCaseAsset.Read(JsonUtility.ToJson(doc)) }, isolatedPreview: true);
+            Assert.That(game.IsMapped(office.id), Is.True);
+        }
+
+        [Test]
+        public void PhotoRegionsFromOneAcquisitionShareAGrantAndUseSourceCoordinates()
+        {
+            var doc = Draft();
+            var photo = new CaseObject { id = "print", schema = "Photo", photoMirrored = true,
+                fields = new[] { new CaseField { code = "image", value = Datum.Text("test/print") } } };
+            var origin = Give(doc, photo);
+            origin.informationFields = new[] { "image" };
+            var catalog = new KernelRuntime();
+            var plan = new CodeCaseBranchPlan(doc, catalog);
+            var box = new PhotoRegion { x = 0.1f, y = 0.4f, width = 0.2f, height = 0.2f, orientation = PhotoOrientation.AsReceived };
+            Assert.Throws<CommandException>(() => plan.AddPhotoRegion(photo, origin, default, "", 0, 0, doc.nodes));
+            var first = plan.AddPhotoRegion(photo, plan.PhotoOrigins(photo).Single(), box, "", 0, 0, doc.nodes);
+            first.response.result = Datum.Text("as received");
+            plan = new CodeCaseBranchPlan(doc, catalog);
+            box.orientation = PhotoOrientation.Flipped;
+            var second = plan.AddPhotoRegion(photo, plan.PhotoOrigins(photo).Single(), box, "", 0, 0, doc.nodes);
+            second.response.result = Datum.Text("flipped");
+            second.priority = 5;
+            var copy = CodeCaseAsset.Read(JsonUtility.ToJson(doc));
+            Assert.That(copy.nodes.Count(n => n.kind == CaseNodeKind.Command), Is.EqualTo(1));
+            var linked = new CodeCaseBranchPlan(copy, catalog);
+            Assert.That(linked.PhotoResponses(copy.objects.Single()).Select(n => n.id), Is.EqualTo(new[] { second.id, first.id }));
+            var game = ClinicScenario.Create();
+            CodeCaseCompiler.Install(game, new[] { copy });
+            game.ReadMail(CodeCaseCompiler.MailId(doc.id));
+            Assert.That(game.Execute("print.view()").Success, Is.True);
+            Assert.That(game.InspectPhoto(0.8f, 0.5f).Message, Is.EqualTo("as received"));
+            game.ActivePhoto.Flip();
+            Assert.That(game.InspectPhoto(0.2f, 0.5f).Message, Is.EqualTo("flipped"));
+        }
+
+        [Test]
+        public void DraftRecordingPreviewUsesVoiceFeaturesAndDoesNotRequireOtherCardsToCompile()
+        {
+            var doc = Draft();
+            var tape = new CaseObject { id = "call", schema = "Recording",
+                recording = new[]
+                {
+                    new RecordingSegment { kind = RecordingPart.Speech, speakerId = "person", textKey = "line", seconds = 2 },
+                    new RecordingSegment { kind = RecordingPart.Silence, seconds = 1 },
+                    new RecordingSegment { kind = RecordingPart.Speech, text = "두 번째", seconds = 1 }
+                } };
+            doc.objects.Add(new CaseObject { id = "person", schema = "Person", label = "실명",
+                fields = new[] { new CaseField { code = "voice", value = Datum.Text("낮은 목소리") } } });
+            doc.objects.Add(tape);
+            doc.objects.Add(new CaseObject { id = "unfinished", schema = "Recording" });
+            doc.translations = new[] { new TextTranslation { key = "line", language = "ko", text = "첫 번째" } };
+            var runtime = new KernelRuntime();
+            var preview = new CodeCaseBranchPlan(doc, runtime).PreviewRecording(tape);
+            Assert.That(preview.Playing, Is.False);
+            Assert.That(preview.Current.Text, Is.EqualTo("첫 번째"));
+            Assert.That(preview.Current.Label, Is.EqualTo("낮은 목소리"));
+            preview.Toggle();
+            preview.Advance(2);
+            Assert.That(preview.Current.Label, Is.EqualTo("무음"));
+            preview.Advance(1);
+            Assert.That(preview.Current.Label, Is.EqualTo("알 수 없는 목소리"));
+            Assert.That(runtime.ActiveRecording, Is.Null);
+            Assert.That(runtime.Entity("person"), Is.Null);
+        }
+
+        [Test]
         public void PartActionsUseRealToolsReuseExaminationAndGateOnlyTheNewFace()
         {
             var doc = Draft();

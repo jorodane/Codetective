@@ -406,6 +406,9 @@ namespace Codetective.Gameplay
                         ValidateValue(runtime, check.expected);
                     }
                     if (check.kind == CaseCheckKind.Discovered) RequireObject(runtime, check.subject);
+                    if ((check.kind == CaseCheckKind.AtHeadquarters || check.kind == CaseCheckKind.CarriedByThread) &&
+                        RequireObject(runtime, check.subject).Kind != DataKind.Item)
+                        throw new CommandException("소지 위치를 검사할 물건이나 도구를 선택하세요.");
                     if (check.kind == CaseCheckKind.ProgramRunning &&
                         (!LibraryFile.IsProgram(RequireObject(runtime, check.subject).Schema) ||
                         !string.IsNullOrEmpty(check.field) && !LibraryFile.IsFile(RequireObject(runtime, check.field).Schema)))

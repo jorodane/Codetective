@@ -866,6 +866,72 @@ namespace Codetective.Tests.Operations
             Fifth(protectTeam: true);
         }
 
+        [Test]
+        public void EveryPortableCaseItemHasAPhysicalModelInTheClinic()
+        {
+            var definition = AssetDatabase.LoadAssetAtPath<KernelScenarioDefinition>("Assets/1_Core/Operations/ClinicScenario.asset");
+            var items = definition.ReadCaseDocuments().SelectMany(doc => doc.objects)
+                .Where(item => (item.schema == "Tool" || item.schema == "Item") && item.placement?.fixedObject != true).ToArray();
+            Assert.That(items.Select(item => item.id), Contains.Item("nightPass"));
+            foreach (var item in items)
+            {
+                var profile = definition.profiles.Find(item.id) as ToolProfileAsset;
+                Assert.That(profile, Is.Not.Null, item.id);
+                Assert.That(profile.modelPrefab != null || profile.deskShape != ClinicItemShape.Unassigned, Is.True, item.id);
+            }
+        }
+
+        [Test]
+        public void JuneCanLendHerPassBeforeTheSecondCaseAndCollectItAfterTheFieldReport()
+        {
+            First();
+            AwaitWalkIn("nightwork");
+            var id = game.CurrentAppointment.id;
+            game.AdvanceVisitPresentation(id, VisitPhase.Arriving);
+            game.ReplyToConsultationChoice(0);
+            game.Reply();
+            Assert.That(game.IsDiscovered("nightPass"), Is.False);
+            game.ReplyToConsultationChoice(2);
+            game.AdvanceVisitPresentation(id, VisitPhase.Closing);
+            game.AdvanceVisitPresentation(id, VisitPhase.Departing);
+            Assert.That(game.GetTrigger("june.entrusted"), Is.True);
+            Assert.That(game.IsInClinic("nightPass"), Is.True);
+            Reload();
+            Accept("c02");
+            Mount("A02");
+            Act("June", "대화하기");
+            Assert.That(game.IsDiscovered("roster"), Is.False);
+            Assert.That(game.CaseCommandDenial("nightPass", "c02.run_printShift"), Is.Not.Null);
+            var thread = game.Threads.First(a => a.State == AgentState.Ready);
+            string pass = CommandObjectReference.Write("nightPass");
+            string hq = CommandObjectReference.Write("hq");
+            Assert.That(game.IsDiscovered("nightPass"), Is.False);
+            game.HandItemToThread("nightPass", thread.Id);
+            WaitForFieldReport();
+            Assert.That(game.ThreadInventory(thread.Id), Contains.Item("nightPass"));
+            Assert.That(game.CaseCommandDenial("nightPass", "c02.run_printShift"), Is.Null);
+            Act("nightPass", "사용하기", "center");
+            Assert.That(thread.PlaceId, Is.EqualTo("center"));
+            Assert.That(game.IsDiscovered("roster"), Is.True);
+            Assert.That(game.GetTrigger("c02.passPrinted"), Is.True);
+            Assert.That(game.GetTrigger("clinic.arrived.passReturn"), Is.False);
+            var request = game.Execute(hq + ".물건요청(" + pass + ")");
+            Assert.That(request.Success, Is.True, request.Message);
+            game.Tick(0.1);
+            Reload();
+            game.Tick(2);
+            AwaitWalkIn("passReturn");
+            game.AdvanceVisitPresentation(game.CurrentAppointment.id, VisitPhase.Arriving);
+            Assert.Throws<CommandException>(() => game.ReplyToConsultationChoice(0));
+            game.ReplyToConsultationChoice(0, "nightPass");
+            CompleteVisit();
+            Reload();
+            Assert.That(game.GetTrigger("june.returned"), Is.True);
+            Assert.That(game.FieldLocation("nightPass"), Is.Empty);
+            Assert.That(game.IsDiscovered("roster"), Is.True);
+            Assert.That(game.CaseCommandDenial("nightPass", "c02.run_printShift"), Is.Not.Null);
+        }
+
         private void Second(bool skipManualComparison = false)
         {
             Visit("nightwork");

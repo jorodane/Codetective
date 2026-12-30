@@ -125,7 +125,7 @@ namespace Codetective.Gameplay
                 Text label = responseLabels[i];
                 label.resizeTextForBestFit = !authored;
                 label.fontSize = authored ? 18 : 20;
-                string value = authored ? line.responses[i] : i == 0 ? "음." : "아아.";
+                string value = authored ? game.Runtime.ConsultationChoiceCaption(i) : i == 0 ? "음." : "아아.";
                 if (label.text != value) label.text = value;
             }
         }
@@ -360,7 +360,9 @@ namespace Codetective.Gameplay
             bool ready = CanReply;
             main.interactable = ready && !showChoices;
             clue.interactable = ready;
-            foreach (Button response in responseButtons) response.interactable = ready && response.gameObject.activeSelf;
+            for (int i = 0; i < responseButtons.Count; i++)
+                responseButtons[i].interactable = ready && responseButtons[i].gameObject.activeSelf &&
+                    (!showChoices || game.Runtime.ConsultationChoiceDenial(i) == null);
             if (showChoices) feedback.text = scrollable ? "응답 " + choices + "개 · 스크롤하여 선택" : "응답을 고르세요.";
             else if (focusPrompt) feedback.text = "선택지 보기 >";
             else if (routine && ready) feedback.text = "말풍선을 눌러 응답";
@@ -390,6 +392,8 @@ namespace Codetective.Gameplay
             if (!CanChooseInCurrentView) { ClickSpeech(); return; }
             if (index < 0 || index >= line.ResponseCount) return;
             readyAt = Time.unscaledTime + 0.25f;
+            string denial = game.Runtime.ConsultationChoiceDenial(index);
+            if (denial != null) { feedback.text = denial; Refresh(); return; }
             feedback.text = line.responses[index];
             game.Runtime.ReplyToConsultationChoice(index); Refresh();
         }

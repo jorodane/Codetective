@@ -32,7 +32,14 @@ namespace Codetective.CaseEditor
                 string query = EditorGUILayout.TextField(search);
                 if (query != search) { search = query; dataScroll = Vector2.zero; pingedObject = revealObject = null; }
                 using (new EditorGUI.DisabledScope(IsStandaloneGraph))
-                    if (GUILayout.Button("자료 추가", EditorStyles.toolbarButton, GUILayout.Width(76))) AddCaseObject();
+                {
+                    if (GUILayout.Button("현장 지도", EditorStyles.toolbarButton, GUILayout.Width(66)))
+                    {
+                        OpenMaterial(MaterialView.Map);
+                        GUIUtility.ExitGUI();
+                    }
+                    if (GUILayout.Button("자료 추가", EditorStyles.toolbarButton, GUILayout.Width(70))) AddCaseObject();
+                }
             }
             GUILayout.EndArea();
             if (area.height <= toolbarHeight || area.width < 112) return;
@@ -50,9 +57,20 @@ namespace Codetective.CaseEditor
                 .Distinct(StringComparer.Ordinal).OrderBy(BranchPlan.SchemaName, StringComparer.Ordinal).Prepend(AllData).ToArray();
             if (shared.Length > 0) types = types.Append(SharedData).ToArray();
             if (!types.Contains(dataType)) dataType = AllData;
+            bool Matches(string value) => (value ?? "").IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0;
+            bool filtering = !string.IsNullOrWhiteSpace(search);
+            var aliases = new HashSet<string>(StringComparer.Ordinal);
+            if (filtering)
+            {
+                var keys = new HashSet<string>((document.translations ?? Array.Empty<TextTranslation>())
+                    .Where(t => t != null && Matches(t.text)).Select(t => t.key), StringComparer.Ordinal);
+                foreach (var item in items)
+                    if (!string.IsNullOrEmpty(item.labelKey) && keys.Contains(item.labelKey) ||
+                        item.names?.Any(n => n != null && Matches(n.name)) == true)
+                        aliases.Add(item.id);
+            }
             Datum[] visible = (dataType == SharedData ? shared : local.Where(item => dataType == AllData || item.schemaId == dataType))
-                .Where(item => string.IsNullOrWhiteSpace(search) || (item.label ?? "").IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0 ||
-                    (item.labelKey ?? "").IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0)
+                .Where(item => !filtering || Matches(item.label) || Matches(item.labelKey) || aliases.Contains(item.id))
                 .OrderBy(item => item.label, StringComparer.Ordinal).ToArray();
 
             float typeWidth = Mathf.Min(area.width * 0.46f, Mathf.Clamp(area.width * 0.25f, 98, 154));
@@ -151,6 +169,18 @@ namespace Codetective.CaseEditor
             switch (input.GetTypeForControl(control))
             {
                 case EventType.MouseDown when hovered && input.button == 0:
+                    if (input.clickCount == 2)
+                    {
+                        var target = document.objects.Find(o => o?.id == item.id);
+                        var mode = ViewFor(target);
+                        if (mode != MaterialView.Graph)
+                        {
+                            input.Use();
+                            GUI.FocusControl(null);
+                            OpenMaterial(mode, target);
+                            break;
+                        }
+                    }
                     browserDragStart = input.mousePosition;
                     GUIUtility.hotControl = control;
                     input.Use();
@@ -210,7 +240,7 @@ namespace Codetective.CaseEditor
         {
             pingedObject = revealObject = null;
             if (selectedObject == item.id) return;
-            ClearSelection();
+            ClearSelection(keepMap: true);
             connecting = "";
             selectedObject = item.id;
             inspectorScroll = Vector2.zero;

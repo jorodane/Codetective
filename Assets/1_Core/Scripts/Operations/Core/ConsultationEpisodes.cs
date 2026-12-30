@@ -4,6 +4,8 @@ using System.Linq;
 
 namespace Codetective.Operations
 {
+    public enum ConsultationExchange { None, FromGuest, ToGuest }
+
     [Serializable]
     public sealed class ConsultationResponseRoute
     {
@@ -11,6 +13,9 @@ namespace Codetective.Operations
         // allows a choice to finish the session instead of taking that route.
         public string nextLineId = "";
         public bool endConsultation;
+        public ConsultationExchange exchange;
+        public string itemId = "", remember = "";
+        public bool ChangesStory => exchange != ConsultationExchange.None || !string.IsNullOrWhiteSpace(remember);
         public ConsultationResponseRoute Copy() => (ConsultationResponseRoute)MemberwiseClone();
     }
 
@@ -18,6 +23,9 @@ namespace Codetective.Operations
     /// Existing assets without an entry ID are ordinary sequential dialogue.</summary>
     public static class ConsultationFlow
     {
+        public static ConsultationResponseRoute Route(ConsultationLine line, int index) =>
+            index >= 0 && index < (line?.responseRoutes?.Length ?? 0) ? line.responseRoutes[index] : null;
+
         public static bool ValidResponses(ConsultationLine line) => line.responses == null ||
             !line.responses.Any(string.IsNullOrWhiteSpace);
 
@@ -47,6 +55,18 @@ namespace Codetective.Operations
         {
             if (lines == null || lines.Any(line => line == null || !ValidResponses(line)))
                 throw new CommandException("상담 대사와 응답 선택지를 확인하세요.");
+            foreach (var line in lines)
+            {
+                var routes = line.responseRoutes ?? Array.Empty<ConsultationResponseRoute>();
+                if (routes.Any(r => r?.ChangesStory == true) && routes.Length != line.ResponseCount)
+                    throw new CommandException("응답과 선택 결과 수가 맞지 않습니다: " + line.id);
+                foreach (var route in routes)
+                    if (route != null && (!Enum.IsDefined(typeof(ConsultationExchange), route.exchange) ||
+                        route.exchange != ConsultationExchange.None && !CommandParser.IsIdentifier(route.itemId)))
+                        throw new CommandException("응답에 주고받을 물건을 지정하세요: " + line.id);
+                if (routes.Length > 0 && routes.All(r => r != null && r.exchange != ConsultationExchange.None))
+                    throw new CommandException("물건 없이도 진행할 수 있는 응답이 하나 이상 필요합니다: " + line.id);
+            }
             if (string.IsNullOrEmpty(entryId)) return;
             if (lines.Length == 0 || lines.Any(line => !CommandParser.IsIdentifier(line.id) || string.IsNullOrWhiteSpace(line.sentence)) ||
                 lines.Select(line => line.id).Distinct(StringComparer.Ordinal).Count() != lines.Length)
@@ -103,7 +123,7 @@ namespace Codetective.Operations
                 episodes.Any(episode => episode == null || !CommandParser.IsIdentifier(episode.id) || episode.lines == null || episode.lines.Length == 0 ||
                     episode.lines.Any(line => line == null || string.IsNullOrWhiteSpace(line.sentence) ||
                         !string.IsNullOrWhiteSpace(line.keyword) || !string.IsNullOrWhiteSpace(line.fact) ||
-                        !ConsultationFlow.ValidResponses(line))) ||
+                        !ConsultationFlow.ValidResponses(line) || line.responseRoutes?.Any(r => r?.ChangesStory == true) == true)) ||
                 episodes.Select(episode => episode.id).Distinct(StringComparer.Ordinal).Count() != episodes.Length)
                 throw new CommandException("일상 상담의 에피소드와 응답을 확인하세요: " + id);
             foreach (ConsultationEpisode episode in episodes) ConsultationFlow.Validate(episode.lines, episode.entryLineId);

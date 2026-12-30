@@ -77,6 +77,7 @@ namespace Codetective.Gameplay
                 if (!documents.Any(doc => doc.EntryMail?.mail.deliveryId == message.id)) runtime.RegisterMail(message);
             foreach (ClinicDayPlanAsset group in storyVisits ?? Array.Empty<ClinicDayPlanAsset>())
                 if (group != null) foreach (PatientAppointment visit in group.plan.appointments) runtime.RegisterWalkIn(visit);
+            runtime.ValidateConsultationItems();
             runtime.InitializeClinicDay(); runtime.InitializeDailyRecord();
             foreach (string id in initialDiscoveries ?? Array.Empty<string>()) runtime.Discover(id, "초기 작전 자료");
             foreach (ObservationDefinition report in initialObservations ?? Array.Empty<ObservationDefinition>()) runtime.Observe(report);

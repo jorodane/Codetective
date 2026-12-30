@@ -1,0 +1,153 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Codetective.Gameplay;
+using Codetective.Operations;
+using UnityEditor;
+using UnityEngine;
+
+namespace Codetective.CaseEditor
+{
+    public sealed partial class CodeCaseWindow
+    {
+        private Dictionary<string, string> consultationItems;
+        private static readonly int[] BookingStarts = Enumerable.Range(9, 9).Select(h => h * 60)
+            .Where(ClinicHours.IsBookableHour).ToArray();
+
+        private void AddAppointment(Vector2 at)
+        {
+            var roots = document.nodes.Where(n => n.kind == CaseNodeKind.Conversation).ToArray();
+            int start = IsWalkInPlan ? ClinicHours.Opening : BookingStarts.FirstOrDefault(time => !roots.Any(n =>
+                n.visitRules.startMinute <= time && time < (n.visitRules.endMinute > 0 ?
+                    n.visitRules.endMinute : n.visitRules.startMinute + ClinicHours.MinutesPerSlot)));
+            if (start == 0) throw new CommandException("예약 가능한 시간이 없습니다.");
+            string prefix = IsWalkInPlan ? "visit_" : "booking_";
+            int suffix = 1;
+            while (roots.Any(n => n.consultationKey == prefix + suffix)) suffix++;
+            at = FreePosition(at, CaseNodeKind.Conversation, "");
+            CaseNode added = null;
+            Change("Add clinic visit", () => added = CodeCaseConsultationGraph.AddAppointment(document, prefix + suffix, start, at.x, at.y));
+            SelectNode(added);
+        }
+
+        private void DrawBooking(SerializedProperty field, CaseNode node)
+        {
+            var rules = field.FindPropertyRelative("visitRules");
+            bool existing = consultationAsset is not ClinicDayPlanAsset plan || plan.plan.appointments.Any(a => a.id == node.consultationKey);
+            if (existing) EditorGUILayout.LabelField(IsWalkInPlan ? "방문 ID" : "예약 ID", node.consultationKey);
+            else Property(field, "consultationKey", "새 상담 ID");
+            var profileId = rules.FindPropertyRelative("profileId");
+            var name = rules.FindPropertyRelative("patientName");
+            var title = rules.FindPropertyRelative("title");
+            EditorGUI.BeginChangeCheck();
+            var profiles = consultationScenario?.profiles;
+            if (profiles != null)
+            {
+                var people = (profiles.characters ?? Array.Empty<CharacterProfileAsset>()).Where(p => p != null && !string.IsNullOrEmpty(p.Id)).ToArray();
+                int selected = Array.FindIndex(people, p => p.Id == profileId.stringValue) + 1;
+                int next = EditorGUILayout.Popup("인물 프로필", selected, new[] { "직접 지정 · 기본 모델" }
+                    .Concat(people.Select(p => p.name + " · " + p.Id)).ToArray());
+                if (next > 0 && next != selected)
+                {
+                    var person = people[next - 1];
+                    profileId.stringValue = person.Id;
+                    if (!string.IsNullOrWhiteSpace(person.entity?.displayName)) name.stringValue = person.entity.displayName;
+                }
+                if (next == 0 && selected > 0) profileId.stringValue = "";
+            }
+            Property(rules, "profileId", "인물 ID");
+            Property(rules, "patientName", "손님 이름");
+            Property(rules, "title", "상담 제목");
+            if (EditorGUI.EndChangeCheck()) field.FindPropertyRelative("title").stringValue = name.stringValue + " · " + title.stringValue;
+            Property(rules, "description", "예약 내용");
+            if (consultationAsset is ClinicDayPlanAsset && !IsWalkInPlan)
+            {
+                var start = rules.FindPropertyRelative("startMinute");
+                var end = rules.FindPropertyRelative("endMinute");
+                int before = start.intValue;
+                int duration = end.intValue > before ? (end.intValue - before) / 60 : 1;
+                int time = EditorGUILayout.IntPopup("시작", before, BookingStarts.Select(h => KernelRuntime.TimeOfDay(h)).ToArray(), BookingStarts);
+                int maxHours = ((time < ClinicHours.LunchStart ? ClinicHours.LunchStart : ClinicHours.Closing) - time) / 60;
+                int hours = EditorGUILayout.IntSlider("상담 시간", Math.Min(duration, maxHours), 1, Math.Max(1, maxHours));
+                if (before != time || hours != duration)
+                {
+                    start.intValue = time;
+                    end.intValue = time + 60 * hours;
+                }
+            }
+            if (IsWalkInPlan) EditorGUILayout.HelpBox("방문 조건을 충족하면 예약 사이 빈 시간에 한 번 찾아옵니다.", MessageType.None);
+        }
+
+        private Dictionary<string, string> ConsultationItems()
+        {
+            if (consultationItems != null) return consultationItems;
+            var items = new Dictionary<string, string>(StringComparer.Ordinal);
+            var cases = consultationScenario != null ? consultationScenario.ReadCaseDocuments() : OtherCaseDocuments();
+            foreach (var source in cases)
+            {
+                var texts = new ContentTextCatalog();
+                texts.Install(source.translations);
+                foreach (var item in source.objects.Where(o => o != null && !o.shared &&
+                    BranchPlan.Schemas.Find(o.schema)?.IsA(BranchPlan.Schemas.Require("Item")) == true && o.placement?.fixedObject != true))
+                    items[item.id] = source.title + " / " + texts.Resolve(item.labelKey, item.label, "ko");
+            }
+            if (PreviewWorld != null)
+            {
+                var world = PreviewWorld.CreateRuntime();
+                foreach (var item in world.Entities.Values.Where(e => e.Kind == DataKind.Item && e.Schema.IsA(world.Schemas.Require("Item"))))
+                    if (!items.ContainsKey(item.Id)) items.Add(item.Id, "세계 / " + item.Label);
+            }
+            return consultationItems = items;
+        }
+
+        private void ValidateExchangeItems()
+        {
+            foreach (var line in document.nodes.Where(n => n.kind == CaseNodeKind.Dialogue))
+                foreach (var route in line.consultationLine.responseRoutes ?? Array.Empty<ConsultationResponseRoute>())
+                    if (route != null && route.exchange != ConsultationExchange.None &&
+                        (string.IsNullOrEmpty(route.itemId) || !ConsultationItems().ContainsKey(route.itemId)))
+                        throw new CommandException("전달할 수 있는 물건이나 도구를 선택하세요. " + line.id);
+        }
+
+        private static void AppendChoiceOutcome(SerializedProperty outcomes)
+        {
+            // Unity copies the last array element on growth. A new button must
+            // never inherit an existing hand-off or relationship flag.
+            int index = outcomes.arraySize++;
+            var route = outcomes.GetArrayElementAtIndex(index);
+            route.FindPropertyRelative("exchange").intValue = 0;
+            route.FindPropertyRelative("itemId").stringValue = "";
+            route.FindPropertyRelative("remember").stringValue = "";
+            route.FindPropertyRelative("endConsultation").boolValue = false;
+            route.FindPropertyRelative("nextLineId").stringValue = "";
+        }
+
+        private void DrawChoiceOutcome(SerializedProperty route)
+        {
+            var kind = route.FindPropertyRelative("exchange");
+            var id = route.FindPropertyRelative("itemId");
+            kind.intValue = EditorGUILayout.Popup("물건 전달", kind.intValue, new[] { "없음", "손님에게 받기", "손님에게 건네기" });
+            if (kind.intValue != 0)
+            {
+                var items = ConsultationItems();
+                string path = id.propertyPath;
+                items.TryGetValue(id.stringValue ?? "", out string caption);
+                EditorGUILayout.BeginHorizontal();
+                EditorGUILayout.PrefixLabel("물건");
+                if (GUILayout.Button(caption ?? "물건이나 도구 선택", WrappedButton))
+                {
+                    var menu = new GenericMenu();
+                    foreach (var item in items.OrderBy(p => p.Value))
+                        menu.AddItem(new GUIContent(item.Value.Replace(" / ", "/") + "  (" + item.Key + ")"),
+                            item.Key == id.stringValue, () => SetSerializedText(path, item.Key));
+                    if (items.Count == 0) menu.AddDisabledItem(new GUIContent("케이스에 이동 가능한 물건을 추가하세요."));
+                    menu.ShowAsContext();
+                }
+                EditorGUILayout.EndHorizontal();
+            }
+            else if (!string.IsNullOrEmpty(id.stringValue)) id.stringValue = "";
+            EditorGUILayout.PropertyField(route.FindPropertyRelative("remember"),
+                new GUIContent("선택 기록", "선택 성공 시 켤 조건 ID. 다음 방문이나 수사 조건에서 사용합니다."));
+        }
+    }
+}

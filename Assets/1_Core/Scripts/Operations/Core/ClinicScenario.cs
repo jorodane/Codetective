@@ -14,7 +14,12 @@ namespace Codetective.Operations
             var hq = new Entity("hq", "지휘소", hqType) { Aliases = new[] { "지휘소" } };
             hqType.Operations.Add(new Operation { Code = "requestCoffee", Label = "커피 요청", Aliases = new[] { "커피요청" }, ReturnKind = DataKind.Task,
                 Access = new AccessRule { Authorities = new[] { "clinic.basic" }, NeedsReadyThread = true,
-                    Condition = r => !r.Threads.Any(t => t.SceneAction == "coffee") }, Invoke = c => c.Runtime.RequestCoffee() });
+                    Condition = r => !r.DeliveryBusy }, Invoke = c => c.Runtime.RequestCoffee() });
+            hqType.Operations.Add(new Operation { Code = "requestItem", Label = "물건 요청", ReturnKind = DataKind.Task,
+                Parameters = new[] { DataTypes.Parameter("item", "Item") },
+                Access = new AccessRule { Authorities = new[] { "clinic.basic" }, Condition = r => !r.DeliveryBusy && r.RequestableItems().Any() },
+                ArgumentCandidates = (r, previous) => previous.Length == 0 ? r.RequestableItems() : Array.Empty<string>(),
+                Invoke = c => c.Runtime.RequestItem(c.Arguments[0].id) });
             hqType.Operations.Add(new Operation { Code = "coffee", Label = "전달받은 내 커피", Property = true, ReturnKind = DataKind.Item, ReadOnly = true,
                 Access = new AccessRule { Facts = new[] { "coffee_received" } },
                 Invoke = c => Datum.Ref(DataKind.Item, "coffee", "Kernel의 커피") });

@@ -67,6 +67,8 @@ namespace Codetective.Gameplay
     [Serializable]
     public sealed class CaseVisitRules
     {
+        public string profileId, patientName, title, description;
+        public int startMinute, endMinute;
         public StoryCondition condition;
         public StoryEffects onArrival, onCompleted, onTimeLimit;
         public bool securityIntervention;

@@ -29,11 +29,15 @@ namespace Codetective.CaseEditor
                     () => ImportReference(new CaseObject { id = "hq", schema = "Place", label = "지휘소" }));
             foreach (CodeCaseDocument source in OtherCaseDocuments())
             {
+                var texts = new ContentTextCatalog();
+                try { texts.Install(source.translations); }
+                catch (CommandException) { continue; }
                 foreach (CaseObject item in source.objects.Where(item => item != null && !item.shared))
                 {
-                    string path = "공유 자료/" + MenuText(source.title) + "/" + MenuText(item.label) + "  (" + item.id + ")";
+                    string caption = texts.Resolve(item.labelKey, item.label, "ko");
+                    string path = "공유 자료/" + MenuText(source.title) + "/" + MenuText(caption) + "  (" + item.id + ")";
                     if (document.objects.Any(existing => existing.id == item.id)) menu.AddDisabledItem(new GUIContent(path));
-                    else menu.AddItem(new GUIContent(path), false, () => ImportReference(item, source));
+                    else menu.AddItem(new GUIContent(path), false, () => ImportReference(item, source, texts));
                 }
             }
         }
@@ -52,11 +56,13 @@ namespace Codetective.CaseEditor
             }
         }
 
-        private void ImportReference(CaseObject source, CodeCaseDocument owner = null)
+        private void ImportReference(CaseObject source, CodeCaseDocument owner = null, ContentTextCatalog texts = null)
         {
             CaseObject SharedCopy(CaseObject original)
             {
                 CaseObject copy = JsonUtility.FromJson<CaseObject>(JsonUtility.ToJson(original));
+                // Keep the source's fallback readable in an isolated preview without duplicating global translation rows.
+                if (texts != null) copy.label = texts.Resolve(original.labelKey, original.label, "ko");
                 copy.shared = true;
                 copy.knownAtStart = false;
                 return copy;
@@ -101,12 +107,51 @@ namespace Codetective.CaseEditor
             return reference;
         }
 
+        private CommandLocale materialLocale = CommandLocale.Korean;
+
+        private void DrawMaterialNames(CaseObject item)
+        {
+            string key = EditorGUILayout.DelayedTextField(new GUIContent("번역 키", "비워 두고 번역 문구를 입력하면 이 자료에 고유한 키를 만듭니다."),
+                item.labelKey ?? "");
+            if (key != (item.labelKey ?? "")) Change("Link object translation", () => item.labelKey = key.Trim());
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                GUILayout.Label("언어", GUILayout.Width(EditorGUIUtility.labelWidth - 4));
+                if (GUILayout.Toggle(materialLocale == CommandLocale.Korean, "한국어", EditorStyles.miniButtonLeft))
+                    materialLocale = CommandLocale.Korean;
+                if (GUILayout.Toggle(materialLocale == CommandLocale.English, "English", EditorStyles.miniButtonRight))
+                    materialLocale = CommandLocale.English;
+            }
+            var row = BranchPlan.ObjectTranslation(item, materialLocale);
+            string current = row?.text ?? "";
+            string caption = EditorGUILayout.TextField("번역 문구", current, GUILayout.MinWidth(0));
+            if (caption != current)
+                Change("Edit object translation", () => BranchPlan.SetObjectTranslation(item, materialLocale, caption));
+            if (string.IsNullOrEmpty(item.labelKey))
+                EditorGUILayout.LabelField("문구를 입력하면 번역 키가 자동으로 생깁니다.", EditorStyles.wordWrappedMiniLabel);
+            else if (document.objects.Any(o => o != null && o != item && o.labelKey == item.labelKey))
+                EditorGUILayout.LabelField("이 키를 공유하는 자료의 번역도 함께 바뀝니다.", EditorStyles.wordWrappedMiniLabel);
+
+            string old = CommandVocabulary.Name("", item.names ?? Array.Empty<LocalizedCommandName>(), materialLocale);
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                string next = EditorGUILayout.DelayedTextField(new GUIContent("명령어 이름", "터미널에서 입력할 이름입니다. 플레이어가 저장한 암호는 그대로 유지됩니다."),
+                    old, GUILayout.MinWidth(0));
+                string basis = caption.Length > 0 ? caption : materialLocale == CommandLocale.Korean ? item.label ?? "" : "";
+                string suggestion = string.Concat(basis.Where(c => !char.IsWhiteSpace(c)));
+                using (new EditorGUI.DisabledScope(suggestion.Length == 0 || suggestion == old))
+                    if (GUILayout.Button(new GUIContent("문구 사용", suggestion), EditorStyles.miniButton, GUILayout.Width(60)))
+                        next = suggestion;
+                if (next != old) Guard(() => Change("Edit command name", () => BranchPlan.SetObjectCommandName(item, materialLocale, next)));
+            }
+            if (string.IsNullOrEmpty(old)) EditorGUILayout.LabelField("명령어 이름이 비어 있어 기본 이름은 자료 ID입니다.", EditorStyles.wordWrappedMiniLabel);
+        }
+
         private void DrawCaseObject(CaseObject item)
         {
             EntitySchema schema = BranchPlan.Schemas.Find(item.schema);
             EditorGUILayout.LabelField("자료형", BranchPlan.SchemaName(item.schema));
-            string labelKey = EditorGUILayout.TextField("번역 키", item.labelKey ?? "");
-            if (labelKey != (item.labelKey ?? "")) Change("Edit case object translation", () => item.labelKey = labelKey);
+            if (!IsStandaloneGraph && !item.shared) DrawMaterialNames(item);
             bool shared = EditorGUILayout.Toggle("기존 자료와 ID 공유", item.shared);
             if (shared != item.shared) Change("Edit shared identity", () => item.shared = shared);
             if (shared) EditorGUILayout.HelpBox("같은 ID의 원본이 있으면 그 자료와 관측 기록을 그대로 사용합니다. 아래 속성은 단독 테스트용입니다.", MessageType.Info);

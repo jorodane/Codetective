@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 93c80d496e634a308c0b32bfadae71b8, type: 3}
+  m_Name: NightPass
+  m_EditorClassIdentifier:
+  worldId: nightPass
+  entity: {fileID: 0}
+  modelPrefab: {fileID: 0}
+  photo: {fileID: 0}
+  description:
+  captureMissingPhoto: 0
+  modelScale: {x: 1, y: 1, z: 1}
+  modelEuler: {x: 0, y: 0, z: 0}
+  deskShape: 1
+  marking: "야간조 통근증"
+  deskDescription: 사진 한쪽 귀퉁이가 들떠 있다. 뒷면에는 발급기에 넣는 방향이 표시돼 있다.

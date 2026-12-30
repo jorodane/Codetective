@@ -10,8 +10,8 @@ namespace Codetective.CaseEditor
 {
     public sealed partial class CodeCaseWindow
     {
-        private static readonly string[] CheckKinds = { "조건 기록", "발견한 자료", "확보한 증거", "관측 정보", "치환 참조", "세계 속성", "노출도 이상", "의심도 이상", "프로그램 실행 중" };
-        private static readonly int[] CheckKindIds = { 0, 1, 2, 3, 4, 5, (int)CaseCheckKind.Exposure, (int)CaseCheckKind.Suspicion, (int)CaseCheckKind.ProgramRunning };
+        private static readonly string[] CheckKinds = { "조건 기록", "발견한 자료", "확보한 증거", "관측 정보", "치환 참조", "세계 속성", "노출도 이상", "의심도 이상", "프로그램 실행 중", "상담소에 실물 있음", "Thread 소지" };
+        private static readonly int[] CheckKindIds = { 0, 1, 2, 3, 4, 5, (int)CaseCheckKind.Exposure, (int)CaseCheckKind.Suspicion, (int)CaseCheckKind.ProgramRunning, (int)CaseCheckKind.AtHeadquarters, (int)CaseCheckKind.CarriedByThread };
         private float inspectorContentWidth;
         private GUIStyle inspectorColumn, wrappedButton, wrappedTextArea, informationPreview;
 
@@ -37,7 +37,8 @@ namespace Codetective.CaseEditor
                         if (!string.IsNullOrEmpty(status) && statusType != MessageType.Info)
                             EditorGUILayout.HelpBox(status, statusType);
                         CaseObject item = document.objects.Find(candidate => candidate?.id == selectedObject);
-                        if (editingReport) DrawCaseReport();
+                        if (materialPreview || materialView == MaterialView.Map && item == null) DrawMaterialSummary();
+                        else if (editingReport) DrawCaseReport();
                         else if (item != null && selectedNodes.Count == 0) DrawObjectInspector(item);
                         else
                         {
@@ -60,6 +61,13 @@ namespace Codetective.CaseEditor
         {
             EditorGUILayout.Space(8);
             EditorGUILayout.LabelField(BranchPlan.Label(item.id), EditorStyles.boldLabel);
+            var view = ViewFor(item);
+            if (view != MaterialView.Graph && view != materialView &&
+                GUILayout.Button(MaterialTitles[(int)view] + " 열기", EditorStyles.miniButton))
+            {
+                OpenMaterial(view, item);
+                GUIUtility.ExitGUI();
+            }
             if (!IsStandaloneGraph) DrawUsages(item);
             DrawCaseObject(item);
             if (!UsesMailGraph && GUILayout.Button("이 자료로 명령 만들기"))
@@ -365,6 +373,8 @@ namespace Codetective.CaseEditor
                 expected.FindPropertyRelative("kind").intValue = (int)DataKind.Number;
                 Property(expected, "number", "기준값");
             }
+            else if (mode == CaseCheckKind.AtHeadquarters || mode == CaseCheckKind.CarriedByThread)
+                DrawObjectId(check.FindPropertyRelative("subject"), "물건", schema: "Item");
             else if (mode == CaseCheckKind.ProgramRunning)
             {
                 DrawObjectId(check.FindPropertyRelative("subject"), "프로그램", schema: "Program");

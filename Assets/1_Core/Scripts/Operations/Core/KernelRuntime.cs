@@ -63,7 +63,7 @@ namespace Codetective.Operations
         {
             foreach (string alias in entity.AllNames.Concat(rootAliases))
             {
-                if (!(CommandParser.IsIdentifier(alias) || CommandParser.IsPartName(alias)) || CommandVocabulary.IsReservedKeyword(alias) || CommandParser.IsAllocationKeyword(alias) ||
+                if (!CommandVocabulary.ValidObjectName(alias) ||
                     data.ContainsKey(alias) || protocols.ContainsKey(alias)) throw new CommandException("객체 이름이 유효하지 않거나 예약된 이름입니다: " + alias);
                 if (roots.TryGetValue(alias, out Entity other) && other != entity) throw new CommandException("객체 별칭이 중복됩니다: " + alias);
             }
@@ -581,12 +581,15 @@ namespace Codetective.Operations
                         Entity target = ResolveCompletionEntity(call.Take(call.Length - 1).ToArray(), locals);
                         Operation[] matching = target.EffectiveOperations.Where(o => !o.Property && o.Matches(call.Last())).ToArray();
                         Operation[] permitted = matching.Where(o => OperationDenial(target, o, locals) == null && argumentIndex < o.Parameters.Length).ToArray();
-                        Parameter[] options = permitted.Where(o => o.CaseBindings == null).Select(o => o.Parameters[argumentIndex]).ToArray();
-                        if (matching.Any(o => o.CaseBindings != null))
+                        Parameter[] options = permitted.Where(o => o.CaseBindings == null && o.ArgumentCandidates == null)
+                            .Select(o => o.Parameters[argumentIndex]).ToArray();
+                        if (matching.Any(o => o.CaseBindings != null || o.ArgumentCandidates != null))
                         {
                             expected = options;
                             boundArguments = new HashSet<string>(StringComparer.Ordinal);
                             string[] previousIds = PreviousIds();
+                            foreach (Operation action in permitted.Where(o => o.ArgumentCandidates != null))
+                                boundArguments.UnionWith(action.ArgumentCandidates(this, previousIds));
                             foreach (Operation action in permitted.Where(o => o.CaseBindings != null))
                                 foreach (ActionResponseDefinition binding in ActiveCaseBindings(action))
                                     if (binding.argumentIds.Length > previousIds.Length && binding.argumentIds.Take(previousIds.Length).SequenceEqual(previousIds))

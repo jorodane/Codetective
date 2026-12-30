@@ -12,7 +12,7 @@ namespace Codetective.CaseEditor
         private ConsultationMotionAsset[] consultationMotions;
         private ConsultationMotionAsset[] ConsultationMotions => consultationMotions ??= ConsultationMotionAuthoring.RegisteredMotions();
 
-        private void OnProjectChange() { consultationMotions = null; Repaint(); }
+        private void OnProjectChange() { consultationItems = null; consultationMotions = null; Repaint(); }
         private void OnFocus() { consultationMotions = null; }
 
         private ConsultationMotionAsset MotionById(string id)

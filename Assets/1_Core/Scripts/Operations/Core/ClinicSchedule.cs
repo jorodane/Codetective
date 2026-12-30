@@ -17,7 +17,7 @@ namespace Codetective.Operations
 
         public static bool IsBookableHour(int startMinute) => ContainsBooking(startMinute, startMinute + MinutesPerSlot);
 
-        internal static bool ContainsBooking(int start, int end) => start < end &&
+        public static bool ContainsBooking(int start, int end) => start < end &&
             start % MinutesPerSlot == 0 && end % MinutesPerSlot == 0 &&
             (start >= Opening && end <= LunchStart || start >= LunchEnd && end <= Closing);
     }
@@ -64,6 +64,7 @@ namespace Codetective.Operations
         public int startMinute, endMinute, lineStart, lineCount, cursor;
         // Per-session route, not just a prefix of the authored line array.
         public int[] heardLines = Array.Empty<int>();
+        public string[] replies = Array.Empty<string>();
         public double startedMinute, finishedMinute, arrivalWaitSeconds;
         public double SessionStart => startedMinute > 0 ? startedMinute : startMinute;
         public double SessionEnd => finishedMinute > 0 ? finishedMinute : SessionStart;
@@ -74,6 +75,7 @@ namespace Codetective.Operations
         {
             var copy = (AppointmentProgress)MemberwiseClone();
             copy.heardLines = heardLines?.ToArray() ?? Array.Empty<int>();
+            copy.replies = replies?.ToArray() ?? Array.Empty<string>();
             return copy;
         }
     }
@@ -326,6 +328,7 @@ namespace Codetective.Operations
         private void ReplyToAppointment(int response = -1)
         {
             AppointmentProgress active = ActiveVisit; if (active?.phase != VisitPhase.Talking) return;
+            if (response >= 0) ApplyConsultationChoice(active, CurrentConsultation, response);
             ResponseMinutes = 0;
             active.heardLines = HeardVisitLines(active);
             var flow = VisitFlow(active);

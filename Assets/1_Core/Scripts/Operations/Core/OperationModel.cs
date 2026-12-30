@@ -129,6 +129,7 @@ namespace Codetective.Operations
         internal Func<Invocation, (Operation Operation, Invocation Call)> RepeatRedirect;
         internal string StableHistoryId;
         internal ActionResponseDefinition[] CaseBindings;
+        internal Func<KernelRuntime, string[], IEnumerable<string>> ArgumentCandidates;
         internal string HistoryKey => string.IsNullOrEmpty(StableHistoryId) ? Key : "case:" + StableHistoryId;
         public string Key => Code + (Property ? ":property" : "(" + string.Join(",", Parameters.Select(p => p.Kind + ":" + p.SchemaId)) + (Variadic ? ",..." : "") + ")");
         public string Signature => Property ? Code : Code + "(" +
@@ -325,7 +326,7 @@ namespace Codetective.Operations
         public string placeId, destinationId;
         public Datum report;
         public double delay;
-        public string sceneAction;
+        public string sceneAction, transferItemId;
         public string replyConversationId;
         public DataSlot[] cipherTable;
         public string[] knowledgeFlags, grantedAuthorities;

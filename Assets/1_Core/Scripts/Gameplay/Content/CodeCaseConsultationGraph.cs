@@ -26,21 +26,37 @@ namespace Codetective.Gameplay
             {
                 CaseNode root = AddSession(document, appointment.id,
                     appointment.patientName + " · " + appointment.title, appointment.dialogue, appointment.entryLineId);
-                root.consultationPoolId = appointment.episodePoolId ?? "";
-                root.consultationGreeting = appointment.greeting;
-                root.consultationArrivalDelaySeconds = appointment.arrivalDelaySeconds;
-                root.consultationFarewell = appointment.farewell;
-                root.visitRules = new CaseVisitRules
-                {
-                    condition = appointment.condition?.Copy() ?? new StoryCondition(),
-                    onArrival = appointment.onArrival?.Copy() ?? new StoryEffects(),
-                    onCompleted = appointment.onCompleted?.Copy() ?? new StoryEffects(),
-                    onTimeLimit = appointment.onTimeLimit?.Copy() ?? new StoryEffects(),
-                    securityIntervention = appointment.securityIntervention
-                };
+                SetBooking(root, appointment);
             }
             CodeCaseGraphLayout.Restore(document, layout);
             return document;
+        }
+
+        private static void SetBooking(CaseNode root, PatientAppointment appointment)
+        {
+            root.title = appointment.patientName + " · " + appointment.title;
+            root.consultationPoolId = appointment.episodePoolId ?? "";
+            root.consultationGreeting = appointment.greeting;
+            root.consultationArrivalDelaySeconds = appointment.arrivalDelaySeconds;
+            root.consultationFarewell = appointment.farewell;
+            root.visitRules = new CaseVisitRules
+            {
+                profileId = appointment.profileId, patientName = appointment.patientName,
+                title = appointment.title, description = appointment.description,
+                startMinute = appointment.startMinute, endMinute = appointment.endMinute,
+                condition = appointment.condition?.Copy() ?? new StoryCondition(),
+                onArrival = appointment.onArrival?.Copy() ?? new StoryEffects(),
+                onCompleted = appointment.onCompleted?.Copy() ?? new StoryEffects(),
+                onTimeLimit = appointment.onTimeLimit?.Copy() ?? new StoryEffects(),
+                securityIntervention = appointment.securityIntervention
+            };
+        }
+
+        public static CaseNode AddAppointment(CodeCaseDocument document, string id, int start, float x, float y)
+        {
+            var root = AddEpisode(document, id, x, y);
+            SetBooking(root, new PatientAppointment { id = id, startMinute = start, title = "새 상담" });
+            return root;
         }
 
         private static CodeCaseDocument Draft(string title) => new CodeCaseDocument
@@ -78,6 +94,9 @@ namespace Codetective.Gameplay
                 var node = new CaseNode { id = ids[i], title = "상담 대사", kind = CaseNodeKind.Dialogue,
                     consultationNode = true, consultationLine = line.Copy(), conversationId = root.id,
                     x = root.x + 380f + i * 410f, y = root.y };
+                // Keep one editable outcome per button, including on legacy sequential lines.
+                node.consultationLine.responseRoutes = Enumerable.Range(0, line.ResponseCount)
+                    .Select(index => ConsultationFlow.Route(line, index)?.Copy() ?? new ConsultationResponseRoute()).ToArray();
                 node.dialogueStep = new TerminalConversationStep
                 {
                     id = node.id,
@@ -152,14 +171,39 @@ namespace Codetective.Gameplay
                 line.sentence = step.lines[0].text;
                 line.speaker = step.lines[0].speaker;
                 line.nextLineId = Next(node);
-                line.responseRoutes = step.answers.Select(answer => new ConsultationResponseRoute
-                { nextLineId = answer.nextStepId, endConsultation = answer.endConversation }).ToArray();
+                line.responseRoutes = step.answers.Select((answer, i) =>
+                {
+                    var route = ConsultationFlow.Route(line, i)?.Copy() ?? new ConsultationResponseRoute();
+                    route.nextLineId = answer.nextStepId;
+                    route.endConsultation = answer.endConversation;
+                    return route;
+                }).ToArray();
+                if (!allowClues && line.responseRoutes.Any(route => route.ChangesStory))
+                    throw new CommandException("무작위 일상 상담에서는 물건 전달과 기억 조건을 설정할 수 없습니다.");
                 if (!allowClues && (!string.IsNullOrWhiteSpace(line.keyword) || !string.IsNullOrWhiteSpace(line.fact)))
                     throw new CommandException("일상 상담 에피소드에서는 수사 단서를 생성할 수 없습니다.");
                 return line;
             }).ToArray() };
             ConsultationFlow.Validate(episode.lines, episode.entryLineId);
             return episode;
+        }
+
+        // Play the draft in a disposable clinic. Skip only the external prerequisites
+        // (case, phone call and real-time arrival delay) which are outside this graph.
+        public static KernelRuntime Preview(PatientAppointment source, Func<string, string> itemLabel)
+        {
+            var visit = source.Copy();
+            visit.beforeAssignment = true;
+            visit.afterConversation = "";
+            visit.arrivalDelaySeconds = 0;
+            var preview = ClinicScenario.Create();
+            foreach (var id in visit.dialogue.SelectMany(line => line.responseRoutes ?? Array.Empty<ConsultationResponseRoute>())
+                .Where(r => r != null && r.exchange != ConsultationExchange.None).Select(r => r.itemId).Distinct())
+                if (preview.Entity(id) == null) preview.CreateInstance("Item", id, itemLabel(id), false);
+            preview.RegisterClinicDay(new ClinicDayPlan { appointments = new[] { visit } });
+            preview.InitializeClinicDay();
+            preview.WaitForNextAppointment();
+            return preview;
         }
 
         public static ConsultationEpisode[] BuildPool(CodeCaseDocument document)
@@ -169,14 +213,14 @@ namespace Codetective.Gameplay
             return roots.Select(root => BuildEpisode(document, root)).ToArray();
         }
 
-        public static PatientAppointment[] BuildAppointments(CodeCaseDocument document, PatientAppointment[] original)
+        public static PatientAppointment[] BuildAppointments(CodeCaseDocument document, PatientAppointment[] original,
+            bool scheduled = false)
         {
-            CaseNode[] roots = Roots(document);
-            if (roots.Length != original.Length || original.Any(appointment => !roots.Any(root => root.consultationKey == appointment.id)))
-                throw new CommandException("예약 목록이 변경됐습니다. 상담 에셋을 다시 열어 주세요.");
-            return original.Select(appointment =>
+            var existing = original.ToDictionary(a => a.id, StringComparer.Ordinal);
+            var result = Roots(document).Select(root =>
             {
-                CaseNode root = roots.Single(node => node.consultationKey == appointment.id);
+                if (!existing.TryGetValue(root.consultationKey, out var appointment))
+                    appointment = new PatientAppointment { id = root.consultationKey };
                 ConsultationEpisode graph = BuildEpisode(document, root, allowEmpty: true, allowClues: true);
                 if (!string.IsNullOrEmpty(appointment.episodePoolId) && graph.lines.Length != 0)
                     throw new CommandException("에피소드 모음을 사용하는 상담은 해당 모음에서 대사를 수정하세요.");
@@ -186,14 +230,30 @@ namespace Codetective.Gameplay
                 copy.arrivalDelaySeconds = root.consultationArrivalDelaySeconds;
                 if (root.visitRules is CaseVisitRules rules)
                 {
+                    copy.profileId = rules.profileId; copy.patientName = rules.patientName;
+                    copy.title = rules.title; copy.description = rules.description;
+                    copy.startMinute = rules.startMinute; copy.endMinute = rules.endMinute;
                     copy.condition = rules.condition?.Copy() ?? new StoryCondition();
                     copy.onArrival = rules.onArrival?.Copy() ?? new StoryEffects();
                     copy.onCompleted = rules.onCompleted?.Copy() ?? new StoryEffects();
                     copy.onTimeLimit = rules.onTimeLimit?.Copy() ?? new StoryEffects();
                     copy.securityIntervention = rules.securityIntervention;
                 }
+                if (string.IsNullOrWhiteSpace(copy.profileId) || string.IsNullOrWhiteSpace(copy.patientName))
+                    throw new CommandException("상담 손님의 프로필과 이름을 확인하세요. " + copy.id);
+                if (!ClinicHours.ContainsBooking(copy.startMinute, copy.BookingEndMinute) ||
+                    copy.arrivalDelaySeconds < 0 || double.IsNaN(copy.arrivalDelaySeconds) || double.IsInfinity(copy.arrivalDelaySeconds))
+                    throw new CommandException("상담 시간과 입실 대기 시간을 확인하세요. " + copy.id);
                 return copy;
             }).ToArray();
+            if (scheduled)
+            {
+                var slots = result.OrderBy(a => a.startMinute).ToArray();
+                for (int i = 1; i < slots.Length; i++)
+                    if (slots[i - 1].BookingEndMinute > slots[i].startMinute)
+                        throw new CommandException("예약 시간이 겹칩니다. " + slots[i - 1].patientName + " / " + slots[i].patientName);
+            }
+            return result;
         }
     }
 }

@@ -9,6 +9,73 @@ namespace Codetective.Tests
 {
     public sealed class CodeCaseConsultationGraphTests
     {
+        [Test]
+        public void BookingChangesAndItemOutcomesSurviveGraphEditsWithoutSharingRouteInstances()
+        {
+            var source = new PatientAppointment { id = "store", patientName = "상담 손님", profileId = "client",
+                entryLineId = "offer", dialogue = new[] { new ConsultationLine { id = "offer", sentence = "맡아 주세요.",
+                    responses = new[] { "네.", "아뇨." }, responseRoutes = new[]
+                    {
+                        new ConsultationResponseRoute { exchange = ConsultationExchange.FromGuest, itemId = "badge", remember = "trusted" },
+                        new ConsultationResponseRoute()
+                    } } } };
+            var doc = CodeCaseConsultationGraph.CreateDraft(new[] { source }, "방문");
+            var root = doc.nodes.First(n => n.kind == CaseNodeKind.Conversation);
+            root.visitRules.profileId = "June";
+            root.visitRules.patientName = "준 박";
+            root.visitRules.startMinute = 600;
+            root.visitRules.endMinute = 720;
+            var created = CodeCaseConsultationGraph.AddAppointment(doc, "next", 660, 500, 0);
+            var step = doc.nodes.Single(n => n.id == "offer");
+            step.consultationLine.responseRoutes[0].itemId = "nightPass";
+            step.dialogueStep.answers[0].endConversation = true;
+            Assert.Throws<CommandException>(() => CodeCaseConsultationGraph.BuildAppointments(doc, new[] { source }, scheduled: true));
+            created.visitRules.startMinute = 780;
+            var built = CodeCaseConsultationGraph.BuildAppointments(doc, new[] { source }, scheduled: true);
+            Assert.That(built.Length, Is.EqualTo(2));
+            Assert.That(built[0].profileId, Is.EqualTo("June"));
+            Assert.That(built[0].patientName, Is.EqualTo("준 박"));
+            Assert.That(built[0].BookingEndMinute, Is.EqualTo(720));
+            Assert.That(built[1].startMinute, Is.EqualTo(780));
+            Assert.That(source.dialogue[0].responseRoutes[0].itemId, Is.EqualTo("badge"));
+            var route = built[0].dialogue.Single().responseRoutes[0];
+            Assert.That(route.exchange, Is.EqualTo(ConsultationExchange.FromGuest));
+            Assert.That(route.itemId, Is.EqualTo("nightPass"));
+            Assert.That(route.remember, Is.EqualTo("trusted"));
+            Assert.That(route.endConsultation, Is.True);
+            Assert.Throws<CommandException>(() => CodeCaseConsultationGraph.BuildPool(doc));
+            step.consultationLine.responseRoutes[1] = route.Copy();
+            Assert.Throws<CommandException>(() => CodeCaseConsultationGraph.BuildAppointments(doc, new[] { source }));
+        }
+
+        [Test]
+        public void PreviewUsesRealChoiceChecksAndIsolatedTiming()
+        {
+            var source = new PatientAppointment { id = "returnVisit", startMinute = 780, afterConversation = "earlier",
+                arrivalDelaySeconds = 3, dialogue = new[] { new ConsultationLine { sentence = "받으러 왔어요.",
+                    responses = new[] { "드릴게요.", "잠시만요." }, responseRoutes = new[]
+                    {
+                        new ConsultationResponseRoute { exchange = ConsultationExchange.ToGuest, itemId = "nightPass", remember = "back" },
+                        new ConsultationResponseRoute()
+                    } } } };
+            var preview = CodeCaseConsultationGraph.Preview(source, id => "통근증");
+            Assert.That(preview.CurrentAppointment.phase, Is.EqualTo(VisitPhase.Arriving));
+            preview.AdvanceVisitPresentation(preview.CurrentAppointment.id, VisitPhase.Arriving);
+            Assert.That(preview.ConsultationChoiceDenial(0), Is.Not.Null);
+            preview.ReceiveNewItem("nightPass");
+            Assert.That(preview.ConsultationChoiceDenial(0, "nightPass"), Is.Null);
+            preview.ReplyToConsultationChoice(0, "nightPass");
+            Assert.That(preview.GetTrigger("back"), Is.True);
+            Assert.That(preview.ClinicItemIds(), Is.Empty);
+            Assert.That(source.afterConversation, Is.EqualTo("earlier"));
+            Assert.That(source.arrivalDelaySeconds, Is.EqualTo(3));
+            var second = CodeCaseConsultationGraph.Preview(source, id => "통근증");
+            second.AdvanceVisitPresentation(second.CurrentAppointment.id, VisitPhase.Arriving);
+            second.Tick(60);
+            Assert.That(second.GetTrigger("back"), Is.False);
+            Assert.That(second.CurrentAppointment.outcome, Is.EqualTo(VisitOutcome.ReservationEnd));
+        }
+
         private static ConsultationEpisode LegacyEpisode() => new ConsultationEpisode
         {
             id = "regular", lines = new[]

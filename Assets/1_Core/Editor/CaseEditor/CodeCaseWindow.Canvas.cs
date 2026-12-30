@@ -662,6 +662,8 @@ namespace Codetective.CaseEditor
             }
             else if (IsConsultationPool)
                 menu.AddItem(new GUIContent("상담 에피소드 추가"), false, () => AddConsultationEpisode(at));
+            else if (consultationAsset is ClinicDayPlanAsset)
+                menu.AddItem(new GUIContent(IsWalkInPlan ? "조건부 방문 추가" : "상담 예약 추가"), false, () => Guard(() => AddAppointment(at)));
             else if (!UsesMailGraph && !IsStandaloneGraph)
             {
                 CaseNodeKind kind = UsesActionFlow ? CaseNodeKind.Mail : CaseNodeKind.Command;
@@ -821,8 +823,9 @@ namespace Codetective.CaseEditor
             inspectorScroll = Vector2.zero;
         }
 
-        private void ClearSelection()
+        private void ClearSelection(bool keepMap = false)
         {
+            if (!keepMap || materialView != MaterialView.Map) CloseMaterial();
             EndInlineEdit();
             editingReport = false;
             selectedNode = "";
@@ -834,7 +837,7 @@ namespace Codetective.CaseEditor
         {
             IEnumerable<string> eligible = selectedNodes.Where(id => Node(id) is CaseNode node && node.kind != CaseNodeKind.Mail &&
                 !(node.kind == CaseNodeKind.Conversation && (InsideConversation || IsConversationAsset ||
-                    IsConsultationAsset && !IsConsultationPool)));
+                    consultationAsset is StoryMailAsset)));
             var deleting = new HashSet<string>(CodeCaseConversationGraph.ExpandSelection(document, eligible), StringComparer.Ordinal);
             if (deleting.Count == 0) return;
             Change("Delete case nodes", () =>

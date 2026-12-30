@@ -19,9 +19,9 @@ namespace Codetective.CaseEditor
             return (EvidenceSide)GUILayout.SelectionGrid((int)side, Names, width < 360 ? 3 : 6, EditorStyles.miniButton, GUILayout.MinWidth(0));
         }
 
-        internal static Rect Draw(IReadOnlyList<FrameMark> drawing, float width)
+        internal static Rect Draw(IReadOnlyList<FrameMark> drawing, float width, float maxHeight = 450)
         {
-            float height = Mathf.Clamp((width - 8) * InspectionDrawing.Height / InspectionDrawing.Width, 56, 450);
+            float height = Mathf.Clamp((width - 8) * InspectionDrawing.Height / InspectionDrawing.Width, 56, maxHeight);
             Rect area = EditorGUILayout.GetControlRect(false, height, GUILayout.MinWidth(0), GUILayout.ExpandWidth(true));
             float scale = Mathf.Min(area.width / InspectionDrawing.Width, area.height / InspectionDrawing.Height);
             var frame = new Rect(0, 0, InspectionDrawing.Width * scale, InspectionDrawing.Height * scale) { center = area.center };
@@ -85,11 +85,14 @@ namespace Codetective.CaseEditor
             node.kind == CaseNodeKind.Command && node.command?.targetId == item.id && node.command.toolPartId == part.id ||
             node.kind == CaseNodeKind.Response && node.response?.partId == part.id && BranchPlan.Grant(node)?.command?.targetId == item.id);
 
+        private static InspectionFace[] FaceStates(EvidenceLayout layout, EvidenceSide side) =>
+            (layout.faces ?? Array.Empty<InspectionFace>()).Where(f => f.side == side && !string.IsNullOrEmpty(f.after))
+                .Prepend(layout.Face(side) ?? new InspectionFace { side = side }).ToArray();
+
         private InspectionFace ChooseFaceState(CaseObject item, EvidenceLayout layout, EvidenceSide side)
         {
             var faces = layout.faces ?? Array.Empty<InspectionFace>();
-            var states = faces.Where(f => f.side == side && !string.IsNullOrEmpty(f.after))
-                .Prepend(layout.Face(side) ?? new InspectionFace { side = side }).ToArray();
+            var states = FaceStates(layout, side);
             faceIndex = Mathf.Clamp(faceIndex, 0, states.Length - 1);
             using (new EditorGUILayout.HorizontalScope())
             {
@@ -157,7 +160,26 @@ namespace Codetective.CaseEditor
             return face;
         }
 
-        private void DrawInspection(CaseObject item, bool paper)
+        private void PreviewFace(Rect area, InspectionPart[] parts)
+        {
+            Event input = Event.current;
+            var cursor = Rect.PointToNormalized(area, input.mousePosition);
+            InspectionPart hit = area.Contains(input.mousePosition) ? parts
+                .Where(p => p.Contains(cursor.x * InspectionDrawing.Width, cursor.y * InspectionDrawing.Height))
+                .OrderBy(p => p.w * p.h).FirstOrDefault() : null;
+            if (hit != null)
+                InspectionPreview.Highlight(InspectionPreview.Box(area, hit.x, hit.y, hit.w, hit.h), true);
+            if (input.type == EventType.MouseDown && input.button == 0 && area.Contains(input.mousePosition))
+            {
+                materialFeedback = hit == null ? "이 부분에서 더 확인할 사항은 없습니다." :
+                    BranchPlan.Text(hit.labelKey, hit.label) + "   " + BranchPlan.Text(hit.noteKey, hit.note);
+                input.Use();
+                Repaint();
+            }
+            EditorGUILayout.LabelField(materialFeedback, EditorStyles.wordWrappedLabel);
+        }
+
+        private void DrawInspection(CaseObject item, bool paper, Rect? workspace = null)
         {
             if (diagramOwner != item)
             {
@@ -167,16 +189,40 @@ namespace Codetective.CaseEditor
                 editDiagram = item.inspection?.faces?.Length > 0;
             }
             var layout = item.inspection ?? new EvidenceLayout();
-            using (new EditorGUILayout.HorizontalScope())
+            bool main = workspace.HasValue;
+            bool canvas = main || materialView != MaterialView.Drawing;
+            float width = workspace?.width ?? inspectorContentWidth;
+            if (!main)
             {
-                var shape = (EvidenceShape)EditorGUILayout.Popup("조사 도면", (int)layout.shape, Shapes, GUILayout.MinWidth(0));
-                if (shape != layout.shape) Change("Set inspection drawing", () => { item.inspection = layout; layout.shape = shape; });
-                editDiagram = GUILayout.Toggle(editDiagram, "면 편집", EditorStyles.miniButton, GUILayout.Width(60));
+                using (new EditorGUILayout.HorizontalScope())
+                {
+                    var shape = (EvidenceShape)EditorGUILayout.Popup("조사 도면", (int)layout.shape, Shapes, GUILayout.MinWidth(0));
+                    if (shape != layout.shape) Change("Set inspection drawing", () => { item.inspection = layout; layout.shape = shape; });
+                    if (canvas) editDiagram = GUILayout.Toggle(editDiagram, "면 편집", EditorStyles.miniButton, GUILayout.Width(60));
+                }
+                if (canvas && !editDiagram) return;
             }
-            if (!editDiagram) return;
-            EvidenceSide side = InspectionPreview.Choose(diagramSide, paper, inspectorContentWidth);
-            if (side != diagramSide) { diagramSide = side; faceIndex = drawingIndex = 0; GUI.FocusControl(null); }
-            var face = ChooseFaceState(item, layout, side);
+            if (canvas)
+            {
+                var side = InspectionPreview.Choose(diagramSide, paper, width);
+                if (side != diagramSide)
+                {
+                    diagramSide = side; faceIndex = drawingIndex = 0; materialFeedback = ""; GUI.FocusControl(null);
+                }
+            }
+            InspectionFace face;
+            if (main)
+            {
+                var states = FaceStates(layout, diagramSide);
+                faceIndex = Mathf.Clamp(faceIndex, 0, states.Length - 1);
+                if (materialPreview && states.Length > 1)
+                {
+                    int state = EditorGUILayout.Popup(faceIndex, states.Select(FaceName).ToArray(), GUILayout.MinWidth(0));
+                    if (state != faceIndex) { faceIndex = state; drawingIndex = 0; materialFeedback = ""; }
+                }
+                face = states[faceIndex];
+            }
+            else face = ChooseFaceState(item, layout, diagramSide);
             if (face == null) return;
             var parts = face.parts ?? Array.Empty<InspectionPart>();
             var marks = face.marks ?? Array.Empty<FrameMark>();
@@ -190,24 +236,21 @@ namespace Codetective.CaseEditor
                     edit();
                 });
             }
-            bool blank = EditorGUILayout.Toggle("이 면의 기본선 숨기기", face.blank);
-            if (blank != face.blank) Edit(() => face.blank = blank);
-            int next = GUILayout.Toolbar(brush, Tools, GUILayout.MinWidth(0));
-            if (next != brush) { brush = next; drawingIndex = 0; GUI.FocusControl(null); }
+            if (!main)
+            {
+                bool blank = EditorGUILayout.Toggle("이 면의 기본선 숨기기", face.blank);
+                if (blank != face.blank) Edit(() => face.blank = blank);
+            }
+            if (canvas && !(main && materialPreview))
+            {
+                int next = GUILayout.Toolbar(brush, Tools, GUILayout.MinWidth(0));
+                if (next != brush) { brush = next; drawingIndex = 0; GUI.FocusControl(null); }
+            }
             var strokes = marks.Where(m => (int)m.kind == brush - 1).ToArray();
             int count = brush == 0 ? parts.Length : strokes.Length;
             drawingIndex = Mathf.Clamp(drawingIndex, 0, Math.Max(0, count - 1));
             InspectionPart part = brush == 0 && count > 0 ? parts[drawingIndex] : null;
             FrameMark mark = brush > 0 && count > 0 ? strokes[drawingIndex] : null;
-            Rect area = InspectionPreview.Draw(InspectionDrawing.Create(layout, paper, side, BranchPlan.Label(item.id),
-                BranchPlan.Text, face), inspectorContentWidth);
-            if (brush == 0)
-                foreach (var p in parts)
-                    InspectionPreview.Highlight(InspectionPreview.Box(area, p.x, p.y, p.w, p.h), p == part);
-            if (mark != null)
-                InspectionPreview.Highlight(InspectionPreview.Box(area, Math.Min(mark.x, mark.x + mark.w), Math.Min(mark.y, mark.y + mark.h),
-                    Math.Max(4, Math.Abs(mark.w)), Math.Max(4, Math.Abs(mark.h))), true);
-
             void Add(int x, int y, int w, int h)
             {
                 Edit(() =>
@@ -221,23 +264,37 @@ namespace Codetective.CaseEditor
                 drawingIndex = count;
                 GUI.FocusControl(null);
             }
-            if (UsesActionFlow && !IsStandaloneGraph && inspectorPointerVisible && Event.current.type == EventType.ContextClick &&
-                area.Contains(Event.current.mousePosition))
+            if (canvas)
             {
-                Vector2 point = Rect.PointToNormalized(area, Event.current.mousePosition);
-                var hit = parts.Where(p => p.Contains(point.x * InspectionDrawing.Width, point.y * InspectionDrawing.Height))
-                    .OrderBy(p => p.w * p.h).FirstOrDefault();
-                if (hit != null)
+                Rect area = InspectionPreview.Draw(InspectionDrawing.Create(layout, paper, diagramSide, BranchPlan.Label(item.id),
+                    BranchPlan.Text, face), width, main ? workspace.Value.height - (materialPreview ? 114 : 84) : 450);
+                if (main && materialPreview) { PreviewFace(area, parts); return; }
+                if (brush == 0)
+                    foreach (var p in parts)
+                        InspectionPreview.Highlight(InspectionPreview.Box(area, p.x, p.y, p.w, p.h), p == part);
+                if (mark != null)
+                    InspectionPreview.Highlight(InspectionPreview.Box(area, Math.Min(mark.x, mark.x + mark.w), Math.Min(mark.y, mark.y + mark.h),
+                        Math.Max(4, Math.Abs(mark.w)), Math.Max(4, Math.Abs(mark.h))), true);
+
+                if (UsesActionFlow && !IsStandaloneGraph && inspectorPointerVisible && Event.current.type == EventType.ContextClick &&
+                    area.Contains(Event.current.mousePosition))
                 {
-                    brush = 0;
-                    drawingIndex = Array.IndexOf(parts, hit);
-                    ShowPartMenu(item, hit);
-                    Event.current.Use();
-                    Repaint();
-                    return;
+                    Vector2 point = Rect.PointToNormalized(area, Event.current.mousePosition);
+                    var hit = parts.Where(p => p.Contains(point.x * InspectionDrawing.Width, point.y * InspectionDrawing.Height))
+                        .OrderBy(p => p.w * p.h).FirstOrDefault();
+                    if (hit != null)
+                    {
+                        brush = 0;
+                        drawingIndex = Array.IndexOf(parts, hit);
+                        ShowPartMenu(item, hit);
+                        Event.current.Use();
+                        Repaint();
+                        return;
+                    }
                 }
+                if (DrawFrameGesture(area, parts, Add)) return;
+                if (main) return;
             }
-            if (DrawFrameGesture(area, parts, Add)) return;
             EditorGUILayout.LabelField("드래그로 추가합니다. 겹친 부위는 작은 영역부터 판독합니다.", EditorStyles.wordWrappedMiniLabel);
             using (new EditorGUILayout.HorizontalScope())
             {

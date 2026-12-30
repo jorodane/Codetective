@@ -197,7 +197,7 @@ namespace Codetective.CaseEditor
                     if (GUILayout.Button("기억한 상태로")) PreviewChange(() => preview.Restore(checkpoint));
                 if (GUILayout.Button("초기화")) StartPreview();
             }
-            if (document.objects.Any(o => o.map?.enabled == true))
+            if (document.objects.Any(o => o.map?.enabled == true) || ExternalItems().Any())
             {
                 showMap = EditorGUILayout.Foldout(showMap, "현장 지도 · Thread 배치", true);
                 if (showMap) DrawFieldTest();
@@ -271,8 +271,21 @@ namespace Codetective.CaseEditor
         private string soundRoom;
         private int soundIndex, soundBack;
 
+        private IEnumerable<string> ExternalItems() => document.nodes
+            .Where(n => n.kind == CaseNodeKind.Condition && (n.condition?.kind == CaseCheckKind.CarriedByThread ||
+                n.condition?.kind == CaseCheckKind.AtHeadquarters)).Select(n => n.condition.subject).Distinct();
+
         private void DrawFieldTest()
         {
+            foreach (var id in ExternalItems().Where(preview.CanReceiveNewItem))
+                if (GUILayout.Button("상담 수령 가정 · " + preview.Entity(id).Label))
+                    PreviewChange(() => preview.ReceiveNewItem(id));
+            foreach (var id in preview.ClinicItemIds().Where(preview.IsInClinic))
+            {
+                EditorGUILayout.LabelField("상담소 실물 · " + preview.ClinicItemName(id), EditorStyles.boldLabel);
+                foreach (var t in preview.Threads.Where(t => t.State == AgentState.Ready))
+                    if (GUILayout.Button(preview.ObjectName(t.Id) + "에게 전달")) PreviewChange(() => preview.HandItemToThread(id, t.Id));
+            }
             var rooms = preview.FieldMap();
             foreach (var room in rooms)
             {
@@ -298,6 +311,8 @@ namespace Codetective.CaseEditor
                 string name = preview.ObjectName(agent.Id);
                 EditorGUILayout.LabelField(name + "  /  " + preview.ThreadStatus(agent), EditorStyles.wordWrappedLabel);
                 if (agent.State != AgentState.Ready) continue;
+                foreach (var id in preview.ThreadInventory(agent.Id))
+                    if (GUILayout.Button(preview.FieldName(id) + " · 지휘소로 요청")) PreviewChange(() => preview.RequestItem(id));
                 foreach (var room in rooms)
                 {
                     double minutes = preview.TravelMinutes(agent.Id, room.Id);

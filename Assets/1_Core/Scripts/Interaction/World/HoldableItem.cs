@@ -61,7 +61,8 @@ namespace Codetective.Interaction
         public bool IsHeld => owner != null && owner.HeldItem == this;
         public ItemPlacementSurface Storage { get; private set; }
         public int DrawerSlot { get; private set; }
-        internal ItemPlacementSurface PickupSurface => pickupSurface;
+        public ItemPlacementSurface PickupSurface => pickupSurface;
+        internal Vector3 PickupPosition => pickupPosition;
         public bool IsStored => Storage != null;
         public bool IsRolled => Use == HeldItemUse.Newspaper && (!IsHeld || Storage != null);
         public Transform PlacementVisual { get; private set; }

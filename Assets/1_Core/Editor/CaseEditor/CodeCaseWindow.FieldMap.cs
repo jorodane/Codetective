@@ -19,11 +19,14 @@ namespace Codetective.CaseEditor
                 bool enabled = layout?.enabled == true;
                 if (EditorGUILayout.Toggle("현장 지도", enabled) != enabled)
                 {
-                    Change("Toggle field map", () =>
+                    if (enabled) Change("Disable field map", () => layout.enabled = false);
+                    else
                     {
-                        item.map ??= new FieldLayout();
-                        item.map.enabled = !enabled;
-                    });
+                        int preferred = layout == null ? 4 : layout.row * 3 + layout.column;
+                        int free = Enumerable.Range(0, 9).Prepend(preferred).Where(i => BranchPlan.CanPlace(item, i)).DefaultIfEmpty(-1).First();
+                        if (free < 0) SetStatus("지도에 빈 칸이 없습니다.", MessageType.Warning);
+                        else Change("Enable field map", () => BranchPlan.PlaceOnMap(item, free));
+                    }
                     return;
                 }
                 if (!enabled) return;
@@ -31,7 +34,7 @@ namespace Codetective.CaseEditor
                 int cell = GUILayout.SelectionGrid(layout.row * 3 + layout.column,
                     new[] { "1", "2", "3", "4", "5", "6", "7", "8", "9" }, 3);
                 if (cell != layout.row * 3 + layout.column)
-                    Change("Move room", () => { layout.column = cell % 3; layout.row = cell / 3; });
+                    Guard(() => Change("Move room", () => BranchPlan.PlaceOnMap(item, cell)));
                 int entry = Mathf.Max(0, EditorGUILayout.IntField("외부 진입 거리 (m)", layout.entryMeters));
                 if (entry != layout.entryMeters) Change("Change deployment distance", () => layout.entryMeters = entry);
                 EditorGUILayout.LabelField("0은 내부 구역입니다. 양방향 통로는 한쪽에서만 등록합니다.", EditorStyles.wordWrappedMiniLabel);

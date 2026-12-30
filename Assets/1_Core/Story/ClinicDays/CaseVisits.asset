@@ -76,8 +76,19 @@ MonoBehaviour:
             motionId: look_down
             nextLineId: last
           - id: last
-            sentence: 지금 커리어 센터에 다시 가 보려고요. 제 목소리를 한번만 더 들려 달라고요.
-            motionId: quiet_nod
+            sentence: 센터에 제 목소리를 다시 들으러 가요. 근데 이 통근증부터 반납하래요. 반납하면 근무표를 못 뽑는데. 저, 가는 길에 또 얼떨결에 내줄까 봐요.
+            motionId: look_down
+            responses:
+              - 먼저 사본을 받아 두면 어떨까요?
+              - 오늘은 목소리만 듣고 오셔도 돼요.
+              - 여기 맡기세요. 근무표를 뽑아 둘게요.
+            responseRoutes:
+              - endConsultation: true
+              - endConsultation: true
+              - endConsultation: true
+                exchange: 1
+                itemId: nightPass
+                remember: june.entrusted
       - id: theatreSteps
         profileId: Owen
         patientName: 오언 리
@@ -667,4 +678,41 @@ MonoBehaviour:
             nextLineId: last
           - id: last
             sentence: 아까 그 아저씨가 참 반갑게 인사를 하시던데, 전 그분한테 칠백팔십이라고 했어요. 내일도 그 길로 가야 되는데.
+            motionId: look_down
+      - id: passReturn
+        profileId: June
+        patientName: 준 박
+        title: 퇴근길에 들른 손님
+        description: 맡겨 둔 통근증을 찾으러 왔어요.
+        startMinute: 540
+        greeting: 문 열려 있길래요. 오늘은 저녁 먹고 왔어요.
+        farewell: 다음에 뵐게요.
+        condition:
+          triggersOn:
+            - june.entrusted
+            - c02.passPrinted
+          checks:
+            - kind: 15
+              subject: nightPass
+              label: 통근증이 상담소에 돌아옴
+        entryLineId: collectPass
+        dialogue:
+          - id: collectPass
+            sentence: 제 통근증이요. 사진 귀퉁이가 좀 뜯어졌을 텐데. 혹시 그거 붙이셨어요?
+            motionId: adjust_seat
+            responses:
+              - 그대로예요. 한번 보세요.
+              - 조금만 더 맡아 둬도 될까요?
+            responseRoutes:
+              - nextLineId: tuckedAway
+                exchange: 2
+                itemId: nightPass
+                remember: june.returned
+              - nextLineId: keepForNow
+                remember: june.deferred
+          - id: tuckedAway
+            sentence: 다행이다. 여기 손톱으로 문지르면 종이가 한 장 더 나와요. 어머니가 첫 출근 때 버스 갈아타는 데를 적어 주셨거든요. 그걸 아직도 보고 다녀요.
+            motionId: quiet_nod
+          - id: keepForNow
+            sentence: 그럼 모서리는 붙이지 마세요. 사진 뒤에 어머니 글씨가 있어서요.
             motionId: look_down

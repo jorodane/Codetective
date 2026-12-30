@@ -165,7 +165,7 @@ namespace Codetective.Terminal
                 unit.Move.image.color = moving == agent.Id ? MonitorWidgets.SelectedButtonColor : MonitorWidgets.ButtonColor;
                 unit.MoveLabel.text = moving == agent.Id ? "취소" : "이동";
                 unit.Position.text = runtime.ThreadPosition(agent);
-                string state = ready ? "대기" : agent.State == AgentState.Waiting ? "중단" : agent.Travelling ? "이동" :
+                string state = ready ? "대기" : agent.IsTransferring ? "전달" : agent.State == AgentState.Waiting ? "중단" : agent.Travelling ? "이동" :
                     agent.State == AgentState.Executing ? "작업" : "통신 두절";
                 string eta = agent.MinutesLeft > 0 ? "  " + agent.MinutesLeft.ToString("0.0") + "분" : "";
                 unit.Status.text = state + eta;

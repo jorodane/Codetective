@@ -181,6 +181,14 @@ namespace Codetective.Interaction
                 Mathf.Abs(target.z - center.z) <= margin.z + 0.0001f;
         }
 
+        // Automatic deliveries must leave space for the player's current inspection to close.
+        public bool OverlapsPickup(HoldableItem item, Vector3 position, HoldableItem held)
+        {
+            if (held == null || held.PickupSurface != this) return false;
+            var reserved = new Bounds(held.PickupPosition + LocalOffset(held), LocalSize(held));
+            return reserved.Intersects(new Bounds(position + LocalOffset(item), LocalSize(item) + Vector3.one * 0.004f));
+        }
+
         private bool FitsDesktop(HoldableItem item, Vector3 position, bool checkObstacles)
         {
             Vector3 itemSize = LocalSize(item), target = position + LocalOffset(item);

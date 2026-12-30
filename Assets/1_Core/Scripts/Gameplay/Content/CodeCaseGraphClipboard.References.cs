@@ -179,6 +179,7 @@ namespace Codetective.Gameplay
         {
             if (check == null) return;
             if (check.kind == CaseCheckKind.Discovered || check.kind == CaseCheckKind.Evidence ||
+                check.kind == CaseCheckKind.AtHeadquarters || check.kind == CaseCheckKind.CarriedByThread ||
                 check.kind == CaseCheckKind.Observation || check.kind == CaseCheckKind.WorldField)
                 Reference(ref check.subject, objectId);
             else if (check.kind == CaseCheckKind.ProgramRunning)

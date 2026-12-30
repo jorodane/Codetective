@@ -1282,6 +1282,27 @@
           }
         }
       ]
+    },
+    {
+      "id": "nightPass",
+      "schema": "Tool",
+      "label": "야간조 통근증",
+      "names": [
+        {
+          "language": 1,
+          "name": "야간조통근증"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "북부 문서 보관소 야간조. 커리어 센터의 발급기에 넣으면 최근 근무표를 다시 뽑을 수 있다.",
+            "label": "북부 문서 보관소 야간조. 커리어 센터의 발급기에 넣으면 최근 근무표를 다시 뽑을 수 있다."
+          }
+        }
+      ]
     }
   ],
   "nodes": [
@@ -4757,6 +4778,63 @@
         }
       },
       "phase": "05  거절보다 빨랐던 후임"
+    },
+    {
+      "id": "passInField",
+      "kind": 2,
+      "title": "상담 · Thread가 야간조 통근증 소지",
+      "x": 1938,
+      "y": 1050,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "phase": "01  자기 목소리",
+      "condition": {
+        "kind": 16,
+        "subject": "nightPass"
+      }
+    },
+    {
+      "id": "run_printShift",
+      "kind": 0,
+      "title": "야간조 통근증 · 사용하기(커리어 센터)",
+      "x": 2410,
+      "y": 1050,
+      "editorWidth": 302,
+      "editorHeight": 104,
+      "phase": "01  자기 목소리",
+      "command": {
+        "targetId": "nightPass",
+        "templateKey": "use(Any:Physical)",
+        "argumentIds": [
+          "center"
+        ]
+      }
+    },
+    {
+      "id": "printShift",
+      "kind": 1,
+      "title": "응답 · 발급기에서 근무표 출력",
+      "x": 2882,
+      "y": 1050,
+      "editorWidth": 398,
+      "editorHeight": 230,
+      "phase": "01  자기 목소리",
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "발급기에서 ‘본인 근무분’만 골랐습니다. [[roster|보관소 근무표]]에 평일은 N-6, 주말은 N-2로 찍혔습니다. 통근증은 제가 챙겼습니다. 지휘소로 가져갈까요?",
+          "label": "발급기에서 ‘본인 근무분’만 골랐습니다. [[roster|보관소 근무표]]에 평일은 N-6, 주말은 N-2로 찍혔습니다. 통근증은 제가 챙겼습니다. 지휘소로 가져갈까요?"
+        },
+        "onReport": {
+          "triggers": [
+            {
+              "id": "c02.passPrinted",
+              "value": true
+            }
+          ],
+          "quests": []
+        }
+      }
     }
   ],
   "links": [
@@ -5739,6 +5817,22 @@
     {
       "to": "info_refusalClock",
       "from": "beforeAnswerBack"
+    },
+    {
+      "from": "passInField",
+      "to": "run_printShift"
+    },
+    {
+      "from": "info_center",
+      "to": "run_printShift"
+    },
+    {
+      "from": "run_printShift",
+      "to": "printShift"
+    },
+    {
+      "from": "printShift",
+      "to": "info_roster"
     }
   ]
 }

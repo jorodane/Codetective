@@ -9,6 +9,7 @@ namespace Codetective.Operations
         {
             { "hq", new[] { "지휘소", "Headquarters" } },
             { "hq.requestCoffee", new[] { "커피요청", "Request coffee" } },
+            { "hq.requestItem", new[] { "물건요청", "Request item" } },
             { "hq.coffee", new[] { "내커피", "Delivered coffee" } },
             { "hq.checkComms", new[] { "통신확인", "Check communications" } },
             { "hq.requestSupplies", new[] { "물품요청", "Request supplies" } },

@@ -1,4 +1,5 @@
 using Codetective.Interaction;
+using Codetective.Operations;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -11,6 +12,11 @@ namespace Codetective.Gameplay
         private ItemCarryController carry;
         private KernelGameController controller;
         private DeskFloppy floppy;
+        private ClinicItem prop;
+        private RectTransform recipients;
+        private ScrollRect handoff;
+        private ConsultationLine handoffLine;
+        private int handoffRevision;
         private RectTransform panel;
         private CanvasGroup panelVisibility;
         private Text title, description, hint, alternateLabel;
@@ -49,7 +55,20 @@ namespace Codetective.Gameplay
             hint = Label("InspectionHint", font, 16, new Vector2(0, 0.32f), new Vector2(1, 0.48f), new Vector2(24, 0), new Vector2(-24, 0));
             hint.color = new Color(0.60f, 0.73f, 0.64f);
 
-            use = Action(font, "사용하기", 0, 1, 116, () => carry.TryUse(false));
+            use = Action(font, "사용하기", 0, 1, 116, UseItem);
+            var viewport = OverlayWidgets.Rect("Handoff", panel, Vector2.zero, Vector2.zero);
+            SetBounds(viewport, Vector2.zero, new Vector2(1, 0.78f), new Vector2(24, 168), new Vector2(-24, 0));
+            viewport.gameObject.AddComponent<Image>().color = new Color(0.05f, 0.08f, 0.07f);
+            viewport.gameObject.AddComponent<RectMask2D>();
+            recipients = OverlayWidgets.Rect("Recipients", viewport, Vector2.zero, Vector2.zero);
+            recipients.anchorMax = Vector2.one;
+            handoff = viewport.gameObject.AddComponent<ScrollRect>();
+            handoff.content = recipients;
+            handoff.viewport = viewport;
+            handoff.horizontal = false;
+            handoff.movementType = ScrollRect.MovementType.Clamped;
+            handoff.scrollSensitivity = 40;
+            handoff.gameObject.SetActive(false);
             reset = Action(font, "정면으로", 0, 0.5f, 68, () => carry.ResetInspectionRotation());
             alternate = Action(font, "", 0.5f, 1, 68, () => carry.ShowAlternateInspectionView());
             alternate.name = "ItemAlternateView";
@@ -86,12 +105,90 @@ namespace Codetective.Gameplay
         private static void SetBounds(RectTransform rect, Vector2 min, Vector2 max, Vector2 lower, Vector2 upper)
         { rect.anchorMin = min; rect.anchorMax = max; rect.offsetMin = lower; rect.offsetMax = upper; }
 
+        private void UseItem()
+        {
+            if (displayed == null || displayed != carry.HeldItem || !carry.IsExamining || !carry.CanManipulate) return;
+            if (prop == null) { carry.TryUse(false); return; }
+            if (handoff.gameObject.activeSelf) { CloseHandoff(); return; }
+
+            var world = controller.Runtime;
+            var source = prop;
+            var line = handoffLine = world.CurrentConsultation;
+            handoff.gameObject.SetActive(true);
+            description.gameObject.SetActive(false);
+            hint.gameObject.SetActive(false);
+            use.GetComponentInChildren<Text>().text = "돌아가기";
+            float y = 0;
+            void Row(string label, float height, System.Action choose)
+            {
+                var button = OverlayWidgets.Button(recipients, title.font, new Vector2(0, -y), new Vector2(0, height), label, choose);
+                var rect = (RectTransform)button.transform;
+                rect.anchorMax = Vector2.one;
+                button.navigation = new Navigation { mode = Navigation.Mode.None };
+                var text = button.GetComponentInChildren<Text>();
+                SetBounds(text.rectTransform, Vector2.zero, Vector2.one, new Vector2(6, 2), new Vector2(-6, -2));
+                text.resizeTextForBestFit = true;
+                text.resizeTextMinSize = 13;
+                text.resizeTextMaxSize = 19;
+                y += height + 6;
+            }
+            for (int i = 0; i < (line?.ResponseCount ?? 0); i++)
+            {
+                int index = i;
+                var route = ConsultationFlow.Route(line, i);
+                if (route?.exchange != ConsultationExchange.ToGuest || route.itemId != source.ObjectId ||
+                    world.ConsultationChoiceDenial(i, source.ObjectId) != null) continue;
+                Row(world.CurrentAppointment.patientName + " · " + ObjectReferenceText.PlainText(line.responses[i]), 64,
+                    () => controller.GiveToGuest(source, line, index));
+            }
+            foreach (var thread in world.Threads)
+                Row(world.ObjectName(thread.Id), 44, () => controller.GiveToThread(source, thread));
+            recipients.sizeDelta = new Vector2(0, Mathf.Max(0, y - 6));
+            recipients.anchoredPosition = Vector2.zero;
+            handoff.StopMovement();
+            RefreshHandoff();
+        }
+
+        private void RefreshHandoff()
+        {
+            var world = controller.Runtime;
+            if (!ReferenceEquals(handoffLine, world.CurrentConsultation)) { CloseHandoff(); return; }
+            handoffRevision = world.Revision;
+            int first = recipients.childCount - world.Threads.Count;
+            for (int i = 0; i < world.Threads.Count; i++)
+            {
+                var thread = world.Threads[i];
+                var row = recipients.GetChild(first + i).GetComponent<Button>();
+                string denial = world.ThreadHandoffDenial(thread);
+                row.interactable = denial == null;
+                row.GetComponentInChildren<Text>().text = world.ObjectName(thread.Id) + " · " + (denial ?? "인수 요청");
+            }
+        }
+
+        private void CloseHandoff()
+        {
+            if (!handoff.gameObject.activeSelf) return;
+            handoff.gameObject.SetActive(false);
+            while (recipients.childCount > 0)
+            {
+                var row = recipients.GetChild(0);
+                row.gameObject.SetActive(false);
+                row.SetParent(null, false);
+                ProfileModelUtility.Dispose(row.gameObject);
+            }
+            handoffLine = null;
+            description.gameObject.SetActive(true);
+            hint.gameObject.SetActive(true);
+            use.GetComponentInChildren<Text>(true).text = "건네기";
+        }
+
         public void Show(HoldableItem item)
         {
             bool visible = item != null;
             panel.gameObject.SetActive(visible);
             gameObject.SetActive(visible);
-            if (!visible) { displayed = null; return; }
+            if (!visible || item != displayed) CloseHandoff();
+            if (!visible) { displayed = null; prop = null; return; }
             if (displayed != item)
             {
                 displayed = item;
@@ -101,8 +198,9 @@ namespace Codetective.Gameplay
                 description.text = item.Description;
                 hint.text = (item.Use == HeldItemUse.Newspaper ? "기사를 클릭해 전문 보기\n" : "") + "드래그로 회전 · 휠로 확대/축소";
                 floppy = item.GetComponent<DeskFloppy>();
-                use.gameObject.SetActive(floppy != null || item.HasUseAction);
-                use.GetComponentInChildren<Text>(true).text = floppy == null ? "사용하기" :
+                prop = item.GetComponent<ClinicItem>();
+                use.gameObject.SetActive(prop != null || floppy != null || item.HasUseAction);
+                use.GetComponentInChildren<Text>(true).text = prop != null ? "건네기" : floppy == null ? "사용하기" :
                     (floppy.Program ? "B" : "A") + " 드라이브에 넣기";
                 alternate.gameObject.SetActive(item.HasAlternateView);
                 alternateLabel.text = item.AlternateViewLabel;
@@ -110,6 +208,8 @@ namespace Codetective.Gameplay
             panelVisibility.alpha = Application.isPlaying ? Mathf.MoveTowards(panelVisibility.alpha, 1, Time.unscaledDeltaTime / 0.22f) : 1;
             use.interactable = reset.interactable = alternate.interactable = place.interactable = close.interactable = carry.CanManipulate;
             if (floppy != null && !controller.Runtime.CanSwapDisk(floppy.Program)) use.interactable = false;
+            if (handoff.gameObject.activeSelf && (handoffRevision != controller.Runtime.Revision ||
+                !ReferenceEquals(handoffLine, controller.Runtime.CurrentConsultation))) RefreshHandoff();
         }
 
         private Button PrintedButton(PointerEventData pointer) => carry.CanManipulate && carry.IsExamining &&

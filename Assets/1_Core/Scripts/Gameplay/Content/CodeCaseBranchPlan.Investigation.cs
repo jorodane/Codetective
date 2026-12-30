@@ -87,11 +87,11 @@ namespace Codetective.Gameplay
 
         // The editor calls this inside a single undo group, including both cards and all wires.
         public CaseNode AddCommandBranch(CaseCommand command, IReadOnlyList<CaseNode> sources,
-            string scope, float x, float y, IEnumerable<CaseNode> occupied, CasePartAction part = null, string parentExit = "")
+            string scope, float x, float y, IEnumerable<CaseNode> occupied, CasePartAction part = null, string parentExit = "", CaseNode existingGrant = null)
         {
             bool examine = part != null && Template(command)?.Code == "examine";
             if (part?.response != null) return part.response;
-            CaseNode grant = part?.grant;
+            CaseNode grant = part?.grant ?? existingGrant;
             bool createGrant = grant == null;
             if (createGrant)
             {

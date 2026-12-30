@@ -26,6 +26,8 @@ namespace Codetective.Operations
         internal readonly List<ProtocolFrame> Frames = new List<ProtocolFrame>();
         internal double Delay = -1;
         internal string SceneAction;
+        public string TransferItemId { get; internal set; }
+        public bool IsTransferring => !string.IsNullOrEmpty(TransferItemId);
         internal string ReplyConversationId;
         internal readonly List<ObservationRecord> Observations = new List<ObservationRecord>();
         internal readonly List<StoryEffects> ReportEffects = new List<StoryEffects>();
@@ -78,7 +80,7 @@ namespace Codetective.Operations
         public void Interrupt(string id, string reason)
         {
             ThreadAgent agent = Agent(id);
-            if (agent == null || agent.State != AgentState.Executing) return;
+            if (agent == null || agent.State != AgentState.Executing || agent.IsTransferring) return;
             agent.State = AgentState.Waiting;
             agent.Message = reason;
             InspectionReport(agent, reason);
@@ -92,9 +94,13 @@ namespace Codetective.Operations
             ResolveCombinationSlot(id, null);
             RefreshFieldSight();
             agent.DestinationId = "";
+            if (agent.IsTransferring) ParcelRevision++;
+            agent.SceneAction = agent.TransferItemId = null;
             agent.State = AgentState.Disconnected;
             agent.ReplyConversationId = null;
             agent.Message = "통신 두절";
+            Revision++;
+            NarrativeUpdated();
             InspectionReport(agent, agent.Message);
             Report(id + ": 통신 두절");
         }
@@ -135,6 +141,12 @@ namespace Codetective.Operations
             int steps = 0;
             while (agent.State == AgentState.Executing && ++steps <= 1024)
             {
+                if (agent.IsTransferring)
+                {
+                    agent.Delay -= minutes;
+                    if (agent.Delay <= MinuteEpsilon) ReachHeadquarters(agent);
+                    return;
+                }
                 if (agent.Travelling)
                 {
                     if (agent.Delay > minutes + MinuteEpsilon) { agent.Delay -= minutes; return; }
@@ -272,7 +284,7 @@ namespace Codetective.Operations
         public Datum RequestCoffee()
         {
             RequireConsole();
-            if (Threads.Any(t => t.SceneAction == "coffee")) throw new CommandException("커피 전달이 진행 중입니다.");
+            if (DeliveryBusy) throw new CommandException("보안 전달이 진행 중입니다.");
             ThreadAgent agent = Threads.FirstOrDefault(t => t.State == AgentState.Ready);
             if (agent == null) throw new CommandException("활동 가능한 Thread가 없습니다.");
             agent.SceneAction = "coffee";
@@ -297,7 +309,11 @@ namespace Codetective.Operations
         public void RetrySceneActions()
         {
             foreach (ThreadAgent agent in Threads)
-                if (agent.SceneAction != null) SceneActionRequested?.Invoke(agent.Id, agent.SceneAction);
+                if (agent.State == AgentState.Waiting && agent.SceneAction != null)
+                {
+                    if (agent.IsTransferring && SceneActionRequested == null) CompleteParcel(agent.Id, agent.TransferItemId);
+                    else SceneActionRequested?.Invoke(agent.Id, agent.SceneAction);
+                }
         }
     }
 }

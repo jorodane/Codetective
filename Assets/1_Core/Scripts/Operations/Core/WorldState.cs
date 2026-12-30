@@ -136,11 +136,13 @@ namespace Codetective.Operations
             AdvanceConsultation();
         }
 
-        public void ReplyToConsultationChoice(int index)
+        public void ReplyToConsultationChoice(int index, string heldItemId = null)
         {
             if (IsDayEnded) throw new CommandException("오늘의 상담 시간이 끝났습니다.");
             ConsultationLine line = CurrentConsultation;
             if (line == null || index < 0 || index >= line.ResponseCount) throw new CommandException("현재 상담의 응답을 선택하세요.");
+            string denial = ConsultationChoiceDenial(index, heldItemId);
+            if (denial != null) throw new CommandException(denial);
             AdvanceConsultation(index);
         }
 
@@ -202,7 +204,7 @@ namespace Codetective.Operations
                 }).ToArray(),
                 agents = Threads.Select(a => new AgentSnapshot
                 {
-                    id = a.Id, state = a.State, message = a.Message, location = a.Location, placeId = a.PlaceId, destinationId = a.DestinationId, report = a.Report.Copy(), delay = a.Delay, sceneAction = a.SceneAction,
+                    id = a.Id, state = a.State, message = a.Message, location = a.Location, placeId = a.PlaceId, destinationId = a.DestinationId, report = a.Report.Copy(), delay = a.Delay, sceneAction = a.SceneAction, transferItemId = a.TransferItemId,
                     replyConversationId = a.ReplyConversationId,
                     observations = a.Observations.Select(o => o.Copy()).ToArray(), discoveries = a.Discoveries.ToArray(), identityHints = a.IdentityHints.Select(hint => hint.Copy()).ToArray(),
                     cipherTable = a.CipherTable.Select(p => new DataSlot { name = p.Key, value = p.Value.Copy() }).ToArray(),
@@ -234,7 +236,7 @@ namespace Codetective.Operations
             {
                 var agent = new ThreadAgent(saved.id) { State = saved.state, Message = saved.message, Location = saved.location ?? "비공개 대기 지점",
                     PlaceId = saved.placeId ?? "", DestinationId = saved.destinationId ?? "",
-                    Report = saved.report?.Copy() ?? Datum.Empty, Delay = saved.delay, SceneAction = saved.sceneAction,
+                    Report = saved.report?.Copy() ?? Datum.Empty, Delay = saved.delay, SceneAction = string.IsNullOrEmpty(saved.sceneAction) ? null : saved.sceneAction, TransferItemId = saved.transferItemId,
                     ReplyConversationId = saved.replyConversationId };
                 agent.Observations.AddRange((saved.observations ?? Array.Empty<ObservationRecord>()).Select(o => o.Copy()));
                 agent.Discoveries.AddRange(saved.discoveries ?? Array.Empty<string>());

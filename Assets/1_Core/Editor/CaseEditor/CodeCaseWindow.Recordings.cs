@@ -14,6 +14,99 @@ namespace Codetective.CaseEditor
         private int segmentIndex;
         private double cutTime;
 
+        private RecordingPlayback soundPreview;
+        private double lastPlaybackTime;
+        private Vector2 transcriptScroll;
+
+        private void Update()
+        {
+            if (soundPreview?.Playing != true) return;
+            double now = EditorApplication.timeSinceStartup;
+            soundPreview.Advance(now - lastPlaybackTime);
+            lastPlaybackTime = now;
+            Repaint();
+        }
+
+        private void DrawRecordingWorkspace(CaseObject item, Rect area)
+        {
+            if (editedRecording != item) { editedRecording = item; segmentIndex = 0; cutTime = 0; transcriptScroll = Vector2.zero; }
+            RecordingSegment[] segments = item.recording ?? Array.Empty<RecordingSegment>();
+            if (segments.Length == 0)
+            {
+                EditorGUILayout.HelpBox("편집 화면 오른쪽의 녹취 구간 +로 첫 구간을 추가하거나 파형 추출에 음원을 놓으세요.", MessageType.Info);
+                return;
+            }
+            if (soundPreview == null)
+            {
+                try { soundPreview = BranchPlan.PreviewRecording(item); }
+                catch (CommandException error)
+                {
+                    EditorGUILayout.HelpBox(error.Message + " 오른쪽에서 구간을 편집하세요.", MessageType.Info);
+                    return;
+                }
+                soundPreview.Select(segmentIndex);
+            }
+            var track = soundPreview;
+            var lines = track.Lines;
+            segmentIndex = Mathf.Clamp(segmentIndex, 0, lines.Count - 1);
+            if (!materialPreview && segmentIndex != track.Index) track.Select(segmentIndex);
+            var line = track.Current;
+            float height = Mathf.Clamp(area.height * 0.42f, 62, 220);
+            double cursor = materialPreview ? track.Position : cutTime;
+            RecordingPreview.Draw(lines.Select(l => l.End).ToArray(), lines.Select(l => l.Peaks).ToArray(),
+                track.Index, cursor, (index, time) =>
+                {
+                    track.Select(index);
+                    SelectSegment(index);
+                    if (!materialPreview) cutTime = time;
+                    Repaint();
+                }, height: height);
+            if (materialPreview)
+            {
+                using (new EditorGUILayout.HorizontalScope())
+                {
+                    if (GUILayout.Button("처음")) track.First();
+                    if (GUILayout.Button("이전")) track.Previous();
+                    if (GUILayout.Button(track.Playing ? "일시정지" : "재생"))
+                    {
+                        lastPlaybackTime = EditorApplication.timeSinceStartup;
+                        track.Toggle();
+                    }
+                    if (GUILayout.Button("다음")) track.Next();
+                    if (GUILayout.Button("끝")) track.End();
+                }
+                EditorGUILayout.LabelField(RecordingPlayback.Clock(track.Position) + " / " + RecordingPlayback.Clock(track.Duration) +
+                    "     " + track.Current.Label, EditorStyles.boldLabel);
+                transcriptScroll = EditorGUILayout.BeginScrollView(transcriptScroll, false, false, GUIStyle.none, GUI.skin.verticalScrollbar, GUIStyle.none);
+                GUILayout.Label(track.Current.Text, EditorStyles.wordWrappedLabel, GUILayout.Width(Mathf.Max(80, area.width - 42)));
+                EditorGUILayout.EndScrollView();
+                return;
+            }
+
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                GUILayout.Label(RecordingPlayback.Clock(line.Start) + " – " + RecordingPlayback.Clock(line.End), EditorStyles.boldLabel);
+                GUILayout.FlexibleSpace();
+                using (new EditorGUI.DisabledScope(cutTime - line.Start < 0.1 || line.End - cutTime < 0.1))
+                    if (GUILayout.Button("여기서 나누기", EditorStyles.miniButton))
+                    {
+                        SplitRecording(item, segments[segmentIndex], cutTime - line.Start);
+                        GUIUtility.ExitGUI();
+                    }
+            }
+            transcriptScroll = EditorGUILayout.BeginScrollView(transcriptScroll, false, false, GUIStyle.none, GUI.skin.verticalScrollbar, GUIStyle.none);
+            using (new GUILayout.VerticalScope(GUILayout.Width(Mathf.Max(80, area.width - 42))))
+            {
+                for (int i = 0; i < lines.Count; i++)
+                {
+                    string label = RecordingPlayback.Clock(lines[i].Start) + "    " + lines[i].Label + "    " + lines[i].Text;
+                    if (GUILayout.Toggle(i == segmentIndex, label, WrappedButton, GUILayout.MinWidth(0)) && i != segmentIndex)
+                        SelectSegment(i);
+                }
+            }
+            EditorGUILayout.EndScrollView();
+        }
+
         private void DrawRecording(CaseObject item)
         {
             RecordingSegment[] segments = item.recording ?? Array.Empty<RecordingSegment>();
@@ -69,6 +162,11 @@ namespace Codetective.CaseEditor
                             if (!(segments[i].seconds >= 0.1 && segments[i].seconds <= 86400)) segments[i].seconds = 3;
                         }
                     });
+                return;
+            }
+            if (materialView == MaterialView.Recording)
+            {
+                DrawSegmentFields(segments[segmentIndex]);
                 return;
             }
             double end = 0;
@@ -211,9 +309,9 @@ namespace Codetective.CaseEditor
 
     internal static class RecordingPreview
     {
-        public static void Draw(double[] ends, string[] peaks, int selected, double cursor, Action<int, double> click, Action<int> context = null)
+        public static void Draw(double[] ends, string[] peaks, int selected, double cursor, Action<int, double> click, Action<int> context = null, float height = 72)
         {
-            Rect area = EditorGUILayout.GetControlRect(false, 72, GUILayout.MinWidth(0));
+            Rect area = EditorGUILayout.GetControlRect(false, height, GUILayout.MinWidth(0));
             double total = ends[ends.Length - 1];
             float X(double time) => area.x + area.width * (float)(time / total);
             Event e = Event.current;
@@ -238,7 +336,7 @@ namespace Codetective.CaseEditor
                 for (float x = left + 2; x < right && levels.Length > 0; x += 3)
                 {
                     int sample = Math.Min(levels.Length - 1, (int)((x - left) / (right - left) * levels.Length));
-                    int h = Mathf.Clamp(levels[sample] - '0', 0, 9) * 3;
+                    float h = Mathf.Clamp(levels[sample] - '0', 0, 9) * area.height / 24;
                     EditorGUI.DrawRect(new Rect(x, area.center.y - h, 2, h * 2 + 1), new Color(0.54f, 0.86f, 0.62f));
                 }
                 left = right;

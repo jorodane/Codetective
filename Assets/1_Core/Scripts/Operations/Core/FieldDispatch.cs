@@ -10,6 +10,7 @@ namespace Codetective.Operations
         public string ThreadPosition(ThreadAgent agent)
         {
             if (agent.State == AgentState.Disconnected) return "통신 두절";
+            if (agent.IsTransferring) return agent.Message;
             if (agent.Travelling) return (FieldKnown(agent.DestinationId) ? FieldName(agent.DestinationId) : "현장") + " 이동 중";
             if (IsMapped(agent.PlaceId)) return FieldKnown(agent.PlaceId) ? FieldName(agent.PlaceId) : "위치 미확인";
             return agent.Location;
@@ -29,7 +30,11 @@ namespace Codetective.Operations
         {
             var agent = Agent(threadId);
             if (agent == null || agent.State == AgentState.Disconnected || agent.Travelling || !IsMapped(destination) || !FieldKnown(destination)) return -1;
-            string start = agent.PlaceId;
+            return RouteMinutes(agent.PlaceId, destination);
+        }
+
+        private double RouteMinutes(string start, string destination)
+        {
             if (start == destination) return 0;
             var distances = new Dictionary<string, double> { [start] = 0 };
             var visited = new HashSet<string>();
@@ -155,6 +160,8 @@ namespace Codetective.Operations
                 {
                     if (!string.IsNullOrEmpty(p.carrier))
                     {
+                        if (AtClinic(p.carrier)) throw new CommandException(p.carrier == Headquarters ?
+                            "상담소에서 물건을 직접 집어 Thread에게 건네세요." : "상담 손님이 소지한 물건입니다.");
                         if (holder != "" && holder != p.carrier) throw new CommandException("한 Thread가 두 물건을 다룰 수 있도록 내려놓거나 옮기세요.");
                         holder = p.carrier;
                         continue;
@@ -173,6 +180,8 @@ namespace Codetective.Operations
         {
             RefreshFieldSight();
             var site = WorkSite(target, action, args);
+            if (site.room.Length == 0 && site.holder != "" && Agent(site.holder) is ThreadAgent holder && !IsMapped(holder.PlaceId))
+                throw new CommandException("Thread를 현장으로 이동시킨 뒤 물건을 조작하세요.");
             ThreadAgent chosen = null;
             double best = double.MaxValue;
             foreach (ThreadAgent agent in Threads)
@@ -201,7 +210,8 @@ namespace Codetective.Operations
 
         internal bool HasFieldItems(string id, bool take) => Agent(id) != null && placements.Values.Any(p =>
             !p.fixedObject && Entity(p.objectId)?.Kind == DataKind.Item && FieldKnown(p.objectId) &&
-            (take ? string.IsNullOrEmpty(p.carrier) && LastSighting(p.objectId) != null : p.carrier == id));
+            (take ? string.IsNullOrEmpty(p.carrier) && LastSighting(p.objectId) != null :
+                p.carrier == id && IsMapped(Agent(id).PlaceId) && !Agent(id).IsTransferring));
 
         internal Datum HandleFieldItem(Invocation call, bool take)
         {

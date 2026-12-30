@@ -116,7 +116,11 @@ namespace Codetective.CaseEditor
             }
 
             const float top = 47, footer = 29, dividerWidth = 6;
-            DrawGraphBreadcrumbs(new Rect(0, top - 24, position.width, 24));
+            if (materialView != MaterialView.Graph && materialView != MaterialView.Map &&
+                ViewFor(document.objects.Find(o => o?.id == selectedObject)) != materialView) CloseMaterial();
+            var header = new Rect(0, top - 24, position.width, 24);
+            if (materialView == MaterialView.Graph) DrawGraphBreadcrumbs(header);
+            else DrawMaterialHeader(header);
             float contentWidth = Mathf.Max(20, position.width - dividerWidth);
             float minSidebarWidth = Mathf.Min(280, contentWidth * 0.44f);
             float maxSidebarWidth = contentWidth - Mathf.Min(300, contentWidth * 0.56f);
@@ -132,24 +136,26 @@ namespace Codetective.CaseEditor
             Rect browserDivider = new Rect(0, canvas.yMax, workspaceWidth, dividerWidth);
             if (Event.current.type == EventType.MouseDown || Event.current.type == EventType.ContextClick)
             {
-                graphClipboardFocus = canvas.Contains(Event.current.mousePosition);
+                graphClipboardFocus = materialView == MaterialView.Graph && canvas.Contains(Event.current.mousePosition);
                 if (Event.current.type == EventType.MouseDown && !graphClipboardFocus) EndInlineEdit();
             }
             DrawDivider(sidebarDivider, MouseCursor.ResizeHorizontal,
                 point => sidebarWidth = Mathf.Clamp(position.width - point.x - dividerWidth * 0.5f, minSidebarWidth, maxSidebarWidth));
             DrawDivider(browserDivider, MouseCursor.ResizeVertical,
                 point => browserHeight = Mathf.Clamp(position.height - footer - point.y - dividerWidth * 0.5f, minBrowserHeight, maxBrowserHeight));
-            DrawCanvas(canvas);
+            bool graph = materialView == MaterialView.Graph;
+            if (graph) DrawCanvas(canvas);
+            else DrawMaterial(canvas);
             if (pendingLayoutCheck && GUIUtility.hotControl == 0) Edited(false);
             DrawInspector(new Rect(sidebarDivider.xMax, top, inspectorWidth, contentHeight));
             DrawBrowser(new Rect(0, browserDivider.yMax, workspaceWidth, assetsHeight));
-            HandleGraphClipboard(Event.current, canvas);
+            if (graph) HandleGraphClipboard(Event.current, canvas);
             HandleDelete(Event.current);
 
             Rect bottom = new Rect(0, position.height - footer, position.width, footer);
             EditorGUI.DrawRect(bottom, new Color(0.15f, 0.17f, 0.19f));
             GUI.Label(new Rect(10, bottom.y + 4, bottom.width - 20, 20),
-                string.IsNullOrEmpty(status) ? "카드 편집 · 포트 연결 · 우클릭 드래그 이동 · 빈 공간 더블클릭 상위로 · Ctrl+C/V · Alt+클릭 선 삭제" : status,
+                string.IsNullOrEmpty(status) ? WorkspaceHint() : status,
                 statusType == MessageType.Error ? EditorStyles.wordWrappedLabel : EditorStyles.miniLabel);
         }
 
@@ -207,12 +213,17 @@ namespace Codetective.CaseEditor
                 using (new EditorGUI.DisabledScope(document == null))
                 {
                     if (GUILayout.Button("저장", EditorStyles.toolbarButton)) SaveChanges();
-                    if (GUILayout.Button("화면 맞추기", EditorStyles.toolbarButton)) frameGraph = true;
+                    if (GUILayout.Button("화면 맞추기", EditorStyles.toolbarButton)) { CloseMaterial(); frameGraph = true; }
                     using (new EditorGUI.DisabledScope(IsStandaloneGraph))
                     {
                         if (GUILayout.Button("보고서", EditorStyles.toolbarButton)) ShowReport();
-                        if (GUILayout.Button("테스트 시작", EditorStyles.toolbarButton)) OpenTestWindow();
                     }
+                    using (new EditorGUI.DisabledScope(IsConversationAsset))
+                        if (GUILayout.Button("테스트 시작", EditorStyles.toolbarButton))
+                        {
+                            if (IsConsultationAsset) Guard(OpenConsultationPreview);
+                            else OpenTestWindow();
+                        }
                     if (GUILayout.Button("검증", EditorStyles.toolbarButton)) ValidateDocument();
                 }
                 GUILayout.FlexibleSpace();
@@ -278,6 +289,7 @@ namespace Codetective.CaseEditor
 
         private void HandleDelete(Event input)
         {
+            if (materialView != MaterialView.Graph && materialPreview) return;
             if (input.type != EventType.KeyDown || input.keyCode != KeyCode.Delete || EditorGUIUtility.editingTextField || InlineFieldFocused) return;
             if (selectedNodes.Count > 0) DeleteSelection();
             else
@@ -352,6 +364,7 @@ namespace Codetective.CaseEditor
             pendingLayoutCheck = !affectsRules && Event.current?.type == EventType.MouseDrag;
             hasUnsavedChanges = pendingLayoutCheck || JsonUtility.ToJson(document) != cleanDocument;
             phaseView = null;
+            soundPreview = null;
             if (affectsRules) { branchPlan = null; graphOwners = null; }
             status = "";
             Repaint();
@@ -360,6 +373,7 @@ namespace Codetective.CaseEditor
         private void OnUndoRedo()
         {
             if (document == null) return;
+            ResetMaterialTools();
             graphOwners = null;
             if (!string.IsNullOrEmpty(openConversationId) && Node(openConversationId) == null) LeaveConversation(false);
             inlineObjectEditors.Clear();
@@ -369,6 +383,7 @@ namespace Codetective.CaseEditor
             selectedNodes.RemoveAll(id => Node(id) == null);
             if (!selectedNodes.Contains(selectedNode)) selectedNode = selectedNodes.LastOrDefault() ?? "";
             if (!document.objects.Any(item => item?.id == selectedObject) || selectedNodes.Count > 0) selectedObject = "";
+            if (selectedNodes.Count > 0 || editingReport) CloseMaterial();
             if (Node(selectedNode) is CaseNode selected && !GraphNodes().Contains(selected)) SelectNode(selected);
             Edited();
         }

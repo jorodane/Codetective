@@ -42,7 +42,7 @@ namespace Codetective.Gameplay
                 EntitySchema schema = catalog.Schemas.Find(item.schema);
                 if (schema == null) continue;
                 string fallback = string.IsNullOrWhiteSpace(item.label) ? item.id : item.label;
-                Datum value = Datum.Ref(schema.Kind, item.id, Text(item.labelKey, string.IsNullOrEmpty(item.labelKey) ? fallback : item.labelKey));
+                Datum value = Datum.Ref(schema.Kind, item.id, Text(item.labelKey, fallback));
                 value.schemaId = schema.Id;
                 objects[item.id] = value;
                 if (item.knownAtStart) initial.Add(item.id);
@@ -237,7 +237,8 @@ namespace Codetective.Gameplay
         private string[] UnlockObjects(CaseNode source)
         {
             if (source == null || source.kind == CaseNodeKind.All || source.kind == CaseNodeKind.Report) return null;
-            IEnumerable<string> ids = source.kind == CaseNodeKind.Information ? InformationObjects(source) : MentionedObjects(source);
+            IEnumerable<string> ids = source.kind == CaseNodeKind.Information ? InformationObjects(source) :
+                source.kind == CaseNodeKind.Condition ? DiscoveriesFrom(source) : MentionedObjects(source);
             return ids.Where(id => id != null && objects.ContainsKey(id)).Distinct(StringComparer.Ordinal).ToArray();
         }
 
@@ -388,6 +389,11 @@ namespace Codetective.Gameplay
 
         private IEnumerable<string> DiscoveriesFrom(CaseNode node, IReadOnlyDictionary<string, string> dialoguePath = null)
         {
+            // Holding an object from an external consultation proves its identity here,
+            // even if there is no discovery node for it inside this investigation.
+            if (node.kind == CaseNodeKind.Condition && node.condition != null && !node.condition.negate &&
+                (node.condition.kind == CaseCheckKind.AtHeadquarters || node.condition.kind == CaseCheckKind.CarriedByThread))
+                yield return node.condition.subject;
             if (node.kind != CaseNodeKind.Mail && node.kind != CaseNodeKind.Response &&
                 node.kind != CaseNodeKind.MailChoice && node.kind != CaseNodeKind.Dialogue && node.kind != CaseNodeKind.Conversation &&
                 node.kind != CaseNodeKind.Report) yield break;

@@ -11,6 +11,9 @@ namespace Codetective.CaseEditor
     {
         [SerializeField] private ScriptableObject consultationAsset;
         private bool IsConsultationAsset => consultationAsset != null;
+        [SerializeField] private KernelScenarioDefinition consultationScenario;
+        private bool IsWalkInPlan => consultationAsset is ClinicDayPlanAsset plan && consultationScenario != null &&
+            (consultationScenario.storyVisits ?? Array.Empty<ClinicDayPlanAsset>()).Contains(plan);
         private bool IsConsultationPool => consultationAsset is ConsultationPoolAsset;
         private bool IsStandaloneGraph => IsConversationAsset || IsConsultationAsset;
 
@@ -35,16 +38,21 @@ namespace Codetective.CaseEditor
             else if (asset is StoryMailAsset mail && CanOpenConsultationAsset(mail))
                 draft = CodeCaseConsultationGraph.CreateDraft(new[] { mail.message.reservation.appointment }, mail.name, mail.consultationLayout);
             else throw new CommandException("상담 에셋을 선택하세요.");
+            consultationScenario = null;
+            consultationItems = null;
             foreach (string guid in AssetDatabase.FindAssets("t:KernelScenarioDefinition"))
             {
                 KernelScenarioDefinition scenario = AssetDatabase.LoadAssetAtPath<KernelScenarioDefinition>(AssetDatabase.GUIDToAssetPath(guid));
-                if (scenario == null || scenario.worldData == null) continue;
+                if (scenario == null) continue;
                 bool contains = asset is ConsultationPoolAsset p &&
                         (scenario.consultationPools ?? Array.Empty<ConsultationPoolAsset>()).Contains(p) ||
-                    asset is ClinicDayPlanAsset d && (scenario.clinicDays ?? Array.Empty<ClinicDayPlanAsset>()).Contains(d) ||
+                    asset is ClinicDayPlanAsset d && ((scenario.clinicDays ?? Array.Empty<ClinicDayPlanAsset>()).Contains(d) ||
+                        (scenario.storyVisits ?? Array.Empty<ClinicDayPlanAsset>()).Contains(d)) ||
                     asset is StoryMailAsset m && (scenario.mail ?? Array.Empty<StoryMailAsset>()).Contains(m);
                 if (!contains) continue;
-                draft.previewWorldGuid = AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(scenario.worldData));
+                consultationScenario = scenario;
+                if (scenario.worldData != null)
+                    draft.previewWorldGuid = AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(scenario.worldData));
                 break;
             }
             Undo.ClearUndo(this);
@@ -66,13 +74,14 @@ namespace Codetective.CaseEditor
         private void ValidateConsultationDraft()
         {
             ValidateConsultationMotions();
+            ValidateExchangeItems();
             if (consultationAsset is ConsultationPoolAsset pool)
             {
                 if (!CommandParser.IsIdentifier(pool.poolId)) throw new CommandException("상담 모음의 ID를 지정하세요.");
                 CodeCaseConsultationGraph.BuildPool(document);
             }
             else if (consultationAsset is ClinicDayPlanAsset day)
-                CodeCaseConsultationGraph.BuildAppointments(document, day.plan.appointments);
+                CodeCaseConsultationGraph.BuildAppointments(document, day.plan.appointments, scheduled: !IsWalkInPlan);
             else if (consultationAsset is StoryMailAsset mail)
                 CodeCaseConsultationGraph.BuildAppointments(document, new[] { mail.message.reservation.appointment });
         }
@@ -92,7 +101,7 @@ namespace Codetective.CaseEditor
             }
             else if (consultationAsset is ClinicDayPlanAsset day)
             {
-                day.plan.appointments = CodeCaseConsultationGraph.BuildAppointments(document, day.plan.appointments);
+                day.plan.appointments = CodeCaseConsultationGraph.BuildAppointments(document, day.plan.appointments, scheduled: !IsWalkInPlan);
                 day.editorLayout = layout;
             }
             else if (consultationAsset is StoryMailAsset mail)
@@ -138,7 +147,7 @@ namespace Codetective.CaseEditor
             }
             else
             {
-                EditorGUILayout.LabelField("예약 ID", node.consultationKey);
+                DrawBooking(field, node);
                 Property(field, "consultationArrivalDelaySeconds", "입실 대기 시간 (초)");
                 Property(field, "consultationGreeting", "입실 인사");
                 Property(field, "consultationFarewell", "마무리 인사");
@@ -186,6 +195,7 @@ namespace Codetective.CaseEditor
             }
             SerializedProperty labels = data.FindPropertyRelative("responses");
             SerializedProperty answers = step.FindPropertyRelative("answers");
+            SerializedProperty outcomes = data.FindPropertyRelative("responseRoutes");
             EditorGUILayout.Space(6);
             using (new EditorGUILayout.HorizontalScope())
             {
@@ -196,6 +206,7 @@ namespace Codetective.CaseEditor
                     labels.arraySize++;
                     labels.GetArrayElementAtIndex(index).stringValue = "";
                     AppendConsultationAnswer(answers);
+                    AppendChoiceOutcome(outcomes);
                 }
             }
             for (int i = 0; i < labels.arraySize; i++)
@@ -203,7 +214,11 @@ namespace Codetective.CaseEditor
                 using (new EditorGUILayout.HorizontalScope())
                 {
                     if (GUILayout.Button("−", GUILayout.Width(24)))
-                    { labels.DeleteArrayElementAtIndex(i); answers.DeleteArrayElementAtIndex(i--); continue; }
+                    {
+                        labels.DeleteArrayElementAtIndex(i);
+                        if (i < outcomes.arraySize) outcomes.DeleteArrayElementAtIndex(i);
+                        answers.DeleteArrayElementAtIndex(i--); continue;
+                    }
                     EditorGUILayout.PropertyField(labels.GetArrayElementAtIndex(i), new GUIContent("선택지 " + (i + 1)));
                 }
                 if (i >= answers.arraySize) continue;
@@ -222,6 +237,11 @@ namespace Codetective.CaseEditor
                 if (route != selected)
                 {
                     end.boolValue = route == 1; next.stringValue = route >= 2 ? choices[route - 2].id : "";
+                }
+                if (!IsConsultationPool)
+                {
+                    while (outcomes.arraySize <= i) AppendChoiceOutcome(outcomes);
+                    DrawChoiceOutcome(outcomes.GetArrayElementAtIndex(i));
                 }
                 if (GUILayout.Button("+ 이 응답의 다음 대사", WrappedButton))
                 {

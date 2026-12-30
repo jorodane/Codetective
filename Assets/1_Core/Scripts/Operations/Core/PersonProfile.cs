@@ -117,6 +117,8 @@ namespace Codetective.Operations
                 .Where(line => !string.IsNullOrWhiteSpace(line)).ToArray();
             if (heard.Length > 0)
                 details.Append("\n\n상담에서 들은 내용\n").Append(string.Join("\n\n", heard));
+            if (appointment.replies?.Length > 0)
+                details.Append("\n\n내 응답과 전달 기록\n").Append(string.Join("\n", appointment.replies));
             if (appointment.HasJournal)
             {
                 details.Append("\n\n실제 상담 시간  ").Append(TimeOfDay(appointment.SessionStart)).Append(" ~ ").Append(TimeOfDay(appointment.SessionEnd));

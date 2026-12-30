@@ -203,20 +203,29 @@ namespace Codetective.Operations
             CheckEntityAccess(target);
             if (!CanReviewRecording(target.Id)) throw new CommandException("녹취 원본을 아직 입수하지 못했습니다.");
             bool ko = Language == CommandLocale.Korean;
-            RecordingSegment[] track = recordings[target.Id];
+            var playback = CreateRecordingPlayback(target.Id, KnownName(target.Id), recordings[target.Id]);
+            ClosePhoto();
+            CloseInspection();
+            CloseRecording();
+            ActiveRecording = playback;
+            ActiveRecording.Toggle();
+            return Datum.Text((ko ? "녹취 열람 · " : "Recording · ") + ActiveRecording.Title);
+        }
+
+        // Build a detached, paused timeline for both the game and a draft supplied by the case editor.
+        public RecordingPlayback CreateRecordingPlayback(string id, string title, RecordingSegment[] track)
+        {
+            if (track == null || track.Length == 0) throw new CommandException("녹취 자료에 구간을 추가하세요.");
             var lines = new RecordingLine[track.Length];
             double start = 0;
             for (int i = 0; i < track.Length; i++)
             {
-                lines[i] = ReadRecordingLine(track[i], target.Id, i, start);
+                if (track[i] == null || !(track[i].seconds >= 0.1 && start + track[i].seconds <= 86400))
+                    throw new CommandException("녹취 구간과 길이를 확인하세요.");
+                lines[i] = ReadRecordingLine(track[i], id, i, start);
                 start = lines[i].End;
             }
-            ClosePhoto();
-            CloseInspection();
-            CloseRecording();
-            ActiveRecording = new RecordingPlayback(target.Id, KnownName(target.Id), lines);
-            ActiveRecording.Toggle();
-            return Datum.Text((ko ? "녹취 열람 · " : "Recording · ") + ActiveRecording.Title);
+            return new RecordingPlayback(id, title, lines);
         }
 
         public bool NameRecordingVoice(string name)

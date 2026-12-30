@@ -168,7 +168,10 @@ namespace Codetective.Gameplay
             newspaper.Initialize(newspaperAnchor, desktopPlacement, font, Carry, scenario != null ? scenario.newspaper : null);
             newspaper.Deliver(Runtime); newspaper.AreaClicked += ReadPrintedArea;
             InitializeProfileSheet();
+            // Register first so saved drawer slots can be restored before placing new arrivals.
+            RegisterClinicItems();
             SyncDeskFloppies(true);
+            PlaceClinicItems();
             initialLights = Array.ConvertAll(sceneLights, light => light != null && light.enabled);
             if (Runtime.Facts.Contains("turnOffLights")) SetLightsOff();
             visits = GetComponent<ClinicVisitPresentation>();
@@ -202,6 +205,7 @@ namespace Codetective.Gameplay
         {
             if (!presentationInitialized || !IsSessionActive || changingScene || replayingDayIntro || terminalIntroductionPlaying || inspection.Mode == InspectionMode.Menu || ui.SummaryVisible) return;
             if (mediaRevision != Runtime.MediaRevision) SyncDeskFloppies();
+            if (clinicRevision != Runtime.ParcelRevision || retryDeliveryPlacement) SyncClinicItems();
             Runtime.AdvanceDayMailDelay(Time.unscaledDeltaTime);
             Runtime.AdvanceTerminalRedial(Time.unscaledDeltaTime);
             if (Transitions.IsBusy) return;
@@ -220,7 +224,7 @@ namespace Codetective.Gameplay
                 Runtime.Tick(Time.deltaTime / Mathf.Max(0.1f, scenario != null ? scenario.secondsPerGameMinute : 2f));
             }
             if (!IsDateTransitioning) visits?.SyncMotion(Runtime, Time.deltaTime);
-            if (!IsDateTransitioning && Runtime.IsClinicTransitioning && !IsVisitPresenting) StartCoroutine(PresentVisits());
+            if (!IsDateTransitioning && Runtime.IsClinicTransitioning && !IsVisitPresenting && !delivering) StartCoroutine(PresentVisits());
             if (Runtime.IsDayEnded && !Runtime.IsClinicTransitioning && !IsDateTransitioning && !IsVisitPresenting && summaryShownDay != Runtime.Day &&
                 !ui.IsCompositionProtected && !(terminalRoot?.GetComponentInChildren<TerminalController>(true)?.IsCompositionProtected ?? false))
                 ShowDaySummary();
@@ -302,6 +306,7 @@ namespace Codetective.Gameplay
         }
         private void StoredItem(HoldableItem item)
         {
+            if (hasOverflow || item.Storage == null && item.GetComponent<ClinicItem>() != null) retryDeliveryPlacement = true;
             Vector3 position = item.transform.localPosition;
             Runtime.SetItemStorage(new StoredItemState { itemId = item.Id, containerId = item.Storage?.Id,
                 hasPosition = true, x = position.x, y = position.y, z = position.z, drawerSlot = item.DrawerSlot });
@@ -566,13 +571,16 @@ namespace Codetective.Gameplay
         private void SceneAction(string agent, string action)
         {
             if (action == "turnOffLights") { SetLightsOff(); return; }
-            if (action != "coffee" || delivering) return;
-            if (curtainCloth == null || guestCoffeeTemplate == null || ownCoffee == null)
+            bool coffee = action == "coffee";
+            if (!coffee && action != KernelRuntime.ParcelDelivery && action != KernelRuntime.ParcelPickup) return;
+            if (coffee && (curtainCloth == null || guestCoffeeTemplate == null || ownCoffee == null))
             {
                 Runtime.Report("커피 전달 대기: 커튼/커피 메시 연결을 확인하세요.");
                 return;
             }
-            StartCoroutine(DeliverCoffee(agent));
+            var thread = Runtime.Agent(agent);
+            if (thread != null && (coffee || thread.IsTransferring))
+                StartCoroutine(DeliverAtCurtain(thread, coffee ? null : thread.TransferItemId));
         }
 
         private void SetLightsOff()
@@ -596,17 +604,26 @@ namespace Codetective.Gameplay
             Runtime.AdvanceVisitPresentation(visit.id, visit.phase);
         }
 
-        private IEnumerator DeliverCoffee(string agent)
+        private IEnumerator DeliverAtCurtain(ThreadAgent thread, string itemId)
         {
+            while (delivering) yield return null;
+            if (thread.State != AgentState.Waiting || !string.Equals(thread.TransferItemId ?? "", itemId ?? "")) yield break;
             delivering = true;
-            Runtime.Report(agent + ": 커튼을 닫고 보안 전달을 시작합니다.");
-            Vector3 covered = new Vector3(foldedScale.x, foldedScale.y, 1f);
-            yield return ScaleCurtain(covered, 0.5f);
-            ownCoffee.SetActive(true);
+            Runtime.Report(thread.Id + ": 커튼을 닫고 보안 전달을 시작합니다.");
+            if (curtainCloth != null) yield return ScaleCurtain(new Vector3(foldedScale.x, foldedScale.y, 1f), 0.5f);
+            if (itemId == null)
+            {
+                Runtime.CompleteCoffee(thread.Id);
+                ownCoffee.SetActive(Runtime.CoffeeReceived);
+            }
+            else
+            {
+                Runtime.CompleteParcel(thread.Id, itemId);
+                SyncClinicItems();
+            }
             yield return WaitWorkingSeconds(0.4f);
-            yield return ScaleCurtain(foldedScale, 0.5f);
+            if (curtainCloth != null) yield return ScaleCurtain(foldedScale, 0.5f);
             delivering = false;
-            Runtime.CompleteCoffee(agent);
         }
 
         private IEnumerator ScaleCurtain(Vector3 target, float duration)
@@ -615,7 +632,7 @@ namespace Codetective.Gameplay
             float elapsed = 0;
             while (elapsed < duration)
             {
-                elapsed += Runtime.IsDayEnded ? 0f : Time.deltaTime;
+                elapsed += Time.deltaTime;
                 curtainCloth.localScale = Vector3.Lerp(start, target, Mathf.SmoothStep(0, 1, elapsed / duration));
                 yield return null;
             }
@@ -624,7 +641,9 @@ namespace Codetective.Gameplay
 
         private IEnumerator WaitWorkingSeconds(float duration)
         {
-            for (float elapsed = 0; elapsed < duration; elapsed += Runtime.IsDayEnded ? 0f : Time.deltaTime) yield return null;
+            // A delivery can reach the curtain on the last tick of the day.
+            // Finish that presentation even when the clinic clock has stopped.
+            for (float elapsed = 0; elapsed < duration; elapsed += Time.deltaTime) yield return null;
         }
 
         private void CreateCoffeeCopy()
@@ -695,6 +714,7 @@ namespace Codetective.Gameplay
             if (sceneLights != null && initialLights != null) for (int i = 0; i < Math.Min(sceneLights.Length, initialLights.Length); i++) if (sceneLights[i] != null) sceneLights[i].enabled = initialLights[i];
             if (sceneBasisCaptured && curtainCloth != null) curtainCloth.localScale = foldedScale;
             if (Carry != null) { Carry.PickedUp -= PickedUpItem; Carry.Placed -= StoredItem; Carry.Used -= UseFloppy; Carry.ManipulationAllowed = null; Carry.EndSession(); }
+            foreach (var prop in clinicItems.Values) if (prop != null) ProfileModelUtility.Dispose(prop.gameObject);
             foreach (var disk in deskDisks.Values) if (disk != null) ProfileModelUtility.Dispose(disk.gameObject);
             if (inspection != null) { inspection.AngleEntered -= EnterView; inspection.OverviewEntered -= LeaveView; inspection.BackHandler = null; inspection.QuickSaveRequested = null; inspection.PointerBlocked = null; inspection.Carry = null; inspection.Transitions = null; inspection.NavigationBlocked = false; }
             if (Runtime != null)

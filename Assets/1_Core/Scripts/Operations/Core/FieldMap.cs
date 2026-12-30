@@ -80,7 +80,7 @@ namespace Codetective.Operations
         private readonly Dictionary<string, FieldObservation> fieldMemory = new Dictionary<string, FieldObservation>(StringComparer.Ordinal);
         public bool IsMapped(string id) => !string.IsNullOrEmpty(id) && fieldRooms.ContainsKey(id);
         private bool FieldKnown(string id) => IsDiscovered(id) && !IsIdentityOnly(id) && IsPlayerVisible(Entity(id));
-        private bool OnSite(ThreadAgent a, string room) => a.State != AgentState.Disconnected && !a.Travelling && a.PlaceId == room;
+        private bool OnSite(ThreadAgent a, string room) => a.State != AgentState.Disconnected && !a.Travelling && !a.IsTransferring && a.PlaceId == room;
         public string FieldName(string id) => KnownName(id, "미확인");
 
         public void RegisterFieldRoom(string id, string sector, FieldLayout layout)
@@ -213,7 +213,8 @@ namespace Codetective.Operations
             if (string.IsNullOrEmpty(id) || !FieldKnown(id)) return "";
             if (Agent(id) is ThreadAgent thread) return ThreadPosition(thread);
             RefreshFieldSight();
-            if (placements.TryGetValue(id, out var placed) && !string.IsNullOrEmpty(placed.carrier)) return "소지  " + placed.carrier;
+            if (placements.TryGetValue(id, out var placed) && !string.IsNullOrEmpty(placed.carrier))
+                return AtClinic(placed.carrier) ? "" : "소지  " + placed.carrier;
             var sighting = LastSighting(id);
             if (sighting == null) return "";
             return FieldName(sighting.placeId) + "  ·  " + (Threads.Any(a => OnSite(a, sighting.placeId)) ?
@@ -232,7 +233,7 @@ namespace Codetective.Operations
             {
                 if (p == null || string.IsNullOrEmpty(p.objectId) || Entity(p.objectId) == null) continue;
                 if (!ValidPoint(p.x, p.y) || (string.IsNullOrEmpty(p.carrier) ? !IsMapped(p.placeId) :
-                    Agent(p.carrier) == null || !string.IsNullOrEmpty(p.placeId) || Entity(p.objectId)?.Kind != DataKind.Item))
+                    (Agent(p.carrier) == null && !AtClinic(p.carrier)) || p.fixedObject || !string.IsNullOrEmpty(p.placeId) || Entity(p.objectId)?.Kind != DataKind.Item))
                     throw new CommandException("저장된 현장 물건의 위치를 확인하세요.");
                 placements[p.objectId] = p.Copy();
             }
@@ -251,6 +252,7 @@ namespace Codetective.Operations
                     throw new CommandException("저장된 이동 경로가 유효하지 않습니다.");
                 if (!IsMapped(agent.PlaceId)) agent.PlaceId = "";
             }
+            ValidateTransfers();
             RefreshFieldSight();
         }
     }

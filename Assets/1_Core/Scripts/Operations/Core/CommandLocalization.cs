@@ -37,6 +37,9 @@ namespace Codetective.Operations
             string keyword = Keyword(word);
             return keyword != null && word != "code" && keyword != "answer" && keyword != "combine";
         }
+        public static bool ValidObjectName(string name) =>
+            (CommandParser.IsIdentifier(name) || CommandParser.IsPartName(name)) &&
+            !IsReservedKeyword(name) && !CommandParser.IsAllocationKeyword(name);
         public static string KeywordName(string canonical, CommandLocale language) =>
             language == CommandLocale.Korean && Keywords.TryGetValue(canonical, out string[] names) ? names[0] : canonical;
         public static IEnumerable<string> KeywordNames(string canonical) => new[] { canonical }.Concat(Keywords[canonical]);
@@ -66,6 +69,8 @@ namespace Codetective.Operations
                 case "photo": return "사진";
                 case "evidence": return "증거";
                 case "key": return "열쇠";
+                case "item": return "물건";
+                case "thread": return "스레드";
                 case "tool": return "도구";
                 case "file": return "파일";
                 case "reference": return "대조본";
