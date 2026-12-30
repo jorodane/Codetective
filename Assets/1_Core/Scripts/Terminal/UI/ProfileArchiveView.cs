@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using Codetective.Operations;
+using Codetective.Room;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -30,20 +31,23 @@ namespace Codetective.Terminal
             select = choose; current = selected; allowed = canChoose;
             RectTransform archive = (RectTransform)transform;
             archivePosition = archive.anchoredPosition; archiveSize = archive.sizeDelta;
-            gameObject.AddComponent<Image>().color = new Color(0.80f, 0.77f, 0.67f, 0.97f);
-            Label(transform, new Vector2(14, -12), new Vector2(150, 36), "인물 파일", 24);
-            RectTransform closeRect = MonitorWidgets.Rect("Close", archive, new Vector2(173, -12), new Vector2(63, 36));
-            Image closeImage = closeRect.gameObject.AddComponent<Image>(); closeImage.color = new Color(0.68f, 0.66f, 0.57f);
-            Button closeButton = closeRect.gameObject.AddComponent<Button>(); closeButton.targetGraphic = closeImage;
+            RoomSurface.Folio(archive);
+            Text heading = Label(transform, new Vector2(16, -18), new Vector2(126, 36), "인물 파일", 23);
+            heading.alignment = TextAnchor.MiddleLeft;
+            heading.color = RoomSurface.Rust;
+            RectTransform closeRect = MonitorWidgets.Rect("Close", archive, new Vector2(148, -18), new Vector2(60, 36));
+            Text closeLabel = Label(closeRect, Vector2.zero, closeRect.sizeDelta, "닫기", 17);
+            closeLabel.alignment = TextAnchor.MiddleCenter;
+            var closeButton = RoomButton.Attach(closeRect, closeLabel, RoomFinish.PaperKey, close);
             closeButton.navigation = new Navigation { mode = Navigation.Mode.None };
-            closeButton.onClick.AddListener(() => close());
-            Label(closeRect, Vector2.zero, closeRect.sizeDelta, "닫기", 17).alignment = TextAnchor.MiddleCenter;
-            Label(transform, new Vector2(14, -50), new Vector2(222, 48), "인물을 선택하면\n서류를 가져옵니다.", 16);
+            RoomSurface.Rule(archive, new Vector2(15, -62), new Vector2(220, 1), RoomSurface.Bronze);
+            Label(transform, new Vector2(16, -71), new Vector2(220, 25), "이름을 눌러 서류 열람", 16);
             RectTransform viewport = MonitorWidgets.Rect("People", transform, new Vector2(12, -108), new Vector2(226, 410));
-            viewport.gameObject.AddComponent<Image>().color = new Color(0.88f, 0.86f, 0.77f); viewport.gameObject.AddComponent<RectMask2D>();
+            viewport.gameObject.AddComponent<Image>().color = Color.clear; viewport.gameObject.AddComponent<RectMask2D>();
             scroll = viewport.gameObject.AddComponent<ScrollRect>(); scroll.viewport = viewport; scroll.horizontal = false;
             scroll.scrollSensitivity = 30; scroll.movementType = ScrollRect.MovementType.Clamped;
             rows = MonitorWidgets.Rect("AcquiredProfiles", viewport, Vector2.zero, new Vector2(214, 410)); scroll.content = rows;
+            RoomSurface.MarkScroll(scroll);
             gameObject.SetActive(false);
         }
         public void Show() { if (runtime != null) { gameObject.SetActive(true); revision = -1; Refresh(); } }
@@ -81,18 +85,20 @@ namespace Codetective.Terminal
                 for (int i = 0; i < ids.Length; i++)
                 {
                     string id = ids[i]; RectTransform rect = MonitorWidgets.Rect("Profile_" + id, rows, new Vector2(0, -i * 54), new Vector2(214, 46));
-                    Image image = rect.gameObject.AddComponent<Image>(); Button button = rect.gameObject.AddComponent<Button>(); button.targetGraphic = image;
-                    button.navigation = new Navigation { mode = Navigation.Mode.None }; button.onClick.AddListener(() => SelectProfile(id));
-                    Label(rect, new Vector2(8, -6), new Vector2(198, 34), ProfileLabel(id), 20).alignment = TextAnchor.MiddleLeft;
+                    Text label = Label(rect, new Vector2(12, -4), new Vector2(190, 38), ProfileLabel(id), 20);
+                    label.alignment = TextAnchor.MiddleLeft;
+                    ConsoleTypography.Fit(label, 14);
+                    var button = RoomButton.Attach(rect, label, RoomFinish.PaperKey, () => SelectProfile(id));
+                    button.navigation = new Navigation { mode = Navigation.Mode.None };
                 }
                 rowCount = ids.Length;
                 rows.sizeDelta = new Vector2(214, Mathf.Max(viewportHeight, rowCount * 54)); scroll.verticalNormalizedPosition = position; listKey = key;
             }
             lastSelected = SelectedProfileId; lastAllowed = allowed?.Invoke() ?? false;
-            foreach (Button button in rows.GetComponentsInChildren<Button>())
+            foreach (RoomButton button in rows.GetComponentsInChildren<RoomButton>())
             {
                 button.interactable = lastAllowed;
-                button.image.color = button.name == "Profile_" + lastSelected ? new Color(0.57f, 0.64f, 0.49f) : new Color(0.75f, 0.72f, 0.63f);
+                button.SetFinish(button.name == "Profile_" + lastSelected ? RoomFinish.Seal : RoomFinish.PaperKey);
             }
             revision = runtime.Revision;
         }
@@ -100,7 +106,7 @@ namespace Codetective.Terminal
         private Text Label(Transform parent, Vector2 position, Vector2 size, string value, int fontSize)
         {
             Text label = MonitorWidgets.Rect("Label", parent, position, size).gameObject.AddComponent<Text>();
-            label.font = font; label.fontSize = fontSize; label.text = value; label.color = new Color(0.13f, 0.12f, 0.09f);
+            label.font = font; label.fontSize = fontSize; label.text = value; label.color = RoomSurface.Ink;
             label.supportRichText = false; label.raycastTarget = false;
             return label;
         }

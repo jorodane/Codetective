@@ -4,6 +4,7 @@ using System.Linq;
 using Codetective.Interaction;
 using Codetective.Operations;
 using Codetective.Terminal;
+using Codetective.Room;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -24,7 +25,15 @@ namespace Codetective.Gameplay
         private Scrollbar speechScrollbar;
         private Text speaker, sentence, feedback;
         private ObjectReferenceTextView sentenceLinks;
-        private string displayedRemark;
+        private RectTransform glance, glanceFill;
+        private Text glanceSpeaker, glanceLine, glanceStatus;
+        private Image glanceInk;
+        private string glanceSource;
+        private int glanceEnd = -1;
+        private bool glancePending;
+        private RectTransform reaction;
+        private Text reply;
+        private const float ReactionHeight = 66;
         private Button main, clue;
         private Font responseFont;
         private readonly List<Button> responseButtons = new List<Button>();
@@ -42,7 +51,8 @@ namespace Codetective.Gameplay
         private string[] measuredResponses = Array.Empty<string>();
         private ConsultationResponseArrangement measuredArrangement;
         private ConsultationResponseLayout measuredLayout;
-        public float TopInset => bubble != null && bubble.gameObject.activeSelf && viewport.sizeDelta.y > 0f ? viewport.sizeDelta.y + 2f * Margin : 0f;
+        public float TopInset => glance != null && glance.gameObject.activeSelf ? glance.sizeDelta.y + 2f * Margin :
+            bubble != null && bubble.gameObject.activeSelf && viewport.sizeDelta.y > 0f ? viewport.sizeDelta.y + 2f * Margin : 0f;
 
         public void Initialize(KernelGameController game, InspectionController inspection, Transform parent, Font font,
             DialoguePresentationDefinition presentation, Camera cameraView, Transform terminalBody)
@@ -53,25 +63,40 @@ namespace Codetective.Gameplay
             viewport = OverlayWidgets.Rect("PatientSpeechViewport", parent, new Vector2(-Margin, -Margin), new Vector2(560, 216), Vector2.one);
             viewport.gameObject.AddComponent<RectMask2D>();
             bubble = OverlayWidgets.Rect("PatientSpeechBubble", viewport, Vector2.zero, viewport.sizeDelta, Vector2.one);
-            Image image = bubble.gameObject.AddComponent<ConsoleSurface>(); image.color = ConsoleSurface.Panel;
+            Image image = RoomSurface.Panel(bubble, true);
             main = bubble.gameObject.AddComponent<Button>(); main.targetGraphic = image;
             main.transition = Selectable.Transition.None;
             main.onClick.AddListener(ClickSpeech);
             BuildTimeGauge();
-            speaker = OverlayWidgets.Label(bubble, font, new Vector2(16, -8), new Vector2(640, 26), "", 20);
-            speaker.color = ConsoleSurface.Amber;
+            RoomIcon.Add(bubble, RoomSymbol.Quote, new Vector2(16, -10), 22, RoomSurface.Brass);
+            BuildGlance(parent, font);
+            reaction = OverlayWidgets.Rect("GuestReaction", viewport, Vector2.zero, Vector2.zero);
+            reaction.gameObject.AddComponent<RoomSurface>().SetFinish(RoomFinish.Clue);
+            reaction.GetComponent<Image>().raycastTarget = false;
+            RoomIcon.Add(reaction, RoomSymbol.Give, new Vector2(14, -18), 24, RoomSurface.Brass);
+            reply = OverlayWidgets.Label(reaction, font, Vector2.zero, Vector2.zero, "", 18);
+            reply.alignment = TextAnchor.MiddleLeft; reply.color = RoomSurface.Ivory;
+            reply.rectTransform.anchorMin = Vector2.zero; reply.rectTransform.anchorMax = Vector2.one;
+            reply.rectTransform.offsetMin = new Vector2(48, 5); reply.rectTransform.offsetMax = new Vector2(-16, -5);
+            ConsoleTypography.Fit(reply, 14);
+            reaction.gameObject.SetActive(false);
+            speaker = OverlayWidgets.Label(bubble, font, new Vector2(46, -8), new Vector2(610, 26), "", 20);
+            speaker.color = RoomSurface.Brass;
+            speaker.alignment = TextAnchor.MiddleLeft;
             ConsoleTypography.Fit(speaker, 16);
             BuildSpeechBody();
             sentence = OverlayWidgets.Label(speechContent, font, Vector2.zero, new Vector2(640, 96), "", 22);
+            sentence.color = RoomSurface.Ivory;
+            sentence.lineSpacing = 1.1f;
             sentenceLinks = ObjectReferenceTextView.Attach(sentence, (id, label) =>
             {
                 if (CanReply) game.InsertConsultationReference(id, label);
             });
             sentence.resizeTextForBestFit = true; sentence.resizeTextMinSize = 16; sentence.resizeTextMaxSize = 22;
-            clue = OverlayWidgets.Button(speechContent, font, Vector2.zero, new Vector2(640, 32), "", CollectClue);
-            clue.GetComponentInChildren<Text>().color = ConsoleSurface.Amber;
+            clue = OverlayWidgets.RoomControl(speechContent, font, Vector2.zero, new Vector2(640, 32), "", CollectClue, RoomFinish.Clue);
             feedback = OverlayWidgets.Label(bubble, font, Vector2.zero, new Vector2(640, 24), "말풍선을 눌러 응답", 17);
-            feedback.color = ConsoleSurface.Muted;
+            feedback.color = RoomSurface.Quiet;
+            ConsoleTypography.Fit(feedback, 14);
             audioSource = gameObject.AddComponent<AudioSource>(); audioSource.playOnAwake = false; audioSource.spatialBlend = 0;
             Refresh();
         }
@@ -79,7 +104,7 @@ namespace Codetective.Gameplay
         private void BuildSpeechBody()
         {
             speechViewport = OverlayWidgets.Rect("ConsultationContentViewport", bubble, new Vector2(16, -39), Vector2.zero);
-            speechViewport.gameObject.AddComponent<Image>().color = new Color(0.08f, 0.1f, 0.085f);
+            speechViewport.gameObject.AddComponent<Image>().color = Color.clear;
             speechViewport.gameObject.AddComponent<RectMask2D>();
             speechScroll = speechViewport.gameObject.AddComponent<ScrollRect>();
             speechScroll.viewport = speechViewport;
@@ -92,7 +117,7 @@ namespace Codetective.Gameplay
             speechScroll.content = speechContent;
 
             scrollbarRect = OverlayWidgets.Rect("ConsultationScrollbar", bubble, Vector2.zero, Vector2.zero);
-            scrollbarRect.gameObject.AddComponent<Image>().color = new Color(0.16f, 0.24f, 0.18f);
+            scrollbarRect.gameObject.AddComponent<Image>().color = RoomSurface.Ink;
             speechScrollbar = scrollbarRect.gameObject.AddComponent<Scrollbar>();
             speechScrollbar.direction = Scrollbar.Direction.BottomToTop;
             RectTransform sliding = OverlayWidgets.Rect("Sliding Area", scrollbarRect, Vector2.zero, Vector2.zero);
@@ -101,7 +126,7 @@ namespace Codetective.Gameplay
             RectTransform handle = OverlayWidgets.Rect("Handle", sliding, Vector2.zero, Vector2.zero);
             handle.anchorMin = Vector2.zero; handle.anchorMax = Vector2.one;
             handle.offsetMin = handle.offsetMax = Vector2.zero;
-            Image thumb = handle.gameObject.AddComponent<Image>(); thumb.color = new Color(0.42f, 0.66f, 0.49f);
+            Image thumb = handle.gameObject.AddComponent<Image>(); thumb.color = RoomSurface.Brass;
             speechScrollbar.handleRect = handle; speechScrollbar.targetGraphic = thumb;
             speechScroll.verticalScrollbar = speechScrollbar;
             speechScroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.Permanent;
@@ -114,10 +139,12 @@ namespace Codetective.Gameplay
             while (responseButtons.Count < count)
             {
                 int index = responseButtons.Count;
-                Button button = OverlayWidgets.Button(speechContent, responseFont, Vector2.zero, new Vector2(200, 36), "", () => Respond(index));
+                Button button = OverlayWidgets.RoomControl(speechContent, responseFont, Vector2.zero, new Vector2(200, 36), "", () => Respond(index), RoomFinish.Reply);
                 button.gameObject.name = "ConsultationResponse" + (index + 1);
                 Text label = button.GetComponentInChildren<Text>();
                 label.horizontalOverflow = HorizontalWrapMode.Wrap;
+                label.alignment = TextAnchor.MiddleLeft;
+                label.rectTransform.anchoredPosition = new Vector2(30, -3);
                 label.resizeTextMinSize = 14;
                 label.resizeTextMaxSize = 20;
                 responseButtons.Add(button); responseLabels.Add(label);
@@ -135,14 +162,69 @@ namespace Codetective.Gameplay
             }
         }
 
+        // While the pointer is busy with an object the conversation is read-only.
+        // Neither the text nor its backing may steal a release from a visitor or drawer.
+        private void BuildGlance(Transform parent, Font font)
+        {
+            glance = OverlayWidgets.Rect("ConsultationGlance", parent, new Vector2(-Margin, -Margin), new Vector2(560, 76), Vector2.one);
+            RoomSurface.Panel(glance);
+            RoomIcon.Add(glance, RoomSymbol.Quote, new Vector2(16, -10), 22, RoomSurface.Brass);
+            glanceSpeaker = OverlayWidgets.Label(glance, font, new Vector2(46, -9), new Vector2(262, 26), "", 19);
+            glanceSpeaker.color = RoomSurface.Brass;
+            glanceStatus = OverlayWidgets.Label(glance, font, new Vector2(310, -9), new Vector2(232, 26), "", 17);
+            glanceStatus.alignment = TextAnchor.MiddleRight;
+            glanceStatus.color = RoomSurface.Quiet;
+            glanceLine = OverlayWidgets.Label(glance, font, new Vector2(18, -39), new Vector2(524, 26), "", 18);
+            glanceLine.color = RoomSurface.Ivory;
+            ConsoleTypography.Fit(glanceSpeaker, 15);
+            ConsoleTypography.Fit(glanceStatus, 14);
+            Image track = RoomSurface.Rule(glance, new Vector2(9, -2), new Vector2(542, 4), RoomSurface.Ink);
+            glanceInk = RoomSurface.Rule(track.transform, Vector2.zero, Vector2.zero, RoomSurface.Brass);
+            glanceFill = glanceInk.rectTransform; glanceFill.anchorMin = Vector2.zero;
+            glance.gameObject.SetActive(false);
+        }
+
+        private void ShowGlance(ConsultationLine line, AppointmentProgress visit)
+        {
+            glanceSpeaker.text = visit.patientName ?? line.speaker;
+            if (glanceEnd != visit.endMinute || glancePending != (line.ResponseCount > 0))
+            {
+                glanceEnd = visit.endMinute;
+                glancePending = line.ResponseCount > 0;
+                glanceStatus.text = (glancePending ? "응답 대기  ·  " : "") + $"{glanceEnd / 60:00}:{glanceEnd % 60:00}까지";
+            }
+            if (glanceSource != line.sentence)
+            {
+                glanceSource = line.sentence;
+                string text = ObjectReferenceText.PlainText(line.sentence ?? "").Replace('\n', ' ').Replace('\r', ' ');
+                glanceLine.text = text;
+                if (glanceLine.preferredWidth > glanceLine.rectTransform.rect.width)
+                {
+                    int low = 0, high = text.Length;
+                    while (high > low + 1)
+                    {
+                        int mid = (high + low) / 2;
+                        glanceLine.text = text.Substring(0, mid) + "...";
+                        if (glanceLine.preferredWidth > glanceLine.rectTransform.rect.width) high = mid;
+                        else low = mid;
+                    }
+                    if (low > 0 && char.IsHighSurrogate(text[low - 1])) low--;
+                    glanceLine.text = text.Substring(0, low) + "...";
+                }
+            }
+            RefreshTimeGauge(visit, game.Runtime.Minute);
+            glanceFill.anchorMax = timeGaugeFill.anchorMax;
+            glanceInk.color = elapsedInk.color;
+        }
+
         private void BuildTimeGauge()
         {
             timeGauge = OverlayWidgets.Rect("ConsultationTimeGauge", bubble, Vector2.zero, Vector2.zero);
             timeGauge.anchorMax = Vector2.one;
-            timeGauge.offsetMin = new Vector2(0f, -4f);
-            timeGauge.offsetMax = Vector2.zero;
+            timeGauge.offsetMin = new Vector2(9f, -6f);
+            timeGauge.offsetMax = new Vector2(-9f, -2f);
             Image track = timeGauge.gameObject.AddComponent<Image>();
-            track.color = new Color(0.20f, 0.29f, 0.23f);
+            track.color = RoomSurface.Ink;
             track.raycastTarget = false;
 
             timeGaugeFill = OverlayWidgets.Rect("Fill", timeGauge, Vector2.zero, Vector2.zero, Vector2.zero);
@@ -164,7 +246,7 @@ namespace Codetective.Gameplay
             double duration = visit.endMinute - start;
             float elapsed = duration > 0d ? Mathf.Clamp01((float)((minute - start) / duration)) : 1f;
             timeGaugeFill.anchorMax = new Vector2(elapsed, 1f);
-            elapsedInk.color = Color.Lerp(ConsoleSurface.Mint, ConsoleSurface.Amber, Mathf.InverseLerp(0.75f, 0.9f, elapsed));
+            elapsedInk.color = Color.Lerp(RoomSurface.Brass, RoomSurface.Warning, Mathf.InverseLerp(0.75f, 0.9f, elapsed));
         }
 
         private void LateUpdate()
@@ -190,8 +272,8 @@ namespace Codetective.Gameplay
             measuredResponses = responseLabels.Take(count).Select(label => label.text).ToArray();
             measuredSpeechHeight = Mathf.Max(44, Mathf.Ceil(PreferredHeight(sentence, width)) + 4);
             measuredClueHeight = hasClue ? Mathf.Max(30, Mathf.Ceil(PreferredHeight(clue.GetComponentInChildren<Text>(), width - 12)) + 8) : 0;
-            measuredLayout = ConsultationResponseLayout.Arrange(count, width, index => responseLabels[index].preferredWidth,
-                (index, cellWidth) => PreferredHeight(responseLabels[index], cellWidth), arrangement);
+            measuredLayout = ConsultationResponseLayout.Arrange(count, width, index => responseLabels[index].preferredWidth + 24,
+                (index, cellWidth) => PreferredHeight(responseLabels[index], Mathf.Max(1, cellWidth - 24)), arrangement);
         }
 
         private void SetScroll(bool enabled, bool reset)
@@ -207,7 +289,7 @@ namespace Codetective.Gameplay
             }
         }
 
-        private bool Position(bool showChoices, bool focusPrompt, bool hasClue, bool acknowledgements, int choiceCount, bool resetScroll)
+        private bool Position(bool showChoices, bool focusPrompt, bool hasClue, bool acknowledgements, int choiceCount, bool resetScroll, ConsultationLine line = null)
         {
             DialoguePlacement placement = presentation?.placements?.FirstOrDefault(p => p.angleId == game.CurrentView);
             Vector2 preferred = placement != null ? placement.size : new Vector2(560, 216);
@@ -218,22 +300,34 @@ namespace Codetective.Gameplay
             float terminalTop = TerminalTop(1f - (width + Margin) / screen.width);
             float available = Mathf.Max(0, (1f - terminalTop) * screen.height - Margin * 2f);
             float innerWidth = Mathf.Max(1, width - 32);
+            // Keep the speech and choice origins fixed when an offer gets a reaction.
+            // In a cropped view, let it share the speech rather than covering the terminal.
+            if (line != null)
+            {
+                string speech = line.sentence;
+                string remark = game.GuestRemark;
+                bool separate = !string.IsNullOrEmpty(remark) && height + ReactionHeight <= available;
+                if (separate) available -= ReactionHeight;
+                else if (!string.IsNullOrEmpty(remark)) speech = remark + "\n\n" + speech;
+                reply.text = separate ? ObjectReferenceText.PlainText(remark) : "";
+                sentenceLinks.Show(ObjectReferenceText.Parse(speech), game.Runtime.CanLinkObject);
+                game.SetConsultationReferences(sentenceLinks.DisplayedReferences);
+            }
             if (showChoices)
             {
-                // An explicit decision can grow up to the terminal-safe area.
-                // Beyond that, the speech, clue and all choices remain reachable
-                // in one vertical scroll region instead of clipping some answers.
+                // Speech, clue and answers share one scroll region.
                 float contentWidth = Mathf.Max(1, innerWidth - ScrollbarSpace);
                 MeasureChoices(contentWidth, choiceCount, hasClue);
                 float responsesTop = measuredSpeechHeight + 8 + (hasClue ? measuredClueHeight + 8 : 0);
                 float contentHeight = responsesTop + measuredLayout.Height + 6;
-                height = Mathf.Min(available, Mathf.Max(height, 39 + contentHeight + 26));
+                // Long answer lists scroll above the desk instead of swallowing the visitor.
+                height = Mathf.Min(Mathf.Min(available, Mathf.Max(height, screen.height * 0.48f)), Mathf.Max(height, 39 + contentHeight + 26));
                 float header = Mathf.Min(39, height * 0.5f);
                 bool showFeedback = height >= 116;
                 float bodyHeight = Mathf.Max(0, height - header - (showFeedback ? 26 : 6));
                 bool scrollable = contentHeight > bodyHeight + 0.5f;
-                viewport.sizeDelta = bubble.sizeDelta = new Vector2(width, height);
-                speaker.rectTransform.sizeDelta = new Vector2(innerWidth, Mathf.Max(0, Mathf.Min(26, header - 8)));
+                SizeSpeech(width, height, height);
+                speaker.rectTransform.sizeDelta = new Vector2(Mathf.Max(0, innerWidth - 30), Mathf.Max(0, Mathf.Min(26, header - 8)));
                 speechViewport.anchoredPosition = new Vector2(16, -header);
                 speechViewport.sizeDelta = new Vector2(contentWidth, bodyHeight);
                 speechContent.sizeDelta = new Vector2(contentWidth, Mathf.Max(bodyHeight, contentHeight));
@@ -250,28 +344,33 @@ namespace Codetective.Gameplay
                 SetScroll(scrollable, resetScroll);
                 feedback.gameObject.SetActive(showFeedback);
                 feedback.alignment = TextAnchor.UpperLeft;
-                feedback.rectTransform.anchoredPosition = new Vector2(16, -height + 21);
+                feedback.rectTransform.anchoredPosition = new Vector2(16, -height + 24);
                 feedback.rectTransform.sizeDelta = new Vector2(innerWidth, 20);
                 return scrollable;
             }
 
-            viewport.sizeDelta = new Vector2(width, Mathf.Clamp(available, 0f, height));
-            // Passive speech retains its existing cropped, top-right layout.
-            bubble.sizeDelta = new Vector2(width, height);
+            SizeSpeech(width, height, Mathf.Clamp(available, 0f, height));
             width = innerWidth;
-            speaker.rectTransform.sizeDelta = new Vector2(width, 26);
+            speaker.rectTransform.sizeDelta = new Vector2(Mathf.Max(0, width - 30), 26);
             speechViewport.anchoredPosition = new Vector2(16, -39);
             speechViewport.sizeDelta = speechContent.sizeDelta = new Vector2(width, Mathf.Max(0, height - 39));
             sentence.rectTransform.anchoredPosition = Vector2.zero;
-            sentence.rectTransform.sizeDelta = new Vector2(width, Mathf.Max(0, height - (hasClue ? 130 : acknowledgements ? 98 : 66)));
-            Place(clue, new Vector2(0, 39 - height + 83), new Vector2(width, 28));
+            float bottom = height - 28;
             if (acknowledgements)
+            {
+                float buttonWidth = Mathf.Max(1, (width - 10) / 2);
+                bottom -= 34;
                 for (int i = 0; i < 2; i++)
-                {
-                    float buttonWidth = Mathf.Max(1, (width - 10) / 2);
-                    Place(responseButtons[i], new Vector2(i * (buttonWidth + 10), 39 + Mathf.Min(0, -height + 52)),
-                        new Vector2(buttonWidth, 29));
-                }
+                    Place(responseButtons[i], new Vector2(i * (buttonWidth + 10), 39 - bottom), new Vector2(buttonWidth, 34));
+                bottom -= 6;
+            }
+            if (hasClue)
+            {
+                bottom -= 30;
+                Place(clue, new Vector2(0, 39 - bottom), new Vector2(width, 30));
+                bottom -= 6;
+            }
+            sentence.rectTransform.sizeDelta = new Vector2(width, Mathf.Max(0, bottom - 39));
             SetScroll(false, resetScroll);
             feedback.gameObject.SetActive(true);
             feedback.alignment = focusPrompt ? TextAnchor.MiddleRight : TextAnchor.UpperLeft;
@@ -280,16 +379,27 @@ namespace Codetective.Gameplay
                 // The lower part of the bubble may be intentionally clipped in
                 // other views. Advertise the pending decision on the speaker row.
                 float hintWidth = Mathf.Min(188f, width * 0.55f);
-                speaker.rectTransform.sizeDelta = new Vector2(width - hintWidth - 8f, 26);
+                speaker.rectTransform.sizeDelta = new Vector2(Mathf.Max(0, width - hintWidth - 38f), 26);
                 feedback.rectTransform.anchoredPosition = new Vector2(16 + width - hintWidth, -8);
                 feedback.rectTransform.sizeDelta = new Vector2(hintWidth, 26);
             }
             else
             {
-                feedback.rectTransform.anchoredPosition = new Vector2(16, -height + 21);
+                feedback.rectTransform.anchoredPosition = new Vector2(16, -height + 25);
                 feedback.rectTransform.sizeDelta = new Vector2(width, 20);
             }
             return false;
+        }
+
+        private void SizeSpeech(float width, float height, float visible)
+        {
+            bool showReply = !string.IsNullOrEmpty(reply.text);
+            bubble.sizeDelta = new Vector2(width, height);
+            viewport.sizeDelta = new Vector2(width, visible + (showReply ? ReactionHeight : 0));
+            reaction.gameObject.SetActive(showReply);
+            if (!showReply) return;
+            reaction.anchoredPosition = new Vector2(0, -visible - 6);
+            reaction.sizeDelta = new Vector2(width, ReactionHeight - 6);
         }
 
         private float TerminalTop(float bubbleLeft)
@@ -316,22 +426,30 @@ namespace Codetective.Gameplay
 
         private void OnDisable()
         {
+            if (viewport != null) viewport.gameObject.SetActive(false);
             if (bubble != null) bubble.gameObject.SetActive(false);
+            if (glance != null) glance.gameObject.SetActive(false);
             if (game != null) game.SetConsultationReferences(Array.Empty<DisplayedObjectReference>());
         }
         private static void Place(Button button, Vector2 position, Vector2 size)
         {
             RectTransform rect = (RectTransform)button.transform; rect.anchoredPosition = position; rect.sizeDelta = size;
-            button.GetComponentInChildren<Text>().rectTransform.sizeDelta = size - new Vector2(12, 6);
+            RectTransform label = button.GetComponentInChildren<Text>().rectTransform;
+            label.sizeDelta = size - new Vector2(label.anchoredPosition.x + 6, 6);
         }
         private void Refresh()
         {
             ConsultationLine line = game.Runtime.CurrentConsultation;
             AppointmentProgress visit = game.Runtime.CurrentAppointment;
             bool sequence = game.Runtime.IsClinicTransitioning;
-            bool visible = (line != null || sequence) && !game.IsDateTransitioning && !inspection.PresentingOnTerminal && inspection.Mode != InspectionMode.Menu &&
-                !inspection.ModalInputBlocked && (game.Carry == null || game.Carry.HeldItem == null);
+            bool inRoom = !game.IsDateTransitioning && !inspection.PresentingOnTerminal && inspection.Mode != InspectionMode.Menu;
+            bool occupied = game.Carry != null && game.Carry.HeldItem != null;
+            bool compact = inRoom && occupied && line != null && visit?.phase == VisitPhase.Talking;
+            bool visible = inRoom && !occupied && !inspection.ModalInputBlocked && (line != null || sequence);
+            viewport.gameObject.SetActive(visible);
             bubble.gameObject.SetActive(visible);
+            glance.gameObject.SetActive(compact);
+            if (compact) ShowGlance(line, visit);
             if (!visible) { game.SetConsultationReferences(Array.Empty<DisplayedObjectReference>()); return; }
             bool hasClue = !sequence && !string.IsNullOrWhiteSpace(line.keyword);
             int choices = sequence ? 0 : line.ResponseCount;
@@ -347,6 +465,7 @@ namespace Codetective.Gameplay
             SetResponseButtons(line, showChoices ? choices : acknowledgements ? 2 : 0, showChoices);
             if (sequence)
             {
+                reply.text = "";
                 showingSequence = true;
                 speaker.text = visit.phase == VisitPhase.Closing ? "Kernel" : visit.patientName;
                 sentenceLinks.Show(new ObjectReferenceText(game.Runtime.VisitPresentationText), game.Runtime.CanLinkObject);
@@ -356,16 +475,10 @@ namespace Codetective.Gameplay
                 feedback.text = visit.phase == VisitPhase.Arriving ? "입실 중" : visit.phase == VisitPhase.Departing ? "퇴실 중" : "상담 마무리";
                 return;
             }
-            if (showingSequence) { showingSequence = false; feedback.text = "말풍선을 눌러 응답"; }
+            if (showingSequence || resetScroll) { showingSequence = false; feedback.text = "말풍선을 눌러 응답"; }
             speaker.text = visit?.patientName ?? line.speaker;
-            string remark = game.GuestRemark;
-            resetScroll |= displayedRemark != remark;
-            displayedRemark = remark;
-            sentenceLinks.Show(ObjectReferenceText.Parse(string.IsNullOrEmpty(remark) ? line.sentence :
-                remark + "\n\n" + line.sentence), game.Runtime.CanLinkObject);
-            game.SetConsultationReferences(sentenceLinks.DisplayedReferences);
             if (hasClue) clue.GetComponentInChildren<Text>().text = "● " + line.keyword + (game.Runtime.RecordedClues.Contains(line.fact) ? "  [기록됨]" : "");
-            bool scrollable = Position(showChoices, focusPrompt, hasClue, acknowledgements, choices, resetScroll);
+            bool scrollable = Position(showChoices, focusPrompt, hasClue, acknowledgements, choices, resetScroll, line);
             bool ready = CanReply;
             main.interactable = ready && !showChoices;
             clue.interactable = ready;
@@ -377,7 +490,7 @@ namespace Codetective.Gameplay
             else if (routine && ready) feedback.text = "말풍선을 눌러 응답";
         }
         private bool CanChooseInCurrentView => game.CurrentView == "overview" || game.CurrentView == "counsel";
-        private bool CanReply => Time.unscaledTime >= readyAt && !game.IsViewTransitioning && !inspection.ModalInputBlocked &&
+        private bool CanReply => (game.Carry == null || game.Carry.HeldItem == null) && Time.unscaledTime >= readyAt && !game.IsViewTransitioning && !inspection.ModalInputBlocked &&
             !inspection.NavigationBlocked && !inspection.PresentingOnTerminal && !game.IsDateTransitioning &&
             !game.Runtime.IsClinicTransitioning && inspection.Mode != InspectionMode.Menu && !game.Runtime.IsDayEnded;
 

@@ -1,4 +1,5 @@
 using Codetective.CameraViews;
+using Codetective.Room;
 using Codetective.Terminal;
 using Codetective.Gameplay;
 using System;
@@ -232,7 +233,19 @@ namespace Codetective.Interaction
             Component target = blocked ? null : ResolvePointerTarget(point, out _);
             if (Carry != null && Carry.IsPlacing)
                 Carry.UpdatePlacement(point, BlocksPlacement(blocked, target), target as ItemPlacementSurface, target as ItemDropTarget);
+            if (hover == null) return;
+            if (Carry != null && Carry.IsPlacing && !BlocksPlacement(blocked, target))
+            {
+                hover.HideTarget();
+                if (Carry.OverRecipient) hover.Cursor(point, RoomSymbol.Give, Carry.PlacementHint);
+                else if (Carry.PlacementValid) hover.Cursor(point, RoomSymbol.Place, "놓기");
+                else hover.Cursor(point, RoomSymbol.Invalid, "놓을 수 없음");
+                return;
+            }
             DrawPointerFeedback(target);
+            if (target is HoldableItem) hover.Cursor(point, RoomSymbol.Grab);
+            else if (target is DrawerFrontTarget || target is SlidingDrawer) hover.Cursor(point, RoomSymbol.Drawer);
+            else if (target is InspectionTarget) hover.Cursor(point, RoomSymbol.Inspect);
 #endif
         }
 

@@ -6,6 +6,7 @@ using System.Text;
 using Codetective.Interaction;
 using Codetective.Operations;
 using Codetective.Terminal;
+using Codetective.Room;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -22,6 +23,7 @@ namespace Codetective.Gameplay
         private Text heading;
         private Text body;
         private Text clock;
+        private RoomIcon watch;
         private Text feedback;
         private Text languageLabel;
         private readonly List<GameObject> controls = new List<GameObject>();
@@ -44,6 +46,7 @@ namespace Codetective.Gameplay
         private Image suspicionImage;
         private RectTransform heldBar, newspaperReader;
         private Text heldLabel;
+        private RoomIcon heldIcon;
         private Button closeItem;
         private ItemInspectionView itemInspection;
         private PaperDocument openedDocument;
@@ -81,22 +84,11 @@ namespace Codetective.Gameplay
             scale.referenceResolution = new Vector2(1280, 720);
             scale.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
             raycaster = root.GetComponent<GraphicRaycaster>();
-            RectTransform hud = Box("KernelHUD", root.transform, new Vector2(16, -12), new Vector2(550, 42), new Vector2(0, 1));
-            hud.GetComponent<Image>().raycastTarget = false;
-            ConsoleGlyph.Add(hud, ConsoleSymbol.Clock, new Vector2(14, -9), 24, ConsoleSurface.Mint, false);
-            clock = Label(hud, new Vector2(52, -4), new Vector2(216, 34), "", 21);
-            clock.alignment = TextAnchor.MiddleLeft;
-            clock.color = ConsoleSurface.Paper;
-            Label(hud, new Vector2(286, -4), new Vector2(80, 34), "의심도", 18).alignment = TextAnchor.MiddleLeft;
-            RectTransform gauge = Box("SuspicionGauge", hud, new Vector2(368, -14), new Vector2(164, 14), new Vector2(0, 1));
-            gauge.GetComponent<Image>().raycastTarget = false;
-            gauge.GetComponent<Image>().color = ConsoleSurface.Key;
-            suspicionFill = Box("Fill", gauge, Vector2.zero, Vector2.zero, Vector2.zero);
-            suspicionFill.anchorMax = Vector2.one; suspicionFill.offsetMin = suspicionFill.offsetMax = Vector2.zero;
-            suspicionImage = suspicionFill.GetComponent<Image>(); suspicionImage.raycastTarget = false;
-            panel = Box("Context", root.transform, new Vector2(-18, -74), new Vector2(570, 620), new Vector2(1, 1));
+            BuildRoomHud();
+            panel = OverlayWidgets.Rect("Context", root.transform, new Vector2(-18, -74), new Vector2(570, 620), Vector2.one);
+            RoomSurface.Panel(panel, true);
             heading = Label(panel, new Vector2(20, -16), new Vector2(460, 42), "", 26);
-            heading.color = ConsoleSurface.Mint;
+            heading.color = RoomSurface.Brass;
             Button(panel, new Vector2(482, -14), new Vector2(68, 40), "닫기", CloseContext);
             body = ScrollText(panel, new Vector2(20, -72), new Vector2(530, 330));
             feedback = Label(panel, new Vector2(20, -552), new Vector2(530, 54), "", 17);
@@ -123,6 +115,28 @@ namespace Codetective.Gameplay
             if (context != null) ShowContext(context);
         }
 
+        private void BuildRoomHud()
+        {
+            RectTransform hud = OverlayWidgets.Rect("KernelHUD", root.transform, new Vector2(16, -12), new Vector2(424, 48));
+            RoomSurface.Panel(hud);
+            watch = RoomIcon.Add(hud, RoomSymbol.Watch, new Vector2(14, -9), 30, RoomSurface.Brass);
+            clock = Label(hud, new Vector2(53, -6), new Vector2(159, 36), "", 21);
+            clock.alignment = TextAnchor.MiddleLeft;
+            ConsoleTypography.Fit(clock, 17);
+            RoomSurface.Rule(hud, new Vector2(210, -11), new Vector2(1, 26), RoomSurface.Bronze);
+            RoomIcon.Add(hud, RoomSymbol.Eye, new Vector2(222, -12), 24, RoomSurface.Brass);
+            Text risk = Label(hud, new Vector2(252, -7), new Vector2(60, 34), "의심도", 17);
+            risk.alignment = TextAnchor.MiddleLeft; risk.color = RoomSurface.Quiet;
+            RectTransform gauge = Box("SuspicionGauge", hud, new Vector2(314, -18), new Vector2(96, 12), Vector2.up);
+            gauge.GetComponent<Image>().raycastTarget = false;
+            gauge.GetComponent<Image>().color = new Color32(91, 78, 60, 255);
+            suspicionFill = Box("Fill", gauge, Vector2.zero, Vector2.zero, Vector2.zero);
+            suspicionFill.anchorMax = Vector2.one; suspicionFill.offsetMin = suspicionFill.offsetMax = Vector2.zero;
+            suspicionImage = suspicionFill.GetComponent<Image>(); suspicionImage.raycastTarget = false;
+            for (int i = 1; i < 8; i++)
+                RoomSurface.Rule(gauge, new Vector2(i * 12 - 1, 0), new Vector2(2, 12), RoomSurface.Charcoal);
+        }
+
         private void Update()
         {
             if (!IsInitialized) return;
@@ -141,15 +155,21 @@ namespace Codetective.Gameplay
             bool showArchive = !inMenu && modal == null && context == "profile" && game.Carry.HeldItem == null;
             if (showArchive != profileArchive.IsVisible) { if (showArchive) profileArchive.Show(); else profileArchive.Hide(); }
             if (showArchive) profileArchive.SetTopInset(dialogue.TopInset);
+            // Keep the top-right speech lane free even in clock and portrait views.
+            if (panel.gameObject.activeSelf)
+                panel.anchoredPosition = new Vector2(dialogue.TopInset > 0 ? -(((RectTransform)root.transform).rect.width - 588) : -18, -74);
             bool dragFromDrawer = game.Carry.IsDragging && game.CurrentView == "drawer" && game.Runtime.CanOfferToGuest;
             bool showPlacement = !inMenu && modal == null && game.Carry.IsPlacing &&
-                (!game.Carry.IsDragging || game.Carry.OverRecipient || dragFromDrawer);
+                (!game.Carry.IsDragging || (dragFromDrawer && !game.Carry.OverRecipient));
             heldBar.gameObject.SetActive(showPlacement);
             if (showPlacement)
             {
-                heldLabel.text = dragFromDrawer && !game.Carry.OverRecipient ?
-                    "화면 위쪽 끝에 잠시 멈추면 손님이 보입니다." : game.Carry.PlacementHint;
-                heldLabel.color = game.Carry.OverRecipient ? ConsoleSurface.Amber : ConsoleSurface.Paper;
+                heldLabel.text = game.Carry.OverRecipient ? "클릭하여 건네기 · 우클릭으로 돌아가기" :
+                    dragFromDrawer ? "화면 위쪽 끝에 잠시 멈추면 손님이 보입니다." : game.Carry.PlacementHint;
+                heldIcon.Symbol = game.Carry.OverRecipient ? RoomSymbol.Give : dragFromDrawer ? RoomSymbol.Drawer :
+                    game.Carry.PlacementValid ? RoomSymbol.Place : RoomSymbol.Invalid;
+                heldIcon.color = heldIcon.Symbol == RoomSymbol.Invalid ? RoomSurface.Warning : RoomSurface.Brass;
+                heldLabel.color = game.Carry.OverRecipient ? RoomSurface.Brass : RoomSurface.Ivory;
                 closeItem.gameObject.SetActive(!game.Carry.IsDragging);
                 closeItem.interactable = game.Carry.CanManipulate;
             }
@@ -159,9 +179,10 @@ namespace Codetective.Gameplay
             nextRefresh = Time.unscaledTime + 0.2f;
             KernelRuntime r = game.Runtime;
             clock.text = r.ClockText;
+            watch.Minute = (int)r.Minute;
             float suspicion = Mathf.Clamp01((float)r.Suspicion / 100f);
             suspicionFill.anchorMax = new Vector2(suspicion, 1);
-            suspicionImage.color = Color.Lerp(new Color(0.25f, 0.72f, 0.43f), new Color(1f, 0.38f, 0.12f), suspicion);
+            suspicionImage.color = Color.Lerp(RoomSurface.Brass, RoomSurface.Warning, suspicion);
             if (panel.gameObject.activeSelf && modal != "protocol") RefreshBody();
         }
 
@@ -289,14 +310,14 @@ namespace Codetective.Gameplay
         private void BuildItemControls()
         {
             itemInspection = ItemInspectionView.Create(root.transform, font, game);
-            heldBar = Box("HeldObject", root.transform, new Vector2(0, 24), new Vector2(1040, 54), new Vector2(0.5f, 0));
-            heldBar.GetComponent<Image>().raycastTarget = false;
-            heldLabel = Label(heldBar, new Vector2(12, -12), new Vector2(874, 32), "", 15);
+            heldBar = OverlayWidgets.Rect("HeldObject", root.transform, new Vector2(0, 22), new Vector2(912, 54), new Vector2(0.5f, 0));
+            RoomSurface.Panel(heldBar);
+            heldIcon = RoomIcon.Add(heldBar, RoomSymbol.Place, new Vector2(16, -14), 26, RoomSurface.Brass);
+            heldLabel = Label(heldBar, new Vector2(54, -11), new Vector2(724, 32), "", 18);
             heldLabel.raycastTarget = false;
             heldLabel.alignment = TextAnchor.MiddleLeft;
-            heldLabel.fontSize = 18;
             ConsoleTypography.Fit(heldLabel, 15);
-            closeItem = Button(heldBar, new Vector2(896, -8), new Vector2(128, 38), "닫기", game.CloseItemInspection);
+            closeItem = Button(heldBar, new Vector2(786, -9), new Vector2(114, 36), "닫기", game.CloseItemInspection);
             heldBar.gameObject.SetActive(false);
         }
         public void ShowNewspaper() => ShowDocument(game.NewspaperDocument, 0);
@@ -310,19 +331,28 @@ namespace Codetective.Gameplay
             if (openedDocument == null) return;
             documentRevision = openedDocument.ContentRevision;
             if (newspaperReader != null) { newspaperReader.gameObject.SetActive(false); Destroy(newspaperReader.gameObject); }
-            newspaperReader = Box("DocumentReader", root.transform, Vector2.zero, new Vector2(1000, 642), new Vector2(0.5f, 0.5f));
-            newspaperReader.GetComponent<Image>().color = new Color(0.85f, 0.82f, 0.69f);
-            Text title = Label(newspaperReader, new Vector2(30, -16), new Vector2(824, 40), openedDocument.Title, 22);
-            title.color = new Color(0.12f, 0.11f, 0.08f);
-            Button(newspaperReader, new Vector2(872, -12), new Vector2(98, 40), "닫기", () => Back());
-            RectTransform viewport = Box("DocumentViewport", newspaperReader, new Vector2(30, -72), new Vector2(940, 540), new Vector2(0, 1));
-            viewport.GetComponent<Image>().color = new Color(0.85f, 0.82f, 0.69f);
+            // Stretch between the consultation strip and bottom margin on every
+            // resize, even if the player changes display mode mid-article.
+            newspaperReader = OverlayWidgets.Rect("DocumentReader", root.transform, new Vector2(0, -44), new Vector2(1000, -136), new Vector2(0.5f, 0.5f));
+            newspaperReader.anchorMin = new Vector2(0.5f, 0);
+            newspaperReader.anchorMax = new Vector2(0.5f, 1);
+            RoomSurface.Folio(newspaperReader);
+            RoomIcon.Add(newspaperReader, RoomSymbol.Record, new Vector2(34, -29), 24, RoomSurface.Rust);
+            Text title = Label(newspaperReader, new Vector2(68, -20), new Vector2(700, 40), openedDocument.Title, 23);
+            title.alignment = TextAnchor.MiddleLeft; title.color = RoomSurface.Ink;
+            ConsoleTypography.Fit(title, 16);
+            RoomSurface.Rule(newspaperReader, new Vector2(32, -68), new Vector2(936, 2), RoomSurface.Bronze);
+            OverlayWidgets.RoomControl(newspaperReader, font, new Vector2(780, -23), new Vector2(98, 36), "닫기", () => Back(), RoomFinish.Seal);
+            RectTransform viewport = Box("DocumentViewport", newspaperReader, new Vector2(32, -82), new Vector2(936, -112), Vector2.up);
+            viewport.anchorMin = Vector2.zero;
+            viewport.GetComponent<Image>().color = Color.clear;
             viewport.gameObject.AddComponent<RectMask2D>();
             ScrollRect scroll = viewport.gameObject.AddComponent<ScrollRect>();
             scroll.viewport = viewport; scroll.horizontal = false; scroll.vertical = true;
             scroll.movementType = ScrollRect.MovementType.Clamped; scroll.scrollSensitivity = 32;
             scroll.content = PaperContentView.Create(viewport, openedDocument.Typeface, openedDocument.Sections[documentSection], 922, true);
             scroll.content.anchoredPosition = new Vector2(4, -4); scroll.verticalNormalizedPosition = 1;
+            RoomSurface.MarkScroll(scroll);
             newspaperReader.gameObject.SetActive(true);
         }
         private void BuildSaveNotice()
@@ -332,9 +362,9 @@ namespace Codetective.Gameplay
             CanvasScaler scaler = saveNoticeRoot.GetComponent<CanvasScaler>(); scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1280, 720);
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
-            saveStatus = Box("SaveStatus", saveNoticeRoot.transform, new Vector2(-16, -14), new Vector2(300, 42), Vector2.one);
-            saveStatus.GetComponent<Image>().raycastTarget = false;
-            ConsoleGlyph.Add(saveStatus, ConsoleSymbol.Disk, new Vector2(12, -9), 24, ConsoleSurface.Mint, false);
+            saveStatus = OverlayWidgets.Rect("SaveStatus", saveNoticeRoot.transform, new Vector2(-16, -14), new Vector2(300, 42), Vector2.one);
+            RoomSurface.Panel(saveStatus);
+            RoomIcon.Add(saveStatus, RoomSymbol.Save, new Vector2(14, -10), 22, RoomSurface.Brass);
             saveNotice = Label(saveStatus, new Vector2(48, -6), new Vector2(240, 30), "", 20);
             saveNotice.alignment = TextAnchor.MiddleLeft;
             ConsoleTypography.Fit(saveNotice, 16);
@@ -345,7 +375,7 @@ namespace Codetective.Gameplay
             if (saveNoticeRoot == null || !saveNoticeRoot.activeSelf) return;
             bool speaking = dialogue != null && dialogue.TopInset > 0;
             saveStatus.anchorMin = saveStatus.anchorMax = saveStatus.pivot = speaking ? Vector2.up : Vector2.one;
-            saveStatus.anchoredPosition = speaking ? new Vector2(16, -62) : new Vector2(-16, -14);
+            saveStatus.anchoredPosition = speaking ? new Vector2(16, -66) : new Vector2(-16, -14);
         }
 
         public void ShowSaveStatus(string text, float seconds)
@@ -378,7 +408,7 @@ namespace Codetective.Gameplay
             {
                 foreach (DataSlot slot in r.Data.Values)
                     text.Append(slot.name).Append(" : ").Append(r.IsPlayerVisible(slot.value) ? r.TypeName(slot.value) + "\n" + r.Format(slot.value) : "[접근 제한]").Append("\n\n");
-                if (r.Data.Count == 0) text.Append("확보한 데이터가 없습니다. 상담의 붉은 단서를 기록하거나 명령을 실행하세요.");
+                if (r.Data.Count == 0) text.Append("확보한 데이터가 없습니다. 상담 중 단서를 기록하거나 명령을 실행하세요.");
             }
             else if (view == "profile")
             {
@@ -561,7 +591,7 @@ namespace Codetective.Gameplay
             rect.SetParent(parent, false); rect.gameObject.layer = 5;
             rect.anchorMin = rect.anchorMax = rect.pivot = anchor;
             rect.anchoredPosition = position; rect.sizeDelta = size;
-            rect.GetComponent<Image>().color = new Color(0.025f, 0.055f, 0.04f, 0.97f);
+            rect.GetComponent<Image>().color = RoomSurface.Charcoal;
             return rect;
         }
 
@@ -572,14 +602,14 @@ namespace Codetective.Gameplay
             rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0, 1);
             rect.anchoredPosition = position; rect.sizeDelta = size;
             Text text = rect.GetComponent<Text>(); text.font = font; text.fontSize = fontSize;
-            text.color = new Color(0.70f, 0.93f, 0.78f); text.supportRichText = false;
+            text.color = RoomSurface.Ivory; text.supportRichText = false;
             text.raycastTarget = false; text.text = value;
             return text;
         }
 
         private Button Button(Transform parent, Vector2 position, Vector2 size, string title, Action action)
         {
-            var button = OverlayWidgets.Button(parent, font, position, size, title, action);
+            var button = OverlayWidgets.RoomControl(parent, font, position, size, title, action);
             var text = button.GetComponentInChildren<Text>(true);
             text.fontSize = 18;
             ConsoleTypography.Fit(text, 15);

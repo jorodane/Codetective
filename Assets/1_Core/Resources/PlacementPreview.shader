@@ -2,7 +2,7 @@ Shader "Codetective/PlacementPreview"
 {
     Properties
     {
-        _Tint ("Placement colour", Color) = (0.15, 1, 0.32, 0.7)
+        _Tint ("Placement colour", Color) = (0.659, 0.863, 0.761, 0.69)
         _RimPower ("Fresnel power", Range(0.5, 6)) = 2.5
     }
     SubShader
@@ -35,7 +35,7 @@ Shader "Codetective/PlacementPreview"
             half4 Frag(Varyings input) : SV_Target
             {
                 half rim = pow(1 - saturate(abs(dot(normalize(input.normalWS), GetWorldSpaceNormalizeViewDir(input.positionWS)))), _RimPower);
-                return half4(_Tint.rgb * (0.45h + 2.5h * rim), _Tint.a * (0.16h + 0.84h * rim));
+                return half4(_Tint.rgb * (0.78h + 0.38h * rim), _Tint.a * (0.20h + 0.80h * rim));
             }
             ENDHLSL
         }

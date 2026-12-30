@@ -1,6 +1,6 @@
 using Codetective.Interaction;
 using Codetective.Operations;
-using Codetective.Terminal;
+using Codetective.Room;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -20,7 +20,8 @@ namespace Codetective.Gameplay
         private int handoffRevision;
         private RectTransform panel;
         private CanvasGroup panelVisibility;
-        private Text title, description, hint, alternateLabel;
+        private Text title, description, hint, alternateLabel, category;
+        private ScrollRect details;
         private Button use, reset, alternate, place, close;
         private HoldableItem displayed;
         private bool dragged;
@@ -44,34 +45,39 @@ namespace Codetective.Gameplay
         {
             panel = OverlayWidgets.Rect("HeldObjectDetails", parent, Vector2.zero, Vector2.zero);
             SetBounds(panel, new Vector2(0.65f, 0.15f), new Vector2(0.967f, 0.85f), Vector2.zero, Vector2.zero);
-            panel.gameObject.AddComponent<ConsoleSurface>().color = ConsoleSurface.Panel;
+            RoomSurface.Folio(panel);
             panelVisibility = panel.gameObject.AddComponent<CanvasGroup>();
-            RectTransform line = OverlayWidgets.Rect("HeaderRule", panel, Vector2.zero, Vector2.zero);
-            SetBounds(line, new Vector2(0, 1), Vector2.one, new Vector2(0, -2), Vector2.zero);
-            Image accent = line.gameObject.AddComponent<Image>(); accent.color = ConsoleSurface.Amber; accent.raycastTarget = false;
-
-            title = Label("ItemName", font, 32, new Vector2(0, 0.78f), new Vector2(1, 1), new Vector2(24, 8), new Vector2(-24, -22));
-            title.color = ConsoleSurface.Amber;
-            description = Label("ItemDescription", font, 20, Vector2.zero, new Vector2(1, 0.78f), new Vector2(24, 226), new Vector2(-24, 0));
-            // Reserve the three action rows before flowing description and hints.
-            description.lineSpacing = 1.18f;
+            RoomIcon.Add(panel, RoomSymbol.Record, new Vector2(24, -21), 21, RoomSurface.Rust);
+            category = Label("RecordType", font, 17, Vector2.up, Vector2.one, new Vector2(51, -45), new Vector2(-64, -18));
+            category.alignment = TextAnchor.MiddleLeft;
+            category.color = RoomSurface.Rust;
+            title = Label("ItemName", font, 30, new Vector2(0, 0.78f), Vector2.one, new Vector2(24, 8), new Vector2(-24, -45));
+            title.alignment = TextAnchor.MiddleLeft;
+            title.color = RoomSurface.Ink;
+            var rule = RoomSurface.Rule(panel, Vector2.zero, Vector2.zero, RoomSurface.Bronze);
+            SetBounds(rule.rectTransform, new Vector2(0, 0.78f), new Vector2(1, 0.78f), new Vector2(24, 3), new Vector2(-24, 5));
+            // The action rows stay fixed when an unusually long record needs scrolling.
+            details = ScrollArea("RecordBody", 226);
+            description = OverlayWidgets.Label(details.viewport, font, Vector2.zero, Vector2.zero, "", 20);
+            description.name = "ItemDescription";
+            description.rectTransform.anchorMax = Vector2.one;
+            description.rectTransform.sizeDelta = new Vector2(-10, 0);
+            description.color = RoomSurface.Ink;
+            description.lineSpacing = 1.22f;
+            description.verticalOverflow = VerticalWrapMode.Overflow;
+            description.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            details.content = description.rectTransform;
+            RoomSurface.MarkScroll(details);
             hint = Label("InspectionHint", font, 17, Vector2.zero, Vector2.right, new Vector2(24, 168), new Vector2(-24, 220));
             hint.alignment = TextAnchor.MiddleLeft;
-            hint.color = ConsoleSurface.Muted;
+            hint.color = RoomSurface.Rust;
 
             use = Action(font, "사용하기", 0, 1, 116, UseItem);
-            var viewport = OverlayWidgets.Rect("Handoff", panel, Vector2.zero, Vector2.zero);
-            SetBounds(viewport, Vector2.zero, new Vector2(1, 0.78f), new Vector2(24, 168), new Vector2(-24, 0));
-            viewport.gameObject.AddComponent<Image>().color = new Color(0.05f, 0.08f, 0.07f);
-            viewport.gameObject.AddComponent<RectMask2D>();
-            recipients = OverlayWidgets.Rect("Recipients", viewport, Vector2.zero, Vector2.zero);
+            handoff = ScrollArea("Handoff", 168);
+            recipients = OverlayWidgets.Rect("Recipients", handoff.viewport, Vector2.zero, Vector2.zero);
             recipients.anchorMax = Vector2.one;
-            handoff = viewport.gameObject.AddComponent<ScrollRect>();
             handoff.content = recipients;
-            handoff.viewport = viewport;
-            handoff.horizontal = false;
-            handoff.movementType = ScrollRect.MovementType.Clamped;
-            handoff.scrollSensitivity = 40;
+            RoomSurface.MarkScroll(handoff);
             handoff.gameObject.SetActive(false);
             reset = Action(font, "정면으로", 0, 0.5f, 68, () => carry.ResetInspectionRotation());
             alternate = Action(font, "", 0.5f, 1, 68, () => carry.ShowAlternateInspectionView());
@@ -82,7 +88,21 @@ namespace Codetective.Gameplay
             alternateLabel.resizeTextMaxSize = alternateLabel.fontSize;
             close = Action(font, "닫기", 0, 0.5f, 20, game.CloseItemInspection);
             place = Action(font, "배치하기", 0.5f, 1, 20, game.BeginItemPlacement);
-            place.image.color = ConsoleSurface.Active;
+            ((RoomButton)place).SetFinish(RoomFinish.Seal);
+        }
+
+        private ScrollRect ScrollArea(string name, float bottom)
+        {
+            var viewport = OverlayWidgets.Rect(name, panel, Vector2.zero, Vector2.zero);
+            SetBounds(viewport, Vector2.zero, new Vector2(1, 0.78f), new Vector2(24, bottom), new Vector2(-24, -12));
+            viewport.gameObject.AddComponent<Image>().color = Color.clear;
+            viewport.gameObject.AddComponent<RectMask2D>();
+            var scroll = viewport.gameObject.AddComponent<ScrollRect>();
+            scroll.viewport = viewport;
+            scroll.horizontal = false;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity = 40;
+            return scroll;
         }
 
         private Text Label(string name, Font font, int size, Vector2 min, Vector2 max, Vector2 lower, Vector2 upper)
@@ -98,7 +118,7 @@ namespace Codetective.Gameplay
 
         private Button Action(Font font, string label, float left, float right, float bottom, System.Action action)
         {
-            Button button = OverlayWidgets.Button(panel, font, Vector2.zero, Vector2.one, label, action);
+            Button button = OverlayWidgets.RoomControl(panel, font, Vector2.zero, Vector2.one, label, action, RoomFinish.PaperKey);
             SetBounds((RectTransform)button.transform, new Vector2(left, 0), new Vector2(right, 0),
                 new Vector2(left == 0 ? 24 : 5, bottom), new Vector2(right == 1 ? -24 : -5, bottom + 40));
             SetBounds(button.GetComponentInChildren<Text>().rectTransform, Vector2.zero, Vector2.one, new Vector2(3, 3), new Vector2(-3, -3));
@@ -119,13 +139,13 @@ namespace Codetective.Gameplay
             var source = prop;
             var line = handoffLine = world.CurrentConsultation;
             handoff.gameObject.SetActive(true);
-            description.gameObject.SetActive(false);
+            details.gameObject.SetActive(false);
             hint.gameObject.SetActive(false);
             use.GetComponentInChildren<Text>().text = "돌아가기";
             float y = 0;
             void Row(string label, float height, System.Action choose)
             {
-                var button = OverlayWidgets.Button(recipients, title.font, new Vector2(0, -y), new Vector2(0, height), label, choose);
+                var button = OverlayWidgets.RoomControl(recipients, title.font, new Vector2(0, -y), new Vector2(-8, height), label, choose, RoomFinish.PaperKey);
                 var rect = (RectTransform)button.transform;
                 rect.anchorMax = Vector2.one;
                 button.navigation = new Navigation { mode = Navigation.Mode.None };
@@ -181,7 +201,7 @@ namespace Codetective.Gameplay
                 ProfileModelUtility.Dispose(row.gameObject);
             }
             handoffLine = null;
-            description.gameObject.SetActive(true);
+            details.gameObject.SetActive(true);
             hint.gameObject.SetActive(true);
             use.GetComponentInChildren<Text>(true).text = "건네기";
         }
@@ -199,7 +219,10 @@ namespace Codetective.Gameplay
                 panelVisibility.alpha = 0;
                 panel.SetAsLastSibling();
                 title.text = item.DisplayName;
+                category.text = item.Use == HeldItemUse.Newspaper ? "신문 열람" : item.Use == HeldItemUse.Floppy ? "플로피 디스크" : "물건 조사";
                 description.text = item.Description;
+                details.StopMovement();
+                description.rectTransform.anchoredPosition = Vector2.zero;
                 hint.text = (item.Use == HeldItemUse.Newspaper ? "기사를 클릭해 전문 보기\n" : "") + "드래그로 회전 · 휠로 확대/축소";
                 floppy = item.GetComponent<DeskFloppy>();
                 prop = item.GetComponent<ClinicItem>();
@@ -207,7 +230,12 @@ namespace Codetective.Gameplay
                 use.gameObject.SetActive(prop != null || floppy != null || item.HasUseAction);
                 use.GetComponentInChildren<Text>(true).text = prop != null ? "건네기" : floppy == null ? "사용하기" :
                     (floppy.Program ? "B" : "A") + " 드라이브에 넣기";
+                bool hasAction = use.gameObject.activeSelf;
+                hint.rectTransform.anchoredPosition = new Vector2(24, hasAction ? 220 : 172);
+                details.viewport.offsetMin = new Vector2(24, hasAction ? 226 : 178);
                 alternate.gameObject.SetActive(item.HasAlternateView);
+                SetBounds((RectTransform)reset.transform, Vector2.zero, new Vector2(item.HasAlternateView ? 0.5f : 1, 0),
+                    new Vector2(24, 68), new Vector2(item.HasAlternateView ? -5 : -24, 108));
                 alternateLabel.text = item.AlternateViewLabel;
             }
             panelVisibility.alpha = Application.isPlaying ? Mathf.MoveTowards(panelVisibility.alpha, 1, Time.unscaledDeltaTime / 0.22f) : 1;

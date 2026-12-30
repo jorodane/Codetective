@@ -1,5 +1,6 @@
 using System;
 using Codetective.Terminal;
+using Codetective.Room;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -20,6 +21,16 @@ namespace Codetective.Gameplay
             label.font = font; label.fontSize = fontSize; label.text = text; label.supportRichText = false;
             label.color = ConsoleSurface.Paper; label.raycastTarget = false; return label;
         }
+        public static RoomButton RoomControl(Transform parent, Font font, Vector2 position, Vector2 size,
+            string text, Action action, RoomFinish style = RoomFinish.BrassKey)
+        {
+            RectTransform rect = Rect(text, parent, position, size);
+            Text label = Label(rect, font, new Vector2(6, -3), size - new Vector2(12, 6), text, 19);
+            label.alignment = TextAnchor.MiddleCenter;
+            ConsoleTypography.Fit(label, 15);
+            return RoomButton.Attach(rect, label, style, action);
+        }
+
         public static Button Button(Transform parent, Font font, Vector2 position, Vector2 size, string text, Action action)
         {
             RectTransform rect = Rect(text, parent, position, size);

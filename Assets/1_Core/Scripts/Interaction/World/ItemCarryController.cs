@@ -24,6 +24,7 @@ namespace Codetective.Interaction
         public bool PlacementValid { get; private set; }
         public Func<bool> ManipulationAllowed { get; set; }
         public bool CanManipulate => isActiveAndEnabled && !sessionEnded && (ManipulationAllowed == null || ManipulationAllowed());
+        private const string PlacementPrompt = "놓을 곳을 선택하세요 · 서랍 앞면을 누르면 열거나 닫습니다";
         public string PlacementHint { get; private set; }
         private GameObject preview;
         private Material previewMaterial;
@@ -104,7 +105,7 @@ namespace Codetective.Interaction
         {
             if (!CanManipulate || HeldItem == null || IsPlacing) return false;
             IsPlacing = true; destination = null; PlacementValid = false;
-            PlacementHint = "놓을 곳을 클릭하세요 · 서랍 클릭 / 4 서랍 앵글 · 우클릭 확인으로 돌아가기";
+            PlacementHint = PlacementPrompt;
             SetPresentationVisible(false);
             preview = new GameObject("ItemPlacementPreview");
             Shader shader = Resources.Load<Shader>("PlacementPreview");
@@ -177,7 +178,7 @@ namespace Codetective.Interaction
                 PlacementHint = recipient.Caption;
                 preview.transform.SetPositionAndRotation(ray.GetPoint(1), Quaternion.identity);
                 preview.SetActive(true);
-                previewMaterial.SetColor("_Tint", new Color(0.18f, 0.91f, 1f, 0.7f));
+                previewMaterial.SetColor("_Tint", new Color32(255, 215, 134, 179));
                 return;
             }
             Vector3 location = ray.GetPoint(1); Quaternion rotation = Quaternion.identity;
@@ -206,8 +207,8 @@ namespace Codetective.Interaction
                 rotation = destination.transform.rotation;
             }
             preview.transform.SetPositionAndRotation(location, rotation); preview.SetActive(true);
-            previewMaterial.SetColor("_Tint", PlacementValid ? new Color(0.15f, 1f, 0.32f, 0.7f) : new Color(1f, 0.36f, 0.04f, 0.7f));
-            PlacementHint = PlacementValid ? "클릭: 배치 · 우클릭: 확인으로 돌아가기" : "이곳에는 놓을 수 없습니다 · 서랍 앞면 클릭: 열기 / 닫기 · 우클릭: 확인으로 돌아가기";
+            previewMaterial.SetColor("_Tint", PlacementValid ? new Color32(168, 220, 194, 176) : new Color32(244, 120, 96, 153));
+            PlacementHint = PlacementValid ? "클릭하여 놓기 · 우클릭으로 돌아가기" : "이곳에는 놓을 수 없습니다 · 우클릭으로 돌아가기";
         }
         public bool TryPlaceAtScreenPoint(Vector2 point, ItemPlacementSurface tray = null)
         {
@@ -230,7 +231,13 @@ namespace Codetective.Interaction
             if (source != null) source.SettleContents(Placed);
             Placed?.Invoke(item); return true;
         }
-        public void HidePlacementPreview() { if (preview != null) preview.SetActive(false); OverRecipient = PlacementValid = false; destination = null; }
+        public void HidePlacementPreview()
+        {
+            if (preview != null) preview.SetActive(false);
+            OverRecipient = PlacementValid = false;
+            if (IsPlacing) PlacementHint = PlacementPrompt;
+            destination = null;
+        }
         public void CancelPlacement()
         {
             IsPlacing = false; IsDragging = false; OverRecipient = PlacementValid = false; destination = null;

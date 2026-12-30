@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using Codetective.Room;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -20,7 +21,7 @@ namespace Codetective.Gameplay
             root = new GameObject("DayStartCard", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(CanvasGroup));
             Canvas canvas = root.GetComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = 1600;
             CanvasScaler scaler = root.GetComponent<CanvasScaler>(); scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1280, 720); scaler.matchWidthOrHeight = 0.5f;
+            scaler.referenceResolution = new Vector2(1280, 720); scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
             CanvasGroup group = root.GetComponent<CanvasGroup>(); group.blocksRaycasts = group.interactable = false;
             float width = Mathf.Clamp(settings != null ? settings.dayTitleWidth : 0.52f, 0.3f, 0.8f);
             dayText = Label("DayNumber", font, new Vector2((1 - width) * 0.5f, 0.40f), new Vector2((1 + width) * 0.5f, 0.84f), 320);
@@ -28,6 +29,7 @@ namespace Codetective.Gameplay
             dayAlpha = dayText.gameObject.AddComponent<CanvasGroup>();
             subtitle = Label("DaySubtitle", font, new Vector2(0.1f, 0.28f), new Vector2(0.9f, 0.40f), 42);
             subtitle.resizeTextForBestFit = true; subtitle.resizeTextMinSize = 18; subtitle.resizeTextMaxSize = 42;
+            subtitle.color = RoomSurface.Brass;
             subtitleAlpha = subtitle.gameObject.AddComponent<CanvasGroup>();
             root.SetActive(false);
         }
@@ -36,7 +38,7 @@ namespace Codetective.Gameplay
             var go = new GameObject(label, typeof(RectTransform)); go.transform.SetParent(root.transform, false); go.layer = 5;
             RectTransform rect = (RectTransform)go.transform; rect.anchorMin = min; rect.anchorMax = max; rect.offsetMin = rect.offsetMax = Vector2.zero;
             Text text = go.AddComponent<Text>(); text.font = font; text.fontSize = size; text.alignment = TextAnchor.MiddleCenter;
-            text.color = new Color(0.92f, 0.94f, 0.88f); text.raycastTarget = false; text.supportRichText = false;
+            text.color = RoomSurface.Ivory; text.raycastTarget = false; text.supportRichText = false;
             Shadow shadow = go.AddComponent<Shadow>(); shadow.effectColor = new Color(0, 0, 0, 0.8f); shadow.effectDistance = new Vector2(3, -3);
             return text;
         }

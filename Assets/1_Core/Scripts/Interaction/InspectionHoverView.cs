@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Codetective.Room;
 using UnityEngine;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
@@ -8,7 +9,9 @@ namespace Codetective.Interaction
 {
     internal sealed class InspectionHoverView : IDisposable
     {
-        private readonly RectTransform root, tag;
+        private readonly RectTransform root, tag, cursor;
+        private readonly Text gesture;
+        private readonly RoomIcon symbol;
         private readonly Text label;
         private readonly bool supportsOutline;
         private readonly List<(MeshFilter filter, Renderer renderer)> parts = new List<(MeshFilter, Renderer)>();
@@ -24,26 +27,67 @@ namespace Codetective.Interaction
             canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = 120;
             CanvasScaler scaler = root.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1280, 720); scaler.matchWidthOrHeight = 0.5f;
+            scaler.referenceResolution = new Vector2(1280, 720); scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
 
-            tag = (RectTransform)new GameObject("TargetName", typeof(RectTransform), typeof(Image), typeof(Outline)).transform;
-            tag.SetParent(root, false); tag.pivot = new Vector2(0.5f, 0);
-            tag.anchorMin = tag.anchorMax = new Vector2(0.5f, 0.5f);
-            Image plate = tag.GetComponent<Image>();
-            plate.color = new Color(0.06f, 0.06f, 0.06f); plate.raycastTarget = false;
-            Outline border = tag.GetComponent<Outline>();
-            border.effectColor = new Color(0.52f, 0.52f, 0.52f);
-            border.effectDistance = Vector2.one;
-            label = new GameObject("Label", typeof(RectTransform), typeof(Text)).GetComponent<Text>();
-            RectTransform text = label.rectTransform; text.SetParent(tag, false);
-            text.anchorMin = Vector2.zero; text.anchorMax = Vector2.one; text.offsetMin = text.offsetMax = Vector2.zero;
-            label.font = font != null ? font : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            label.fontSize = 15; label.alignment = TextAnchor.MiddleCenter; label.raycastTarget = label.supportRichText = false;
-            label.color = new Color(0.92f, 0.92f, 0.92f);
+            tag = Badge("TargetName");
+            label = Caption(tag, font, 12);
+            label.alignment = TextAnchor.MiddleCenter;
+            label.color = new Color32(242, 240, 234, 255);
+            cursor = Badge("RoomCursor");
+            symbol = RoomIcon.Add(cursor, RoomSymbol.Inspect, new Vector2(6, -6), 20, RoomSurface.Ivory);
+            gesture = Caption(cursor, font, 34);
+            gesture.alignment = TextAnchor.MiddleLeft;
 
             Shader shader = Resources.Load<Shader>("InspectionHighlight");
             supportsOutline = shader != null && shader.isSupported;
             Hide();
+        }
+
+        private RectTransform Badge(string name)
+        {
+            var rect = (RectTransform)new GameObject(name, typeof(RectTransform), typeof(RoomSurface)).transform;
+            rect.SetParent(root, false);
+            rect.pivot = new Vector2(0.5f, 0);
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+            var face = rect.GetComponent<RoomSurface>();
+            face.SetFinish(RoomFinish.Tag);
+            face.raycastTarget = false;
+            return rect;
+        }
+
+        private static Text Caption(RectTransform owner, Font typeface, float left)
+        {
+            Text caption = new GameObject("Label", typeof(RectTransform), typeof(Text)).GetComponent<Text>();
+            RectTransform text = caption.rectTransform; text.SetParent(owner, false);
+            text.anchorMin = Vector2.zero; text.anchorMax = Vector2.one;
+            text.offsetMin = new Vector2(left, 0); text.offsetMax = new Vector2(-12, 0);
+            caption.font = typeface != null ? typeface : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            caption.fontSize = 17; caption.raycastTarget = caption.supportRichText = false;
+            caption.resizeTextForBestFit = true; caption.resizeTextMinSize = 13; caption.resizeTextMaxSize = 17;
+            caption.color = RoomSurface.Ivory;
+            return caption;
+        }
+
+        // The system cursor stays at the exact hit point. A separate small
+        // action mark can flip sides near the edges without moving the hotspot.
+        internal void Cursor(Vector2 screenPoint, RoomSymbol action, string caption = "")
+        {
+            if (string.IsNullOrEmpty(caption) && !tag.gameObject.activeSelf) return;
+            symbol.Symbol = action;
+            symbol.color = action == RoomSymbol.Invalid ? RoomSurface.Warning :
+                action == RoomSymbol.Give ? RoomSurface.Brass : RoomSurface.Ivory;
+            bool text = !string.IsNullOrEmpty(caption);
+            gesture.gameObject.SetActive(text);
+            gesture.text = caption;
+            cursor.gameObject.SetActive(true);
+            Rect bounds = root.rect;
+            float width = text ? Mathf.Min(gesture.preferredWidth + 48, bounds.width * 0.5f) : 32;
+            cursor.sizeDelta = new Vector2(width, 32);
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(root, screenPoint, null, out Vector2 p);
+            float x = p.x + width + 26 > bounds.xMax ? p.x - width - 18 : p.x + 18;
+            float y = p.y - 50 < bounds.yMin ? p.y + 18 : p.y - 46;
+            cursor.anchoredPosition = new Vector2(Mathf.Clamp(x, bounds.xMin + 4, bounds.xMax - width - 4) + width * 0.5f,
+                Mathf.Clamp(y, bounds.yMin + 4, bounds.yMax - 36));
         }
 
         internal void Draw(Camera camera, Transform visual, string name, BoxCollider frontFace = null, ItemPlacementSurface interior = null)
@@ -101,7 +145,7 @@ namespace Codetective.Interaction
             InspectionOutlineFeature.Show(camera, visibleParts, visibleContents);
             tag.gameObject.SetActive(true);
             if (label.text != name) label.text = name;
-            tag.sizeDelta = new Vector2(Mathf.Max(52, label.preferredWidth + 18), 25);
+            tag.sizeDelta = new Vector2(Mathf.Clamp(label.preferredWidth + 26, 62, root.rect.width * 0.65f), 32);
             RectTransformUtility.ScreenPointToLocalPointInRectangle(root, new Vector2(screen.x, top), null, out Vector2 point);
             Rect rect = root.rect;
             float halfWidth = tag.sizeDelta.x * 0.5f + 6;
@@ -118,10 +162,17 @@ namespace Codetective.Interaction
                 (camera.cullingMask & (1 << renderer.gameObject.layer)) != 0;
         }
 
+        internal void HideTarget()
+        {
+            if (tag == null || !tag.gameObject.activeSelf) return;
+            InspectionOutlineFeature.Hide(visibleParts);
+            tag.gameObject.SetActive(false);
+        }
+
         internal void Hide()
         {
-            InspectionOutlineFeature.Hide(visibleParts);
-            if (tag != null && tag.gameObject.activeSelf) tag.gameObject.SetActive(false);
+            HideTarget();
+            if (cursor != null && cursor.gameObject.activeSelf) cursor.gameObject.SetActive(false);
         }
 
         public void Dispose()

@@ -7,6 +7,7 @@ using System.Reflection;
 using Codetective.CameraViews;
 using Codetective.Interaction;
 using Codetective.Operations;
+using Codetective.Room;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -831,6 +832,113 @@ namespace Codetective.Terminal.Tests.UI
             finally { Object.DestroyImmediate(canvas); }
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void CarryingAnObjectKeepsTheVisitorAndClockVisibleWithoutBlockingTheDrop(bool dragging)
+        {
+            var system = new GameObject("Consultation"); system.SetActive(false);
+            var navigation = new GameObject("Navigation", typeof(Camera), typeof(CameraAngleController), FindType("Codetective.Interaction.PauseMenuView"));
+            navigation.SetActive(false);
+            var canvas = new GameObject("Overlay", typeof(RectTransform));
+            var desk = new GameObject("Hand", typeof(Camera), typeof(ItemCarryController));
+            var paper = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            try
+            {
+                ((RectTransform)canvas.transform).sizeDelta = new Vector2(1280, 720);
+                var inspection = navigation.AddComponent(FindType("Codetective.Interaction.InspectionController"));
+                var game = system.AddComponent(FindType("Codetective.Gameplay.KernelGameController"));
+                var runtime = ClinicScenario.Create();
+                runtime.RegisterClinicDay(new ClinicDayPlan { appointments = new[] { new PatientAppointment
+                {
+                    id = "morning", patientName = "손님", endMinute = 660,
+                    dialogue = new[] { new ConsultationLine { sentence = "창문을 열어도 될까요?" }, new ConsultationLine { sentence = "고맙습니다." } }
+                } } });
+                runtime.Tick(1);
+                runtime.AdvanceVisitPresentation(runtime.CurrentAppointment.id, VisitPhase.Arriving);
+                var carry = desk.GetComponent<ItemCarryController>();
+                carry.Initialize(desk.transform);
+                var item = paper.AddComponent<HoldableItem>();
+                item.Configure("paper", "신문", HeldItemUse.Newspaper);
+                Set(game, "<Runtime>k__BackingField", runtime);
+                Set(game, "<Carry>k__BackingField", carry);
+                var overlay = system.AddComponent(FindType("Codetective.Gameplay.ConsultationOverlay"));
+                Call(overlay, "Initialize", game, inspection, canvas.transform, Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"),
+                    null, navigation.GetComponent<Camera>(), null);
+                var viewport = canvas.transform.Find("PatientSpeechViewport");
+                var glance = canvas.transform.Find("ConsultationGlance");
+                Assert.That(viewport.gameObject.activeSelf, Is.True);
+                Assert.That(dragging ? carry.BeginDrag(item) : carry.TryPickup(item), Is.True);
+                Call(overlay, "Refresh");
+                Assert.That(viewport.gameObject.activeSelf, Is.False);
+                Assert.That(glance.gameObject.activeSelf, Is.True);
+                Assert.That(glance.GetComponentsInChildren<Graphic>(true).All(g => !g.raycastTarget), Is.True);
+                string text = string.Join(" ", glance.GetComponentsInChildren<Text>().Select(t => t.text));
+                Assert.That(text, Does.Contain("손님").And.Contain("창문").And.Contain("11:00"));
+                runtime.Tick(30);
+                Call(overlay, "Refresh");
+                var fill = (RectTransform)overlay.GetType().GetField("glanceFill", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(overlay);
+                Assert.That(fill.anchorMax.x, Is.EqualTo(0.25f).Within(0.001f));
+                Call(overlay, "ClickSpeech");
+                Assert.That(runtime.CurrentConsultation.sentence, Does.Contain("창문"));
+                carry.PutDown();
+                Call(overlay, "Refresh");
+                Assert.That(glance.gameObject.activeSelf, Is.False);
+                Assert.That(viewport.gameObject.activeSelf, Is.True);
+                var full = (RectTransform)viewport.Find("PatientSpeechBubble/ConsultationTimeGauge/Fill");
+                Assert.That(full.anchorMax, Is.EqualTo(fill.anchorMax));
+                var speech = (RectTransform)viewport.Find("PatientSpeechBubble");
+                Vector2 before = speech.sizeDelta;
+                Set(game, "guestRemark", "감사합니다.");
+                Set(game, "guestRemarkUntil", float.MaxValue);
+                Set(game, "remarkLine", runtime.CurrentConsultation);
+                Call(overlay, "Refresh");
+                var reaction = viewport.Find("GuestReaction");
+                Assert.That(reaction.gameObject.activeSelf, Is.True);
+                Assert.That(reaction.GetComponentInChildren<Text>().text, Is.EqualTo("감사합니다."));
+                Assert.That(speech.sizeDelta, Is.EqualTo(before));
+                Assert.That(reaction.GetComponentsInChildren<Graphic>().All(g => !g.raycastTarget), Is.True);
+            }
+            finally
+            {
+                Object.DestroyImmediate(system); Object.DestroyImmediate(navigation);
+                Object.DestroyImmediate(canvas); Object.DestroyImmediate(paper); Object.DestroyImmediate(desk);
+            }
+        }
+
+        [Test]
+        public void ClinicArtAndPointerMarksFitTheirCanvasesAndLeaveMouseHitsToTheRoom()
+        {
+            foreach (string resource in new[] { "ClinicLeather", "ClinicFolio" })
+                Assert.That(Resources.Load<Texture2D>(resource), Is.Not.Null, resource);
+            var root = new GameObject("Room art", typeof(RectTransform));
+            try
+            {
+                var card = (RectTransform)root.transform;
+                card.sizeDelta = new Vector2(424, 48);
+                RoomSurface.Panel(card);
+                Assert.That(root.GetComponentInChildren<RawImage>().texture, Is.SameAs(Resources.Load<Texture2D>("ClinicLeather")));
+                var draw = typeof(RoomIcon).GetMethod("OnPopulateMesh", BindingFlags.NonPublic | BindingFlags.Instance,
+                    null, new[] { typeof(VertexHelper) }, null);
+                foreach (RoomSymbol symbol in Enum.GetValues(typeof(RoomSymbol)))
+                {
+                    var icon = RoomIcon.Add(card, symbol, Vector2.zero, 24, RoomSurface.Brass);
+                    icon.Minute = 11 * 60 + 47;
+                    using var mesh = new VertexHelper();
+                    draw.Invoke(icon, new object[] { mesh });
+                    Assert.That(mesh.currentVertCount, Is.GreaterThan(0), symbol.ToString());
+                    UIVertex vertex = default;
+                    for (int i = 0; i < mesh.currentVertCount; i++)
+                    {
+                        mesh.PopulateUIVertex(ref vertex, i);
+                        Assert.That(vertex.position.x, Is.InRange(0f, 24f), symbol.ToString());
+                        Assert.That(vertex.position.y, Is.InRange(-24f, 0f), symbol.ToString());
+                    }
+                }
+                Assert.That(root.GetComponentsInChildren<Graphic>().All(g => !g.raycastTarget), Is.True);
+            }
+            finally { Object.DestroyImmediate(root); }
+        }
+
         [Test]
         public void ConsultationKeepsTheTimeGaugeInTheClippedSpeechBubbleWithoutReframing()
         {
@@ -1223,6 +1331,11 @@ namespace Codetective.Terminal.Tests.UI
                 Array sections = Array.CreateInstance(sectionType, 1); sections.SetValue(section, 0); Call(document, "SetContent", "조간", sections);
                 carry.Register(item); carry.TryPickup(item); Call(ui, "ShowDocument", document, 0);
                 RectTransform reader = (RectTransform)ui.GetType().GetField("newspaperReader", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(ui);
+                var area = (RectTransform)reader.Find("DocumentViewport");
+                Assert.That(reader.sizeDelta.y, Is.EqualTo(-136));
+                Assert.That(reader.anchorMax.y - reader.anchorMin.y, Is.EqualTo(1));
+                Assert.That(area.anchorMax.y - area.anchorMin.y, Is.EqualTo(1));
+                Assert.That(reader.GetComponentsInChildren<RawImage>().Any(i => i.texture == Resources.Load<Texture2D>("ClinicFolio")), Is.True);
                 Button[] buttons = reader.GetComponentsInChildren<Button>(); Assert.That(buttons.Length, Is.EqualTo(1));
                 Assert.That(buttons[0].GetComponentInChildren<Text>().text, Is.EqualTo("닫기"));
                 Assert.That(reader.GetComponentsInChildren<Text>().Any(t => t.text == "본문 전체\n둘째 문단"), Is.True);
