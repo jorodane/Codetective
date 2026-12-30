@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   angleId: gramophone
   position: {x: -0.3000003, y: 1.2627724, z: -3.6}
-  eulerAngles: {x: 13, y: 34, z: 0}
-  fieldOfView: 30
+  eulerAngles: {x: 12.6, y: 42, z: 0}
+  fieldOfView: 25.5
+  fitHorizontalBelowAspect: 1.7777778
   transitionDuration: 0.2
   blendCurve:
     serializedVersion: 2

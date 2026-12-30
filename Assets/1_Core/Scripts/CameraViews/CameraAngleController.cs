@@ -18,6 +18,7 @@ namespace Codetective.CameraViews
         private Camera controlledCamera;
         private CameraAngleTransition transition;
         private CameraAnglePreset activeAngle;
+        private float framingAspect;
 
         public CameraAngleSet AngleSet => angleSet;
         public Transform AngleOrigin => angleOrigin;
@@ -35,8 +36,18 @@ namespace Codetective.CameraViews
 
         private void LateUpdate()
         {
-            if (transition == null || PauseTransitions)
+            if (transition == null)
+            {
+                // Menus pause motion but can still change resolution.
+                if (activeAngle != null && !Mathf.Approximately(framingAspect, ControlledCamera.aspect))
+                {
+                    float aspect = ControlledCamera.aspect;
+                    ControlledCamera.fieldOfView = activeAngle.Reframe(ControlledCamera.fieldOfView, framingAspect, aspect);
+                    framingAspect = aspect;
+                }
                 return;
+            }
+            if (PauseTransitions) return;
 
             // Snapshot the reference: completion listeners may request another angle.
             CameraAngleTransition current = transition;
@@ -92,7 +103,9 @@ namespace Codetective.CameraViews
                                   (angleOrigin == transform || angleOrigin.IsChildOf(transform))))
                 return false;
 
-            CameraAngleTransition next = new CameraAngleTransition(CapturePose(), ControlledCamera.fieldOfView, preset, durationOverride, curveOverride);
+            framingAspect = ControlledCamera.aspect;
+            var next = new CameraAngleTransition(CapturePose(), ControlledCamera.fieldOfView, preset,
+                durationOverride, curveOverride, framingAspect);
             activeAngle = preset;
             transition = next;
             if (Application.isPlaying)
@@ -102,7 +115,7 @@ namespace Codetective.CameraViews
 
             if (instant || !Application.isPlaying || next.IsComplete || !isActiveAndEnabled)
             {
-                ApplyPose(preset.Pose, preset.FieldOfView);
+                ApplyPose(preset.Pose, preset.FieldOfViewFor(framingAspect));
                 transition = null;
                 if (Application.isPlaying)
                     onTransitionCompleted.Invoke();
@@ -118,11 +131,12 @@ namespace Codetective.CameraViews
         }
 
         /// <summary>Restore an interrupted view exactly. System menus never resume a camera blend.</summary>
-        public void RestoreView(Pose pose, float fieldOfView, CameraAnglePreset angle)
+        public void RestoreView(Pose pose, float fieldOfView, CameraAnglePreset angle, float savedAspect = 0f)
         {
             transition = null;
             activeAngle = angle;
-            ApplyPose(pose, fieldOfView);
+            framingAspect = ControlledCamera.aspect;
+            ApplyPose(pose, angle != null ? angle.Reframe(fieldOfView, savedAspect, framingAspect) : fieldOfView);
         }
 
         private void ApplyPose(Pose pose, float fov)

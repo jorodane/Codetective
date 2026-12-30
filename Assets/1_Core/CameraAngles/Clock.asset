@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   angleId: clock
   position: {x: -0.833, y: 1.234, z: -2.199}
-  eulerAngles: {x: 353.5674, y: 345.88364, z: 0}
-  fieldOfView: 30
+  eulerAngles: {x: -12.55, y: 349.5, z: 0}
+  fieldOfView: 19.5
+  fitHorizontalBelowAspect: 1.7777778
   transitionDuration: 0.3
   blendCurve:
     serializedVersion: 2

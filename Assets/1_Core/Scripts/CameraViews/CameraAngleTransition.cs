@@ -17,12 +17,12 @@ namespace Codetective.CameraViews
         public float CurrentFieldOfView { get; private set; }
         public bool IsComplete => elapsed >= duration;
 
-        public CameraAngleTransition(Pose from, float fromFov, CameraAnglePreset target, float durationOverride = -1, AnimationCurve curveOverride = null)
+        public CameraAngleTransition(Pose from, float fromFov, CameraAnglePreset target, float durationOverride = -1, AnimationCurve curveOverride = null, float aspect = 0f)
         {
             this.from = from;
             this.fromFov = fromFov;
             to = target.Pose;
-            toFov = target.FieldOfView;
+            toFov = target.FieldOfViewFor(aspect);
             duration = durationOverride >= 0 ? durationOverride : target.TransitionDuration;
             AnimationCurve authored = curveOverride != null && curveOverride.length > 0 ? curveOverride : target.BlendCurve;
             curve = authored != null ? new AnimationCurve(authored.keys) : null;

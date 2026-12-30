@@ -13,9 +13,10 @@ MonoBehaviour:
   m_Name: Profile
   m_EditorClassIdentifier: 
   angleId: profile
-  position: {x: -0.726, y: 1.171, z: -2.437}
-  eulerAngles: {x: 77, y: 0, z: 0}
-  fieldOfView: 60
+  position: {x: -0.709, y: 1.208, z: -2.445}
+  eulerAngles: {x: 78.7, y: 0, z: 0}
+  fieldOfView: 54.5
+  fitHorizontalBelowAspect: 1.7777778
   transitionDuration: 0.3
   blendCurve:
     serializedVersion: 2

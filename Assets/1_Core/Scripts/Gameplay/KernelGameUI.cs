@@ -157,9 +157,6 @@ namespace Codetective.Gameplay
             bool showArchive = !inMenu && modal == null && context == "profile" && game.Carry.HeldItem == null;
             if (showArchive != profileArchive.IsVisible) { if (showArchive) profileArchive.Show(); else profileArchive.Hide(); }
             if (showArchive) profileArchive.SetTopInset(dialogue.TopInset);
-            // Keep the top-right speech lane free even in clock and portrait views.
-            if (panel.gameObject.activeSelf)
-                panel.anchoredPosition = new Vector2(dialogue.TopInset > 0 ? -(((RectTransform)root.transform).rect.width - 588) : -18, -74);
             bool dragFromDrawer = game.Carry.IsDragging && game.CurrentView == "drawer" && game.Runtime.CanOfferToGuest;
             bool showPlacement = !inMenu && modal == null && game.Carry.IsPlacing &&
                 (!game.Carry.IsDragging || (dragFromDrawer && !game.Carry.OverRecipient));
@@ -219,7 +216,7 @@ namespace Codetective.Gameplay
         private void CloseContext()
         {
             if (Back()) return;
-            if ((context == "clock" || context == "portrait") && inspection.CloseInformationView()) HideContext();
+            if (ShowsRoomInformation(context) && inspection.CloseInformationView()) HideContext();
             else HidePanel();
         }
 
@@ -385,8 +382,40 @@ namespace Codetective.Gameplay
             ConsoleTypography.Fit(saveNotice, 16);
             saveNoticeRoot.SetActive(false);
         }
+
+        // Keep space for the heading, a scrollable body, clock actions and feedback.
+        internal const float InformationPanelReserve = 300f + 18f;
+        internal static bool ShowsRoomInformation(string id) => id == "clock" || id == "portrait";
+
+        private void LayoutContextPanel()
+        {
+            Rect screen = ((RectTransform)root.transform).rect;
+            float inset = dialogue.TopInset;
+            bool roomInfo = modal == null && ShowsRoomInformation(context);
+            // These two cameras frame the subject on the left. Keep it visible during a visit.
+            float top = roomInfo ? Mathf.Clamp(inset, 74, screen.height - InformationPanelReserve) : 74;
+            float height = roomInfo ? Mathf.Min(620, screen.height - top - 18) : 620;
+            float x = !roomInfo && inset > 0 ? 588 - screen.width : -18;
+            panel.anchoredPosition = new Vector2(x, -top);
+            panel.sizeDelta = new Vector2(570, height);
+            feedback.rectTransform.anchoredPosition = new Vector2(20, 68 - height);
+
+            bool clockView = roomInfo && context == "clock";
+            float actionsTop = Mathf.Min(428, height - 126);
+            float textBottom = clockView ? actionsTop - 14 : height - 82;
+            var viewport = (RectTransform)body.rectTransform.parent;
+            viewport.sizeDelta = new Vector2(530, Mathf.Clamp(textBottom - 72, 0, 330));
+            if (!clockView) return;
+            foreach (var control in controls)
+            {
+                var rect = (RectTransform)control.transform;
+                rect.anchoredPosition = new Vector2(rect.anchoredPosition.x, -actionsTop);
+            }
+        }
+
         private void LateUpdate()
         {
+            if (panel != null && panel.gameObject.activeSelf) LayoutContextPanel();
             if (saveNoticeRoot == null || !saveNoticeRoot.activeSelf) return;
             bool speaking = dialogue != null && dialogue.TopInset > 0;
             saveStatus.anchorMin = saveStatus.anchorMax = saveStatus.pivot = speaking ? Vector2.up : Vector2.one;

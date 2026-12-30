@@ -47,6 +47,7 @@ namespace Codetective.Interaction
         private bool previousAudioPause;
         private Pose menuReturnPose;
         private float menuReturnFieldOfView;
+        private float menuReturnAspect;
         private CameraAnglePreset menuReturnAngle;
         private bool showingTitle;
         private bool started;
@@ -58,6 +59,7 @@ namespace Codetective.Interaction
         private bool hasInformationReturn;
         private Pose presentationReturnPose;
         private float presentationReturnFov;
+        private float presentationReturnAspect;
         private CameraAnglePreset presentationReturnAngle;
         private bool presentationNavigationBlocked;
         public SceneTransitionController Transitions { get; set; }
@@ -658,6 +660,7 @@ namespace Codetective.Interaction
             if (!menu.CanShow || flow.Mode == InspectionMode.Menu) return;
             Transitions?.CancelAngle();
             menuReturnPose = views.CapturePose(); menuReturnFieldOfView = views.ControlledCamera.fieldOfView;
+            menuReturnAspect = views.ControlledCamera.aspect;
             menuReturnAngle = views.ActiveAngle;
             TextInputFocus.ReleaseAll();
             activeTerminal?.SetInteractionEnabled(false);
@@ -677,7 +680,7 @@ namespace Codetective.Interaction
                 return;
             menu.Hide();
             terminal?.SetInteractionEnabled(false);
-            views.RestoreView(menuReturnPose, menuReturnFieldOfView, menuReturnAngle);
+            views.RestoreView(menuReturnPose, menuReturnFieldOfView, menuReturnAngle, menuReturnAspect);
             Carry?.SetPresentationVisible(true);
             RestorePause();
             Transitions?.SetTerminalFocus("menu", false);
@@ -687,7 +690,8 @@ namespace Codetective.Interaction
             if (PresentingOnTerminal) { AllowPresentationMenu = allowMenu; return; }
             Transitions?.CancelAngle(); TextInputFocus.ReleaseAll(); CancelPointerDrag();
             Carry?.CancelPlacement(); Carry?.SetPresentationVisible(false);
-            presentationReturnPose = views.CapturePose(); presentationReturnFov = views.ControlledCamera.fieldOfView; presentationReturnAngle = views.ActiveAngle;
+            presentationReturnPose = views.CapturePose(); presentationReturnFov = views.ControlledCamera.fieldOfView;
+            presentationReturnAspect = views.ControlledCamera.aspect; presentationReturnAngle = views.ActiveAngle;
             presentationNavigationBlocked = NavigationBlocked; PresentingOnTerminal = true; AllowPresentationMenu = allowMenu; NavigationBlocked = true;
             if (views.AngleSet != null) views.TryGoToIndex(views.AngleSet.FindId("monitor"), true);
             Transitions?.SetTerminalFocus("day", true);
@@ -696,7 +700,7 @@ namespace Codetective.Interaction
         {
             if (!PresentingOnTerminal) return;
             PresentingOnTerminal = false; AllowPresentationMenu = false; NavigationBlocked = presentationNavigationBlocked;
-            views.RestoreView(presentationReturnPose, presentationReturnFov, presentationReturnAngle);
+            views.RestoreView(presentationReturnPose, presentationReturnFov, presentationReturnAngle, presentationReturnAspect);
             Carry?.SetPresentationVisible(true); Transitions?.SetTerminalFocus("day", false);
         }
 

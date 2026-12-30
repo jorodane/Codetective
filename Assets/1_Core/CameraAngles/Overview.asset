@@ -13,9 +13,10 @@ MonoBehaviour:
   m_Name: Overview
   m_EditorClassIdentifier: 
   angleId: overview
-  position: {x: -0.3000003, y: 1.2627724, z: -3.6}
-  eulerAngles: {x: 7, y: 0, z: 0}
-  fieldOfView: 60
+  position: {x: -0.3, y: 1.314, z: -3.83}
+  eulerAngles: {x: 9, y: 5.8, z: 0}
+  fieldOfView: 61
+  fitHorizontalBelowAspect: 1.7777778
   transitionDuration: 0.3
   blendCurve:
     serializedVersion: 2

@@ -80,7 +80,7 @@ namespace Codetective.Gameplay
         private Quaternion hourBasis;
         private Quaternion minuteBasis;
         private GameObject ownCoffee;
-        private TextMesh dayText;
+        private WallCalendar wallCalendar;
         private string pendingView;
         private bool delivering;
         private bool[] initialLights;
@@ -168,7 +168,8 @@ namespace Codetective.Gameplay
             atmosphere = new GameObject("RoomAtmosphere").AddComponent<RoomAtmosphere>();
             atmosphere.transform.SetParent(transform, false);
             atmosphere.Initialize(this, terminalBody, gramophone, deskSurface, sceneLights, ownCoffee, guestCoffeeTemplate);
-            CreateCalendarText();
+            var paper = calendar != null ? calendar.GetComponentInChildren<Renderer>() : null;
+            if (paper != null && font != null) wallCalendar = new WallCalendar(paper, font, views.ControlledCamera);
             InitializeDrawers();
             InitializeDesktop();
             newspaper = gameObject.AddComponent<DeskNewspaper>();
@@ -260,7 +261,7 @@ namespace Codetective.Gameplay
                 float tick = PresentationMotion.Enabled ? .34f * PresentationMotion.Pulse(phase) * PresentationMotion.Strength : 0;
                 clockMinute.localRotation = minuteBasis * Quaternion.AngleAxis(angle + tick, Vector3.forward);
             }
-            if (dayText != null) dayText.text = "DAY " + Runtime.Day.ToString("D2");
+            wallCalendar?.Refresh(Runtime);
         }
 
         private string HoverCaption(InspectionTarget target)
@@ -709,21 +710,6 @@ namespace Codetective.Gameplay
                 collider.center = local.center; collider.size = local.size;
             }
             Carry.Register(item);
-        }
-
-        private void CreateCalendarText()
-        {
-            if (calendar == null || font == null) return;
-            var go = new GameObject("CalendarDay", typeof(TextMesh));
-            go.transform.SetParent(calendar, true);
-            var renderer = calendar.GetComponentInChildren<Renderer>();
-            Vector3 position = renderer != null ? renderer.bounds.center : calendar.position;
-            if (renderer != null) position.y = renderer.bounds.max.y + 0.004f;
-            go.transform.SetPositionAndRotation(position, calendar.rotation);
-            dayText = go.GetComponent<TextMesh>();
-            dayText.font = font; dayText.fontSize = 48; dayText.characterSize = 0.015f;
-            dayText.anchor = TextAnchor.MiddleCenter; dayText.color = new Color(0.1f, 0.16f, 0.1f);
-            go.GetComponent<MeshRenderer>().sharedMaterial = font.material;
         }
 
         private void OnDestroy()

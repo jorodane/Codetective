@@ -297,9 +297,10 @@ namespace Codetective.Gameplay
             Rect screen = ((RectTransform)viewport.parent).rect;
             if (screen.width <= Margin * 2f || screen.height <= Margin * 2f) return false;
             float width = Mathf.Min(preferred.x, screen.width - Margin * 2f);
-            float height = Mathf.Min(preferred.y, screen.height - Margin * 2f);
+            float reserve = KernelGameUI.ShowsRoomInformation(game.CurrentView) ? KernelGameUI.InformationPanelReserve : 0;
+            float height = Mathf.Min(preferred.y, Mathf.Max(0, screen.height - reserve - Margin * 2f));
             float terminalTop = TerminalTop(1f - (width + Margin) / screen.width);
-            float available = Mathf.Max(0, (1f - terminalTop) * screen.height - Margin * 2f);
+            float available = Mathf.Max(0, screen.height - Mathf.Max(terminalTop * screen.height, reserve) - Margin * 2f);
             float innerWidth = Mathf.Max(1, width - 32);
             // Keep the speech and choice origins fixed when an offer gets a reaction.
             // In a cropped view, let it share the speech rather than covering the terminal.

@@ -13,9 +13,10 @@ MonoBehaviour:
   m_Name: Counsel
   m_EditorClassIdentifier: 
   angleId: counsel
-  position: {x: -0.3000002, y: 1.2527725, z: -2.7890687}
-  eulerAngles: {x: 5, y: 20.5, z: 0}
-  fieldOfView: 60
+  position: {x: -0.3, y: 1.3, z: -3}
+  eulerAngles: {x: 8.5, y: 17.5, z: 0}
+  fieldOfView: 37.5
+  fitHorizontalBelowAspect: 1.7777778
   transitionDuration: 0.2
   blendCurve:
     serializedVersion: 2

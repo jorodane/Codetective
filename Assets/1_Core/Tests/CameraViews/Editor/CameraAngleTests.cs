@@ -195,6 +195,38 @@ namespace Codetective.Tests.CameraViews
             AssertPose(controller.CapturePose(), before); Assert.That(controller.ControlledCamera.fieldOfView, Is.EqualTo(42));
         }
 
+        [Test]
+        public void NarrowViewsKeepHorizontalCoverageForBothSnapAndBlend()
+        {
+            var preset = Preset("monitor", Vector3.one, Vector3.zero);
+            const float reference = 16f / 9f, narrow = 4f / 3f;
+            Assert.That(preset.FieldOfViewFor(narrow), Is.EqualTo(16f)); // Existing presets opt in.
+            Set(preset, "fitHorizontalBelowAspect", reference);
+            Assert.That(preset.FieldOfViewFor(21f / 9f), Is.EqualTo(16f));
+            float fitted = preset.FieldOfViewFor(narrow);
+            Assert.That(Mathf.Tan(fitted * Mathf.Deg2Rad / 2) * narrow,
+                Is.EqualTo(Mathf.Tan(8f * Mathf.Deg2Rad) * reference).Within(.00001f));
+
+            var blend = new CameraAngleTransition(Pose.identity, 60f, preset, aspect: narrow);
+            blend.Step(1);
+            Assert.That(blend.CurrentFieldOfView, Is.EqualTo(fitted).Within(.0001f));
+            var controller = NewObject("camera").AddComponent<CameraAngleController>();
+            var set = New<CameraAngleSet>();
+            Set(set, "angles", new List<CameraAnglePreset> { preset });
+            Set(controller, "angleSet", set);
+            Camera camera = controller.ControlledCamera;
+            camera.aspect = narrow;
+            controller.SnapToIndex(0);
+            Assert.That(camera.fieldOfView, Is.EqualTo(fitted).Within(.0001f));
+
+            controller.PauseTransitions = true;
+            camera.aspect = reference;
+            controller.SendMessage("LateUpdate");
+            Assert.That(camera.fieldOfView, Is.EqualTo(16f).Within(.0001f));
+            controller.RestoreView(Pose.identity, fitted, preset, narrow);
+            Assert.That(camera.fieldOfView, Is.EqualTo(16f).Within(.0001f));
+        }
+
         private CameraAnglePreset Preset(string id, Vector3 position, Vector3 euler)
         {
             var preset = New<CameraAnglePreset>();
