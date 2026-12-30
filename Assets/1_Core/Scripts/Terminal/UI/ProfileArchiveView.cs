@@ -1,3 +1,4 @@
+using Codetective.Presentation;
 using System;
 using System.Linq;
 using Codetective.Operations;
@@ -50,7 +51,15 @@ namespace Codetective.Terminal
             RoomSurface.MarkScroll(scroll);
             gameObject.SetActive(false);
         }
-        public void Show() { if (runtime != null) { gameObject.SetActive(true); revision = -1; Refresh(); } }
+        public void Show()
+        {
+            if (runtime == null) return;
+            bool opening = !gameObject.activeSelf;
+            gameObject.SetActive(true);
+            revision = -1;
+            Refresh();
+            if (opening) MotionCue.Enter((RectTransform)transform, .15f, .99f);
+        }
         public void Hide() => gameObject.SetActive(false);
         public void SetTopInset(float inset)
         {

@@ -223,6 +223,7 @@ namespace Codetective.Terminal
             {
                 if (!waiting) ClearAnswerChoiceFocus();
                 answerRow.gameObject.SetActive(waiting);
+                if (waiting) SignalSweep.Run(answerRow, .21f, false, true);
                 LayoutConsoleVertical(completionPanel.activeSelf ? Math.Min(MaxVisibleCompletionRows, completions.Count) : 0);
             }
             if (waiting)

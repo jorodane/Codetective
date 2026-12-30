@@ -1,3 +1,4 @@
+using Codetective.Presentation;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -46,7 +47,7 @@ namespace Codetective.Interaction
         private float[] canvasAlpha;
         private bool[] canvasInteractable, canvasRaycasts;
         private Vector3 liftPosition, liftScale;
-        private Quaternion liftRotation, inspectionFront;
+        private Quaternion liftRotation, inspectionFront, shownRotation;
         private Vector3 inspectionAngles;
         private float liftElapsed, inspectionZoom;
         private Bounds inspectionBounds;
@@ -109,6 +110,7 @@ namespace Codetective.Interaction
         public override void Interact() { if (CanInteract(null)) owner.TryPickup(this); }
         internal void PickUp(Transform hand)
         {
+            GetComponent<MotionCue>()?.Finish();
             pickupSurface = Storage;
             pickupParent = transform.parent;
             pickupPosition = transform.localPosition;
@@ -128,7 +130,7 @@ namespace Codetective.Interaction
             { canvasAlpha[i] = canvasGroups[i].alpha; canvasInteractable[i] = canvasGroups[i].interactable; canvasRaycasts[i] = canvasGroups[i].blocksRaycasts; }
             transform.SetParent(hand, true);
             liftPosition = transform.localPosition; liftRotation = transform.localRotation; liftScale = transform.localScale;
-            inspectionFront = Quaternion.Euler(heldEuler) * PlacementRotation;
+            shownRotation = inspectionFront = Quaternion.Euler(heldEuler) * PlacementRotation;
             inspectionAngles = Vector3.zero; inspectionZoom = 1f; liftElapsed = 0;
             PoseChanged?.Invoke();
             inspectionBounds = MeasureInspectionBounds();
@@ -174,12 +176,16 @@ namespace Codetective.Interaction
                 // Keep the entire item clear of the near plane at any rotation.
                 scale *= Mathf.Min(factor * inspectionZoom, (distance - camera.nearClipPlane - 0.02f) / extents.magnitude);
             }
-            Quaternion rotation = Quaternion.Euler(inspectionAngles) * inspectionFront;
+            Quaternion goal = Quaternion.Euler(inspectionAngles) * inspectionFront;
+            float follow = PresentationMotion.Enabled ? 1 - Mathf.Exp(-24 * deltaTime) * PresentationMotion.Strength : 1;
+            Quaternion rotation = shownRotation = Quaternion.Slerp(shownRotation, goal, follow);
             Vector3 center = camera.transform.InverseTransformPoint(camera.ViewportToWorldPoint(new Vector3(InspectionLaneWidth * 0.5f, 0.52f, distance)));
             Vector3 target = center - rotation * Vector3.Scale(inspectionBounds.center, scale);
-            float blend = Mathf.SmoothStep(0, 1, liftElapsed / LiftSeconds);
+            float level = PresentationMotion.Enabled ? PresentationMotion.Strength : 0;
+            float blend = 1 - level * (1 - PresentationMotion.Ease(liftElapsed / LiftSeconds));
             transform.localScale = Vector3.Lerp(liftScale, scale, blend);
-            transform.localPosition = Vector3.Lerp(liftPosition, target, blend);
+            transform.localPosition = Vector3.Lerp(liftPosition, target, blend)
+                + Vector3.up * (.032f * level * PresentationMotion.Pulse(blend));
             transform.localRotation = Quaternion.Slerp(liftRotation, rotation, blend);
         }
 
@@ -212,6 +218,7 @@ namespace Codetective.Interaction
 
         private void RestorePose(Transform parent, Vector3 position, Quaternion rotation, Vector3 scale)
         {
+            GetComponent<MotionCue>()?.Finish();
             pickupSurface = null;
             pickupParent = null;
             ReleaseStorage();
@@ -224,6 +231,7 @@ namespace Codetective.Interaction
         }
         internal void Store(ItemPlacementSurface surface, Vector3 position, int drawerSlot)
         {
+            GetComponent<MotionCue>()?.Finish();
             pickupSurface = null;
             pickupParent = null;
             if (Storage != surface) ReleaseStorage();

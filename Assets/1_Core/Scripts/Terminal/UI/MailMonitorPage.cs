@@ -84,6 +84,7 @@ namespace Codetective.Terminal
             ConsoleTypography.Fit(feedback, 17);
             feedback.color = ConsoleSurface.Amber;
             reportButton.image.color = MonitorWidgets.SelectedButtonColor;
+            returnNotice.DelayUntilVerdict(bodyScroll.transform, accept.transform, choiceList.parent, reportButton.transform);
             reportView = new CaseReportMonitorView(transform, font, () => Interactive, () => Refresh(false));
         }
         private Text ListField(Transform row, float left, float width, float height, string value, int fontSize)
@@ -159,7 +160,7 @@ namespace Codetective.Terminal
             bool hasReport = report != null && (!report.waiting || report.pageNumber > 1);
             bool english = runtime.DisplayLanguage == "en";
             bool returned = report?.additional == true;
-            returnNotice.Show(returned, english);
+            returnNotice.Show(returned, english, selectedId, Interactive && runtime.IsMailRead(selectedId));
             reportButton.gameObject.SetActive(hasReport);
             if (hasReport)
             {
@@ -171,7 +172,7 @@ namespace Codetective.Terminal
             // Retain the last actually opened mail while switching to Kernel to
             // enter its references; background inbox refreshes must not reveal names.
             if (Interactive)
-                GetComponentInParent<TerminalController>()?.SetDisplayedReferences("mail", selected != null && runtime.IsMailRead(selected.id)
+                GetComponentInParent<TerminalController>()?.SetDisplayedReferences("mail", !returnNotice.Pending && selected != null && runtime.IsMailRead(selected.id)
                     ? bodyLinks.DisplayedReferences : Array.Empty<DisplayedObjectReference>());
             if (displayedId != selectedId)
             {

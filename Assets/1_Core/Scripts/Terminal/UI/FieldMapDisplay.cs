@@ -1,3 +1,4 @@
+using Codetective.Presentation;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -62,8 +63,29 @@ namespace Codetective.Terminal
             screen = GetComponentInParent<CrtScreen>(true);
         }
 
+        // Compare only the player's current observation snapshots. Hidden
+        // contacts and doors must never influence a reveal.
+        private readonly HashSet<string> acquired = new HashSet<string>();
+        private float reveal = 1;
         internal void Show(FieldRoomView[] sites, bool dim)
         {
+            if (PresentationMotion.Enabled)
+            {
+                bool added = false;
+                foreach (var site in sites)
+                    if (site.Live && !rooms.Any(old => old.Live && old.Id == site.Id))
+                    {
+                        if (!added) acquired.Clear();
+                        acquired.Add(site.Id);
+                        added = true;
+                    }
+                if (added) MotionCue.Play(this, .42f, t =>
+                {
+                    if (this == null) return;
+                    reveal = t;
+                    SetVerticesDirty();
+                });
+            }
             rooms = sites;
             blink = dim;
             Layout();
@@ -283,6 +305,14 @@ namespace Codetective.Terminal
                     case Symbol.Room:
                         Fill(mesh, r, t.Live ? new Color(0.025f, 0.135f, 0.08f) : new Color(0.027f, 0.073f, 0.061f));
                         Frame(mesh, r, t.Live ? 3 : 1.5f, ink);
+                        if (reveal < 1 && t.Live && acquired.Contains(t.Id))
+                        {
+                            Color ping = Signal;
+                            ping.a = .72f * (1 - reveal) * PresentationMotion.Strength;
+                            float inset = 4 + 10 * PresentationMotion.Ease(reveal);
+                            if (r.width > inset * 2 && r.height > inset * 2)
+                                Frame(mesh, new Rect(r.x + inset, r.y + inset, r.width - inset * 2, r.height - inset * 2), 2, ping);
+                        }
                         break;
                     case Symbol.Person:
                         if (t.Live && blink) ink.a = 0.17f;

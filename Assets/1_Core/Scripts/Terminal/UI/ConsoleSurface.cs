@@ -1,3 +1,4 @@
+using Codetective.Presentation;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -20,6 +21,7 @@ namespace Codetective.Terminal
 
         internal enum Response { Rest, Hover, Focus, Press, Disabled }
         private Response response;
+        private float illumination;
         private bool marked;
         public bool Marked
         {
@@ -31,7 +33,15 @@ namespace Codetective.Terminal
         {
             if (state == response) return;
             response = state;
-            SetVerticesDirty();
+            float from = illumination;
+            float target = state == Response.Press ? .16f :
+                state == Response.Rest || state == Response.Disabled ? 0 : .075f;
+            MotionCue.Play(this, state == Response.Press ? .065f : .105f, t =>
+            {
+                if (this == null) return;
+                illumination = Mathf.Lerp(target, from, (1 - PresentationMotion.Ease(t)) * PresentationMotion.Strength);
+                SetVerticesDirty();
+            }, true);
         }
 
         protected override void OnPopulateMesh(VertexHelper mesh)
@@ -46,7 +56,7 @@ namespace Codetective.Terminal
             bool warning = color.r > color.g * 1.3f;
             Color accent = warning ? Amber : Mint;
             Color fill = color;
-            if (lit) fill = Color.Lerp(fill, accent, response == Response.Press ? 0.16f : 0.075f);
+            if (!disabled) fill = Color.Lerp(fill, accent, illumination);
             Quad(mesh, rect.xMin, rect.yMin, rect.width, rect.height, fill);
             if (rect.width < 12 || rect.height < 12) return;
             Color line = lit ? accent : Color.Lerp(fill, warning ? Amber : Paper, chosen ? 0.33f : 0.13f);

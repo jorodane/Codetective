@@ -1,3 +1,4 @@
+using Codetective.Presentation;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -22,11 +23,20 @@ namespace Codetective.Room
 
         private RoomFinish finish;
         private bool focus, pressed;
+        private float lightLevel, keyDepth;
         public void Highlight(bool active, bool down)
         {
             if (focus == active && pressed == down) return;
             focus = active; pressed = down;
-            SetVerticesDirty();
+            float from = lightLevel, start = keyDepth;
+            MotionCue.Play(this, down ? .06f : .12f, t =>
+            {
+                if (this == null) return;
+                float blend = (1 - PresentationMotion.Ease(t)) * PresentationMotion.Strength;
+                lightLevel = Mathf.Lerp(active ? 1 : 0, from, blend);
+                keyDepth = Mathf.Lerp(down ? 1 : 0, start, blend);
+                SetVerticesDirty();
+            }, true);
         }
 
         public static RoomSurface Panel(RectTransform rect, bool blocksPointer = false)
@@ -120,9 +130,13 @@ namespace Codetective.Room
             bool tag = finish == RoomFinish.Tag;
             bool reply = finish == RoomFinish.Reply;
             bool light = finish == RoomFinish.PaperKey || finish == RoomFinish.BrassKey;
-            Color rim = tag ? Quiet : focus ? (light ? Rust : Brass) : Bronze;
-            Color fill = pressed ? Color.Lerp(color, Color.black, 0.13f) :
-                focus ? Color.Lerp(color, light ? Ivory : Brass, 0.15f) : color;
+            Color rim = tag ? Quiet : Color.Lerp(Bronze, light ? Rust : Brass, lightLevel);
+            Color fill = Color.Lerp(color, light ? Ivory : Brass, .15f * lightLevel);
+            fill = Color.Lerp(fill, Color.black, .22f * keyDepth);
+            // Compress the key face inside the fixed pointer target.
+            r.yMax -= keyDepth * 2 * PresentationMotion.Strength;
+            r.xMin += keyDepth * PresentationMotion.Strength;
+            r.xMax -= keyDepth * PresentationMotion.Strength;
             float cut = plate ? 7 : 4;
             if (plate)
             {

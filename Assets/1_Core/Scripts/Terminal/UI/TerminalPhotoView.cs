@@ -57,7 +57,7 @@ namespace Codetective.Terminal
             scale = Label(520, 12, 87, 44, 22, TextAnchor.MiddleCenter);
             scale.color = ConsoleSurface.Amber;
             larger = ButtonAt(608, 46, "+", () => Zoom(1.25f));
-            flip = ButtonAt(670, 144, "좌우 반전", () => { view.Flip(); Refresh(); });
+            flip = ButtonAt(670, 144, "좌우 반전", () => { view.Flip(); Refresh(); SignalSweep.Run(image.transform, .21f, true); });
             reset = ButtonAt(822, 134, "원래대로", () => { view.Reset(); Refresh(); });
             close = ButtonAt(964, 104, "닫기", onClose);
             Line(16, 66, 1052, 2);
@@ -110,6 +110,7 @@ namespace Codetective.Terminal
             transform.SetAsLastSibling();
             gameObject.SetActive(true);
             Refresh();
+            if (image.enabled) SignalSweep.Run(image.transform, .38f, true);
         }
 
         private Rect source;

@@ -49,7 +49,7 @@ Shader "UI/Codetective/CrtDisplay"
             };
             sampler2D _MainTex;
             fixed4 _Color, _TextureSampleAdd;
-            float4 _MainTex_ST, _ClipRect, _CrtSignal, _CrtRight, _CrtStory, _PhotoGrid;
+            float4 _MainTex_ST, _ClipRect, _CrtSignal, _CrtRight, _CrtStory, _PhotoGrid, _CrtReveal;
             float _CrtTime;
             float signalNoise(float3 p) { return frac(sin(dot(p, float3(127.1, 311.7, 74.7))) * 43758.5453); }
             v2f vert(appdata v)
@@ -109,6 +109,16 @@ Shader "UI/Codetective/CrtDisplay"
                 color.rgb = lerp(color.rgb, warning, story * 0.95);
                 float tear = 1.0 - smoothstep(0.005, 0.035, abs(frac(i.panel.y + _CrtTime * 2.7) - 0.5));
                 color.rgb *= 1.0 - story * _CrtStory.z * saturate(grain * 0.55 + tear * 0.75);
+                // Light only. Keep the phosphor grid, glyphs and hit positions stationary.
+                if (_CrtReveal.z > 0.0 && min(_CrtReveal.x, _CrtReveal.y) < 1.0)
+                {
+                    float edge = _CrtReveal.x * 1.1 - abs(i.panel.y * 2.0 - 1.0);
+                    float opening = smoothstep(-0.04, 0.04, edge);
+                    float beam = 1.0 - smoothstep(0.0, 0.024, abs(edge));
+                    float scan = 1.0 - smoothstep(0.0, 0.13, abs(i.panel.y + _CrtReveal.y * 1.3 - 1.15));
+                    color.rgb *= lerp(1.0, opening, _CrtReveal.z);
+                    color.rgb += float3(0.38, 0.85, 0.55) * (beam * 0.44 + scan * 0.085) * _CrtReveal.z;
+                }
                 #ifdef UNITY_UI_CLIP_RECT
                 color.a *= UnityGet2DClipping(i.localPosition.xy, _ClipRect);
                 #endif

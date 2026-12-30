@@ -1,3 +1,4 @@
+using Codetective.Presentation;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -33,7 +34,7 @@ namespace Codetective.Terminal
     public sealed class SystemMenuMonitorView : MonoBehaviour
     {
         private const string PreferencePrefix = "Codetective.", FullscreenKey = PreferencePrefix + "Fullscreen";
-        private const string Volume = "MasterVolume", Scanlines = "CrtScanlines", Noise = "CrtNoise";
+        private const string Volume = "MasterVolume", Scanlines = "CrtScanlines", Noise = "CrtNoise", Effects = "MotionStrength";
         private MonitorPageHost host;
         private SystemMenuActions actions;
         private RectTransform content;
@@ -57,6 +58,7 @@ namespace Codetective.Terminal
 
         public static void ApplySavedSettings(CrtScreen display = null)
         {
+            PresentationMotion.Strength = PlayerPrefs.GetFloat(PreferencePrefix + Effects, 1);
             AudioListener.volume = Mathf.Clamp01(PlayerPrefs.GetFloat(PreferencePrefix + Volume, 1f));
             if (PlayerPrefs.HasKey(FullscreenKey)) Screen.fullScreen = PlayerPrefs.GetInt(FullscreenKey) != 0;
             if (display == null) return;
@@ -122,6 +124,7 @@ namespace Codetective.Terminal
         {
             if (value != section && !IsSlotConfirmation) selectedSaveId = null;
             section = value; Render();
+            MotionCue.Enter(content, .14f, 1, true);
         }
         private bool CanUse => isActiveAndEnabled && host.SystemMenuVisible && host.GetComponent<TerminalController>().InteractionEnabled;
         private void Run(Action action) { if (CanUse) action?.Invoke(); }
@@ -433,6 +436,7 @@ namespace Codetective.Terminal
                         AddSettingSlider(page, Scanlines, "CRT 주사선 강도", display.ScanlineStrength, value => display.ScanlineStrength = value);
                         AddSettingSlider(page, Noise, "CRT 노이즈 강도", display.NoiseStrength, value => display.NoiseStrength = value);
                     }
+                    AddSettingSlider(page, Effects, "연출 강도", PresentationMotion.Strength, value => PresentationMotion.Strength = value);
                     break;
                 case 2:
                     AddSettingSlider(page, Volume, "음량", AudioListener.volume, value => AudioListener.volume = value);

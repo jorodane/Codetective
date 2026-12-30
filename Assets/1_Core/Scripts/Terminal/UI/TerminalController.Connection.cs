@@ -1,3 +1,4 @@
+using Codetective.Presentation;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -27,7 +28,7 @@ namespace Codetective.Terminal
         private string selectedReconnectId;
         private MonitorPageHost contactHost;
         private float contactWidth;
-        private Vector2 connectedNamePosition;
+        private Vector2 connectedNamePosition, iconHome;
         private bool consoleSplit;
         private string shownConnectionId, shownRequestId, shownReconnectId, shownEndedId, connectionLocale;
         private int contactRevision = -1, portraitRevision = -1;
@@ -60,12 +61,20 @@ namespace Codetective.Terminal
                 bool bright = contactHost == null || contactHost.IncomingConnectionBright(incoming);
                 ringBackdrop.color = bright ? RingHighlight : RingShadow;
                 callIcon.color = bright ? RequestColor : DimRequestColor;
+                float phase = Mathf.Repeat(Time.time, 1.6f);
+                float ring = Mathf.Sin(phase * 48) * PresentationMotion.Pulse(Mathf.Clamp01(phase / .48f));
+                // Preserve the top-left anchor and rotate around the glyph centre.
+                var icon = callIcon.rectTransform;
+                var tilt = Quaternion.Euler(0, 0, PresentationMotion.Enabled ? 3 * ring * PresentationMotion.Strength : 0);
+                icon.localRotation = tilt;
+                icon.anchoredPosition = iconHome + icon.rect.center - (Vector2)(tilt * icon.rect.center);
             }
 
             int nextPortraitRevision = contactHost != null ? contactHost.ProfilePageRevision : 0;
             string locale = Runtime.DisplayLanguage;
             if (shownConnectionId == connected && shownRequestId == incoming && shownReconnectId == reconnect && shownEndedId == ended && connectionLocale == locale &&
                 contactRevision == Runtime.Revision && portraitRevision == nextPortraitRevision) return;
+            bool newSignal = connected != shownConnectionId || ended != shownEndedId || reconnect != shownReconnectId;
             shownConnectionId = connected; shownRequestId = incoming; shownReconnectId = reconnect; shownEndedId = ended; connectionLocale = locale;
             contactRevision = Runtime.Revision; portraitRevision = nextPortraitRevision;
 
@@ -106,6 +115,8 @@ namespace Codetective.Terminal
             contactPortrait.sprite = portrait;
             contactPortrait.enabled = portrait != null;
             unknownPortrait.gameObject.SetActive(portrait == null);
+            contactPortrait.color = ended == null ? Color.white : new Color(.64f, .7f, .65f);
+            if (newSignal && !ringing) SignalSweep.Run(portraitFrame, .31f, true, ended != null);
         }
 
         private bool BuildConnectionView()
@@ -155,6 +166,7 @@ namespace Codetective.Terminal
 
             callIcon = MonitorWidgets.Label(contactPanel, font, new Vector2(padding, (CallIconHeight - height) * 0.5f), new Vector2(innerWidth, CallIconHeight), "☎", 144);
             callIcon.name = "IncomingCallIcon";
+            iconHome = callIcon.rectTransform.anchoredPosition;
             callIcon.alignment = TextAnchor.MiddleCenter;
             callIcon.verticalOverflow = VerticalWrapMode.Overflow;
             contactName = MonitorWidgets.Label(contactPanel, font, new Vector2(padding, -portraitTop - portraitSize.y - 16), new Vector2(innerWidth, 80), "", 32);

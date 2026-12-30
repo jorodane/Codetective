@@ -36,6 +36,7 @@ namespace Codetective.Terminal
         {
             SummaryVisible = true; Show(); title.text = "DAY " + day.day + " / 업무 정산"; subtitle.text = day.subtitle;
             record.transform.parent.gameObject.SetActive(true); actions.SetActive(true);
+            SignalSweep.Run(title.transform, .3f);
             var text = new StringBuilder("상담 일정\n");
             foreach (AppointmentProgress visit in day.visits)
                 text.Append(KernelRuntime.TimeOfDay(visit.startMinute)).Append("  ").Append(visit.patientName).Append(" · ")

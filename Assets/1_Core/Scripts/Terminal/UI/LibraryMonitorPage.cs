@@ -291,7 +291,11 @@ namespace Codetective.Terminal
             if (!Browsing) return;
             if (revision != runtime.Revision) Refresh();
             if (!variables.ContainsKey(id)) return;
-            if (selectedId != id) ResetDetail();
+            if (selectedId != id)
+            {
+                ResetDetail();
+                SignalSweep.Run(variables[id].transform, .15f);
+            }
             selectedId = id;
             feedback.text = "";
             foreach (var row in variables) row.Value.image.color = row.Key == id ? MonitorWidgets.SelectedButtonColor : MonitorWidgets.ButtonColor;

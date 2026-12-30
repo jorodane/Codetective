@@ -1,3 +1,4 @@
+using Codetective.Presentation;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -62,6 +63,7 @@ namespace Codetective.Gameplay
         private ProfileArchiveView profileArchive;
         private ConsultationOverlay dialogue;
         private float saveNoticeUntil;
+        private float shownSuspicion = -1;
         public bool IsInitialized { get; private set; }
         public bool SummaryVisible => clinicDay != null && clinicDay.SummaryVisible;
         public bool DayStartVisible => dayStart != null && dayStart.IsVisible;
@@ -181,8 +183,18 @@ namespace Codetective.Gameplay
             clock.text = r.ClockText;
             watch.Minute = (int)r.Minute;
             float suspicion = Mathf.Clamp01((float)r.Suspicion / 100f);
-            suspicionFill.anchorMax = new Vector2(suspicion, 1);
-            suspicionImage.color = Color.Lerp(RoomSurface.Brass, RoomSurface.Warning, suspicion);
+            if (!Mathf.Approximately(shownSuspicion, suspicion))
+            {
+                float from = shownSuspicion < 0 ? suspicion : suspicionFill.anchorMax.x;
+                shownSuspicion = suspicion;
+                MotionCue.Play(suspicionFill, .28f, t =>
+                {
+                    if (suspicionFill == null || suspicionImage == null) return;
+                    float value = Mathf.Lerp(suspicion, from, (1 - PresentationMotion.Ease(t)) * PresentationMotion.Strength);
+                    suspicionFill.anchorMax = new Vector2(value, 1);
+                    suspicionImage.color = Color.Lerp(RoomSurface.Brass, RoomSurface.Warning, value);
+                });
+            }
             if (panel.gameObject.activeSelf && modal != "protocol") RefreshBody();
         }
 
@@ -236,6 +248,7 @@ namespace Codetective.Gameplay
             ClearControls();
             if (name == "document") { BuildDocumentReader(); panel.gameObject.SetActive(false); return; }
             panel.gameObject.SetActive(true);
+            MotionCue.Enter(panel, .15f, .99f, true);
             if (name == "protocol") BuildProtocolEditor();
             else
             {
@@ -270,6 +283,7 @@ namespace Codetective.Gameplay
             ClearControls();
             body.gameObject.SetActive(true);
             panel.gameObject.SetActive(true);
+            MotionCue.Enter(panel, .15f, .99f, true);
             switch (context)
             {
                 case "counsel":
@@ -354,6 +368,7 @@ namespace Codetective.Gameplay
             scroll.content.anchoredPosition = new Vector2(4, -4); scroll.verticalNormalizedPosition = 1;
             RoomSurface.MarkScroll(scroll);
             newspaperReader.gameObject.SetActive(true);
+            MotionCue.Enter(newspaperReader, .16f, .985f, true);
         }
         private void BuildSaveNotice()
         {
@@ -382,6 +397,7 @@ namespace Codetective.Gameplay
         {
             if (!IsInitialized || saveNoticeRoot == null) return;
             saveNotice.text = text; saveNoticeUntil = Time.unscaledTime + seconds; saveNoticeRoot.SetActive(true);
+            MotionCue.Enter(saveStatus, .18f, 1.07f, true);
         }
         public void ShowDayIntro(string title, string subtitle) { clinicDay?.ShowIntro(title, subtitle); }
         public IEnumerator PlayDayStart(int day, string subtitle, Action textFading) => dayStart.Play(day, subtitle, textFading);

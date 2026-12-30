@@ -36,9 +36,11 @@ MonoBehaviour:
       - profileId: client
         speaker: 상담 손님
         sentence: 퇴근하고 잠깐 산책을 해봤어요. 걸을 때는 회사 생각이 좀 줄더라고요.
+        motionId: quiet_nod
       - profileId: client
         speaker: 상담 손님
         sentence: 집에 오면 다시 해야 할 일이 떠오르긴 해요. 조금씩 익숙해지면 좋겠어요.
+        motionId: look_down
         reactions:
         - trigger: clinic.given.pocketBook
           sentence: 수첩에 적고 덮으니까 퇴근이 되더라고요. 어젠 한 줄만 썼어요. 내일은 이 수첩도 회사에 놓고 오기.
@@ -72,6 +74,7 @@ MonoBehaviour:
       - profileId: client
         speaker: 상담 손님
         sentence: 일자리를 찾는 게 쉽지 않았는데 NSF 커리어 센터에서 연락이 왔어요.
+        motionId: glance_aside
         keyword: NSF 커리어 센터
         fact: nsf_career_center
         dataName: careerCenterClue
@@ -79,6 +82,7 @@ MonoBehaviour:
       - profileId: client
         speaker: 상담 손님
         sentence: 취업하고 나서도 센터에서 자주 연락을 줘요. 잘 적응하고 있는지 물어보더라고요.
+        motionId: quiet_nod
         keyword: 취업 후 지속 상담
         fact: career_followup
         dataName: careerFollowupClue

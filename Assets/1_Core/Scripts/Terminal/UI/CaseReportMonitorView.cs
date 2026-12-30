@@ -1,3 +1,4 @@
+using Codetective.Presentation;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -8,6 +9,14 @@ using UnityEngine.UI;
 
 namespace Codetective.Terminal
 {
+    internal sealed class ReviewSkip : MonoBehaviour, IPointerClickHandler
+    {
+        public void OnPointerClick(PointerEventData e)
+        {
+            if (e.button == PointerEventData.InputButton.Left) GetComponent<MotionCue>()?.Finish();
+        }
+    }
+
     // The bureau repeats the very same completed checks on a returned final.
     // Only the disposition changes. The original receipt stays on file.
     internal sealed class FinalReportReview
@@ -17,29 +26,38 @@ namespace Codetective.Terminal
         private readonly Text[] labels = new Text[3], results = new Text[3];
         private readonly Text verdict;
         private readonly bool returned;
+        private readonly Image seal;
+        private readonly CanvasGroup[] marks = new CanvasGroup[3];
+        private readonly ReportReviewTiming timing = new ReportReviewTiming();
+        private CanvasGroup[] delayed;
+        private string disposition;
+        public bool Pending { get; private set; }
 
         public FinalReportReview(Transform parent, Font font, Vector2 position, float width, bool returned)
         {
             this.returned = returned;
             strip = MonitorWidgets.Rect("FinalReportReview", parent, position, new Vector2(width, Height));
+            strip.gameObject.AddComponent<ReviewSkip>();
             float cellWidth = width / 4;
             for (int i = 0; i < 4; ++i)
             {
                 RectTransform cell = MonitorWidgets.Rect(i < 3 ? "Check" : "Verdict", strip,
                     new Vector2(cellWidth * i, 0), new Vector2(cellWidth - 4, Height));
                 Image background = cell.gameObject.AddComponent<Image>();
-                background.raycastTarget = false;
+                background.raycastTarget = true;
                 background.color = i < 3 ? MonitorWidgets.ButtonColor :
                     returned ? new Color(0.32f, 0.13f, 0.065f) : MonitorWidgets.SelectedButtonColor;
                 cell.gameObject.AddComponent<CrtMeshEffect>();
                 if (i < 3)
                 {
                     labels[i] = Caption(cell, 4, -3, 30, 19);
-                    MonitorWidgets.Checkmark("Met", cell, new Vector2(cellWidth / 2 - 38, -41));
+                    marks[i] = MonitorWidgets.Checkmark("Met", cell, new Vector2(cellWidth / 2 - 38, -41))
+                        .gameObject.AddComponent<CanvasGroup>();
                     results[i] = Caption(cell, 18, -33, 30, 20);
                 }
                 else
                 {
+                    seal = background;
                     verdict = Caption(cell, 4, 0, Height, 24);
                     if (returned) verdict.color = new Color(1, 0.78f, 0.52f);
                 }
@@ -57,15 +75,78 @@ namespace Codetective.Terminal
             }
         }
 
-        public void Show(bool visible, bool english)
+        public void DelayUntilVerdict(params Transform[] fields)
         {
+            delayed = fields.Select(x => x.GetComponent<CanvasGroup>() ?? x.gameObject.AddComponent<CanvasGroup>()).ToArray();
+        }
+
+        private void Reveal(bool show)
+        {
+            Pending = !show;
+            if (delayed == null) return;
+            foreach (var group in delayed)
+            {
+                if (group == null) continue;
+                group.alpha = show ? 1 : 0;
+                group.interactable = group.blocksRaycasts = show;
+            }
+        }
+
+        public void Show(bool visible, bool english, string id, bool watching)
+        {
+            if (timing.Playing != null && (!visible || id != timing.Playing || !PresentationMotion.Enabled))
+                strip.GetComponent<MotionCue>()?.Finish();
             strip.gameObject.SetActive(visible);
-            if (!visible) return;
+            if (!visible)
+            {
+                if (Pending) Reveal(true);
+                return;
+            }
             labels[0].text = english ? "Circumstances" : "사건 경위 확인";
             labels[1].text = english ? "Parties identified" : "관련 인물 특정";
             labels[2].text = english ? "Evidence review" : "증거 자료 검토";
             foreach (Text result in results) result.text = english ? "Met" : "충족";
-            verdict.text = returned ? (english ? "Report returned" : "보고서 반려") : (english ? "Case solved" : "조사 완료");
+            disposition = returned ? (english ? "Report returned" : "보고서 반려") : (english ? "Case solved" : "조사 완료");
+            var mode = timing.Show(id, watching && strip.gameObject.activeInHierarchy, PresentationMotion.Enabled);
+            switch (mode)
+            {
+                case ReportReviewTiming.Display.WaitingForReader:
+                    Reveal(false);
+                    Sample(0);
+                    break;
+                case ReportReviewTiming.Display.Start:
+                    Reveal(false);
+                    MotionCue.Play(strip, ReportReviewTiming.VerdictAt(returned), Sample);
+                    break;
+                case ReportReviewTiming.Display.Complete:
+                    if (Pending || verdict.text != disposition) Sample(1);
+                    break;
+            }
+        }
+
+        private void Sample(float t)
+        {
+            if (strip == null || verdict == null) return;
+            float seconds = t * ReportReviewTiming.VerdictAt(returned);
+            int checks = ReportReviewTiming.ChecksAt(seconds);
+            for (int i = 0; i < marks.Length; i++)
+            {
+                marks[i].alpha = i < checks ? 1 : 0;
+                var tint = results[i].color;
+                tint.a = marks[i].alpha;
+                results[i].color = tint;
+                float age = seconds - ReportReviewTiming.Step * (i + 1);
+                marks[i].transform.localScale = Vector3.one * (1 + .24f * PresentationMotion.Strength * (1 - PresentationMotion.Ease(age / .14f)));
+            }
+            bool done = t >= 1;
+            seal.color = !done ? MonitorWidgets.ButtonColor :
+                returned ? new Color(.32f, .13f, .065f) : MonitorWidgets.SelectedButtonColor;
+            verdict.text = done ? disposition : Mathf.Repeat(seconds, .48f) < .28f ? "|" : "";
+            if (done)
+            {
+                timing.Finish();
+                Reveal(true);
+            }
         }
     }
 
@@ -146,6 +227,7 @@ namespace Codetective.Terminal
             feedback.resizeTextMinSize = 16;
             feedback.resizeTextMaxSize = 20;
             clear = MonitorWidgets.Button(root, font, new Vector2(616, -540), new Vector2(164, 44), "선택 해제", Clear);
+            finalReview.DelayUntilVerdict(review.transform.parent, feedback.transform);
             submit = MonitorWidgets.Button(root, font, new Vector2(790, -540), new Vector2(262, 44), "제출", Submit);
             root.gameObject.SetActive(false);
         }
@@ -186,6 +268,8 @@ namespace Codetective.Terminal
             if (view == null) { Close(); return; }
             bool newPage = pageId != view.pageId;
             bool languageChanged = lastLanguage != runtime.DisplayLanguage;
+            bool showReview = view.completed && view.IsFinal && !view.additional;
+            finalReview.Show(showReview, runtime.DisplayLanguage == "en", caseId, interactive());
             if (!force && !newPage && !languageChanged && lastRevision == runtime.Revision)
             {
                 UpdateButtons(view);
@@ -218,8 +302,6 @@ namespace Codetective.Terminal
             clear.gameObject.SetActive(ready);
             submit.gameObject.SetActive(ready);
             review.transform.parent.gameObject.SetActive(!ready);
-            bool showReview = view.completed && view.IsFinal && !view.additional;
-            finalReview.Show(showReview, runtime.DisplayLanguage == "en");
             pageHeading.gameObject.SetActive(!showReview);
             if (!ready)
             {
@@ -401,6 +483,7 @@ namespace Codetective.Terminal
                 T("제출 자료 또는 확보한 정보가 충분하지 않습니다.", "Check the submitted data and acquired information.");
             if (!result.accepted && rejected.Count > 0) selectedSlot = result.rejectedSlots[0];
             Refresh(true);
+            if (!finalReview.Pending) SignalSweep.Run(feedback.transform, .22f, false, !result.accepted);
         }
     }
 }

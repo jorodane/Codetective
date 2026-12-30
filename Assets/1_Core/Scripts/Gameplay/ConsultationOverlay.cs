@@ -1,3 +1,4 @@
+using Codetective.Presentation;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -447,7 +448,9 @@ namespace Codetective.Gameplay
             bool compact = inRoom && occupied && line != null && visit?.phase == VisitPhase.Talking;
             bool visible = inRoom && !occupied && !inspection.ModalInputBlocked && (line != null || sequence);
             viewport.gameObject.SetActive(visible);
+            bool entering = visible && !bubble.gameObject.activeSelf;
             bubble.gameObject.SetActive(visible);
+            if (entering) MotionCue.Enter(speaker.rectTransform, .16f, 1);
             glance.gameObject.SetActive(compact);
             if (compact) ShowGlance(line, visit);
             if (!visible) { game.SetConsultationReferences(Array.Empty<DisplayedObjectReference>()); return; }
@@ -479,6 +482,14 @@ namespace Codetective.Gameplay
             speaker.text = visit?.patientName ?? line.speaker;
             if (hasClue) clue.GetComponentInChildren<Text>().text = "● " + line.keyword + (game.Runtime.RecordedClues.Contains(line.fact) ? "  [기록됨]" : "");
             bool scrollable = Position(showChoices, focusPrompt, hasClue, acknowledgements, choices, resetScroll, line);
+            if (resetScroll)
+            {
+                // Keep the card and the response hit targets fully opaque.
+                MotionCue.Enter(sentence.rectTransform, .125f, 1);
+                if (showChoices)
+                    for (int i = 0; i < choices && i < responseLabels.Count; ++i)
+                        MotionCue.Enter(responseLabels[i].rectTransform, .105f + .022f * Mathf.Min(i, 3), 1);
+            }
             bool ready = CanReply;
             main.interactable = ready && !showChoices;
             clue.interactable = ready;

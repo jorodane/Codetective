@@ -1,3 +1,4 @@
+using Codetective.Presentation;
 using System.Collections;
 using Codetective.CameraViews;
 using Codetective.Interaction;
@@ -19,6 +20,13 @@ namespace Codetective.Gameplay
         private Transform cupTemplate;
         private System.Action<HoldableItem> receive;
         private VisitorHandoff handoff;
+        private VisitorPresence presence;
+        internal void ReactToOffer(ItemCarryController carry, bool accepted, bool cup)
+        {
+            if (presence == null || !PresentationMotion.Enabled) return;
+            Transform prop = accepted && !cup && presence.Hand != null ? carry.CopyVisual(carry.HeldItem) : null;
+            presence.Respond(accepted, prop, prop != null ? prop.position : Vector3.zero);
+        }
         private bool sharedRig;
 
         internal void BindItems(Transform cup, System.Action<HoldableItem> onDrop)
@@ -81,6 +89,9 @@ namespace Codetective.Gameplay
         private void ClearVisitor(bool restoreCup)
         {
             handoff?.Clear(restoreCup);
+            presence?.Restore();
+            presence?.ReleaseGift();
+            presence = null;
             handoff = null;
             sharedRig = false;
             if (motionStage != null) motionStage.ClearAppearance();
@@ -92,12 +103,18 @@ namespace Codetective.Gameplay
         public void SyncMotion(KernelRuntime runtime, float deltaTime)
         {
             handoff?.BeforeMotion();
+            presence?.Restore();
+            var previous = motionLine;
             SampleMotion(runtime, deltaTime);
-            if (actor == null || receive == null) return;
-            if (handoff == null && (runtime.CanOfferToGuest || KernelRuntime.IsCoffeeCup(runtime.GuestCup)))
+            if (actor != null && PresentationMotion.Enabled && presence == null)
+                presence = new VisitorPresence(sharedRig ? motionStage.SkeletonRoot.gameObject : actor, actor, shownProfile);
+            presence?.Sample(deltaTime, previous != motionLine, !string.IsNullOrWhiteSpace(motionLine?.motionId));
+            if (actor == null) return;
+            if (receive != null && handoff == null && (runtime.CanOfferToGuest || KernelRuntime.IsCoffeeCup(runtime.GuestCup)))
                 handoff = new VisitorHandoff(sharedRig ? motionStage.SkeletonRoot.gameObject : actor,
                     cupTemplate, receive, runtime.CurrentAppointment.patientName);
             handoff?.AfterMotion(runtime, deltaTime);
+            motionStage?.SyncAttachments();
         }
 
         private void SampleMotion(KernelRuntime runtime, float deltaTime)
@@ -127,6 +144,7 @@ namespace Codetective.Gameplay
             try
             {
                 handoff?.BeforeMotion();
+                presence?.Restore();
                 motionStage?.StopMotion();
                 if (visit.phase == VisitPhase.Closing)
                     yield return SceneTransitionController.Hold(closingSeconds);

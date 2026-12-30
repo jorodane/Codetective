@@ -1,3 +1,4 @@
+using Codetective.Presentation;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -71,9 +72,12 @@ namespace Codetective.Gameplay
             Vector3 up = Vector3.up;
             Vector3 right = shoulder != null && left != null ? Vector3.ProjectOnPlane(shoulder.position - left.position, up).normalized : head.right;
             Vector3 forward = Vector3.Cross(right, up).normalized;
-            float phase = elapsed % 12f;
+            // Stagger sips across a longer cycle rather than repeating on every line.
+            float cycle = Mathf.Repeat(elapsed, 41);
+            float phase = cycle < 12 ? cycle : cycle < 29 ? cycle - 12 : cycle - 29;
             float sip = Mathf.SmoothStep(0, 1, (phase - 0.8f) / 1.05f) * Mathf.SmoothStep(0, 1, (3.8f - phase) / 1.2f);
             if (joints.Count == 0) sip = 0;
+            sip *= PresentationMotion.Strength;
             Quaternion tilt = Quaternion.AngleAxis(-23 * sip, right);
             Vector3 rest = head.position + forward * 0.25f + right * 0.12f - up * 0.19f;
             Vector3 lip = head.position + head.forward * 0.105f + head.up * 0.028f;
@@ -89,6 +93,9 @@ namespace Codetective.Gameplay
             wrist.rotation = tilt * Quaternion.LookRotation(-up, -right);
             for (int i = 3; i < joints.Count; i++)
                 joints[i].localRotation *= Quaternion.AngleAxis(joints[i].name.EndsWith("1") ? 28 : 38, Vector3.forward);
+            float ease = PresentationMotion.Enabled ? PresentationMotion.Ease(elapsed / .32f) : 1;
+            for (int i = 0; ease < 1 && i < joints.Count; i++)
+                joints[i].localRotation = Quaternion.Slerp(original[i], joints[i].localRotation, ease);
             mug.position = wrist.position - grip;
         }
 

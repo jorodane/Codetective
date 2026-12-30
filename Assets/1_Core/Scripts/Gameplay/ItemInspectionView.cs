@@ -1,3 +1,4 @@
+using Codetective.Presentation;
 using Codetective.Interaction;
 using Codetective.Operations;
 using Codetective.Room;
@@ -238,7 +239,8 @@ namespace Codetective.Gameplay
                     new Vector2(24, 68), new Vector2(item.HasAlternateView ? -5 : -24, 108));
                 alternateLabel.text = item.AlternateViewLabel;
             }
-            panelVisibility.alpha = Application.isPlaying ? Mathf.MoveTowards(panelVisibility.alpha, 1, Time.unscaledDeltaTime / 0.22f) : 1;
+            panelVisibility.alpha = PresentationMotion.Enabled
+                ? PresentationMotion.Advance(panelVisibility.alpha, .22f * PresentationMotion.Strength, Time.unscaledDeltaTime) : 1;
             use.interactable = reset.interactable = alternate.interactable = place.interactable = close.interactable = carry.CanManipulate;
             if (floppy != null && !controller.Runtime.CanSwapDisk(floppy.Program)) use.interactable = false;
             if (handoff.gameObject.activeSelf && (handoffRevision != controller.Runtime.Revision ||

@@ -1,4 +1,5 @@
 #if UNITY_EDITOR
+using Codetective.Presentation;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -656,13 +657,14 @@ namespace Codetective.Terminal.Tests.UI
         [TestCase(false)]
         public void VideoSlidersIndependentlyPreviewAndRestoreTheCrtSignal(bool title)
         {
-            const string linesKey = "Codetective.CrtScanlines", noiseKey = "Codetective.CrtNoise";
+            const string linesKey = "Codetective.CrtScanlines", noiseKey = "Codetective.CrtNoise", effectsKey = "Codetective.MotionStrength";
             float? Saved(string key) => PlayerPrefs.HasKey(key) ? PlayerPrefs.GetFloat(key) : (float?)null;
             void Restore(string key, float? value)
             {
                 if (value.HasValue) PlayerPrefs.SetFloat(key, value.Value); else PlayerPrefs.DeleteKey(key);
             }
-            float? oldLines = Saved(linesKey), oldNoise = Saved(noiseKey);
+            float? oldLines = Saved(linesKey), oldNoise = Saved(noiseKey), oldEffects = Saved(effectsKey);
+            float strength = PresentationMotion.Strength;
             float oldVolume = AudioListener.volume;
             var fresh = new GameObject("Next monitor", typeof(RectTransform), typeof(CrtScreen));
             try
@@ -676,12 +678,17 @@ namespace Codetective.Terminal.Tests.UI
                     MenuButton(menu, "설정").onClick.Invoke();
                     MenuButton(menu, "비디오").onClick.Invoke();
                     var sliders = menu.GetComponentsInChildren<CrtSlider>();
-                    Assert.That(sliders.Length, Is.EqualTo(2));
+                    Assert.That(sliders.Length, Is.EqualTo(3));
                     var lines = sliders.Single(s => s.name == "CrtScanlines");
                     var noise = sliders.Single(s => s.name == "CrtNoise");
                     Assert.That(lines.navigation.selectOnUp, Is.SameAs(MenuButton(menu, "화면")));
                     Assert.That(lines.navigation.selectOnDown, Is.SameAs(noise));
-                    Assert.That(noise.navigation.selectOnDown, Is.SameAs(MenuButton(menu, "돌아가기")));
+                    var effects = sliders.Single(s => s.name == "MotionStrength");
+                    Assert.That(noise.navigation.selectOnDown, Is.SameAs(effects));
+                    Assert.That(effects.navigation.selectOnDown, Is.SameAs(MenuButton(menu, "돌아가기")));
+                    effects.value = 1;
+                    effects.value = 0;
+                    Assert.That(PresentationMotion.Strength, Is.Zero);
                     Assert.That(lines.value, Is.EqualTo(0.35f).Within(0.001f));
                     Assert.That(noise.value, Is.EqualTo(0.20f).Within(0.001f));
                     Material material = menu.GetComponent<CrtMeshEffect>().GetModifiedMaterial(Graphic.defaultGraphicMaterial);
@@ -705,7 +712,9 @@ namespace Codetective.Terminal.Tests.UI
                     menu.Hide();
                 });
                 var restored = fresh.GetComponent<CrtScreen>();
+                PresentationMotion.Strength = 1;
                 SystemMenuMonitorView.ApplySavedSettings(restored);
+                Assert.That(PresentationMotion.Strength, Is.Zero);
                 Assert.That(Field<float>(restored, "scanlineOpacity"), Is.EqualTo(0.2f).Within(0.0001f));
                 Assert.That(Field<float>(restored, "grainOpacity"), Is.Zero);
             }
@@ -713,7 +722,7 @@ namespace Codetective.Terminal.Tests.UI
             {
                 Object.DestroyImmediate(fresh);
                 AudioListener.volume = oldVolume;
-                Restore(linesKey, oldLines); Restore(noiseKey, oldNoise); PlayerPrefs.Save();
+                Restore(linesKey, oldLines); Restore(noiseKey, oldNoise); Restore(effectsKey, oldEffects); PresentationMotion.Strength = strength; PlayerPrefs.Save();
             }
         }
 

@@ -41,9 +41,11 @@ MonoBehaviour:
       - profileId: client
         speaker: 상담 손님
         sentence: 퇴근하고 누우면 내일 전화할 데가 하나씩 떠올라요. 잊을까 봐 불을 켜고 또 켜고요.
+        motionId: look_down
       - profileId: client
         speaker: 상담 손님
         sentence: 집에 돌아오면 쉬고 싶은데, 어디서부터 마음을 놓아야 할지 모르겠어요.
+        motionId: adjust_seat
       condition:
         triggersOn: []
         triggersOff: []
@@ -74,6 +76,7 @@ MonoBehaviour:
       - profileId: client
         speaker: 상담 손님
         sentence: 일자리를 찾는 게 쉽지 않았는데 NSF 커리어 센터에서 연락이 왔어요.
+        motionId: glance_aside
         keyword: NSF 커리어 센터
         fact: nsf_career_center
         dataName: careerCenterClue
@@ -81,6 +84,7 @@ MonoBehaviour:
       - profileId: client
         speaker: 상담 손님
         sentence: 취업하고 나서도 센터에서 자주 연락을 줘요. 잘 적응하고 있는지 물어보더라고요.
+        motionId: quiet_nod
         keyword: 취업 후 지속 상담
         fact: career_followup
         dataName: careerFollowupClue
@@ -115,6 +119,7 @@ MonoBehaviour:
       - profileId: client
         speaker: 상담 손님
         sentence: 가족이 기억 재활 치료를 받고 있어요. 지원이 계속될지 걱정돼요.
+        motionId: look_down
         keyword: 기억 재활 치료
         fact: family_rehabilitation
         dataName: familyRehabilitationClue
@@ -122,6 +127,7 @@ MonoBehaviour:
       - profileId: client
         speaker: 상담 손님
         sentence: 치료가 끊기면 제가 혼자 감당할 수 있을지 모르겠어요.
+        motionId: glance_aside
         keyword: ''
         fact: ''
         dataName: ''

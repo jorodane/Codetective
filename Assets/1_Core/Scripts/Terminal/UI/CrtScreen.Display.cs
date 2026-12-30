@@ -1,3 +1,4 @@
+using Codetective.Presentation;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -64,12 +65,18 @@ namespace Codetective.Terminal
             }
             return effect;
         }
+        private float powerOn, pageChange = -1;
+        internal void SweepPage() => pageChange = Time.unscaledTime;
         internal void ApplyDisplayParameters(Material material)
         {
             material.SetVector("_CrtSignal", new Vector4(signalStrength, scanlineOpacity, scanlineCount, grainOpacity));
             material.SetFloat("_CrtTime", Application.isPlaying ? Time.unscaledTime : 0);
             material.SetVector("_CrtRight", Panel.TransformVector(Vector3.right));
-            material.SetVector("_CrtStory", new Vector4(conversationDisturbance, conversationJitter, conversationNoise, 0));
+            float level = PresentationMotion.Enabled ? PresentationMotion.Strength : 0;
+            material.SetVector("_CrtStory", new Vector4(conversationDisturbance, conversationJitter * level, conversationNoise * level, 0));
+            float now = Time.unscaledTime;
+            material.SetVector("_CrtReveal", new Vector4(PresentationMotion.Ease((now - powerOn) / .32f),
+                Mathf.Clamp01((now - pageChange) / .17f), level, 0));
         }
         private void UpdateDisplayMaterials()
         {

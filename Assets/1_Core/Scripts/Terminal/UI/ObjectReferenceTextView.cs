@@ -1,3 +1,4 @@
+using Codetective.Presentation;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -30,6 +31,7 @@ namespace Codetective.Terminal
         private TextBlockBackground background;
         private PointerEventData hoverPointer;
         private int hoveredLink = -1;
+        private float highlight;
         private bool layoutValid;
         private Vector2 measuredSize;
         private string measuredText;
@@ -216,7 +218,19 @@ namespace Codetective.Terminal
         {
             if (hoveredLink == link) return;
             hoveredLink = link;
-            if (background != null) background.Invalidate();
+            if (background == null) return;
+            if (link < 0 || !PresentationMotion.Enabled)
+            {
+                highlight = 1;
+                background.Invalidate();
+                return;
+            }
+            MotionCue.Play(background, .11f, t =>
+            {
+                if (background == null) return;
+                highlight = 1 - .68f * PresentationMotion.Strength * (1 - PresentationMotion.Ease(t));
+                background.Invalidate();
+            });
         }
 
         private int HitLink(Vector2 point)
@@ -266,7 +280,7 @@ namespace Codetective.Terminal
             foreach (TextRangeBounds bounds in examples)
                 TextBlockBackground.AddBlock(mesh, placement, bounds.Padded(6f), ExampleBackground, visibleArea);
             foreach (var link in links)
-                TextBlockBackground.AddBlock(mesh, placement, link.block, hoveredLink == link.link ? HoverBackground : LinkBackground, visibleArea);
+                TextBlockBackground.AddBlock(mesh, placement, link.block, hoveredLink == link.link ? Color.Lerp(LinkBackground, HoverBackground, highlight) : LinkBackground, visibleArea);
             if (cursorBounds.HasValue)
                 TextBlockBackground.AddBlock(mesh, placement, cursorBounds.Value, consoleTextColor ?? (Color)DialogueColor, visibleArea);
         }

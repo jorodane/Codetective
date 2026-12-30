@@ -1,3 +1,4 @@
+using Codetective.Presentation;
 using Codetective.Operations;
 using UnityEngine;
 
@@ -31,9 +32,17 @@ namespace Codetective.Interaction
         private void Update()
         {
             if (runtime == null) return;
-            amount = Mathf.MoveTowards(amount, IsOpen ? 1 : 0, Time.deltaTime / Mathf.Max(0.01f, duration)); Apply();
+            float goal = IsOpen ? 1 : 0;
+            if (goal == amount) return;
+            amount = Mathf.MoveTowards(amount, goal, Time.deltaTime / Mathf.Max(.01f, duration * PresentationMotion.Strength));
+            Apply();
         }
-        private void Apply() => transform.localPosition = closedPosition + openOffset * Mathf.SmoothStep(0, 1, amount);
+        private void Apply()
+        {
+            // One continuous path in both directions, including mid-stroke reversal.
+            float stop = .045f * PresentationMotion.Strength * PresentationMotion.Pulse(Mathf.Clamp01((amount - .76f) / .24f));
+            transform.localPosition = closedPosition + openOffset * (PresentationMotion.Ease(amount) + stop);
+        }
         private void OnDestroy() { if (runtime != null) transform.localPosition = closedPosition; }
     }
 }

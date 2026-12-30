@@ -1,3 +1,4 @@
+using Codetective.Presentation;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -19,6 +20,8 @@ namespace Codetective.Gameplay
         [SerializeField] private Transform terminalRoot;
         [Tooltip("Physical terminal model preserved with the screen during terminal-only fades.")]
         [SerializeField] private Transform terminalBody;
+        [SerializeField] private Transform gramophone;
+        private RoomAtmosphere atmosphere;
         [SerializeField] private InspectionController inspection;
         [SerializeField] private Transform curtainCloth;
         [SerializeField] private Transform guestCoffeeTemplate;
@@ -162,6 +165,9 @@ namespace Codetective.Gameplay
             inspection.HoverCaption = HoverCaption;
             inspection.InitializePointerFeedback(font);
             CreateCoffeeCopy();
+            atmosphere = new GameObject("RoomAtmosphere").AddComponent<RoomAtmosphere>();
+            atmosphere.transform.SetParent(transform, false);
+            atmosphere.Initialize(this, terminalBody, gramophone, deskSurface, sceneLights, ownCoffee, guestCoffeeTemplate);
             CreateCalendarText();
             InitializeDrawers();
             InitializeDesktop();
@@ -245,7 +251,15 @@ namespace Codetective.Gameplay
             // Both meshes turn clockwise around local +Z. The hour mesh's zero is 09:00;
             // the minute mesh's zero is :00. Fractional minutes also advance the hour hand.
             if (clockHour != null) clockHour.localRotation = hourBasis * Quaternion.AngleAxis((float)((Runtime.Minute * 0.5 + 90) % 360), Vector3.forward);
-            if (clockMinute != null) clockMinute.localRotation = minuteBasis * Quaternion.AngleAxis((float)(Runtime.Minute % 60 * 6), Vector3.forward);
+            if (clockMinute != null)
+            {
+                float angle = (float)(Runtime.Minute % 60 * 6);
+                // The escapement kicks very slightly as the minute turns. Anchor
+                // it to simulation time so pause, load and a new day agree.
+                float phase = Mathf.Clamp01((float)(Runtime.Minute % 1) * 10);
+                float tick = PresentationMotion.Enabled ? .34f * PresentationMotion.Pulse(phase) * PresentationMotion.Strength : 0;
+                clockMinute.localRotation = minuteBasis * Quaternion.AngleAxis(angle + tick, Vector3.forward);
+            }
             if (dayText != null) dayText.text = "DAY " + Runtime.Day.ToString("D2");
         }
 
@@ -355,6 +369,7 @@ namespace Codetective.Gameplay
                 {
                     if (model != null && model.gameObject.activeSelf)
                     {
+                        if (!restoring) atmosphere?.Insert(model.Item, disk.program);
                         Carry.ReturnToDesk(model.Item);
                         model.gameObject.SetActive(false);
                     }
@@ -635,7 +650,10 @@ namespace Codetective.Gameplay
             while (elapsed < duration)
             {
                 elapsed += Time.deltaTime;
-                curtainCloth.localScale = Vector3.Lerp(start, target, Mathf.SmoothStep(0, 1, elapsed / duration));
+                float t = Mathf.Clamp01(elapsed / duration);
+                Vector3 fold = Vector3.Lerp(start, target, PresentationMotion.Ease(t));
+                fold.x *= 1 + .018f * Mathf.Sin(t * 8) * PresentationMotion.Pulse(t) * PresentationMotion.Strength;
+                curtainCloth.localScale = fold;
                 yield return null;
             }
             curtainCloth.localScale = target;

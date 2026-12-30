@@ -138,6 +138,7 @@ namespace Codetective.Terminal
             MonitorPageHost host = GetComponent<MonitorPageHost>();
             if (host != null && (host.SystemMenuVisible || (host.CurrentPage?.Id != "kernel" && !host.TryNavigate("kernel")))) return false;
             if (!insert()) return false;
+            SignalSweep.Run(input.transform, .16f, false, true);
             if (AcceptsInput) input.FocusDraft();
             return true;
         }
@@ -418,7 +419,9 @@ namespace Codetective.Terminal
             }
 
             restoreCommandFocus = true;
+            SignalSweep.Run(input.transform, .13f);
             session.ExecuteLinkedInput(input.EncodeReferences(line), line);
+            SignalSweep.Run(TranscriptViewport, .14f, true);
             completionReferenceFrozen = false;
             input.ClearDraft();
             SyncConsolePage();
@@ -529,7 +532,9 @@ namespace Codetective.Terminal
             int rows = Math.Min(visibleRows, completions.Count);
             if (rows > 0) completionReferenceFrozen = true;
             else if (input.CompletionInput.Text.Length == 0) completionReferenceFrozen = false;
+            bool openingList = rows > 0 && !completionPanel.activeSelf;
             completionPanel.SetActive(rows > 0);
+            if (openingList) SignalSweep.Run(completionPanel.transform, .13f, true);
             LayoutConsoleVertical(rows);
             for (int row = visibleRows; row < completionButtons.Length; row++) completionButtons[row].gameObject.SetActive(false);
             input.SetInlinePreview(completions.Count > 0 ? DisplayCompletion(completions[selectedCompletion]) : (InlineCompletion?)null);
@@ -556,6 +561,8 @@ namespace Codetective.Terminal
                     continue;
                 completionLabels[row].text = completions[index].DisplayText;
                 completionChecks[row].gameObject.SetActive(completions[index].PreviouslyCompleted);
+                if (index == selectedCompletion && completionButtons[row].image.color != SelectedColor)
+                    SignalSweep.Run(completionButtons[row].transform, .105f);
                 completionButtons[row].image.color = index == selectedCompletion ? SelectedColor : NormalColor;
             }
         }

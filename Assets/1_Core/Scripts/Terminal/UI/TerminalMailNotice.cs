@@ -58,6 +58,7 @@ namespace Codetective.Terminal
             host.SetOverlayVisible(this, true);
             transform.SetAsLastSibling();
             gameObject.SetActive(true);
+            SignalSweep.Run(transform, .29f, true);
             return true;
         }
 

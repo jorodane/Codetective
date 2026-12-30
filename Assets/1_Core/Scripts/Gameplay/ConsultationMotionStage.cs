@@ -83,6 +83,8 @@ namespace Codetective.Gameplay
             finally { ApplyProfile(); }
         }
 
+        internal void SyncAttachments() => appearance?.SynchronizeAttachments();
+
         public void StopMotion()
         {
             RemoveProfile(); player?.Stop(); ApplyProfile();

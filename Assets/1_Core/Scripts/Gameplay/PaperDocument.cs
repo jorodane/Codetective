@@ -1,3 +1,4 @@
+using Codetective.Presentation;
 using System;
 using System.Collections.Generic;
 using Codetective.Interaction;
@@ -47,6 +48,8 @@ namespace Codetective.Gameplay
         private readonly List<GameObject> regions = new List<GameObject>();
         private Vector2 pageSize;
         private string contentKey;
+        private bool unfold;
+        private Vector3 flatSheet, flatInk;
         private CanvasGroup inkInteraction;
         private GraphicRaycaster inkRaycaster;
         private readonly List<RaycastResult> pointerHits = new List<RaycastResult>();
@@ -186,12 +189,29 @@ namespace Codetective.Gameplay
         public void RefreshShape()
         {
             bool rolled = Item.IsRolled;
+            unfold = !rolled && roll != null && !sheet.activeSelf && PresentationMotion.Enabled;
+            if (rolled) sheet.GetComponent<MotionCue>()?.Finish();
             sheet.SetActive(!rolled); ink.gameObject.SetActive(!rolled);
             if (roll != null) roll.SetActive(rolled);
         }
         private void Update()
         {
             if (Item == null || inkInteraction == null) return;
+            // Wait for pickup to measure the open sheet. Its ink shares the
+            // same crease and scale so headlines never float off the paper.
+            if (unfold)
+            {
+                unfold = false;
+                flatSheet = sheet.transform.localScale;
+                flatInk = ink.localScale;
+                MotionCue.Play(sheet.transform, .23f, t =>
+                {
+                    if (sheet == null || ink == null) return;
+                    float spread = 1 - .86f * PresentationMotion.Strength * (1 - PresentationMotion.Ease(t));
+                    sheet.transform.localScale = Vector3.Scale(flatSheet, new Vector3(1, 1, spread));
+                    ink.localScale = Vector3.Scale(flatInk, new Vector3(1, spread, 1));
+                });
+            }
             bool accessible = carry.CanManipulate && (carry.HeldItem == null || Item.IsHeld && carry.IsExamining) && (!Item.IsStored || Item.Storage.CanRetrieve);
             inkInteraction.interactable = inkInteraction.blocksRaycasts = accessible;
         }

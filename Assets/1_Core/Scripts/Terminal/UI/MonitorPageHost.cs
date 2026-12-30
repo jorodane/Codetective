@@ -240,6 +240,7 @@ namespace Codetective.Terminal
                 terminal?.SetPageVisible(false);
                 CurrentPage.Hide();
             }
+            if (CurrentPage != null && CurrentPage.Id != id) GetComponentInParent<CrtScreen>()?.SweepPage();
             CurrentPage = pages[id];
             runtime?.EnterTerminalPage(id);
             CurrentPage.Show();

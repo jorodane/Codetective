@@ -1,3 +1,4 @@
+using Codetective.Presentation;
 using System;
 using System.Linq;
 using Codetective.Operations;
@@ -11,7 +12,8 @@ namespace Codetective.Terminal
         private Text diskLabel, programLabel, processLabel;
         private RectTransform filesBar, programBar, scratchBar, progressBar;
         private Button import, process, driveA, driveB, copy, paste;
-        private string workingDisk;
+        private string workingDisk, displayedA, displayedB;
+        private int displayedPercent = -1;
 
         private void BuildDisk()
         {
@@ -49,6 +51,10 @@ namespace Codetective.Terminal
                 return drive + (count > 0 ? $"\n디스켓 넣기  ({count})" : "\n비어 있음");
             }
             int scratch = runtime.DiskScratchKB, programs = runtime.ProgramUsedKB;
+            if (displayedA != runtime.MountedId(false)) SignalSweep.Run(driveA.transform, .26f, true);
+            if (displayedB != runtime.MountedId(true)) SignalSweep.Run(driveB.transform, .26f, true);
+            displayedA = runtime.MountedId(false);
+            displayedB = runtime.MountedId(true);
             diskLabel.text = Status(false, runtime.DiskUsedKB, KernelRuntime.DiskCapacityKB);
             programLabel.text = Status(true, programs, KernelRuntime.ProgramCapacityKB);
             float fraction = runtime.MountedId(false) == "" ? 0 : (float)runtime.DiskUsedKB / KernelRuntime.DiskCapacityKB;
@@ -141,7 +147,17 @@ namespace Codetective.Terminal
                 hasReport ? "최근 분석 결과" : runtime.MountedId(false) == "" ? "커널 메모리 사용 중" : $"A 남음   {runtime.DiskFreeKB} KB";
             processLabel.text = status + $"\nRAM  {runtime.RamUsedKB} / {KernelRuntime.RamCapacityKB} KB";
             processLabel.color = running ? ConsoleSurface.Amber : MonitorWidgets.Foreground;
-            progressBar.sizeDelta = new Vector2(runtime.ProgramPercent * 2.3f, 4);
+            if (displayedPercent == runtime.ProgramPercent) return;
+            float start = progressBar.sizeDelta.x, target = runtime.ProgramPercent * 2.3f;
+            bool advance = displayedPercent >= 0 && target > start;
+            displayedPercent = runtime.ProgramPercent;
+            MotionCue.Play(progressBar, advance ? .2f : 0, t =>
+            {
+                if (progressBar == null) return;
+                progressBar.sizeDelta = new Vector2(Mathf.Lerp(target, start,
+                    (1 - PresentationMotion.Ease(t)) * PresentationMotion.Strength), 4);
+            });
+            if (running && advance) SignalSweep.Run(process.transform, .24f, false, true);
         }
 
         private void ShowProcess()

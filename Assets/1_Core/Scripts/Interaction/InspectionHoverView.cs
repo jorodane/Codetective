@@ -1,3 +1,4 @@
+using Codetective.Presentation;
 using System;
 using System.Collections.Generic;
 using Codetective.Room;
@@ -143,7 +144,9 @@ namespace Codetective.Interaction
                 }
             }
             InspectionOutlineFeature.Show(camera, visibleParts, visibleContents);
+            bool entering = !tag.gameObject.activeSelf;
             tag.gameObject.SetActive(true);
+            if (entering) MotionCue.Enter(tag, .11f, .96f);
             if (label.text != name) label.text = name;
             tag.sizeDelta = new Vector2(Mathf.Clamp(label.preferredWidth + 26, 62, root.rect.width * 0.65f), 32);
             RectTransformUtility.ScreenPointToLocalPointInRectangle(root, new Vector2(screen.x, top), null, out Vector2 point);

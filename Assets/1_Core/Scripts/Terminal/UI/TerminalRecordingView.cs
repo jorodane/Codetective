@@ -1,3 +1,4 @@
+using Codetective.Presentation;
 using System;
 using Codetective.Operations;
 using UnityEngine;
@@ -12,7 +13,7 @@ namespace Codetective.Terminal
         private RecordingPlayback track;
         private RecordingLine shown;
         private RecordingWaveform wave;
-        private RectTransform cursor;
+        private RectTransform cursor, trail;
         private Text title, muted, time, position, range, speaker, transcript, note, hint;
         private MonitorNoteInput alias;
         private Button first, previous, play, next, end, close, apply, reset;
@@ -61,6 +62,7 @@ namespace Codetective.Terminal
             var graph = MonitorWidgets.Rect("Waveform", root, new Vector2(20, -116), new Vector2(1044, 126));
             wave = graph.gameObject.AddComponent<RecordingWaveform>();
             graph.gameObject.AddComponent<CrtMeshEffect>();
+            trail = Rule(graph, 0, 0, 0, 126, new Color(.95f, .71f, .35f, .13f));
             cursor = Rule(graph, 0, 0, 3, 126, ConsoleSurface.Amber);
             first = ButtonAt(20, 254, 156, "처음", () => Move(track.First));
             previous = ButtonAt(184, 254, 200, "이전 구간", () => Move(track.Previous));
@@ -143,6 +145,7 @@ namespace Codetective.Terminal
                 range.text = RecordingPlayback.Clock(line.Start) + "  -  " + RecordingPlayback.Clock(line.End);
                 speaker.text = line.Label + (string.IsNullOrEmpty(line.Alias) ? "" : "   /   " + line.Feature);
                 transcript.text = line.Text;
+                SignalSweep.Run(speaker.transform, .17f, false, true);
                 var scroll = transcript.GetComponentInParent<ScrollRect>();
                 scroll.StopMovement();
                 transcript.rectTransform.anchoredPosition = Vector2.zero;
@@ -177,6 +180,10 @@ namespace Codetective.Terminal
             end.interactable = track.Position < track.Duration;
             cursor.anchoredPosition = new Vector2((float)(track.Position / track.Duration) *
                 (wave.rectTransform.rect.width - cursor.rect.width), 0);
+            float x = cursor.anchoredPosition.x;
+            float width = track.Playing ? Mathf.Min(x, 15 * PresentationMotion.Strength) : 0;
+            trail.sizeDelta = new Vector2(width, 126);
+            trail.anchoredPosition = new Vector2(x - width, 0);
         }
 
     }

@@ -23,7 +23,7 @@ namespace Codetective.Terminal
                                 Panel.rect.width > 0f && Panel.rect.height > 0f;
         public float CenterBulge => IsCurved ? centerBulge : 0f;
 
-        private void OnEnable() { EnsureDisplayCanvas(); dirty = true; }
+        private void OnEnable() { EnsureDisplayCanvas(); dirty = true; powerOn = Time.unscaledTime; }
         private void OnValidate() { displayDirty = true; dirty = true; }
         private void OnTransformParentChanged() { EnsureDisplayCanvas(); dirty = true; }
         private void OnRectTransformDimensionsChange() => dirty = true;

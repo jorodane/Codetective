@@ -95,7 +95,7 @@ namespace Codetective.Terminal
                 ExecutionResult result = runtime.InspectPart(x, y);
                 if (!Current) return;
                 if (drawing != view.Drawing) DrawFace();
-                else ReadSelection();
+                else { ReadSelection(); SignalSweep.Run(feedback.transform, .16f, false, true); }
                 if (result.Success) terminal.BeginInspectionTools(runtime.InspectionTools());
             };
             diagram.Rotate = Rotate;
@@ -202,6 +202,7 @@ namespace Codetective.Terminal
         {
             drawing = view.Drawing;
             diagram.Bind(view, font);
+            SignalSweep.Run(diagram.transform, .22f, true);
             for (int i = 0; i < sides.Length; i++)
                 sides[i].image.color = i == (int)view.Side ? MonitorWidgets.SelectedButtonColor : MonitorWidgets.ButtonColor;
             orientation.text = (ko ? Korean : English)[(int)view.Side];

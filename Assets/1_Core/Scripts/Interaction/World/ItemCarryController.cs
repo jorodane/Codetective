@@ -91,10 +91,13 @@ namespace Codetective.Interaction
         }
         public void PutDown()
         {
+            Vector3 start = ReleasePoint;
+            Quaternion facing = ReleaseFacing;
             CancelPlacement();
             if (HeldItem == null) return;
             HoldableItem item = HeldItem; ItemPlacementSurface source = item.PickupSurface;
             HeldItem = null; item.PutDown();
+            ItemLanding.Play(item, start, facing, true);
             if (source != null && item.Storage != source)
             {
                 source.SettleContents(Placed);
@@ -111,24 +114,48 @@ namespace Codetective.Interaction
             Shader shader = Resources.Load<Shader>("PlacementPreview");
             if (shader == null) { CancelPlacement(); return false; }
             previewMaterial = new Material(shader);
-            Transform shape = new GameObject("PlacementShape").transform; shape.SetParent(preview.transform, false);
-            shape.localRotation = HeldItem.PlacementRotation; shape.localScale = HeldItem.RestingWorldScale;
-            Transform visual = HeldItem.PlacementVisual;
-            MeshFilter[] meshes = visual != null ? visual.GetComponentsInChildren<MeshFilter>(true) : HeldItem.GetComponentsInChildren<MeshFilter>();
+            CopyShape(HeldItem, preview.transform, previewMaterial);
+            preview.SetActive(false); return true;
+        }
+
+        // An unregistered, mesh-only copy for a handoff. The item can be
+        // consumed immediately, even when the gesture is skipped or interrupted.
+        public Transform CopyVisual(HoldableItem item)
+        {
+            if (item == null) return null;
+            var visual = new GameObject("HandoffVisual").transform;
+            visual.position = item == HeldItem ? ReleasePoint : item.transform.position;
+            visual.rotation = item == HeldItem && IsPlacing && preview != null && preview.activeSelf
+                ? preview.transform.rotation : item.transform.rotation * Quaternion.Inverse(item.PlacementRotation);
+            CopyShape(item, visual, null);
+            return visual;
+        }
+
+        private Quaternion ReleaseFacing => HeldItem == null ? Quaternion.identity :
+            preview != null && preview.activeSelf ? preview.transform.rotation * HeldItem.PlacementRotation : HeldItem.transform.rotation;
+        private Vector3 ReleasePoint => preview != null && preview.activeSelf ? preview.transform.position :
+            HeldItem != null ? HeldItem.transform.position : transform.position;
+
+        private static void CopyShape(HoldableItem item, Transform root, Material tint)
+        {
+            Transform shape = new GameObject("PlacementShape").transform; shape.SetParent(root, false);
+            shape.localRotation = item.PlacementRotation; shape.localScale = item.RestingWorldScale;
+            Transform visual = item.PlacementVisual;
+            MeshFilter[] meshes = visual != null ? visual.GetComponentsInChildren<MeshFilter>(true) : item.GetComponentsInChildren<MeshFilter>();
             foreach (MeshFilter source in meshes)
             {
                 if (source.sharedMesh == null) continue;
                 var part = new GameObject("PreviewMesh", typeof(MeshFilter), typeof(MeshRenderer)); part.transform.SetParent(shape, false);
                 part.GetComponent<MeshFilter>().sharedMesh = source.sharedMesh;
-                part.transform.localPosition = HeldItem.transform.InverseTransformPoint(source.transform.position);
-                part.transform.localRotation = Quaternion.Inverse(HeldItem.transform.rotation) * source.transform.rotation;
-                Vector3 scale = HeldItem.transform.lossyScale, partScale = source.transform.lossyScale;
+                part.transform.localPosition = item.transform.InverseTransformPoint(source.transform.position);
+                part.transform.localRotation = Quaternion.Inverse(item.transform.rotation) * source.transform.rotation;
+                Vector3 scale = item.transform.lossyScale, partScale = source.transform.lossyScale;
                 part.transform.localScale = new Vector3(partScale.x / scale.x, partScale.y / scale.y, partScale.z / scale.z);
                 Renderer renderer = part.GetComponent<Renderer>();
-                renderer.sharedMaterial = previewMaterial;
+                if (tint != null) renderer.sharedMaterial = tint;
+                else if (source.TryGetComponent(out MeshRenderer original)) renderer.sharedMaterials = original.sharedMaterials;
                 renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; renderer.receiveShadows = false;
             }
-            preview.SetActive(false); return true;
         }
         public bool BeginDrag(HoldableItem item)
         {
@@ -226,8 +253,11 @@ namespace Codetective.Interaction
             if (!CanManipulate || !IsPlacing || surface == null || HeldItem == null) return false;
             HoldableItem item = HeldItem;
             ItemPlacementSurface source = item.PickupSurface;
+            Vector3 start = ReleasePoint;
+            Quaternion facing = ReleaseFacing;
             if (!surface.PlaceAt(item, placement)) return false;
             HeldItem = null; CancelPlacement();
+            ItemLanding.Play(item, start, facing, false);
             if (source != null) source.SettleContents(Placed);
             Placed?.Invoke(item); return true;
         }
