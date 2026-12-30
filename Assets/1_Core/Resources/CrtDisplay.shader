@@ -95,14 +95,17 @@ Shader "UI/Codetective/CrtDisplay"
                     #endif
                     color.rgb = rgb;
                 }
-                // Fade subpixel scanlines at distant angles to avoid moire and keep text readable.
-                float filtered = saturate(1 - fwidth(i.panel.y) * _CrtSignal.z);
-                float lines = 0.5 + 0.5 * cos(i.panel.y * _CrtSignal.z * 6.2831853);
+                // Above half a cycle per output pixel the phosphor pattern aliases
+                // into moving bands. Filter only the oscillation, keeping its mean
+                // attenuation constant as the camera changes distance or angle.
+                float cycles = fwidth(i.panel.y) * _CrtSignal.z;
+                float contrast = 1.0 - smoothstep(0.32, 0.5, cycles);
+                float lines = 0.5 + 0.5 * contrast * cos(i.panel.y * _CrtSignal.z * 6.2831853);
                 // Seed each grain sample in time independently of its row, so noise never scrolls.
                 float story = saturate(_CrtStory.x);
                 float frame = fmod(floor(_CrtTime * (story > 0.0 ? 55.0 : 20.0)), 1024.0);
                 float grain = signalNoise(float3(floor(i.panel * float2(700.0, 450.0)), frame));
-                color.rgb *= 1 - _CrtSignal.x * (_CrtSignal.y * lines * filtered + _CrtSignal.w * grain);
+                color.rgb *= 1 - _CrtSignal.x * (_CrtSignal.y * lines + _CrtSignal.w * grain);
                 // A single short red pulse with rapid sync jitter.
                 float luminance = max(color.r, max(color.g, color.b));
                 float3 warning = float3(max(luminance, 0.055), luminance * 0.12, luminance * 0.08);
