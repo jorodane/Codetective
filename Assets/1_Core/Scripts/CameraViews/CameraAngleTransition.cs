@@ -21,7 +21,7 @@ namespace Codetective.CameraViews
         {
             this.from = from;
             this.fromFov = fromFov;
-            to = target.Pose;
+            to = target.PoseFor(aspect);
             toFov = target.FieldOfViewFor(aspect);
             duration = durationOverride >= 0 ? durationOverride : target.TransitionDuration;
             AnimationCurve authored = curveOverride != null && curveOverride.length > 0 ? curveOverride : target.BlendCurve;

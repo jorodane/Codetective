@@ -68,26 +68,42 @@ namespace Codetective.Tests.CameraViews
             Frame("portrait", "Poster", panelLeft);
             Frame("profile", "Desk/Papper_Sheet_1", .78f);
             Frame("drawer", "Desk/Desk_big", 1f);
-            Frame("overview", "Gramophone/SM_Music_LOD0", 1f);
+            Frame("gramophone", "Desk/Terminal", 1f);
+            Frame("gramophone", "Gramophone/SM_Music_LOD0", 1f);
 
-            Move("monitor");
             var corners = new Vector3[4];
             var screen = (RectTransform)stage.Find("Desk/Terminal/ScreenCanvas/TerminalPanel");
             screen.GetWorldCorners(corners);
-            foreach (Vector3 corner in corners) CheckPoint(corner, "TerminalPanel", .97f);
+            foreach (string id in new[] { "overview", "monitor", "counsel", "gramophone" })
+            {
+                Move(id);
+                foreach (Vector3 corner in corners) CheckPoint(corner, id + " terminal", .97f);
+                float center = camera.WorldToViewportPoint(screen.position).x;
+                if (id == "gramophone") Assert.That(center, Is.LessThan(.45f), id);
+                else Assert.That(center, Is.GreaterThan(.55f), id);
+            }
+
+            // Looking away from the terminal is a deliberate action. Only the rim should
+            // intrude at rest, even when there is room to show the whole gramophone.
+            Move("overview");
+            Vector3 gramophone = Model("Gramophone/SM_Music_LOD0").bounds.center;
+            Assert.That(camera.WorldToViewportPoint(gramophone).x, Is.GreaterThan(1f));
+            Move("monitor");
+            Assert.That(camera.ViewportPointToRay(new Vector3(.5f, 1f, 0f)).direction.y, Is.LessThan(.04f),
+                "A narrower window should not lift the top of the frame towards the guest's face.");
 
             void Move(string id)
             {
                 CameraAnglePreset angle = views.AngleSet.Get(views.AngleSet.FindId(id));
                 Assert.That(angle, Is.Not.Null, id);
-                camera.transform.SetPositionAndRotation(angle.Pose.position, angle.Pose.rotation);
+                Pose pose = angle.PoseFor(camera.aspect);
+                camera.transform.SetPositionAndRotation(pose.position, pose.rotation);
                 camera.fieldOfView = angle.FieldOfViewFor(camera.aspect);
             }
 
             void Frame(string id, string path, float right)
             {
                 Move(id);
-                // A world-aligned box overestimates the width of the angled gramophone.
                 Renderer model = Model(path);
                 Bounds bounds = model.localBounds;
                 for (int i = 0; i < 8; i++)

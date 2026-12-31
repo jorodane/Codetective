@@ -227,6 +227,36 @@ namespace Codetective.Tests.CameraViews
             Assert.That(camera.fieldOfView, Is.EqualTo(16f).Within(.0001f));
         }
 
+        [Test]
+        public void RightEdgeAlignmentSurvivesBlendsResizingAndRestoringTheMenuView()
+        {
+            const float narrow = 4f / 3f, reference = 16f / 9f, wide = 21f / 9f;
+            var preset = Preset("monitor", Vector3.one, new Vector3(7, 15, 0));
+            Set(preset, "fitHorizontalBelowAspect", narrow);
+            Set(preset, "alignRightBelowAspect", reference);
+            AssertPose(preset.PoseFor(wide), preset.Pose);
+            AssertPose(preset.PoseFor(reference), preset.Pose);
+            Pose fitted = preset.PoseFor(narrow);
+            Assert.That(fitted.rotation.eulerAngles.y, Is.EqualTo(18.42f).Within(.02f));
+            AssertPose(preset.PoseFor(1f), fitted);
+            var blend = new CameraAngleTransition(Pose.identity, 60f, preset, aspect: narrow);
+            blend.Step(1f);
+            AssertPose(blend.CurrentPose, fitted);
+
+            var controller = NewObject("camera").AddComponent<CameraAngleController>();
+            var set = New<CameraAngleSet>();
+            Set(set, "angles", new List<CameraAnglePreset> { preset });
+            Set(controller, "angleSet", set);
+            controller.ControlledCamera.aspect = narrow;
+            controller.SnapToIndex(0);
+            AssertPose(controller.CapturePose(), fitted);
+            controller.ControlledCamera.aspect = wide;
+            controller.SendMessage("LateUpdate");
+            AssertPose(controller.CapturePose(), preset.Pose);
+            controller.RestoreView(fitted, 16f, preset, narrow);
+            AssertPose(controller.CapturePose(), preset.Pose);
+        }
+
         private CameraAnglePreset Preset(string id, Vector3 position, Vector3 euler)
         {
             var preset = New<CameraAnglePreset>();

@@ -42,7 +42,8 @@ namespace Codetective.CameraViews
                 if (activeAngle != null && !Mathf.Approximately(framingAspect, ControlledCamera.aspect))
                 {
                     float aspect = ControlledCamera.aspect;
-                    ControlledCamera.fieldOfView = activeAngle.Reframe(ControlledCamera.fieldOfView, framingAspect, aspect);
+                    ApplyPose(activeAngle.ReframePose(CapturePose(), framingAspect, aspect),
+                        activeAngle.Reframe(ControlledCamera.fieldOfView, framingAspect, aspect));
                     framingAspect = aspect;
                 }
                 return;
@@ -115,7 +116,7 @@ namespace Codetective.CameraViews
 
             if (instant || !Application.isPlaying || next.IsComplete || !isActiveAndEnabled)
             {
-                ApplyPose(preset.Pose, preset.FieldOfViewFor(framingAspect));
+                ApplyPose(preset.PoseFor(framingAspect), preset.FieldOfViewFor(framingAspect));
                 transition = null;
                 if (Application.isPlaying)
                     onTransitionCompleted.Invoke();
@@ -136,6 +137,8 @@ namespace Codetective.CameraViews
             transition = null;
             activeAngle = angle;
             framingAspect = ControlledCamera.aspect;
+            if (angle != null && savedAspect > 0f)
+                pose = angle.ReframePose(pose, savedAspect, framingAspect);
             ApplyPose(pose, angle != null ? angle.Reframe(fieldOfView, savedAspect, framingAspect) : fieldOfView);
         }
 
