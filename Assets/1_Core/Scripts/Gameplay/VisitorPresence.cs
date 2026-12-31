@@ -25,7 +25,11 @@ namespace Codetective.Gameplay
 
         private readonly List<Joint> joints = new List<Joint>();
         private readonly List<FaceChannel> face = new List<FaceChannel>();
-        private readonly VisitorSpeech speech = new VisitorSpeech();
+        private readonly VisitorSpeech dialogue = new VisitorSpeech(), response = new VisitorSpeech();
+        private readonly VisitorPosture posture;
+        private ConsultationMotionAsset clip;
+        private bool customMotion, reacting;
+        private float seat, cup, responseRemaining;
         private readonly Joint forearm, palm;
         private readonly Joint spine, chest, neck, head, index, middle, leftEye, rightEye;
         private readonly float phase, speed;
@@ -35,16 +39,18 @@ namespace Codetective.Gameplay
         private Vector3 origin;
         private Quaternion initialRotation;
 
-        public VisitorPresence(GameObject rig, GameObject appearance, string profile, float tempo)
+        public VisitorPresence(GameObject rig, GameObject appearance, string profile, float tempo, VisitorManner manner, bool arriving)
         {
             // Stable per visitor. Presentation does not use the story's random stream.
             int seed = 1;
             foreach (char c in profile ?? "") seed = (seed * 31 + c) % 997;
             phase = seed * .047f;
             speed = Mathf.Clamp(tempo, .7f, 1.3f);
-            Joint Add(HumanBodyBones kind, string name)
+            seat = arriving ? 0 : 1;
+            dialogue.SentencePause = response.SentencePause = manner.sentencePause;
+            Joint Add(HumanBodyBones kind, string name) => Track(ProfileModelUtility.Bone(rig, kind, name));
+            Joint Track(Transform bone)
             {
-                var bone = ProfileModelUtility.Bone(rig, kind, name);
                 if (bone == null) return null;
                 foreach (var joint in joints) if (joint.bone == bone) return joint;
                 var added = new Joint { bone = bone };
@@ -66,6 +72,11 @@ namespace Codetective.Gameplay
             Hand = palm?.bone;
             index = Add(HumanBodyBones.LeftIndexProximal, "LeftHandIndex1");
             middle = Add(HumanBodyBones.LeftMiddleProximal, "LeftHandMiddle1");
+            if (manner.customSeat)
+            {
+                var bones = rig.GetComponentsInChildren<Transform>(true);
+                posture = new VisitorPosture(manner, name => Track(System.Array.Find(bones, b => b.name == name))?.bone);
+            }
             foreach (var skin in appearance.GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
                 Mesh mesh = skin.sharedMesh;
@@ -88,39 +99,81 @@ namespace Codetective.Gameplay
 
         public Transform Hand { get; }
 
-        public void Respond(bool accept, Transform prop, Vector3 start)
+        public void Respond(bool accept, Transform prop, Vector3 start, string reply, float duration)
         {
             ReleaseGift();
             accepting = accept;
             reaction = 0;
+            response.Begin(new ConsultationLine { sentence = reply, emotion = accept ? ConsultationEmotion.Warm : ConsultationEmotion.Curious });
+            responseRemaining = string.IsNullOrEmpty(reply) ? 0 : duration;
             gift = prop;
             origin = start;
             if (gift != null) initialRotation = gift.rotation;
         }
 
-        public void Sample(float delta, bool changed, ConsultationLine line, float sip)
+        // Keep relative head turns and room tracks. A clip explicitly posing
+        // the visitor's body takes ownership until it releases the rig.
+        private static bool PosesBody(ConsultationMotionAsset motion)
         {
-            if (!PresentationMotion.Enabled) { ReleaseGift(); sampled = false; reaction = 2; return; }
+            if (motion == null || motion.curves == null) return false;
+            foreach (var curve in motion.curves)
+            {
+                string path = curve?.path;
+                if (path == null || !path.StartsWith("VisitorRig/")) continue;
+                if (!motion.relativeEuler || !(path.EndsWith("/Head") || path.EndsWith("/Neck"))) return true;
+            }
+            return false;
+        }
+
+        public void Sample(float delta, bool changed, ConsultationLine line, float sip, bool holdingCup,
+            bool leaving, ConsultationMotionAsset motion)
+        {
+            bool moving = PresentationMotion.Enabled;
+            if (!moving)
+            {
+                ReleaseGift();
+                reaction = 2;
+                responseRemaining = 0;
+                if (posture == null) { sampled = false; return; }
+            }
             delta = Mathf.Max(0, delta);
-            if (changed || !sampled) speech.Begin(line);
+            if (changed || !sampled)
+            {
+                dialogue.Begin(line);
+                responseRemaining = 0;
+            }
+            bool previousReaction = reacting;
+            reacting = responseRemaining > 0;
+            var speech = reacting ? response : dialogue;
+            if (reacting) responseRemaining -= delta;
             speech.Tick(delta * speed, sip);
             elapsed += delta * speed;
             reaction += delta;
-            if (sampled && changed)
+            bool clipChanged = motion != clip;
+            if (clipChanged)
+            {
+                clip = motion;
+                customMotion = PosesBody(motion);
+            }
+            if (sampled && (changed || clipChanged || previousReaction != reacting))
             {
                 blend = 0;
                 foreach (var joint in joints) joint.from = joint.previous;
             }
             blend = PresentationMotion.Advance(blend, .18f, delta);
-            float amount = PresentationMotion.Strength;
+            float amount = moving ? PresentationMotion.Strength : 0;
             foreach (var joint in joints)
-            {
-                if (joint.bone == null) continue;
-                joint.authored = joint.bone.localRotation;
-                joint.previous = blend >= 1 ? joint.authored : Quaternion.Slerp(joint.authored, joint.from,
-                    (1 - PresentationMotion.Ease(blend)) * amount);
-                joint.bone.localRotation = joint.previous;
-            }
+                if (joint.bone != null) joint.authored = joint.bone.localRotation;
+
+            // The seated silhouette belongs to the character even at zero motion.
+            float target = leaving ? 0 : 1;
+            seat = moving ? Mathf.MoveTowards(seat, target, delta / .46f) : target;
+            float grip = holdingCup ? 1 : 0;
+            cup = moving ? Mathf.MoveTowards(cup, grip, delta / .32f) : grip;
+            float offering = gift == null ? 0 : PresentationMotion.Ease(reaction / .3f) *
+                (1 - PresentationMotion.Ease((reaction - .9f) / .4f));
+            if (!customMotion)
+                posture?.Apply(speech, PresentationMotion.Ease(seat), amount, PresentationMotion.Ease(cup), offering, sip);
 
             // Restrained secondary motion while an authored gesture owns the pose.
             float idle = amount * (!string.IsNullOrWhiteSpace(line?.motionId) ? .3f : 1);
@@ -130,7 +183,7 @@ namespace Codetective.Gameplay
             float nod = PresentationMotion.Pulse(Mathf.Clamp01((reaction - .08f) / .72f)) * amount;
             float shake = accepting ? 0 : nod * Mathf.Sin(reaction * 14) * 5;
             float look = accepting ? 8 * nod : 2 * nod;
-            float beat = speech.Emphasis * idle;
+            float beat = speech.Emphasis * idle * (posture == null ? 1 : .42f);
             float mood = speech.Expression * idle;
             float tilt = 0, down = 0;
             switch (speech.Emotion)
@@ -141,7 +194,7 @@ namespace Codetective.Gameplay
                 case ConsultationEmotion.Firm: down = 2 * mood; break;
                 case ConsultationEmotion.Warm: down = 3 * beat; break;
             }
-            if (gift == null && forearm?.bone != null && Hand != null)
+            if (posture == null && !customMotion && gift == null && forearm?.bone != null && Hand != null)
             {
                 // Raise the free hand away from the knee without overriding authored hand poses.
                 Vector3 span = Hand.position - forearm.bone.position;
@@ -159,6 +212,15 @@ namespace Codetective.Gameplay
             float curl = idle * Mathf.Pow(Mathf.Max(0, Mathf.Sin(elapsed * 1.09f + phase)), 8);
             if (index?.bone != null) index.bone.localRotation *= Quaternion.Euler(0, 0, -4 * curl - 11 * nod);
             if (middle?.bone != null) middle.bone.localRotation *= Quaternion.Euler(0, 0, -2 * curl - 10 * nod);
+            // Blend from the last visible gesture, not from the unposed rig.
+            foreach (var joint in joints)
+            {
+                if (joint.bone == null) continue;
+                if (blend < 1 && moving)
+                    joint.bone.localRotation = Quaternion.Slerp(joint.bone.localRotation, joint.from,
+                        (1 - PresentationMotion.Ease(blend)) * amount);
+                joint.previous = joint.bone.localRotation;
+            }
             float blink = Mathf.Repeat(elapsed + phase + .28f * Mathf.Sin(elapsed * .67f), 4.3f);
             float closed = PresentationMotion.Pulse(Mathf.Clamp01(blink / .16f)) * amount;
             float warmth = accepting ? nod : 0;

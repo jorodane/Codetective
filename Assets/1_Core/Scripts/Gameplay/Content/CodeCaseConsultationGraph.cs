@@ -49,6 +49,7 @@ namespace Codetective.Gameplay
                 onCompleted = appointment.onCompleted?.Copy() ?? new StoryEffects(),
                 onTimeLimit = appointment.onTimeLimit?.Copy() ?? new StoryEffects(),
                 wishes = GuestWish.CopyAll(appointment.wishes), coffeeReply = appointment.coffeeReply, declineReply = appointment.declineReply,
+                secondCupReply = appointment.secondCupReply, repeatDeclineReply = appointment.repeatDeclineReply,
                 securityIntervention = appointment.securityIntervention
             };
         }
@@ -249,6 +250,7 @@ namespace Codetective.Gameplay
                     GuestWish.Validate(rules.wishes);
                     copy.wishes = GuestWish.CopyAll(rules.wishes);
                     copy.coffeeReply = rules.coffeeReply; copy.declineReply = rules.declineReply;
+                    copy.secondCupReply = rules.secondCupReply; copy.repeatDeclineReply = rules.repeatDeclineReply;
                 }
                 if (string.IsNullOrWhiteSpace(copy.profileId) || string.IsNullOrWhiteSpace(copy.patientName))
                     throw new CommandException("상담 손님의 프로필과 이름을 확인하세요. " + copy.id);

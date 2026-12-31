@@ -58,39 +58,20 @@ namespace Codetective.Gameplay
                 // Solve the knee toward the toes while the foot stays on its planted mark.
                 Vector3 outwards = forward + Vector3.Cross(forward, Vector3.up) * (.16f * sign);
                 Quaternion seated = ankle.rotation;
-                Reach(thigh, knee, ankle, target, Vector3.Lerp(restingKnee, outwards, weight));
+                VisitorLimb.Reach(thigh, knee, ankle, target, Vector3.Lerp(restingKnee, outwards, weight));
                 ankle.rotation = Quaternion.Slerp(seated, turn * footRotation, weight);
             }
 
             public void Swing(Vector3 forward, float step, float weight, float sign, float brace)
             {
                 Vector3 outside = Vector3.Cross(forward, Vector3.up) * sign;
-                Aim(arm, elbow, Vector3.down + forward * step + outside * .24f, weight);
-                Aim(elbow, wrist, Vector3.down + forward * (.27f + step) + outside * .04f, weight);
+                VisitorLimb.Aim(arm, elbow, Vector3.down + forward * step + outside * .24f, weight);
+                VisitorLimb.Aim(elbow, wrist, Vector3.down + forward * (.27f + step) + outside * .04f, weight);
                 if (brace <= 0) return;
                 // Bring the wrists above the knees as the torso folds.
                 Vector3 goal = knee.position + Vector3.up * .153f + forward * .038f + outside * .024f;
-                Reach(arm, elbow, wrist, Vector3.Lerp(wrist.position, goal, brace),
+                VisitorLimb.Reach(arm, elbow, wrist, Vector3.Lerp(wrist.position, goal, brace),
                     Vector3.Lerp(elbow.position - arm.position, restingElbow + outside * .08f, brace));
-            }
-
-            private static void Reach(Transform start, Transform mid, Transform end, Vector3 target, Vector3 toward)
-            {
-                Vector3 origin = start.position;
-                float a = Vector3.Distance(origin, mid.position), b = Vector3.Distance(mid.position, end.position);
-                Vector3 axis = (target - origin).normalized;
-                float d = Mathf.Clamp(Vector3.Distance(target, origin), Mathf.Abs(a - b) + .0001f, a + b - .0001f);
-                float along = (a * a - b * b + d * d) / (2 * d);
-                Vector3 pole = Vector3.ProjectOnPlane(toward, axis).normalized;
-                Vector3 bend = axis * along + pole * Mathf.Sqrt(Mathf.Max(0, a * a - along * along));
-                Aim(start, mid, bend, 1);
-                Aim(mid, end, target - mid.position, 1);
-            }
-
-            private static void Aim(Transform from, Transform to, Vector3 direction, float weight)
-            {
-                Quaternion aim = Quaternion.FromToRotation(to.position - from.position, direction);
-                from.rotation = Quaternion.Slerp(Quaternion.identity, aim, weight) * from.rotation;
             }
         }
 

@@ -74,6 +74,7 @@ namespace Codetective.Gameplay
         public bool securityIntervention;
         public GuestWish[] wishes = Array.Empty<GuestWish>();
         public string coffeeReply = "", declineReply = "";
+        public string secondCupReply = "", repeatDeclineReply = "";
     }
 
     [Serializable]

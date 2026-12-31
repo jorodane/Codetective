@@ -1,0 +1,194 @@
+using System;
+using UnityEngine;
+
+namespace Codetective.Gameplay
+{
+    // Sampled over the room clip, before a drink takes the right hand. The
+    // presence layer captures and restores every joint resolved here.
+    internal sealed class VisitorPosture
+    {
+        private readonly VisitorManner manner;
+        private readonly Transform hips, spine, neck;
+        private readonly Side left, right;
+
+        private sealed class Side
+        {
+            private readonly Transform thigh, arm, elbow, hand;
+            private readonly Transform index, middle, ring, little;
+            private readonly float sign;
+
+            public Side(Func<string, Transform> resolve, string side, float sign)
+            {
+                this.sign = sign;
+                thigh = resolve(side + "UpLeg");
+                arm = resolve(side + "Arm");
+                elbow = resolve(side + "ForeArm");
+                hand = resolve(side + "Hand");
+                index = resolve(side + "HandIndex1");
+                middle = resolve(side + "HandMiddle1");
+                ring = resolve(side + "HandRing1");
+                little = resolve(side + "HandPinky1");
+            }
+
+            public void TurnKnee(Vector3 up, float angle)
+            {
+                if (thigh != null) thigh.rotation = Quaternion.AngleAxis(angle, up) * thigh.rotation;
+            }
+
+            public void Place(Transform hips, Vector3 wrist, Vector3 angles, float curl, float point, float weight)
+            {
+                if (arm == null || elbow == null || hand == null || weight <= 0) return;
+                Quaternion upper = arm.localRotation, lower = elbow.localRotation, palm = hand.localRotation;
+                Vector3 target = hips.position + hips.rotation * wrist;
+                Vector3 pole = hips.rotation * new Vector3(sign * .55f, -1, -.52f);
+                VisitorLimb.Reach(arm, elbow, hand, target, pole);
+                // In this rig fingers run along local +X on the right and -X on the left.
+                hand.rotation = hips.rotation * Quaternion.Euler(angles) *
+                    Quaternion.Euler(0, -90 * sign, 0) * Quaternion.Euler(sign > 0 ? 180 : 0, 0, 0);
+                if (weight < 1)
+                {
+                    arm.localRotation = Quaternion.Slerp(upper, arm.localRotation, weight);
+                    elbow.localRotation = Quaternion.Slerp(lower, elbow.localRotation, weight);
+                    hand.localRotation = Quaternion.Slerp(palm, hand.localRotation, weight);
+                }
+                void Bend(Transform finger, float degrees)
+                {
+                    if (finger != null) finger.localRotation *= Quaternion.Euler(0, 0, sign * degrees * weight);
+                }
+                Bend(index, curl - point);
+                Bend(middle, curl);
+                Bend(ring, curl * 1.12f);
+                Bend(little, curl * 1.26f);
+            }
+        }
+
+        public VisitorPosture(VisitorManner manner, Func<string, Transform> resolve)
+        {
+            this.manner = manner;
+            hips = resolve("Hips");
+            spine = resolve("Spine");
+            neck = resolve("Neck");
+            left = new Side(resolve, "Left", -1);
+            right = new Side(resolve, "Right", 1);
+        }
+
+        private static float Beat(float time, float middle, float width) =>
+            Mathf.SmoothStep(0, 1, 1 - Mathf.Abs(time - middle) / width);
+
+        public void Apply(VisitorSpeech speech, float weight, float animation, float cup, float offering, float sip)
+        {
+            if (!manner.customSeat || hips == null || spine == null || weight <= 0) return;
+            Vector3 torso = manner.torso, gaze = manner.gaze;
+            Vector3 l = manner.leftWrist, r = manner.rightWrist;
+            Vector3 lh = manner.leftHand, rh = manner.rightHand;
+            float curl = 9, point = 0;
+            float t = speech.PhraseTime;
+            // The opening phrase carries the gesture. Let the rest of a
+            // thought breathe instead of repeating it at full size each time.
+            float accent = speech.PhraseIndex == 0 ? 1 : speech.PhraseIndex % 2 == 0 ? .72f : .38f;
+            float active = animation * speech.Delivery * accent * (1 - offering);
+            float lead = Beat(t, .55f, .52f) * active;
+            float follow = Beat(t, 1.25f, .52f) * active;
+            float side = speech.PhraseIndex % 2 == 0 ? 1 : -1;
+            switch (manner.habit)
+            {
+                case SpeakingHabit.WeighOptions:
+                    // Give each alternative a different hand.
+                    float weigh = lead - follow;
+                    gaze.z += weigh * 6;
+                    l += new Vector3(-.08f, -.095f, .12f) * follow;
+                    lh += new Vector3(32, -50, -68) * follow;
+                    r += new Vector3(.02f, .10f, .042f) * lead;
+                    rh += new Vector3(-26, -15, 68) * lead;
+                    curl = 15;
+                    break;
+                case SpeakingHabit.TickOffList:
+                    float count = (Beat(t, .29f, .22f) + Beat(t, .66f, .22f) + Beat(t, 1.04f, .22f)) * active;
+                    l += new Vector3(.01f, .045f, -.02f) * count;
+                    lh.x += count * 14;
+                    gaze.x += 6 * lead;
+                    curl = 22;
+                    point = count * 24;
+                    break;
+                case SpeakingHabit.OpenPalm:
+                    float explain = Beat(t, .78f, .73f) * active;
+                    l += new Vector3(.034f, .15f, .065f) * explain;
+                    lh += new Vector3(-28, 21, -146) * explain;
+                    torso.x += 4 * explain;
+                    gaze.x += 4 * follow;
+                    break;
+                case SpeakingHabit.SmoothCuff:
+                    l += new Vector3(.063f, .013f, -.012f) * lead;
+                    lh.y += 10 * lead;
+                    gaze.x += 8 * lead;
+                    gaze.z -= 3 * follow;
+                    break;
+                case SpeakingHabit.StudyListener:
+                    gaze.y += side * 10 * Beat(t, .93f, .69f) * active;
+                    gaze.x -= 3 * follow;
+                    break;
+                case SpeakingHabit.SweepAside:
+                    l += new Vector3(-.104f, .105f, .035f) * lead;
+                    lh += new Vector3(-32, -19, -43) * lead;
+                    torso.z += 4 * lead;
+                    gaze.z -= 6 * follow;
+                    break;
+                case SpeakingHabit.TapCount:
+                    float tap = (Beat(t, .48f, .18f) + Beat(t, .86f, .18f)) * active;
+                    lh.x += 8 * tap;
+                    l.y -= .011f * tap;
+                    point = 13 * active;
+                    gaze.x += 3 * tap;
+                    break;
+                case SpeakingHabit.CheckWrist:
+                    float check = Beat(t, .58f, .56f) * active;
+                    l.y += .073f * check;
+                    lh.z -= 27 * check;
+                    gaze.x += 12 * check;
+                    gaze.y -= 10 * check;
+                    torso.y += 6 * follow;
+                    break;
+                case SpeakingHabit.TightenKnot:
+                    float tug = Beat(t, .92f, .44f) * active;
+                    l += new Vector3(.024f * lead - .071f * tug, .074f * lead + .05f * tug, 0);
+                    r += new Vector3(-.027f * lead + .066f * tug, .092f * lead + .068f * tug, 0);
+                    curl += 19 * (lead + tug);
+                    gaze.z += 4 * tug;
+                    break;
+                case SpeakingHabit.WarmHands:
+                    float rub = Mathf.Sin(t * 8) * (lead + follow);
+                    l.z += .038f * rub;
+                    r.z -= .038f * rub;
+                    l.y += .042f * lead;
+                    r.y += .042f * lead;
+                    gaze.x += 5 * lead;
+                    torso.x -= 3 * follow;
+                    curl = 20;
+                    break;
+            }
+
+            // Swivel at the hip joints without changing the cushion contact or
+            // lifting the shoes. Keep the head's original animated gaze.
+            Quaternion frame = hips.rotation, inverse = Quaternion.Inverse(frame);
+            Quaternion lean = frame * Quaternion.Euler(torso * weight) * inverse;
+            spine.rotation = lean * spine.rotation;
+            if (neck != null)
+                neck.rotation = frame * Quaternion.Euler(gaze * weight) * inverse * Quaternion.Inverse(lean) * neck.rotation;
+            left.TurnKnee(hips.up, manner.leftKnee * weight);
+            right.TurnKnee(hips.up, manner.rightKnee * weight);
+
+            // A cup occupies the right hand. Preserve one-handed gestures on
+            // the left between sips, but release any pose resting on the right.
+            bool paired = manner.habit == SpeakingHabit.TickOffList || manner.habit == SpeakingHabit.SmoothCuff ||
+                manner.habit == SpeakingHabit.TightenKnot || manner.habit == SpeakingHabit.WarmHands;
+            float reach = Mathf.Max(offering, paired ? cup : sip);
+            if (reach > 0)
+            {
+                l = Vector3.Lerp(l, new Vector3(-.21f, .083f, .396f), reach);
+                lh = Vector3.Lerp(lh, new Vector3(12, 8, -22), reach);
+            }
+            left.Place(hips, l, lh, curl, point, weight);
+            right.Place(hips, r, rh, curl, 0, weight * (1 - cup));
+        }
+    }
+}

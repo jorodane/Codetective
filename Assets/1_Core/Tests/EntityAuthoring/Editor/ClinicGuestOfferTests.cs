@@ -30,6 +30,42 @@ namespace Codetective.Tests.Operations
         }
 
         [Test]
+        public void BookingProfilesKeepTheirOwnSeatVoiceAndReactionsAcrossVisits()
+        {
+            var visits = scenario.storyVisits.Concat(scenario.clinicDays).SelectMany(day => day.plan.appointments).ToArray();
+            var visitors = visits.GroupBy(v => v.profileId).ToArray();
+            var manners = visitors.Select(group => scenario.profiles.Character(group.Key).manner).ToArray();
+            Assert.That(visitors.Length, Is.GreaterThanOrEqualTo(10));
+            Assert.That(manners.All(m => m.customSeat && m.habit != SpeakingHabit.None && m.sentencePause > 0), Is.True);
+            Assert.That(manners.Select(m => m.habit).Distinct().Count(), Is.GreaterThanOrEqualTo(10));
+            Assert.That(manners.Select(m => m.torso).Distinct().Count(), Is.GreaterThanOrEqualTo(10));
+            foreach (var visit in visits)
+            {
+                Assert.That(visit.greeting, Is.Not.Empty, visit.id);
+                Assert.That(visit.farewell, Is.Not.Empty, visit.id);
+                Assert.That(visit.coffeeReply, Is.Not.Empty, visit.id);
+                Assert.That(visit.declineReply, Is.Not.Empty, visit.id);
+                Assert.That(visit.secondCupReply, Is.Not.Empty, visit.id);
+                Assert.That(visit.repeatDeclineReply, Is.Not.Empty, visit.id);
+            }
+        }
+
+        [Test]
+        public void RepeatOffersKeepTheAuthoredVoiceThroughGraphAndRuntime()
+        {
+            var source = Visit("theatreSteps").Copy();
+            var game = Begin(source);
+            string line = game.CurrentConsultation.sentence;
+            Assert.That(game.OfferToGuest("desk.paper").Reply, Is.EqualTo(source.declineReply));
+            Assert.That(game.OfferToGuest("desk.paper").Reply, Is.EqualTo(source.repeatDeclineReply));
+            Assert.That(game.OfferToGuest(KernelRuntime.GuestCoffeeId).Reply, Is.EqualTo(source.coffeeReply));
+            var second = game.OfferToGuest(KernelRuntime.GuestCoffeeId);
+            Assert.That(second.Accepted, Is.False);
+            Assert.That(second.Reply, Is.EqualTo(source.secondCupReply));
+            Assert.That(game.CurrentConsultation.sentence, Is.EqualTo(line));
+        }
+
+        [Test]
         public void EachChapterHasPhysicalSuppliesIndependentOfCaseEvidence()
         {
             var supplies = scenario.profiles.supplies;

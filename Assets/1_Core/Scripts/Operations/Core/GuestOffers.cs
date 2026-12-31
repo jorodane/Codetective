@@ -63,7 +63,9 @@ namespace Codetective.Operations
             string reply, title;
             if (IsCoffeeCup(id))
             {
-                if (!string.IsNullOrEmpty(visit.coffeeCupId)) return new GuestOffer(false, "아직 마시고 있어요. 한 잔이면 충분해요.");
+                if (!string.IsNullOrEmpty(visit.coffeeCupId))
+                    return new GuestOffer(false, string.IsNullOrWhiteSpace(definition.secondCupReply)
+                        ? "아직 마시고 있어요. 한 잔이면 충분해요." : definition.secondCupReply);
                 if (id == KernelCoffeeId && !CoffeeReceived) throw new CommandException("먼저 커피를 받아야 합니다.");
                 visit.coffeeCupId = id;
                 if (id == KernelCoffeeId) CoffeeReceived = false;
@@ -76,9 +78,11 @@ namespace Codetective.Operations
                 GuestWish wish = definition.wishes.FirstOrDefault(w => w.itemId == id);
                 if (wish == null || !SupplyAvailable(id))
                 {
-                    int turn = visit.declinedOffers++ % 3;
+                    bool customRepeat = !string.IsNullOrWhiteSpace(definition.repeatDeclineReply);
+                    int turn = visit.declinedOffers++ % (customRepeat ? 2 : 3);
                     Revision++;
                     NarrativeUpdated();
+                    if (turn == 1 && customRepeat) return new GuestOffer(false, definition.repeatDeclineReply);
                     return new GuestOffer(false, turn == 0 && !string.IsNullOrWhiteSpace(definition.declineReply)
                         ? definition.declineReply : turn == 0 ? "고맙지만 저는 괜찮아요." :
                           turn == 1 ? "이게 뭐죠? 선생님이 쓰시는 거 아니에요?" : "마음만 받을게요.");

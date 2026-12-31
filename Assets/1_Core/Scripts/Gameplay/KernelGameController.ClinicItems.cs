@@ -136,9 +136,10 @@ namespace Codetective.Gameplay
             string id = prop != null ? prop.ObjectId : item.Id;
             if (string.IsNullOrWhiteSpace(id)) return;
             GuestOffer result = Runtime.OfferToGuest(id);
-            visits?.ReactToOffer(Carry, result.Accepted, KernelRuntime.IsCoffeeCup(id));
+            const float duration = 3.5f;
+            visits?.ReactToOffer(Carry, result.Accepted, KernelRuntime.IsCoffeeCup(id), result.Reply, duration);
             guestRemark = result.Reply;
-            guestRemarkUntil = Time.unscaledTime + 3.5f;
+            guestRemarkUntil = Time.unscaledTime + duration;
             remarkLine = Runtime.CurrentConsultation;
             if (!result.Accepted) return;
             if (KernelRuntime.IsCoffeeCup(id))

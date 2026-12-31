@@ -36,6 +36,7 @@ namespace Codetective.Operations
         public bool securityIntervention;
         public GuestWish[] wishes = Array.Empty<GuestWish>();
         public string coffeeReply = "", declineReply = "";
+        public string secondCupReply = "", repeatDeclineReply = "";
         public string afterConversation;
         public double arrivalDelaySeconds;
         public string episodePoolId;
@@ -50,6 +51,7 @@ namespace Codetective.Operations
         public PatientAppointment Copy() => new PatientAppointment { id = id, profileId = profileId, patientName = patientName, title = title, description = description, startMinute = startMinute,
             beforeAssignment = beforeAssignment, securityIntervention = securityIntervention, afterConversation = afterConversation, arrivalDelaySeconds = arrivalDelaySeconds, episodePoolId = episodePoolId,
             wishes = GuestWish.CopyAll(wishes), coffeeReply = coffeeReply, declineReply = declineReply,
+            secondCupReply = secondCupReply, repeatDeclineReply = repeatDeclineReply,
             endMinute = endMinute, greeting = greeting, farewell = farewell, entryLineId = entryLineId, dialogue = dialogue.Select(l => l.Copy()).ToArray(),
             condition = condition?.Copy() ?? new StoryCondition(), onArrival = onArrival?.Copy() ?? new StoryEffects(),
             onCompleted = onCompleted?.Copy() ?? new StoryEffects(), onTimeLimit = onTimeLimit?.Copy() ?? new StoryEffects() };

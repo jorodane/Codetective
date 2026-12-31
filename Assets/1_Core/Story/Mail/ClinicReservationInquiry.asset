@@ -24,10 +24,10 @@ MonoBehaviour:
     mailbox: 0
     sender: Helen Brooks
     subject: 오전 상담 예약 문의
-    body: '가족의 기억 재활 문제로 상담을 받고 싶습니다. 오전 11시부터 정오까지 방문할 수 있을까요?
+    body: '가족이 기억 재활 치료를 받고 있습니다. 오전 11시부터 정오까지 한 시간만 자리를 부탁드려도 될까요?
 
 
-      가능하다면 예약을 승인해 주세요. 확정된 시간에 방문하겠습니다.'
+      어떤 말을 건네야 하는지 여쭙고 싶습니다. 자꾸 제 얘기만 쓰게 돼서 짧게 줄입니다.'
     day: 1
     afterAppointmentId: "1:regular"
     minutesAfterAppointment: 25
@@ -90,13 +90,17 @@ MonoBehaviour:
         description: 가족의 기억 재활 문제로 상담을 받고 싶습니다. 치료를 받는 가족을 일상에서 어떻게 도울 수 있을지 이야기하고 싶습니다.
         startMinute: 660
         endMinute: 720
-        greeting: 예약을 승인해 주셔서 감사합니다.
-        farewell: 오늘 말씀해 주셔서 감사합니다. 다음 상담에서 이어가겠습니다.
+        coffeeReply: 감사합니다. 오늘은 식기 전에 마셔 볼게요.
+        declineReply: 아뇨, 오늘은 이 종이 한 장만 가지고 갈게요.
+        secondCupReply: 아직 이만큼 남았는데요. 선생님 건 챙기셨어요?
+        repeatDeclineReply: 저한테 주셔도 될까 싶어서요. 여기 두셔요.
+        greeting: 열한 시부터 한 시간이지요? 시간 내 주셔서 고맙습니다.
+        farewell: 이번에는 집에 가서도 적은 대로 한번 말해 볼게요.
         dialogue:
         - profileId: careVisitor
           speaker: Helen Brooks
           emotion: 2
-          sentence: 치료가 계속될 수 있을지 걱정돼요. 가족에게 어떤 말을 해줘야 할까요?
+          sentence: ‘다음 주에도 같이 가요.’ 매번 그렇게 말씀드렸거든요. 치료를 계속 받을 수 있을지 저도 모르는데… 이번엔 뭐라고 말씀드리면 좋을까요?
           keyword: 치료 지속에 대한 걱정
           fact: care_followup_concern
           dataName: careFollowupConcern

@@ -26,26 +26,28 @@ MonoBehaviour:
     - id: morning
       wishes:
         - itemId: pocketBook
-          reply: 여기다 적고 덮으면 되겠네요. 그럼 하나만, 내일 아침에 전화부터. 고맙습니다.
-      coffeeReply: 두 손으로 잡고 있으니까 좀 풀리네요. 잘 마실게요.
-      declineReply: 아, 고맙지만 저는 괜찮아요.
+          reply: 첫 줄에다 내일 전화할 곳. 그 밑엔… 아뇨, 여기서 덮어 볼게요.
+      coffeeReply: 지금 마시면 밤에… 아, 일단 한 모금만요.
+      declineReply: 아뇨, 제 걸로도 벌써 주머니가 두 개 다 차서요.
       profileId: client
       patientName: Simon Reed
       title: 직장 스트레스
       description: 집에 돌아와서도 업무 생각이 떠올라 쉬기 어렵습니다. 퇴근 뒤 마음을 가라앉히는 방법을 이야기하고 싶습니다.
       startMinute: 600
       endMinute: 0
-      greeting: 안녕하세요. 예약하고 왔습니다.
-      farewell: 오늘 말씀해 주셔서 감사합니다. 다음 상담에서 이어가겠습니다.
+      secondCupReply: 두 잔이면 새벽 세 시까지… 아뇨, 한 잔만요.
+      repeatDeclineReply: 받아 가면 어디 뒀는지 또 적어 놔야 해서요.
+      greeting: 열 시 맞죠? 두 번 확인했는데, 내려오다 또 헷갈려서요.
+      farewell: 그럼 오늘은… 가서 쉬기. 그거 하나네요.
       dialogue:
       - profileId: client
         speaker: Simon Reed
-        sentence: 퇴근하고 누우면 내일 전화할 데가 하나씩 떠올라요. 잊을까 봐 불을 켜고 또 켜고요.
+        sentence: 퇴근길에 내일 전화할 데를 세 봤어요. 거래처, 본사, 창고. 세 군데. 아, 수리점. 넷이네요.
         emotion: 2
         motionId: look_down
       - profileId: client
         speaker: Simon Reed
-        sentence: 집에 돌아오면 쉬고 싶은데, 어디서부터 마음을 놓아야 할지 모르겠어요.
+        sentence: 불 끄고 누우면 꼭 하나씩 더 생각나요. 어젠 다섯 번이나 일어났어요. 마지막엔… 불을 껐나 보려고요.
         emotion: 3
         motionId: adjust_seat
       condition:
@@ -72,12 +74,16 @@ MonoBehaviour:
       description: 취업 지원을 받아 새 직장에 들어갔지만 적응이 쉽지 않습니다. 일하면서 느끼는 부담과 앞으로의 진로를 이야기하고 싶습니다.
       startMinute: 780
       endMinute: 900
-      greeting: 안녕하세요. 예약하고 왔습니다.
-      farewell: 오늘 말씀해 주셔서 감사합니다. 다음 상담에서 이어가겠습니다.
+      coffeeReply: 어이구, 여기선 앉아서 마시네. 잘 먹겠습니다.
+      declineReply: 허허, 이걸 들고 일하러 갈 순 없잖아요.
+      secondCupReply: 두 잔째는 선생님 몫으로 남겨 둡시다.
+      repeatDeclineReply: 이런 건 딱 쓸 데 있는 사람이 가져가야 돼요.
+      greeting: 신발에 톱밥이 좀 붙었네. 여기서 털면 되죠?
+      farewell: 들어가 봐야겠네. 오후 참은 내가 빵 사 가기로 했거든요.
       dialogue:
       - profileId: careerVisitor
         speaker: Frank Doyle
-        sentence: 일자리를 찾는 게 쉽지 않았는데 NSF 커리어 센터에서 연락이 왔어요.
+        sentence: 일 구하러 다니다 구두만 두 켤레 해 먹었어요. 그러다 NSF 커리어 센터에서 전화가 왔죠. 내일부터 작업화 신고 나오라고.
         emotion: 1
         motionId: glance_aside
         keyword: NSF 커리어 센터
@@ -86,7 +92,7 @@ MonoBehaviour:
         kind: 15
       - profileId: careerVisitor
         speaker: Frank Doyle
-        sentence: 취업하고 나서도 센터에서 자주 연락을 줘요. 잘 적응하고 있는지 물어보더라고요.
+        sentence: 취직하고도 거기서 자꾸 전화를 걸어요. 적응은 잘하냐, 점심은 누구랑 먹냐. 첫날엔 그게 제일 막막했거든요. 어디 앉나 싶어서.
         emotion: 1
         motionId: quiet_nod
         keyword: 취업 후 지속 상담
@@ -117,12 +123,16 @@ MonoBehaviour:
       description: 기억 재활 치료를 받는 가족을 돌보고 있습니다. 치료가 계속될 수 있을지 걱정되고, 돌봄 부담도 상담하고 싶습니다.
       startMinute: 900
       endMinute: 1080
-      greeting: 안녕하세요. 예약하고 왔습니다.
-      farewell: 오늘 말씀해 주셔서 감사합니다. 다음 상담에서 이어가겠습니다.
+      coffeeReply: 저 마셔도 돼요? 늘 타 드리기만 해서요.
+      declineReply: 집에서 쓸 사람이 있을까… 아뇨, 괜찮아요.
+      secondCupReply: 아직 이만큼 남았는데요. 선생님 건 챙기셨어요?
+      repeatDeclineReply: 저한테 주셔도 될까 싶어서요. 여기 두셔요.
+      greeting: 질문을 좀 적어 왔는데요. 읽어도 괜찮을까요?
+      farewell: 종이 뒤에 좀 더 적어 갈게요. 제 얘기도요.
       dialogue:
       - profileId: careVisitor
         speaker: Helen Brooks
-        sentence: 가족이 기억 재활 치료를 받고 있어요. 지원이 계속될지 걱정돼요.
+        sentence: 저희가 기억 재활 치료를 받고 있어요. 아, 저는 같이 다니는 거고요. 지원이 계속되는지 여쭤보려고…
         emotion: 2
         motionId: look_down
         keyword: 기억 재활 치료
@@ -131,7 +141,7 @@ MonoBehaviour:
         kind: 15
       - profileId: careVisitor
         speaker: Helen Brooks
-        sentence: 치료가 끊기면 제가 혼자 감당할 수 있을지 모르겠어요.
+        sentence: 여기엔 ‘치료가 끊기면 어떻게 도와드리죠’라고 적었는데요. 사실은… 그걸 제가 혼자 다 할 수 있을까요?
         emotion: 2
         motionId: glance_aside
         keyword: ''
@@ -166,6 +176,10 @@ MonoBehaviour:
       afterConversation: kernel-onboarding
       arrivalDelaySeconds: 3
       episodePoolId: regularTalk
-      greeting: 안녕하세요. 아홉 시에 예약한 Arthur Bell입니다.
-      farewell: 오늘은 여기까지 하시죠. 다음에 또 뵙겠습니다.
+      coffeeReply: 마시면 잠이 안 오겠군요. 마침 생각할 일이 있습니다.
+      declineReply: 제 것입니까? 아니라면 일단 보류하겠습니다.
+      secondCupReply: 한 잔 더 마시면 첫 잔의 효과를 어떻게 판별하겠습니까?
+      repeatDeclineReply: 받지 않겠다고 마음먹은 뒤로 부쩍 갖고 싶어지는군요.
+      greeting: 아홉 시에 예약한 Arthur Bell입니다. 정각에 들어오려고 문 앞에서 잠깐 기다렸습니다.
+      farewell: 오늘 몫의 고민은 다 썼군요. 다음에 뵙겠습니다.
       dialogue: []

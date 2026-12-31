@@ -198,6 +198,70 @@ namespace Codetective.Terminal.Tests.UI
         }
 
         [Test]
+        public void VisitorsKeepTheirOwnSeatedPoseAtRestAndReleaseEverySharedJoint()
+        {
+            var profiles = AssetDatabase.LoadAssetAtPath<ProfileCatalog>("Assets/1_Core/Presentation/Profiles/MainProfiles.asset");
+            var actor = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/npc_casual_set_00/Prefabs/npc_csl_00_character_02m_01.prefab"));
+            var authored = Motion("reach", Track("VisitorRig/Root/Hips/Spine/LeftArm", ConsultationMotionChannel.EulerX, 0, 15));
+            try
+            {
+                Transform root = actor.transform.Find("Root"), hips = root.Find("Hips"), spine = hips.Find("Spine");
+                var original = root.GetComponentsInChildren<Transform>().ToDictionary(t => t, t => (t.localPosition, t.localRotation));
+                Quaternion? previous = null;
+                foreach (string id in new[] { "regularVisitor", "client", "waitingGuest", "regularVisitor" })
+                {
+                    var profile = profiles.Character(id);
+                    object presence = Activator.CreateInstance(FindType("Codetective.Gameplay.VisitorPresence"),
+                        root.gameObject, actor, id, profile.gestureTempo, profile.manner, false);
+                    for (int sample = 0; sample < 2; sample++)
+                    {
+                        Call(presence, "Sample", .55f, true, null, 0f, false, false, null);
+                        Assert.That(hips.localPosition, Is.EqualTo(original[hips].localPosition));
+                        Assert.That(Quaternion.Angle(spine.localRotation, original[spine].localRotation), Is.GreaterThan(5f), id);
+                        if (sample == 0 && previous.HasValue)
+                            Assert.That(Quaternion.Angle(spine.localRotation, previous.Value), Is.GreaterThan(5f), id);
+                        previous = spine.localRotation;
+                        Call(presence, "Restore");
+                        foreach (var pair in original)
+                        {
+                            Assert.That(pair.Key.localPosition, Is.EqualTo(pair.Value.localPosition), pair.Key.name);
+                            Assert.That(Quaternion.Angle(pair.Key.localRotation, pair.Value.localRotation), Is.LessThan(.1f), pair.Key.name);
+                        }
+                    }
+                    Call(presence, "Sample", .55f, true, null, 0f, false, false, authored);
+                    Assert.That(Quaternion.Angle(spine.localRotation, original[spine].localRotation), Is.LessThan(.1f));
+                    Call(presence, "Restore");
+                }
+            }
+            finally { DisposeMotion(authored); Object.DestroyImmediate(actor); }
+        }
+
+        [Test]
+        public void SentencePacingRespectsTheCharacterAndFreezesDuringASip()
+        {
+            var profiles = AssetDatabase.LoadAssetAtPath<ProfileCatalog>("Assets/1_Core/Presentation/Profiles/MainProfiles.asset");
+            foreach (string id in new[] { "client", "waitingGuest" })
+            {
+                object voice = Activator.CreateInstance(FindType("Codetective.Gameplay.VisitorSpeech"));
+                var type = voice.GetType();
+                type.GetProperty("SentencePause").SetValue(voice, profiles.Character(id).manner.sentencePause);
+                int Index() => (int)type.GetProperty("PhraseIndex").GetValue(voice);
+                Call(voice, "Begin", new ConsultationLine { sentence = "네. 잠시만요." });
+                Call(voice, "Tick", .45f, 0f);
+                int phrase = Index();
+                Assert.That(phrase, Is.EqualTo(id == "client" ? 1 : 0));
+                Call(voice, "Tick", 1f, 1f);
+                Assert.That(Index(), Is.EqualTo(phrase));
+                Assert.That((float)type.GetProperty("Delivery").GetValue(voice), Is.Zero);
+                Call(voice, "Tick", .4f, 0f);
+                Assert.That(Index(), Is.EqualTo(1));
+                Call(voice, "Tick", 4f, 0f);
+                Assert.That((float)type.GetProperty("Delivery").GetValue(voice), Is.Zero);
+            }
+        }
+
+        [Test]
         public void InterruptedWalkAndDepartureRestoreTheSharedSkeletonExactly()
         {
             var actor = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(

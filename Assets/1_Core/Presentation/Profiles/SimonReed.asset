@@ -34,3 +34,15 @@ MonoBehaviour:
   innerShirt: {fileID: 2100000, guid: efbe79bb032459ca8c59044ee92a00e4, type: 2}
   outerShirt: {fileID: 0}
   gestureTempo: 1.15
+  manner:
+    customSeat: 1
+    torso: {x: 9, y: -3, z: -4}
+    gaze: {x: 7, y: 0, z: -4}
+    leftKnee: 10
+    rightKnee: -8
+    leftWrist: {x: -0.071, y: 0.109, z: 0.49}
+    rightWrist: {x: 0.093, y: 0.134, z: 0.475}
+    leftHand: {x: 16, y: 44, z: -57}
+    rightHand: {x: 21, y: -39, z: 50}
+    habit: 2
+    sentencePause: 0.16

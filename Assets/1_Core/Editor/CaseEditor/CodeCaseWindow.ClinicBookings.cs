@@ -82,7 +82,9 @@ namespace Codetective.CaseEditor
         private void DrawGuestWishes(SerializedProperty rules)
         {
             Property(rules, "coffeeReply", "커피를 받으면");
+            Property(rules, "secondCupReply", "두 번째 커피");
             Property(rules, "declineReply", "사양할 때");
+            Property(rules, "repeatDeclineReply", "다시 사양할 때");
             var wishes = rules.FindPropertyRelative("wishes");
             using (new EditorGUILayout.HorizontalScope())
             {

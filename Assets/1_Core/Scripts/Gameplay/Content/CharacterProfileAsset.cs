@@ -9,7 +9,10 @@ namespace Codetective.Gameplay
         public GameObject headAccessory;
         public bool hideHair;
         public Material innerShirt, outerShirt;
+
+        [Header("Consultation")]
         [Range(.7f, 1.3f)] public float gestureTempo = 1;
+        public VisitorManner manner;
 
         [Header("Pose")]
         public Vector3 seatOffset;
