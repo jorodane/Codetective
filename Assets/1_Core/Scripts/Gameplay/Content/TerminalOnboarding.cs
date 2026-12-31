@@ -24,7 +24,7 @@ namespace Codetective.Gameplay
             }
             Text("onboarding.speaker", "현장지원과", "Field Support");
             Text("onboarding.office", "사무국", "Secretariat");
-            Text("profile.regularVisitor.name", "한정우", "Han Jeong-woo");
+            Text("profile.regularVisitor.name", "Arthur Bell", "Arthur Bell");
             Text("terminal.dialogue.answer.options", "대답>", "Answer>");
             Text("terminal.dialogue.answer.none", "지금 답할 질문이 없습니다.", "There is no question to answer right now.");
             Text("terminal.dialogue.answer.invalid", "표시된 선택지 중 하나를 입력하세요.", "Enter one of the displayed options.");

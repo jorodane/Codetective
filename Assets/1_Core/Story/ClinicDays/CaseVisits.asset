@@ -27,7 +27,7 @@ MonoBehaviour:
         coffeeReply: 밤새 안 졸다가 여기 오니 졸리네요. 한 모금 할게요.
         declineReply: 저 지금 두 손이 다 모자라서요. 마음만 받을게요.
         profileId: June
-        patientName: 준 박
+        patientName: June Parker
         title: 수면 시간 조정
         description: 문 닫기 전이죠? 저는 지금이 아침이라서요.
         startMinute: 540
@@ -56,6 +56,7 @@ MonoBehaviour:
         dialogue:
           - id: start
             sentence: 밤을 꼬박 새고 나면 아침에 퇴근하는 사람은 뭘 먹어야 좋을까요. 아침이요, 저녁이요?
+            emotion: 3
             motionId: adjust_seat
             responses:
               - 퇴근하고 드신다면 저녁이죠.
@@ -69,18 +70,22 @@ MonoBehaviour:
               - nextLineId: r2
           - id: r0
             sentence: 그렇죠? 그런데 늘 가던 집에서 아침 메뉴밖에 안 된대요. 그게 오늘따라 어찌나 서러운지.
+            emotion: 2
             motionId: quiet_nod
             nextLineId: last
           - id: r1
             sentence: 식은 감자에 버터 올린 거요. 퇴근하고 들어오면 어머니가 구워 놓고 주무셨거든요.
+            emotion: 2
             motionId: look_down
             nextLineId: last
           - id: r2
             sentence: 오늘부터는 계속 쉬게 될지도 몰라요. 쉬고 싶다는 말을 하긴 했는데.
+            emotion: 3
             motionId: look_down
             nextLineId: last
           - id: last
             sentence: 센터에 제 목소리를 다시 들으러 가요. 근데 이 통근증부터 반납하래요. 반납하면 근무표를 못 뽑는데. 저, 가는 길에 또 얼떨결에 내줄까 봐요.
+            emotion: 2
             motionId: look_down
             responses:
               - 먼저 사본을 받아 두면 어떨까요?
@@ -97,7 +102,7 @@ MonoBehaviour:
         coffeeReply: 일단 이거 한 잔 마시고 걸어가죠. 고맙습니다.
         declineReply: 아뇨, 괜찮습니다. 전 주머니에 뭐 넣고 걷는 게 영 불편해서요.
         profileId: Owen
-        patientName: 오언 리
+        patientName: Owen Lee
         title: 출근길 불안
         description: 버스가 신호에 걸릴 때마다 속이 좀 안 좋아요.
         startMinute: 540
@@ -126,6 +131,7 @@ MonoBehaviour:
         dialogue:
           - id: start
             sentence: 그 극장 간판을 보면 발끝으로 먼저 계단 수를 세요. 제가 극장에 안 가는 사람이거든요.
+            emotion: 3
             motionId: glance_aside
             responses:
               - 어디쯤에서 멈춰요?
@@ -135,14 +141,17 @@ MonoBehaviour:
               - nextLineId: r1
           - id: r0
             sentence: 열둘이요. 좀 우습죠. 발을 한 번 더 들면 허공일 것 같고 그래요.
+            emotion: 4
             motionId: glance_aside
             nextLineId: last
           - id: r1
             sentence: 네. 기록조는 제분소 앞에서 내리니까요. 요즘은 한 정거장 먼저 내려서 걸어요.
+            emotion: 1
             motionId: quiet_nod
             nextLineId: last
           - id: last
-            sentence: 준은 근무표에 자기 이름이 돌아왔다고 좋아하던데, 전 경찰서에 들러야겠어요. 같이 일한 사람들 돈이라서요.
+            sentence: June은 근무표에 자기 이름이 돌아왔다고 좋아하던데, 전 경찰서에 들러야겠어요. 같이 일한 사람들 돈이라서요.
+            emotion: 5
             motionId: glance_aside
       - id: returnRequest
         wishes:
@@ -151,7 +160,7 @@ MonoBehaviour:
         coffeeReply: 아, 제가 들게요. 요즘엔 한 손으로도 돼요.
         declineReply: 음, 이건 어디에 쓰는 거예요?
         profileId: Nora
-        patientName: 노라 웰스
+        patientName: Nora Wells
         title: 장기 휴직 후 첫 외출
         description: 잠깐만요. 계단을 천천히 내려오느라 늦었어요.
         startMinute: 540
@@ -180,6 +189,7 @@ MonoBehaviour:
         dialogue:
           - id: start
             sentence: 오는 길에 신발 끈이 풀려서 벤치 찾느라 좀 늦었어요. 참, 극장에서 전화가 왔어요. 월급 받아 가래요. 제가 나눠 주던 건데 제 것도 있더라고요.
+            emotion: 0
             motionId: adjust_seat
             responses:
               - 무얼 하고 싶으세요?
@@ -189,19 +199,22 @@ MonoBehaviour:
               - nextLineId: r1
           - id: r0
             sentence: 직원들 불러서 극장 앞에서 사진 찍으려고요. 제일 키 큰 아이가 지금은 애 아빠래요.
+            emotion: 1
             motionId: quiet_nod
             nextLineId: last
           - id: r1
             sentence: 네. 한 달 전만 해도 혼자 신발 끈을 못 맸어요. 오늘은 두 번 풀었다가 다시 맸어요.
+            emotion: 1
             motionId: quiet_nod
             nextLineId: last
           - id: last
             sentence: 다음 진료 마치고 이 시간에 또 올 수 있을까요? 여기까지 혼자 걷는 연습을 하게요.
+            emotion: 4
       - id: returnVisit
         coffeeReply: 오늘은 안 쏟을 자신 있어요. 고마워요.
         declineReply: 가방이 꽉 차서요. 아까 끈 조인 거 보셨죠?
         profileId: Nora
-        patientName: 노라 웰스
+        patientName: Nora Wells
         title: 보행 연습
         description: 말씀드린 시간에 맞춰 왔어요. 두 정거장 걸렸네요.
         startMinute: 540
@@ -230,6 +243,7 @@ MonoBehaviour:
         dialogue:
           - id: start
             sentence: 가방 끈을 두 번 묶는 건 예전 버릇인데, 요즘은 그것도 연습해요. 이거 한번 당겨 주실래요?
+            emotion: 4
             motionId: look_down
             responses:
               - 단단하네요.
@@ -239,13 +253,16 @@ MonoBehaviour:
               - nextLineId: r1
           - id: r0
             sentence: 네, 제 손으로 묶었거든요. 풀리는지 보려고 아까부터 잡아당겼어요.
+            emotion: 1
             motionId: quiet_nod
             nextLineId: last
           - id: r1
             sentence: 가방이 좀 작죠? 봉투 스물여섯 개를 넣던 것보다는요.
+            emotion: 1
             nextLineId: last
           - id: last
             sentence: 선생님은 왜 늘 저한테 물어보세요? 제가 한 말을 제가 들으니 좋기는 해요.
+            emotion: 1
             reactions:
               - trigger: clinic.given.stretchLaces
                 sentence: 오늘은 벤치를 그냥 지나쳤어요. 그 끈을 신발에 끼웠거든요. 정신 차리고 보니 두 정거장이나 걸었지 뭐예요.
@@ -256,7 +273,7 @@ MonoBehaviour:
         coffeeReply: 고맙습니다. 잔이 따뜻해서 다 마시기가 아깝네요.
         declineReply: 마음만 받을게요. 지금은 자꾸 뭘 두고 다녀서요.
         profileId: guardian
-        patientName: 조엘 웰스
+        patientName: Joel Wells
         title: 보호자 상담
         description: 베개만 갖다 드리고 바로 돌아올 생각이었는데요.
         startMinute: 540
@@ -286,6 +303,7 @@ MonoBehaviour:
         dialogue:
           - id: start
             sentence: 병원 앞에서 두 시간 반을 기다렸어요. 어머니가 어디 계시냐고 물어봐도 다들 자기 차엔 안 계신대요. 엄마가 제 손이 차다고 이불 안에 넣어 주시더라고요. 누가 병문안을 온 건지.
+            emotion: 2
             motionId: adjust_seat
             responses:
               - 병실은 마음에 들어 하세요?
@@ -295,14 +313,17 @@ MonoBehaviour:
               - nextLineId: r1
           - id: r0
             sentence: 창가래요. 엄마는 볕 드는 쪽에서 뜨개질하는 걸 좋아하세요.
+            emotion: 1
             motionId: glance_aside
             nextLineId: last
           - id: r1
             sentence: 아직 손에 자동차 열쇠를 쥐고 있었네요. 손바닥에 자국이 났어요.
+            emotion: 3
             motionId: look_down
             nextLineId: last
           - id: last
             sentence: 다음에 이동할 때는 엄마 전화기에 행선지를 직접 적어 드려야겠어요.
+            emotion: 5
       - id: earlyFamily
         wishes:
           - itemId: handWarmer
@@ -310,7 +331,7 @@ MonoBehaviour:
         coffeeReply: 고맙습니다. 잔이 따뜻해서 다 마시기가 아깝네요.
         declineReply: 마음만 받을게요. 지금은 자꾸 뭘 두고 다녀서요.
         profileId: guardian
-        patientName: 조엘 웰스
+        patientName: Joel Wells
         title: 보호자 상담
         description: 베개만 갖다 드리고 바로 돌아올 생각이었는데요.
         startMinute: 540
@@ -340,6 +361,7 @@ MonoBehaviour:
         dialogue:
           - id: start
             sentence: 어머니가 저보다 먼저 병실에 도착하셨어요. 제가 침대가 창가인지 보고 오겠다고 했거든요. 엄마가 제 손이 차다고 이불 안에 넣어 주시더라고요. 누가 병문안을 온 건지.
+            emotion: 0
             motionId: adjust_seat
             responses:
               - 병실은 마음에 들어 하세요?
@@ -349,20 +371,23 @@ MonoBehaviour:
               - nextLineId: r1
           - id: r0
             sentence: 창가래요. 엄마는 볕 드는 쪽에서 뜨개질하는 걸 좋아하세요.
+            emotion: 1
             motionId: glance_aside
             nextLineId: last
           - id: r1
             sentence: 아직 손에 자동차 열쇠를 쥐고 있었네요. 손바닥에 자국이 났어요.
+            emotion: 3
             motionId: look_down
             nextLineId: last
           - id: last
             sentence: 이제 어머니가 가고 싶은 곳을 말씀하시면 제가 뒤따라가려고요.
+            emotion: 1
             motionId: quiet_nod
       - id: lastCaller
         coffeeReply: 네, 이 잔이군요. 감사합니다.
         declineReply: 그 자리에 그대로 두시죠.
         profileId: waitingGuest
-        patientName: 첫 방문 손님
+        patientName: Martin Shaw
         title: 잠이 오지 않는 밤
         description: 한 자리 남았다고 해서요. 커피도 주신다고 들었습니다.
         startMinute: 540
@@ -391,6 +416,7 @@ MonoBehaviour:
         dialogue:
           - id: start
             sentence: 여기서 앉으면 저쪽 유리에 제 얼굴이 두 번 비쳐요. 선생님은 안 그러십니까?
+            emotion: 0
             motionId: glance_aside
             responses:
               - 제 쪽에서는 한 번만 보여요.
@@ -402,17 +428,21 @@ MonoBehaviour:
               - nextLineId: r2
           - id: r0
             sentence: 자리 바꿔 보면 어떨까요. 그 손, 잠시만 그대로.
+            emotion: 4
             motionId: glance_aside
             nextLineId: last
           - id: r1
             sentence: 아뇨, 그 정도면 됩니다. 고개만 조금 들어 보세요.
+            emotion: 0
             nextLineId: last
           - id: r2
             sentence: 전에 드시던 잔도 흰색이었는데. 손잡이가 저렇게 금이 간.
+            emotion: 3
             motionId: glance_aside
             nextLineId: last
           - id: last
             sentence: 당신이었군. 정말 살아 있었어.
+            emotion: 5
             motionId: look_down
       - id: newShift
         wishes:
@@ -421,7 +451,7 @@ MonoBehaviour:
         coffeeReply: 이 시간에 마시는 게 제 모닝커피예요. 잘 마실게요.
         declineReply: 이게 뭐죠? 아, 전 괜찮아요. 놓아두세요.
         profileId: June
-        patientName: 준 박
+        patientName: June Parker
         title: 야간 근무 이후
         description: 저 이제 아침 메뉴 잘 먹어요. 오늘은 감자도 나왔고요.
         startMinute: 540
@@ -451,12 +481,13 @@ MonoBehaviour:
         entryLineId: start
         dialogue:
           - id: start
-            sentence: 재활원에 새 기록실이 생겨서 야간조 두 명을 뽑았대요. 오언이 낮에 거기서 치료를 받아요. 야식으로 감자를 싸 갔다가 가방에 버터가 다 샜어요.
+            sentence: 재활원에 새 기록실이 생겨서 야간조 두 명을 뽑았대요. Owen이 낮에 거기서 치료를 받아요. 야식으로 감자를 싸 갔다가 가방에 버터가 다 샜어요.
+            emotion: 1
             reactions:
               - trigger: june.potato
-                sentence: 재활원에 새 기록실이 생겨서 야간조 두 명을 뽑았대요. 오언이 낮에 거기서 치료를 받아요. 그때 얘기한 감자 기억나요? 싸 갔더니 가방까지 버터 냄새가 나요.
+                sentence: 재활원에 새 기록실이 생겨서 야간조 두 명을 뽑았대요. Owen이 낮에 거기서 치료를 받아요. 그때 얘기한 감자 기억나요? 싸 갔더니 가방까지 버터 냄새가 나요.
               - trigger: june.supper
-                sentence: 재활원에 새 기록실이 생겨서 야간조 두 명을 뽑았대요. 오언이 낮에 거기서 치료를 받아요. 저녁은 싸 다니기로 했어요. 근데 감자에 바른 버터가 가방 밑까지 다 샜지 뭐예요.
+                sentence: 재활원에 새 기록실이 생겨서 야간조 두 명을 뽑았대요. Owen이 낮에 거기서 치료를 받아요. 저녁은 싸 다니기로 했어요. 근데 감자에 바른 버터가 가방 밑까지 다 샜지 뭐예요.
             motionId: adjust_seat
             responses:
               - 정류장은 그대로인가요?
@@ -466,14 +497,17 @@ MonoBehaviour:
               - nextLineId: r1
           - id: r0
             sentence: 네, 같은 자리에서 내려요. 광고판만 새로 붙였어요.
+            emotion: 1
             motionId: quiet_nod
             nextLineId: last
           - id: r1
             sentence: 다음 달 근무표에 제 이름이 있어요. 그거 보고 비는 날에 올게요.
+            emotion: 3
             motionId: quiet_nod
             nextLineId: last
           - id: last
             sentence: 옆에서 운동하시던 분한테 이름을 물어봤어요. 예전엔 번호로 불렸대요. 오늘은 이름을 말해 줬어요.
+            emotion: 3
       - id: shortShift
         wishes:
           - itemId: lunchBox
@@ -481,7 +515,7 @@ MonoBehaviour:
         coffeeReply: 이 시간에 마시는 게 제 모닝커피예요. 잘 마실게요.
         declineReply: 이게 뭐죠? 아, 전 괜찮아요. 놓아두세요.
         profileId: June
-        patientName: 준 박
+        patientName: June Parker
         title: 야간 근무 이후
         description: 저 이제 아침 메뉴 잘 먹어요. 오늘은 감자도 나왔고요.
         startMinute: 540
@@ -511,6 +545,7 @@ MonoBehaviour:
         dialogue:
           - id: start
             sentence: 센터는 문을 닫았는데 기록은 남아서 매일 전화를 받아요. 약을 어디서 타야 하느냐고요. 야식으로 감자를 싸 갔다가 가방에 버터가 다 샜어요.
+            emotion: 3
             reactions:
               - trigger: june.potato
                 sentence: 센터는 문을 닫았는데 기록은 남아서 매일 전화를 받아요. 약을 어디서 타야 하느냐고요. 그때 얘기한 감자 기억나요? 싸 갔더니 가방까지 버터 냄새가 나요.
@@ -525,14 +560,17 @@ MonoBehaviour:
               - nextLineId: r1
           - id: r0
             sentence: 네, 같은 자리에서 내려요. 광고판만 새로 붙였어요.
+            emotion: 1
             motionId: quiet_nod
             nextLineId: last
           - id: r1
             sentence: 다음 달 근무표에 제 이름이 있어요. 그거 보고 비는 날에 올게요.
+            emotion: 3
             motionId: quiet_nod
             nextLineId: last
           - id: last
             sentence: 대답을 모르는데도 제가 누군지 물어보면 꼭 이름부터 말씀드려요. 다음에 다시 저를 찾으시라고요.
+            emotion: 2
             motionId: look_down
       - id: missingShift
         wishes:
@@ -541,7 +579,7 @@ MonoBehaviour:
         coffeeReply: 이 시간에 마시는 게 제 모닝커피예요. 잘 마실게요.
         declineReply: 이게 뭐죠? 아, 전 괜찮아요. 놓아두세요.
         profileId: June
-        patientName: 준 박
+        patientName: June Parker
         title: 야간 근무 이후
         description: 저 이제 아침 메뉴 잘 먹어요. 오늘은 감자도 나왔고요.
         startMinute: 540
@@ -572,6 +610,7 @@ MonoBehaviour:
         dialogue:
           - id: start
             sentence: 재활원에서 새 병상 번호를 정리하래요. 누가 들어오는지 모르는 칸이 한 줄 비어 있어요. 야식으로 감자를 싸 갔다가 가방에 버터가 다 샜어요.
+            emotion: 2
             reactions:
               - trigger: june.potato
                 sentence: 재활원에서 새 병상 번호를 정리하래요. 누가 들어오는지 모르는 칸이 한 줄 비어 있어요. 그때 얘기한 감자 기억나요? 싸 갔더니 가방까지 버터 냄새가 나요.
@@ -586,14 +625,17 @@ MonoBehaviour:
               - nextLineId: r1
           - id: r0
             sentence: 네, 같은 자리에서 내려요. 광고판만 새로 붙였어요.
+            emotion: 1
             motionId: quiet_nod
             nextLineId: last
           - id: r1
             sentence: 다음 달 근무표에 제 이름이 있어요. 그거 보고 비는 날에 올게요.
+            emotion: 3
             motionId: quiet_nod
             nextLineId: last
           - id: last
             sentence: 아무도 안 온 건지, 아직 안 온 건지 모르겠어서 일단 연필로 적었어요.
+            emotion: 2
             motionId: look_down
       - id: maeTold
         wishes:
@@ -602,7 +644,7 @@ MonoBehaviour:
         coffeeReply: 잠깐만요. 가방을 저쪽에 놔야지. 잘 마실게요.
         declineReply: 제 가방 좀 보세요. 이젠 지퍼도 겨우 닫혀요.
         profileId: Mae
-        patientName: 메이 진
+        patientName: Mae Foster
         title: 일어나지 않아도 되는 시간
         description: 제 시계가 다섯 시 십 분에 울리거든요.
         startMinute: 540
@@ -620,10 +662,12 @@ MonoBehaviour:
         dialogue:
           - id: start
             sentence: 저한테도 수당 얘기를 해 주신 분이 있었어요. 그 덕에 제 통장부터 뒤져 보진 않았어요.
+            emotion: 2
             motionId: glance_aside
             nextLineId: room
           - id: room
             sentence: 문서 보관소로 나가기로 했던 날부터요. 다섯 시에 일어나서 주머니에 든 번호표부터 봐요. 이거 보세요. 끝이 다 헤졌죠.
+            emotion: 3
             motionId: adjust_seat
             responses:
               - 언제 연락을 받으셨어요?
@@ -635,18 +679,22 @@ MonoBehaviour:
               - nextLineId: c
           - id: a
             sentence: 그분 덕에 헛걸음은 안 했어요. 먼저 일하던 분도 야간에만 일할 수 있었나 봐요.
+            emotion: 0
             motionId: quiet_nod
             nextLineId: last
           - id: b
             sentence: 그날 자리만 안 되는 줄 알았어요. 그래서 번호표를 아직 갖고 다녀요.
+            emotion: 5
             motionId: look_down
             nextLineId: last
           - id: c
             sentence: 저녁이요. 아이 학교 가방에서 빈 도시락 꺼내고 제 걸 싸는 시간이에요.
+            emotion: 1
             motionId: glance_aside
             nextLineId: last
           - id: last
             sentence: 거기 문에 입간판이 생겼어요. 신규 알선 중지. 제가 받은 건 대기 번호라 신규래요. 311번이면 한참 기다린 건데.
+            emotion: 3
             motionId: look_down
       - id: maeWait
         wishes:
@@ -655,7 +703,7 @@ MonoBehaviour:
         coffeeReply: 잠깐만요. 가방을 저쪽에 놔야지. 잘 마실게요.
         declineReply: 제 가방 좀 보세요. 이젠 지퍼도 겨우 닫혀요.
         profileId: Mae
-        patientName: 메이 진
+        patientName: Mae Foster
         title: 일어나지 않아도 되는 시간
         description: 제 시계가 다섯 시 십 분에 울리거든요.
         startMinute: 540
@@ -673,10 +721,12 @@ MonoBehaviour:
         dialogue:
           - id: start
             sentence: 첫날 경비실에서 출입증 받을 때까지도 다들 저더러 어서 오래요. 문에 대니까 불이 빨갛게 켜지더라고요.
+            emotion: 2
             motionId: glance_aside
             nextLineId: room
           - id: room
             sentence: 문서 보관소로 나가기로 했던 날부터요. 다섯 시에 일어나서 주머니에 든 번호표부터 봐요. 이거 보세요. 끝이 다 헤졌죠.
+            emotion: 3
             motionId: adjust_seat
             responses:
               - 얼마나 기다리셨어요?
@@ -688,24 +738,28 @@ MonoBehaviour:
               - nextLineId: c
           - id: a
             sentence: 한 시간쯤요. 제 이름이 근무표에서 지워졌다나 봐요. 대신 오신 분은 벌써 안에 계시대요.
+            emotion: 2
             motionId: quiet_nod
             nextLineId: last
           - id: b
             sentence: 제가 일하기 싫다고 한 건 아니라고 창구에 몇 번을 말했어요. 정말 할 수 있다고요.
+            emotion: 5
             motionId: look_down
             nextLineId: last
           - id: c
             sentence: 저녁이요. 아이가 방과 후에 집에 와야 그제야 나갈 수 있어요.
+            emotion: 1
             motionId: glance_aside
             nextLineId: last
           - id: last
             sentence: 거기 문에 입간판이 생겼어요. 신규 알선 중지. 제가 받은 건 대기 번호라 신규래요. 311번이면 한참 기다린 건데.
+            emotion: 3
             motionId: look_down
       - id: borrowedTime
         coffeeReply: 한 잔 식는 데 보통 몇 분쯤 걸리나요?
         declineReply: 아, 맡겨 둔 거 찾으러 가야 해서요.
         profileId: regularVisitor
-        patientName: 한정우
+        patientName: Arthur Bell
         title: 기다리는 동안의 불안
         description: 시계를 맡기고 왔는데 자꾸 손목을 보게 됩니다.
         startMinute: 540
@@ -721,10 +775,12 @@ MonoBehaviour:
         dialogue:
           - id: start
             sentence: 길 건너에 시계 수리점 있죠? 거기서 이십 분 뒤에 오라는데, 제 시계를 그분이 갖고 계시잖아요.
+            emotion: 3
             motionId: adjust_seat
             nextLineId: count
           - id: count
             sentence: 그래서 천이백까지 세면서 걸어왔어요. 근데 선생님, 한 번에 천이백까지 세 보셨어요?
+            emotion: 4
             motionId: quiet_nod
             responses:
               - 어디까지 세셨어요?
@@ -736,24 +792,28 @@ MonoBehaviour:
               - nextLineId: clock
           - id: number
             sentence: 칠백팔십이요. 횡단보도에서 아는 사람을 만났거든요.
+            emotion: 0
             motionId: quiet_nod
             nextLineId: last
           - id: forgot
             sentence: 그렇죠? 누가 인사만 해도 처음부터 다시 세게 돼요.
+            emotion: 1
             motionId: adjust_seat
             nextLineId: last
           - id: clock
             sentence: 아까부터 보고 있어요. 제가 몇 시에 맡겼는지만 알면 되는데.
+            emotion: 4
             motionId: look_down
             nextLineId: last
           - id: last
             sentence: 아까 그 아저씨가 참 반갑게 인사를 하시던데, 전 그분한테 칠백팔십이라고 했어요. 내일도 그 길로 가야 되는데.
+            emotion: 3
             motionId: look_down
       - id: passReturn
         coffeeReply: 오늘은 급한 일도 없는데 좀 마시고 가죠.
         declineReply: 괜찮아요. 오늘은 딱 하나만 챙겨 가려고요.
         profileId: June
-        patientName: 준 박
+        patientName: June Parker
         title: 퇴근길에 들른 손님
         description: 맡겨 둔 통근증을 찾으러 왔어요.
         startMinute: 540
@@ -771,6 +831,7 @@ MonoBehaviour:
         dialogue:
           - id: collectPass
             sentence: 제 통근증이요. 사진 귀퉁이가 좀 뜯어졌을 텐데. 혹시 그거 붙이셨어요?
+            emotion: 4
             motionId: adjust_seat
             responses:
               - 그대로예요. 한번 보세요.
@@ -784,7 +845,9 @@ MonoBehaviour:
                 remember: june.deferred
           - id: tuckedAway
             sentence: 다행이다. 여기 손톱으로 문지르면 종이가 한 장 더 나와요. 어머니가 첫 출근 때 버스 갈아타는 데를 적어 주셨거든요. 그걸 아직도 보고 다녀요.
+            emotion: 1
             motionId: quiet_nod
           - id: keepForNow
             sentence: 그럼 모서리는 붙이지 마세요. 사진 뒤에 어머니 글씨가 있어서요.
+            emotion: 3
             motionId: look_down

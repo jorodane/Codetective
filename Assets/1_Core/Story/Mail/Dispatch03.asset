@@ -20,7 +20,7 @@ MonoBehaviour:
     sender: 상담소 접수
     recipient: Kernel
     subject: 예약 변경 요청
-    body: 노라 웰스 님이 오늘 예약을 취소했습니다. 명단에 올라간 사람은 전원 병실에서 기다리라는 연락을 받으셨답니다. 다음 예약일은 정하지 못했습니다.
+    body: Nora Wells 님이 오늘 예약을 취소했습니다. 명단에 올라간 사람은 전원 병실에서 기다리라는 연락을 받으셨답니다. 다음 예약일은 정하지 못했습니다.
     condition:
       triggersOn:
         - records.full

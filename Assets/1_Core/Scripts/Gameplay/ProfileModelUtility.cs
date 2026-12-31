@@ -26,6 +26,31 @@ namespace Codetective.Gameplay
             }
             foreach (SkinnedMeshRenderer renderer in model.GetComponentsInChildren<SkinnedMeshRenderer>(true)) renderer.updateWhenOffscreen = true;
         }
+        // The same wardrobe is used by the clinic and the portrait camera.
+        // Dress the instance before its original rig is bound to the shared one.
+        public static void Dress(GameObject model, CharacterProfileAsset profile)
+        {
+            if (profile == null) return;
+            foreach (var skin in model.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                if (profile.hideHair && skin.name.StartsWith("npc_haircut_")) skin.enabled = false;
+                if (profile.innerShirt != null && skin.name.StartsWith("npc_csl_tshirt_")) skin.sharedMaterial = profile.innerShirt;
+                if (profile.outerShirt != null && skin.name.StartsWith("npc_csl_shirtopenrolled_")) skin.sharedMaterial = profile.outerShirt;
+            }
+            if (profile.headAccessory == null) return;
+            Transform head = Bone(model, HumanBodyBones.Head, "Head");
+            if (head == null) return;
+            Transform accessory = Object.Instantiate(profile.headAccessory, head, false).transform;
+            Transform front = accessory.Find("PivotFront"), up = accessory.Find("PivotUp");
+            if (front == null || up == null) return;
+            accessory.localPosition = Vector3.zero;
+            Vector3 axis = head.InverseTransformPoint(front.position);
+            Vector3 vertical = head.InverseTransformPoint(up.position);
+            if (Vector3.Cross(axis, vertical).sqrMagnitude < 1e-12f) return;
+            accessory.localRotation = Quaternion.Inverse(Quaternion.LookRotation(axis, vertical)) * accessory.localRotation;
+            accessory.localScale *= .1f / axis.magnitude;
+        }
+
         public static Transform Bone(GameObject model, HumanBodyBones bone, string fallback)
         {
             Transform named = model.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == fallback);

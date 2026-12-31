@@ -310,7 +310,7 @@ namespace Codetective.Tests.Operations
             KernelRuntime restored = scenario.CreateRuntime(); restored.Restore(JsonUtility.FromJson<KernelSnapshot>(JsonUtility.ToJson(runtime.Capture())));
             Assert.That(restored.AwaitingAssignment, Is.False);
             Assert.That(restored.NotesFor("client").Single().text, Is.EqualTo("직접 작성한 내용"));
-            Assert.That(restored.ProfileCard("regularVisitor").DisplayName, Is.EqualTo("한정우"));
+            Assert.That(restored.ProfileCard("regularVisitor").DisplayName, Is.EqualTo("Arthur Bell"));
             Assert.That(restored.CompletedConsultationsFor("regularVisitor").Single().visit.title, Is.EqualTo("일상 스트레스 상담"));
             Assert.That(restored.IsDrawerOpen("desk.Drawer_1"), Is.True);
             Assert.That(restored.Inbox(Mailbox.Clinic), Is.Empty);

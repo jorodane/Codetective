@@ -22,7 +22,7 @@ MonoBehaviour:
   message:
     id: clinic-reservation-followup
     mailbox: 0
-    sender: 보호자 상담 예약자
+    sender: Helen Brooks
     subject: 오전 상담 예약 문의
     body: '가족의 기억 재활 문제로 상담을 받고 싶습니다. 오전 11시부터 정오까지 방문할 수 있을까요?
 
@@ -85,7 +85,7 @@ MonoBehaviour:
       appointment:
         id: care_followup
         profileId: careVisitor
-        patientName: 보호자 상담 손님
+        patientName: Helen Brooks
         title: 가족의 기억 재활 후속 상담
         description: 가족의 기억 재활 문제로 상담을 받고 싶습니다. 치료를 받는 가족을 일상에서 어떻게 도울 수 있을지 이야기하고 싶습니다.
         startMinute: 660
@@ -94,7 +94,8 @@ MonoBehaviour:
         farewell: 오늘 말씀해 주셔서 감사합니다. 다음 상담에서 이어가겠습니다.
         dialogue:
         - profileId: careVisitor
-          speaker: 보호자 상담 손님
+          speaker: Helen Brooks
+          emotion: 2
           sentence: 치료가 계속될 수 있을지 걱정돼요. 가족에게 어떤 말을 해줘야 할까요?
           keyword: 치료 지속에 대한 걱정
           fact: care_followup_concern

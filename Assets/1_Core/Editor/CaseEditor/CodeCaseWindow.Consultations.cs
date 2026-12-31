@@ -176,6 +176,8 @@ namespace Codetective.CaseEditor
             DrawFlowChildren(node, CaseNodeKind.Dialogue, "첫 상담 대사 추가", false);
         }
 
+        internal static readonly string[] ExpressionLabels = { "차분함", "미소", "걱정", "생각에 잠김", "궁금함", "단호함" };
+
         private void DrawConsultationLine(SerializedProperty field, CaseNode node)
         {
             SerializedProperty step = field.FindPropertyRelative("dialogueStep");
@@ -183,6 +185,8 @@ namespace Codetective.CaseEditor
             if (lines.arraySize == 0) AppendLine(lines);
             DrawLinkedText(lines.GetArrayElementAtIndex(0).FindPropertyRelative("text"), 85);
             SerializedProperty data = field.FindPropertyRelative("consultationLine");
+            var emotion = data.FindPropertyRelative("emotion");
+            emotion.enumValueIndex = EditorGUILayout.Popup("표정", emotion.enumValueIndex, ExpressionLabels);
             DrawConsultationMotion(data.FindPropertyRelative("motionId"));
             if (!IsConsultationPool)
             {

@@ -5,6 +5,13 @@ namespace Codetective.Gameplay
     [CreateAssetMenu(menuName = "Codetective/Profiles/Character", fileName = "CharacterProfile")]
     public sealed class CharacterProfileAsset : VisualProfileAsset
     {
+        [Header("Wardrobe")]
+        public GameObject headAccessory;
+        public bool hideHair;
+        public Material innerShirt, outerShirt;
+        [Range(.7f, 1.3f)] public float gestureTempo = 1;
+
+        [Header("Pose")]
         public Vector3 seatOffset;
         [Min(0)] public float seatedHipHeight = 0.5f;
         public bool applySeatedPose = true;

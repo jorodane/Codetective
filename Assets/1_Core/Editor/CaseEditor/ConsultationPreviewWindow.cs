@@ -110,6 +110,8 @@ namespace Codetective.CaseEditor
             var line = preview.CurrentConsultation;
             if (line != null)
             {
+                if ((uint)line.emotion < CodeCaseWindow.ExpressionLabels.Length)
+                    EditorGUILayout.LabelField("표정", CodeCaseWindow.ExpressionLabels[(int)line.emotion]);
                 if (!string.IsNullOrEmpty(line.motionId)) EditorGUILayout.LabelField("모션", line.motionId);
                 EditorGUILayout.HelpBox(ObjectReferenceText.PlainText(line.sentence), MessageType.None);
                 using (new EditorGUILayout.HorizontalScope())

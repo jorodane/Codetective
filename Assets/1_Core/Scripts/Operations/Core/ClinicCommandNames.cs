@@ -23,7 +23,7 @@ namespace Codetective.Operations
             { "archive", new[] { "자료실", "Field archive" } },
             { "archive.inspect", new[] { "조사", "Inspect the archive" } },
             { "archive.analyze", new[] { "분석", "Analyze a document" } },
-            { "client", new[] { "상담손님", "Counseling client" } },
+            { "client", new[] { "상담손님", "Simon Reed" } },
             { "client.identity", new[] { "프로필", "Client profile" } },
             { "client.showEvidence", new[] { "증거제시", "Present analysis to the client" } },
             { "coffee", new[] { "커피", "Kernel's coffee" } },

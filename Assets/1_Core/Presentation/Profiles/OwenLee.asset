@@ -15,7 +15,7 @@ MonoBehaviour:
   worldId: Owen
   entity: {fileID: 0}
   modelPrefab: {fileID: 3348641785564449632, guid: b97a930929a95154b85d0742ab015eb9, type: 3}
-  photo: {fileID: 0}
+  photo: {fileID: 21300000, guid: fc6209556a715641a03c2edcee9b97a3, type: 3}
   description:
   availability:
     triggersOn: []
@@ -29,3 +29,8 @@ MonoBehaviour:
   applySeatedPose: 1
   portraitDistance: 0.85
   portraitOffset: {x: 0, y: 0.1, z: 0}
+  headAccessory: {fileID: 919132149155446097, guid: c06e78fcf4e4585e84128812781e4791, type: 3}
+  hideHair: 0
+  innerShirt: {fileID: 2100000, guid: 8bac913bbe4e50e6b4008315cac02bc6, type: 2}
+  outerShirt: {fileID: 0}
+  gestureTempo: 1.13

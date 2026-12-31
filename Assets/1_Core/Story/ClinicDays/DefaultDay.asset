@@ -25,7 +25,7 @@ MonoBehaviour:
     appointments:
     - id: morning
       profileId: client
-      patientName: 오전 상담 손님
+      patientName: Simon Reed
       title: 직장 스트레스
       description: 퇴근하고 나서 쉬는 시간이 어땠는지 돌아보고, 업무 생각이 계속 날 때 어떻게 해야 할지 이야기하고 싶습니다.
       startMinute: 600
@@ -34,12 +34,14 @@ MonoBehaviour:
       farewell: 오늘 말씀해 주셔서 감사합니다. 다음 상담에서 이어가겠습니다.
       dialogue:
       - profileId: client
-        speaker: 상담 손님
+        speaker: Simon Reed
         sentence: 퇴근하고 잠깐 산책을 해봤어요. 걸을 때는 회사 생각이 좀 줄더라고요.
+        emotion: 2
         motionId: quiet_nod
       - profileId: client
-        speaker: 상담 손님
+        speaker: Simon Reed
         sentence: 집에 오면 다시 해야 할 일이 떠오르긴 해요. 조금씩 익숙해지면 좋겠어요.
+        emotion: 3
         motionId: look_down
         reactions:
         - trigger: clinic.given.pocketBook
@@ -63,7 +65,7 @@ MonoBehaviour:
         quests: []
     - id: career
       profileId: careerVisitor
-      patientName: 취업 상담 손님
+      patientName: Frank Doyle
       title: 취업 지원과 직장 적응
       description: 새 직장에 적응하는 과정에서 겪은 일을 돌아보고, 앞으로의 진로를 함께 정리하고 싶습니다.
       startMinute: 780
@@ -71,17 +73,19 @@ MonoBehaviour:
       greeting: 안녕하세요. 예약하고 왔습니다.
       farewell: 오늘 말씀해 주셔서 감사합니다. 다음 상담에서 이어가겠습니다.
       dialogue:
-      - profileId: client
-        speaker: 상담 손님
+      - profileId: careerVisitor
+        speaker: Frank Doyle
         sentence: 일자리를 찾는 게 쉽지 않았는데 NSF 커리어 센터에서 연락이 왔어요.
+        emotion: 1
         motionId: glance_aside
         keyword: NSF 커리어 센터
         fact: nsf_career_center
         dataName: careerCenterClue
         kind: 15
-      - profileId: client
-        speaker: 상담 손님
+      - profileId: careerVisitor
+        speaker: Frank Doyle
         sentence: 취업하고 나서도 센터에서 자주 연락을 줘요. 잘 적응하고 있는지 물어보더라고요.
+        emotion: 1
         motionId: quiet_nod
         keyword: 취업 후 지속 상담
         fact: career_followup
@@ -106,7 +110,7 @@ MonoBehaviour:
         quests: []
     - id: regular
       profileId: regularVisitor
-      patientName: 한정우
+      patientName: Arthur Bell
       title: 일상 스트레스 상담
       description: 잠들기 전에 떠오르는 생각과 일상에서 느낀 스트레스를 이야기하고 싶습니다.
       startMinute: 540

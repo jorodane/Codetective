@@ -93,7 +93,9 @@ namespace Codetective.Operations
             {
                 if (!reservationRequests.ContainsKey(r.mailId) || r.appointmentId != ReservationKey(r.mailId) || r.day < 1 || r.startMinute < ClinicHours.Opening || r.startMinute >= ClinicHours.Closing)
                     throw new CommandException("저장된 예약이 유효하지 않습니다.");
-                confirmedReservations.Add(r.mailId, r.Copy());
+                var copy = r.Copy();
+                copy.patientName = VisitName(r.appointmentId, r.profileId, r.patientName);
+                confirmedReservations.Add(r.mailId, copy);
             }
         }
     }

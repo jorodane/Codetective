@@ -83,7 +83,13 @@ namespace Codetective.Operations
             dayPresentation = snapshot.dayPresentation?.Copy() ?? new DayPresentationState { day = Day, introduced = true };
             if (dayPresentation.introduced && (!(dayPresentation.mailDelayRemaining > 0) || double.IsInfinity(dayPresentation.mailDelayRemaining)))
             { dayPresentation.mailDeferred = false; dayPresentation.mailDelayRemaining = 0; }
-            dailyRecords.Clear(); foreach (DailyRecord record in snapshot.dailyRecords ?? Array.Empty<DailyRecord>()) dailyRecords.Add(record.day, record.Copy());
+            dailyRecords.Clear();
+            foreach (DailyRecord record in snapshot.dailyRecords ?? Array.Empty<DailyRecord>())
+            {
+                var copy = record.Copy();
+                RefreshVisitNames(copy.visits);
+                dailyRecords.Add(copy.day, copy);
+            }
         }
     }
 }

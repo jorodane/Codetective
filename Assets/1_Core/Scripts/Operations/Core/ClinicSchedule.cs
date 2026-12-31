@@ -389,6 +389,19 @@ namespace Codetective.Operations
                 visit.phase == VisitPhase.Waiting || visit.outcome == VisitOutcome.Missed);
         }
 
+        // Saved schedules retain their progress. Resolve display names from the
+        // matching appointment, leaving historical or removed definitions alone.
+        private string VisitName(string id, string profileId, string fallback) =>
+            id != null && appointmentDefinitions.TryGetValue(id, out var definition) &&
+            definition.profileId == profileId && !string.IsNullOrWhiteSpace(definition.patientName)
+                ? definition.patientName : fallback;
+
+        private void RefreshVisitNames(AppointmentProgress[] visits)
+        {
+            foreach (var visit in visits ?? Array.Empty<AppointmentProgress>())
+                if (visit != null) visit.patientName = VisitName(visit.id, visit.profileId, visit.patientName);
+        }
+
         private void RestoreClinic(KernelSnapshot snapshot)
         {
             spokenLine = null;
@@ -398,6 +411,7 @@ namespace Codetective.Operations
             if (snapshot.clinicDay != null)
             {
                 ClinicDayState restored = snapshot.clinicDay.Copy();
+                RefreshVisitNames(restored.appointments);
                 if (restored.day != Day || restored.appointments.Any(a => !IsSavedVisitValid(a)) ||
                     restored.appointments.Count(a => a.phase != VisitPhase.Waiting && a.phase != VisitPhase.Finished) > 1)
                     throw new CommandException("저장된 상담 일정이 현재 대사와 맞지 않습니다.");

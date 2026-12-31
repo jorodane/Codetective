@@ -44,6 +44,7 @@ namespace Codetective.Authoring
                 model.transform.SetPositionAndRotation(Vector3.zero, Quaternion.Euler(profile.modelEuler)); model.transform.localScale = Vector3.Scale(model.transform.localScale, profile.modelScale);
                 ProfileModelUtility.Prepare(model);
                 CharacterProfileAsset character = profile as CharacterProfileAsset;
+                ProfileModelUtility.Dress(model, character);
                 if (character != null) ProfileModelUtility.Seat(model, character, Vector3.zero);
                 Renderer[] renderers = model.GetComponentsInChildren<Renderer>();
                 if (renderers.Length == 0) throw new InvalidOperationException("프리팹에 표시할 메시가 없습니다.");

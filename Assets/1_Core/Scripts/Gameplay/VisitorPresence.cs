@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Codetective.Presentation;
+using Codetective.Operations;
 using UnityEngine;
 
 namespace Codetective.Gameplay
@@ -14,15 +15,18 @@ namespace Codetective.Gameplay
             public Quaternion authored, previous, from;
         }
 
-        private sealed class Lid
+        private sealed class FaceChannel
         {
             public SkinnedMeshRenderer skin;
             public int index;
+            public string name;
             public float authored;
         }
 
         private readonly List<Joint> joints = new List<Joint>();
-        private readonly List<Lid> lids = new List<Lid>();
+        private readonly List<FaceChannel> face = new List<FaceChannel>();
+        private readonly VisitorSpeech speech = new VisitorSpeech();
+        private readonly Joint forearm, palm;
         private readonly Joint spine, chest, neck, head, index, middle, leftEye, rightEye;
         private readonly float phase, speed;
         private float elapsed, blend = 1, reaction = 2;
@@ -31,13 +35,13 @@ namespace Codetective.Gameplay
         private Vector3 origin;
         private Quaternion initialRotation;
 
-        public VisitorPresence(GameObject rig, GameObject appearance, string profile)
+        public VisitorPresence(GameObject rig, GameObject appearance, string profile, float tempo)
         {
             // Stable per visitor. Presentation does not use the story's random stream.
             int seed = 1;
             foreach (char c in profile ?? "") seed = (seed * 31 + c) % 997;
             phase = seed * .047f;
-            speed = .88f + seed % 23 * .01f;
+            speed = Mathf.Clamp(tempo, .7f, 1.3f);
             Joint Add(HumanBodyBones kind, string name)
             {
                 var bone = ProfileModelUtility.Bone(rig, kind, name);
@@ -55,21 +59,29 @@ namespace Codetective.Gameplay
             rightEye = Add(HumanBodyBones.RightEye, "RightEye");
             Add(HumanBodyBones.LeftUpperArm, "LeftArm");
             Add(HumanBodyBones.RightUpperArm, "RightArm");
-            Add(HumanBodyBones.LeftLowerArm, "LeftForeArm");
+            forearm = Add(HumanBodyBones.LeftLowerArm, "LeftForeArm");
             Add(HumanBodyBones.RightLowerArm, "RightForeArm");
             Add(HumanBodyBones.RightHand, "RightHand");
-            Hand = Add(HumanBodyBones.LeftHand, "LeftHand")?.bone;
+            palm = Add(HumanBodyBones.LeftHand, "LeftHand");
+            Hand = palm?.bone;
             index = Add(HumanBodyBones.LeftIndexProximal, "LeftHandIndex1");
             middle = Add(HumanBodyBones.LeftMiddleProximal, "LeftHandMiddle1");
             foreach (var skin in appearance.GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
                 Mesh mesh = skin.sharedMesh;
-                if (mesh == null) continue;
+                if (!skin.enabled || mesh == null) continue;
                 for (int i = 0; i < mesh.blendShapeCount; i++)
                 {
                     string name = mesh.GetBlendShapeName(i).ToLowerInvariant();
-                    if (name.Contains("blink") && !name.Contains("brow"))
-                        lids.Add(new Lid { skin = skin, index = i });
+                    name = name.Substring(name.LastIndexOf('.') + 1);
+                    if (name.Contains("blink") && !name.Contains("brow")) name = "blink";
+                    switch (name)
+                    {
+                        case "blink": case "clinicspeak": case "lips_size": case "mouth_width":
+                        case "mouthcorners_height": case "brows_angle": case "brows_height": case "eyes_size":
+                            face.Add(new FaceChannel { skin = skin, index = i, name = name });
+                            break;
+                    }
                 }
             }
         }
@@ -86,10 +98,12 @@ namespace Codetective.Gameplay
             if (gift != null) initialRotation = gift.rotation;
         }
 
-        public void Sample(float delta, bool changed, bool scripted)
+        public void Sample(float delta, bool changed, ConsultationLine line, float sip)
         {
             if (!PresentationMotion.Enabled) { ReleaseGift(); sampled = false; reaction = 2; return; }
             delta = Mathf.Max(0, delta);
+            if (changed || !sampled) speech.Begin(line);
+            speech.Tick(delta * speed, sip);
             elapsed += delta * speed;
             reaction += delta;
             if (sampled && changed)
@@ -109,17 +123,37 @@ namespace Codetective.Gameplay
             }
 
             // Restrained secondary motion while an authored gesture owns the pose.
-            float idle = amount * (scripted ? .3f : 1);
+            float idle = amount * (!string.IsNullOrWhiteSpace(line?.motionId) ? .3f : 1);
             float breath = Mathf.Sin(elapsed * 1.55f + phase) * idle;
             float glance = Mathf.SmoothStep(0, 1, (Mathf.Sin(elapsed * .87f + phase) - .64f) * 3)
                 * Mathf.Sin(elapsed * .36f + phase) * idle;
             float nod = PresentationMotion.Pulse(Mathf.Clamp01((reaction - .08f) / .72f)) * amount;
             float shake = accepting ? 0 : nod * Mathf.Sin(reaction * 14) * 5;
             float look = accepting ? 8 * nod : 2 * nod;
-            Turn(spine, .38f * breath + nod * 1.6f, 0);
+            float beat = speech.Emphasis * idle;
+            float mood = speech.Expression * idle;
+            float tilt = 0, down = 0;
+            switch (speech.Emotion)
+            {
+                case ConsultationEmotion.Curious: tilt = 6 * mood; down = -3 * mood; break;
+                case ConsultationEmotion.Worried: tilt = -4 * mood; down = 4 * mood; break;
+                case ConsultationEmotion.Pensive: glance -= 1.4f * mood; down = 6 * mood; break;
+                case ConsultationEmotion.Firm: down = 2 * mood; break;
+                case ConsultationEmotion.Warm: down = 3 * beat; break;
+            }
+            if (gift == null && forearm?.bone != null && Hand != null)
+            {
+                // Raise the free hand away from the knee without overriding authored hand poses.
+                Vector3 span = Hand.position - forearm.bone.position;
+                Quaternion lift = Quaternion.FromToRotation(span, span + Vector3.up * (.078f * beat));
+                forearm.bone.rotation = lift * forearm.bone.rotation;
+                Turn(palm, -8 * beat, 5 * beat);
+            }
+            Turn(spine, .38f * breath + nod * 1.6f + .9f * beat, 0);
             Turn(chest, .46f * breath, 0);
             Turn(neck, -.54f * breath + look * .3f, glance * 1.8f);
-            Turn(head, -.22f * breath + look, glance * 3 + shake);
+            Turn(head, -.22f * breath + look + down + 2 * beat - 6 * sip, glance * 3 + shake);
+            if (head?.bone != null) head.bone.localRotation *= Quaternion.Euler(0, 0, tilt);
             Turn(leftEye, look * .4f, glance * 4);
             Turn(rightEye, look * .4f, glance * 4);
             float curl = idle * Mathf.Pow(Mathf.Max(0, Mathf.Sin(elapsed * 1.09f + phase)), 8);
@@ -127,11 +161,16 @@ namespace Codetective.Gameplay
             if (middle?.bone != null) middle.bone.localRotation *= Quaternion.Euler(0, 0, -2 * curl - 10 * nod);
             float blink = Mathf.Repeat(elapsed + phase + .28f * Mathf.Sin(elapsed * .67f), 4.3f);
             float closed = PresentationMotion.Pulse(Mathf.Clamp01(blink / .16f)) * amount;
-            foreach (var lid in lids)
+            float warmth = accepting ? nod : 0;
+            foreach (var channel in face)
             {
-                if (lid.skin == null) continue;
-                lid.authored = lid.skin.GetBlendShapeWeight(lid.index);
-                if (closed > 0) lid.skin.SetBlendShapeWeight(lid.index, Mathf.Lerp(lid.authored, 100, closed));
+                if (channel.skin == null) continue;
+                channel.authored = channel.skin.GetBlendShapeWeight(channel.index);
+                float weight = channel.name == "blink" ? Mathf.Lerp(channel.authored, 100, closed) :
+                    channel.authored + VisitorSpeech.Offset(channel.name,
+                        warmth > .1f ? ConsultationEmotion.Warm : speech.Emotion,
+                        Mathf.Max(speech.Expression * amount, warmth), speech.Mouth * amount);
+                channel.skin.SetBlendShapeWeight(channel.index, weight);
             }
             if (gift != null)
             {
@@ -159,8 +198,8 @@ namespace Codetective.Gameplay
             if (!applied) return;
             foreach (var joint in joints)
                 if (joint.bone != null) joint.bone.localRotation = joint.authored;
-            foreach (var lid in lids)
-                if (lid.skin != null) lid.skin.SetBlendShapeWeight(lid.index, lid.authored);
+            foreach (var channel in face)
+                if (channel.skin != null) channel.skin.SetBlendShapeWeight(channel.index, channel.authored);
             applied = false;
         }
 

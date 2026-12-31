@@ -163,6 +163,84 @@ namespace Codetective.Terminal.Tests.UI
         }
 
         [Test]
+        public void WardrobeUsesTheHeadJointAndKeepsTheSourcePrefabUntouched()
+        {
+            var profiles = AssetDatabase.LoadAssetAtPath<ProfileCatalog>("Assets/1_Core/Presentation/Profiles/MainProfiles.asset");
+            Type utility = FindType("Codetective.Gameplay.ProfileModelUtility");
+            foreach (var visitor in profiles.characters.Where(p => p != null && p.modelPrefab != null))
+            {
+                var model = Object.Instantiate(visitor.modelPrefab);
+                try
+                {
+                    utility.GetMethod("Prepare").Invoke(null, new object[] { model });
+                    utility.GetMethod("Dress").Invoke(null, new object[] { model, visitor });
+                    var skins = model.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+                    var head = skins.Single(r => r.name.EndsWith("_head2_lod0"));
+                    Assert.That(head.sharedMesh.GetBlendShapeIndex("ClinicSpeak"), Is.GreaterThanOrEqualTo(0), visitor.Id);
+                    Assert.That(head.sharedMesh.GetBlendShapeIndex("ClinicBlink"), Is.GreaterThanOrEqualTo(0), visitor.Id);
+                    if (visitor.captureMissingPhoto) Assert.That(visitor.photo, Is.Not.Null, visitor.Id);
+                    if (visitor.hideHair) Assert.That(skins.Any(r => r.enabled && r.name.StartsWith("npc_haircut_")), Is.False);
+                    if (visitor.innerShirt != null)
+                        Assert.That(skins.Any(r => r.enabled && r.sharedMaterial == visitor.innerShirt), Is.True, visitor.Id);
+                    if (visitor.outerShirt != null)
+                        Assert.That(skins.Any(r => r.enabled && r.sharedMaterial == visitor.outerShirt), Is.True, visitor.Id);
+                    if (visitor.headAccessory == null) continue;
+                    Transform Front(GameObject go) => go.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "PivotFront");
+                    Assert.That(Front(visitor.modelPrefab), Is.Null);
+                    Transform marker = Front(model);
+                    Assert.That(marker, Is.Not.Null, visitor.Id);
+                    Transform bone = marker.parent.parent;
+                    Assert.That(bone.name, Is.EqualTo("Head"));
+                    Assert.That(Vector3.Distance(bone.InverseTransformPoint(marker.position), .1f * Vector3.forward), Is.LessThan(.001f));
+                }
+                finally { Object.DestroyImmediate(model); }
+            }
+        }
+
+        [Test]
+        public void InterruptedWalkAndDepartureRestoreTheSharedSkeletonExactly()
+        {
+            var actor = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/npc_casual_set_00/Prefabs/npc_csl_00_character_02m_01.prefab"));
+            try
+            {
+                Transform root = actor.transform.Find("Root"), hips = root.Find("Hips");
+                var initial = root.GetComponentsInChildren<Transform>().ToDictionary(t => t, t => (t.localPosition, t.localRotation));
+                object walk = Activator.CreateInstance(FindType("Codetective.Gameplay.VisitorEntrance"), root);
+                foreach (bool entering in new[] { true, false })
+                {
+                    Call(walk, "Sample", .28f, entering);
+                    Assert.That(Vector3.Distance(hips.localPosition, initial[hips].localPosition), Is.GreaterThan(.2f));
+                    Call(walk, "Sample", .83f, entering);
+                    Call(walk, "Restore");
+                    foreach (var pair in initial)
+                    {
+                        Assert.That(Vector3.Distance(pair.Key.localPosition, pair.Value.localPosition), Is.LessThan(.0001f));
+                        Assert.That(Quaternion.Angle(pair.Key.localRotation, pair.Value.localRotation), Is.LessThan(.1f));
+                    }
+                }
+            }
+            finally { Object.DestroyImmediate(actor); }
+        }
+
+        [Test]
+        public void SilentSpeechPausesForTheCupAndRestsWhileWaitingForAnAnswer()
+        {
+            object voice = Activator.CreateInstance(FindType("Codetective.Gameplay.VisitorSpeech"));
+            float Read(string key) => (float)voice.GetType().GetProperty(key).GetValue(voice);
+            Call(voice, "Begin", new ConsultationLine { sentence = "아, 그럴까요?", emotion = ConsultationEmotion.Curious });
+            Call(voice, "Tick", .069f, 0f);
+            Assert.That(Read("Mouth"), Is.GreaterThan(.3f));
+            Call(voice, "Tick", 2f, 1f);
+            Assert.That(Read("Mouth"), Is.Zero);
+            Call(voice, "Tick", .01f, 0f);
+            Assert.That(Read("Mouth"), Is.GreaterThan(.3f));
+            Call(voice, "Tick", 12f, 0f);
+            Assert.That(Read("Mouth"), Is.Zero);
+            Assert.That(Read("Expression"), Is.Zero);
+        }
+
+        [Test]
         public void TheExistingPatientPrefabsAllBindToTheReferenceCharacterSkeleton()
         {
             GameObject reference = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(
@@ -199,6 +277,8 @@ namespace Codetective.Terminal.Tests.UI
             Transform Bone(string id) => root.GetComponentsInChildren<Transform>().Single(t => t.name == id);
             Transform wrist = Bone("RightHand"), arm = Bone("RightArm"), head = Bone("Head");
             var original = arm.localRotation;
+            Transform thumb = Bone("RightHandThumb1");
+            var thumbStart = thumb.localRotation;
             object interaction = null;
             try
             {
@@ -226,8 +306,10 @@ namespace Codetective.Terminal.Tests.UI
                 float rest = Vector3.Distance(mug.position, head.position);
                 Call(interaction, "BeforeMotion");
                 Assert.That(Quaternion.Angle(original, arm.localRotation), Is.LessThan(0.1f));
+                Assert.That(Quaternion.Angle(thumb.localRotation, thumbStart), Is.LessThan(.1f));
                 Call(interaction, "AfterMotion", game, 2f);
                 Assert.That(Vector3.Distance(mug.position, head.position), Is.LessThan(rest));
+                Assert.That(Quaternion.Angle(thumb.localRotation, thumbStart), Is.GreaterThan(1));
                 game.Reply();
                 Call(interaction, "BeforeMotion");
                 Call(interaction, "AfterMotion", game, 0f);
@@ -235,6 +317,7 @@ namespace Codetective.Terminal.Tests.UI
                 Call(interaction, "Clear", true);
                 interaction = null;
                 Assert.That(Quaternion.Angle(original, arm.localRotation), Is.LessThan(0.1f));
+                Assert.That(Quaternion.Angle(thumb.localRotation, thumbStart), Is.LessThan(.1f));
                 Assert.That(cup.activeSelf, Is.True);
                 Assert.That(mug == null, Is.True);
                 Assert.That(root.GetComponentsInChildren<ItemDropTarget>(true), Is.Empty);

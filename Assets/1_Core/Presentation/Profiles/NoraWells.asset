@@ -15,7 +15,7 @@ MonoBehaviour:
   worldId: Nora
   entity: {fileID: 0}
   modelPrefab: {fileID: 2306769892806513762, guid: be6cb4f0791ad3a4a80b41c3177f0aba, type: 3}
-  photo: {fileID: 0}
+  photo: {fileID: 21300000, guid: 9e61bb11b4a15fb6a404a144b828f99e, type: 3}
   description:
   availability:
     triggersOn: []
@@ -29,3 +29,8 @@ MonoBehaviour:
   applySeatedPose: 1
   portraitDistance: 0.85
   portraitOffset: {x: 0, y: 0.1, z: 0}
+  headAccessory: {fileID: 919132149155446097, guid: 1e9bb1f94cfb57b0b1bb6a87abe304e7, type: 3}
+  hideHair: 1
+  innerShirt: {fileID: 2100000, guid: d6f2ce7b52c256f4bd84cf419c8cf420, type: 2}
+  outerShirt: {fileID: 2100000, guid: 04af56122d8952e3b5892a31f70387ae, type: 2}
+  gestureTempo: 0.78

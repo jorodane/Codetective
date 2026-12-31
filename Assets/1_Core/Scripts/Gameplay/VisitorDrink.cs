@@ -8,7 +8,7 @@ namespace Codetective.Gameplay
     // keep their original motion while the right arm reaches for the rim.
     internal sealed class VisitorDrink
     {
-        private readonly Transform head, shoulder, left, elbow, wrist, mug;
+        private readonly Transform head, shoulder, left, elbow, wrist, thumb, thumbTip, mug;
         private readonly List<Transform> joints = new List<Transform>();
         private readonly Quaternion[] original;
         private readonly float radius, halfHeight;
@@ -28,6 +28,9 @@ namespace Codetective.Gameplay
                 joints.Add(shoulder);
                 joints.Add(elbow);
                 joints.Add(wrist);
+                thumb = Bone(HumanBodyBones.RightThumbProximal, "RightHandThumb1");
+                thumbTip = Bone(HumanBodyBones.RightThumbDistal, "RightHandThumb3");
+                if (thumb != null && thumbTip != null) joints.Add(thumb);
                 foreach (Transform t in wrist.GetComponentsInChildren<Transform>())
                     if (t.name.StartsWith("RightHand") && t.name != "RightHand" && !t.name.Contains("Thumb") &&
                         (t.name.EndsWith("1") || t.name.EndsWith("2") || t.name.EndsWith("3"))) joints.Add(t);
@@ -65,7 +68,9 @@ namespace Codetective.Gameplay
             if (head == null) mug.position = template.position;
         }
 
-        public void Sample(float deltaTime)
+        public float Sip { get; private set; }
+
+        public void Sample(float deltaTime, bool talking)
         {
             if (head == null) return;
             elapsed += deltaTime;
@@ -76,23 +81,34 @@ namespace Codetective.Gameplay
             float cycle = Mathf.Repeat(elapsed, 41);
             float phase = cycle < 12 ? cycle : cycle < 29 ? cycle - 12 : cycle - 29;
             float sip = Mathf.SmoothStep(0, 1, (phase - 0.8f) / 1.05f) * Mathf.SmoothStep(0, 1, (3.8f - phase) / 1.2f);
-            if (joints.Count == 0) sip = 0;
             sip *= PresentationMotion.Strength;
-            Quaternion tilt = Quaternion.AngleAxis(-23 * sip, right);
+            // Finish lowering the mug before standing, even if the player
+            // advanced past a line while the cup was still at the mouth.
+            if (!talking) sip = Mathf.MoveTowards(Sip, 0, deltaTime * 1.8f);
+            if (joints.Count == 0 || PresentationMotion.Strength <= 0) sip = 0;
+            Sip = sip;
+            float tip = Mathf.SmoothStep(0, 1, (phase - 1.48f) / .63f) * Mathf.SmoothStep(0, 1, (3 - phase) / .57f);
+            Quaternion tilt = Quaternion.AngleAxis(-(6 + 20 * tip) * sip, right);
             Vector3 rest = head.position + forward * 0.25f + right * 0.12f - up * 0.19f;
-            Vector3 lip = head.position + head.forward * 0.105f + head.up * 0.028f;
+            Vector3 lip = head.position + head.forward * .113f - head.up * .003f;
             Vector3 center = Vector3.Lerp(rest, lip - tilt * (up * halfHeight - forward * radius), sip);
             mug.SetPositionAndRotation(center, tilt * Quaternion.LookRotation(forward, up));
             if (joints.Count == 0) return;
             for (int i = 0; i < joints.Count; i++) original[i] = joints[i].localRotation;
             posed = true;
-            Vector3 grip = tilt * (right * (radius + 0.022f) - forward * 0.073f - up * 0.012f);
+            Vector3 grip = tilt * (right * (radius + .018f) - forward * .08f - up * .01f);
             AimArm(center + grip, right);
             // The common visitor rig's fingers extend along +X, with the index
             // on the -Z side. Curl toward the cup along the palm's local +Y.
             wrist.rotation = tilt * Quaternion.LookRotation(-up, -right);
+            if (thumb != null && thumbTip != null)
+            {
+                Vector3 alongHandle = tilt * (forward * .082f - right * .015f + up * .013f);
+                thumb.rotation = Quaternion.FromToRotation(thumbTip.position - thumb.position, alongHandle) * thumb.rotation;
+            }
             for (int i = 3; i < joints.Count; i++)
-                joints[i].localRotation *= Quaternion.AngleAxis(joints[i].name.EndsWith("1") ? 28 : 38, Vector3.forward);
+                if (joints[i] != thumb)
+                    joints[i].localRotation *= Quaternion.AngleAxis(joints[i].name.EndsWith("1") ? 28 : 38, Vector3.forward);
             float ease = PresentationMotion.Enabled ? PresentationMotion.Ease(elapsed / .32f) : 1;
             for (int i = 0; ease < 1 && i < joints.Count; i++)
                 joints[i].localRotation = Quaternion.Slerp(original[i], joints[i].localRotation, ease);

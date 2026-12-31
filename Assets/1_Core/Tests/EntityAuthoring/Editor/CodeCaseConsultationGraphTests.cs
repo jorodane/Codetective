@@ -22,7 +22,7 @@ namespace Codetective.Tests
             var doc = CodeCaseConsultationGraph.CreateDraft(new[] { source }, "방문");
             var root = doc.nodes.First(n => n.kind == CaseNodeKind.Conversation);
             root.visitRules.profileId = "June";
-            root.visitRules.patientName = "준 박";
+            root.visitRules.patientName = "June Parker";
             root.visitRules.startMinute = 600;
             root.visitRules.endMinute = 720;
             var created = CodeCaseConsultationGraph.AddAppointment(doc, "next", 660, 500, 0);
@@ -34,7 +34,7 @@ namespace Codetective.Tests
             var built = CodeCaseConsultationGraph.BuildAppointments(doc, new[] { source }, scheduled: true);
             Assert.That(built.Length, Is.EqualTo(2));
             Assert.That(built[0].profileId, Is.EqualTo("June"));
-            Assert.That(built[0].patientName, Is.EqualTo("준 박"));
+            Assert.That(built[0].patientName, Is.EqualTo("June Parker"));
             Assert.That(built[0].BookingEndMinute, Is.EqualTo(720));
             Assert.That(built[1].startMinute, Is.EqualTo(780));
             Assert.That(source.dialogue[0].responseRoutes[0].itemId, Is.EqualTo("badge"));
@@ -201,6 +201,7 @@ namespace Codetective.Tests
         {
             ConsultationEpisode episode = LegacyEpisode();
             episode.lines[1].motionId = "seat_adjust";
+            episode.lines[1].emotion = ConsultationEmotion.Curious;
             CodeCaseDocument source = CodeCaseConsultationGraph.CreateDraft(new[] { episode }, "Source");
             CaseNode root = source.nodes.Single(node => node.kind == CaseNodeKind.Conversation);
             CaseNode[] steps = CodeCaseConversationGraph.Members(source, root.id);
@@ -213,6 +214,9 @@ namespace Codetective.Tests
             CaseGraphPaste paste = CodeCaseGraphClipboard.PreparePaste(destination,
                 CodeCaseGraphClipboard.Copy(source, steps.Skip(1).Select(node => node.id)), 100, 200, conversationOwnerId: target.id);
             Assert.That(paste.Nodes.Single(node => node.consultationLine.ResponseCount > 0).consultationLine.motionId, Is.EqualTo("look_around"));
+            Assert.That(paste.Nodes.Single(node => node.consultationLine.ResponseCount > 0).consultationLine.emotion,
+                Is.EqualTo(ConsultationEmotion.Curious));
+            Assert.That(CodeCaseConsultationGraph.BuildPool(source).Single().lines[1].emotion, Is.EqualTo(ConsultationEmotion.Curious));
             Assert.That(episode.lines[1].motionId, Is.EqualTo("seat_adjust"));
             var appointment = new PatientAppointment { id = "appt", dialogue = episode.lines };
             CodeCaseDocument scheduled = CodeCaseConsultationGraph.CreateDraft(new[] { appointment }, "Appointment");

@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace Codetective.Gameplay
 {
-    /// <summary>Swap the seated visitor while the room is hidden; preserve the runtime's arrival/closing/departure acknowledgements.</summary>
+    /// <summary>Present arrival, dialogue and departure on one shared room skeleton.</summary>
     public sealed class ClinicVisitPresentation : MonoBehaviour
     {
         [SerializeField] private GameObject patientPrefab;
@@ -21,6 +21,7 @@ namespace Codetective.Gameplay
         private System.Action<HoldableItem> receive;
         private VisitorHandoff handoff;
         private VisitorPresence presence;
+        private VisitorEntrance entrance;
         internal void ReactToOffer(ItemCarryController carry, bool accepted, bool cup)
         {
             if (presence == null || !PresentationMotion.Enabled) return;
@@ -28,6 +29,7 @@ namespace Codetective.Gameplay
             presence.Respond(accepted, prop, prop != null ? prop.position : Vector3.zero);
         }
         private bool sharedRig;
+        private float tempo = 1;
 
         internal void BindItems(Transform cup, System.Action<HoldableItem> onDrop)
         { cupTemplate = cup; receive = onDrop; }
@@ -49,7 +51,9 @@ namespace Codetective.Gameplay
             if (motionStage != null) motionStage.Initialize();
             else if (seatPoseReference != null) seatPoseReference.gameObject.SetActive(false);
             AppointmentProgress visit = runtime.CurrentAppointment;
-            if (visit != null && visit.phase != VisitPhase.Arriving && visit.phase != VisitPhase.Departing) Show(visit.profileId);
+            if (visit != null && visit.phase != VisitPhase.Arriving &&
+                (visit.phase != VisitPhase.Departing || !runtime.SecurityIntervention))
+                Show(visit.profileId);
             SyncMotion(runtime, 0);
         }
         private void Show(string id)
@@ -57,6 +61,7 @@ namespace Codetective.Gameplay
             if (actor != null && shownProfile == id) { actor.SetActive(true); return; }
             Hide();
             CharacterProfileAsset profile = profiles != null ? profiles.Character(id) : null;
+            tempo = profile != null ? profile.gestureTempo : 1;
             GameObject prefab = profile != null && profile.modelPrefab != null ? profile.modelPrefab : patientPrefab;
             if (prefab != null) actor = Instantiate(prefab, transform);
             else
@@ -68,6 +73,7 @@ namespace Codetective.Gameplay
             }
             shownProfile = id; actor.name = "Patient_" + id;
             ProfileModelUtility.Prepare(actor);
+            ProfileModelUtility.Dress(actor, profile);
             if (motionStage != null && prefab != null && (profile == null || profile.applySeatedPose))
             {
                 if (motionStage.TryAttach(actor, profile, out string error)) { sharedRig = true; actor.SetActive(true); return; }
@@ -89,6 +95,8 @@ namespace Codetective.Gameplay
         private void ClearVisitor(bool restoreCup)
         {
             handoff?.Clear(restoreCup);
+            entrance?.Restore();
+            entrance = null;
             presence?.Restore();
             presence?.ReleaseGift();
             presence = null;
@@ -102,13 +110,14 @@ namespace Codetective.Gameplay
 
         public void SyncMotion(KernelRuntime runtime, float deltaTime)
         {
+            if (entrance != null) return;
             handoff?.BeforeMotion();
             presence?.Restore();
             var previous = motionLine;
             SampleMotion(runtime, deltaTime);
             if (actor != null && PresentationMotion.Enabled && presence == null)
-                presence = new VisitorPresence(sharedRig ? motionStage.SkeletonRoot.gameObject : actor, actor, shownProfile);
-            presence?.Sample(deltaTime, previous != motionLine, !string.IsNullOrWhiteSpace(motionLine?.motionId));
+                presence = new VisitorPresence(sharedRig ? motionStage.SkeletonRoot.gameObject : actor, actor, shownProfile, tempo);
+            presence?.Sample(deltaTime, previous != motionLine, motionLine, handoff?.Sip ?? 0);
             if (actor == null) return;
             if (receive != null && handoff == null && (runtime.CanOfferToGuest || KernelRuntime.IsCoffeeCup(runtime.GuestCup)))
                 handoff = new VisitorHandoff(sharedRig ? motionStage.SkeletonRoot.gameObject : actor,
@@ -119,15 +128,14 @@ namespace Codetective.Gameplay
 
         private void SampleMotion(KernelRuntime runtime, float deltaTime)
         {
-            if (motionStage == null) return;
             AppointmentProgress visit = runtime.CurrentAppointment;
             ConsultationLine line = visit?.phase == VisitPhase.Talking ? runtime.CurrentConsultation : null;
             if (motionVisitId == visit?.id && ReferenceEquals(motionLine, line))
-            { if (line != null) motionStage.Tick(deltaTime); return; }
+            { if (line != null) motionStage?.Tick(deltaTime); return; }
 
-            motionStage.StopMotion();
+            motionStage?.StopMotion();
             motionVisitId = visit?.id; motionLine = line;
-            if (line == null || actor == null || string.IsNullOrWhiteSpace(line.motionId)) return;
+            if (motionStage == null || line == null || actor == null || string.IsNullOrWhiteSpace(line.motionId)) return;
             ConsultationMotionAsset motion = dialoguePresentation != null ? dialoguePresentation.Motion(line.motionId) : null;
             if (motion == null) Debug.LogWarning("등록되지 않은 상담 모션: " + line.motionId, this);
             else if (!motionStage.TryPlay(motion, out string error)) Debug.LogWarning(error, this);
@@ -138,6 +146,30 @@ namespace Codetective.Gameplay
             part.transform.localPosition = position; part.transform.localScale = scale;
             part.GetComponent<Renderer>().sharedMaterial = standInMaterial; part.GetComponent<Collider>().enabled = false;
         }
+        private void BeginWalk(bool entering)
+        {
+            if (!sharedRig || !PresentationMotion.Enabled) return;
+            var walk = new VisitorEntrance(motionStage.SkeletonRoot);
+            if (!walk.Ready) return;
+            entrance = walk;
+            entrance.Sample(entering ? 0 : 1, entering);
+            motionStage.SyncAttachments();
+        }
+
+        private IEnumerator Walk(KernelRuntime runtime, bool entering)
+        {
+            float duration = 3f / Mathf.Clamp(tempo, .85f, 1.15f);
+            for (float time = 0; entrance != null && PresentationMotion.Enabled && time < duration; time += Time.unscaledDeltaTime)
+            {
+                handoff?.BeforeMotion();
+                float t = time / duration;
+                entrance.Sample(entering ? t : 1 - t, entering);
+                handoff?.AfterMotion(runtime, Time.unscaledDeltaTime);
+                motionStage.SyncAttachments();
+                yield return null;
+            }
+        }
+
         public IEnumerator Play(KernelRuntime runtime, AppointmentProgress visit)
         {
             IsRunning = true;
@@ -148,15 +180,40 @@ namespace Codetective.Gameplay
                 motionStage?.StopMotion();
                 if (visit.phase == VisitPhase.Closing)
                     yield return SceneTransitionController.Hold(closingSeconds);
-                else if (transitions != null)
-                    yield return transitions.Play(transitions.Settings?.visit, TransitionStyle.TerminalFade, () =>
-                    { if (visit.phase == VisitPhase.Arriving) Show(visit.profileId); else Hide(); });
-                else if (visit.phase == VisitPhase.Arriving) Show(visit.profileId);
-                else Hide();
+                else
+                {
+                    bool entering = visit.phase == VisitPhase.Arriving;
+                    void Swap()
+                    {
+                        if (!entering) { Hide(); return; }
+                        Show(visit.profileId);
+                        BeginWalk(true);
+                    }
+                    if (!entering)
+                    {
+                        presence?.ReleaseGift();
+                        BeginWalk(false);
+                        if (entrance != null) yield return Walk(runtime, false);
+                    }
+                    if (transitions != null)
+                        yield return transitions.Play(transitions.Settings?.visit, TransitionStyle.TerminalFade, Swap);
+                    else Swap();
+                    if (entering && entrance != null) yield return Walk(runtime, true);
+                }
+                EndWalk();
                 runtime.AdvanceVisitPresentation(visit.id, visit.phase);
                 SyncMotion(runtime, 0);
             }
-            finally { IsRunning = false; }
+            finally { EndWalk(); IsRunning = false; }
+        }
+
+        private void EndWalk()
+        {
+            if (entrance == null) return;
+            handoff?.BeforeMotion();
+            entrance.Restore();
+            entrance = null;
+            motionStage.SyncAttachments();
         }
         private void OnDestroy() { ClearVisitor(false); ProfileModelUtility.Dispose(standInMaterial); }
     }

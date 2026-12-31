@@ -15,7 +15,7 @@ MonoBehaviour:
   worldId: guardian
   entity: {fileID: 0}
   modelPrefab: {fileID: 8921330990437803623, guid: cf2b27186d52fd6438fd5fc2791f3f3d, type: 3}
-  photo: {fileID: 0}
+  photo: {fileID: 21300000, guid: 12ec1795fb475403951cd80df0d0f760, type: 3}
   description:
   availability:
     triggersOn: []
@@ -29,3 +29,8 @@ MonoBehaviour:
   applySeatedPose: 1
   portraitDistance: 0.85
   portraitOffset: {x: 0, y: 0.1, z: 0}
+  headAccessory: {fileID: 919132149155446097, guid: 09a733976d1d5f27ae90c65b4144eee1, type: 3}
+  hideHair: 1
+  innerShirt: {fileID: 2100000, guid: e846d5cb7fc850a28c46b7327cf4e41d, type: 2}
+  outerShirt: {fileID: 0}
+  gestureTempo: 1.04

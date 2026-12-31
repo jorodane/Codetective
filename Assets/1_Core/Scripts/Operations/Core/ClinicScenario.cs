@@ -67,7 +67,7 @@ namespace Codetective.Operations
             ClinicCommandNames.Apply(archive);
             runtime.Register(archive);
             EntitySchema clientType = Define(runtime, "Client", "상담손님형", DataKind.Person);
-            var client = new Entity("client", "상담 손님", clientType) { Aliases = new[] { "상담손님" } };
+            var client = new Entity("client", "Simon Reed", clientType) { Aliases = new[] { "상담손님" } };
             clientType.Operations.Add(new Operation { Code = "identity", Label = "기본 프로필", Property = true, ReturnKind = DataKind.Text, ReadOnly = true,
                 Invoke = c => Datum.Text("상담 예약자 / 진술 확인 중") });
             clientType.Operations.Add(new OperationDefinition { Code = "showEvidence", Label = "분석 결과를 보여준다", Aliases = new[] { "증거를보여준다" },
@@ -108,9 +108,9 @@ namespace Codetective.Operations
             }
             runtime.NotifySchemaChanged();
             runtime.Discover(client.Id, "초기 작전망", true);
-            runtime.Consultation.Add(new ConsultationLine { speaker = "상담 손님", sentence = "회사 지하실에서 밤마다 이상한 기계음이 들려요.",
+            runtime.Consultation.Add(new ConsultationLine { speaker = "Simon Reed", sentence = "회사 지하실에서 밤마다 이상한 기계음이 들려요.",
                 keyword = "지하실 야간 소음", fact = "basement_noise", dataName = "basementNoise", kind = DataKind.Statement });
-            runtime.Consultation.Add(new ConsultationLine { speaker = "상담 손님", sentence = "누군가 야간 출입 기록을 감추려는 것 같아요.",
+            runtime.Consultation.Add(new ConsultationLine { speaker = "Simon Reed", sentence = "누군가 야간 출입 기록을 감추려는 것 같아요.",
                 keyword = "야간 출입 기록", fact = "entry_record_mentioned", dataName = "entryRecordClue", kind = DataKind.Clue });
             runtime.SaveProtocol("protocol recon(Place target) { return target.inspect(); }");
             return runtime;

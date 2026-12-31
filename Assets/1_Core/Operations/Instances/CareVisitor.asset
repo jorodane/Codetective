@@ -20,7 +20,7 @@ MonoBehaviour:
   m_Name: CareVisitor
   m_EditorClassIdentifier: ''
   instanceId: careVisitor
-  displayName: 보호자 상담 예약자
+  displayName: Helen Brooks
   schema:
     fileID: 11400000
     guid: 09ca0e95c08abe8acb6f923b87f773cf

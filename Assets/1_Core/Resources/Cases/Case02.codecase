@@ -7,11 +7,11 @@
     {
       "id": "June",
       "schema": "Person",
-      "label": "준 박",
+      "label": "June Parker",
       "names": [
         {
           "language": 1,
-          "name": "준박"
+          "name": "JuneParker"
         }
       ],
       "fields": [
@@ -125,11 +125,11 @@
     {
       "id": "Owen",
       "schema": "Person",
-      "label": "오언 리",
+      "label": "Owen Lee",
       "names": [
         {
           "language": 1,
-          "name": "오언리"
+          "name": "OwenLee"
         }
       ],
       "fields": [
@@ -259,8 +259,8 @@
           "code": "description",
           "value": {
             "kind": 3,
-            "text": "N-6 북부 문서 보관소 야간 기록조 준 박. 주말 보충 근무는 N-2를 대신함.",
-            "label": "N-6 북부 문서 보관소 야간 기록조 준 박. 주말 보충 근무는 N-2를 대신함."
+            "text": "N-6 북부 문서 보관소 야간 기록조 June Parker. 주말 보충 근무는 N-2를 대신함.",
+            "label": "N-6 북부 문서 보관소 야간 기록조 June Parker. 주말 보충 근무는 N-2를 대신함."
           }
         }
       ]
@@ -490,8 +490,8 @@
           "code": "description",
           "value": {
             "kind": 3,
-            "text": "알선 311. N-6 준 박 교체 소개 수당 45달러. 수령 핀 애벗. 갱신이나 주말 대체 근무 시 수당 0.",
-            "label": "알선 311. N-6 준 박 교체 소개 수당 45달러. 수령 핀 애벗. 갱신이나 주말 대체 근무 시 수당 0."
+            "text": "알선 311. N-6 June Parker 교체 소개 수당 45달러. 수령 핀 애벗. 갱신이나 주말 대체 근무 시 수당 0.",
+            "label": "알선 311. N-6 June Parker 교체 소개 수당 45달러. 수령 핀 애벗. 갱신이나 주말 대체 근무 시 수당 0."
           }
         }
       ]
@@ -532,8 +532,8 @@
           "code": "description",
           "value": {
             "kind": 3,
-            "text": "오언 리. 저랑 준은 늘 제분소 앞에서 같이 내려요. 인쇄소 앞은 주간조예요.",
-            "label": "오언 리. 저랑 준은 늘 제분소 앞에서 같이 내려요. 인쇄소 앞은 주간조예요."
+            "text": "Owen Lee. 저랑 June은 늘 제분소 앞에서 같이 내려요. 인쇄소 앞은 주간조예요.",
+            "label": "Owen Lee. 저랑 June은 늘 제분소 앞에서 같이 내려요. 인쇄소 앞은 주간조예요."
           }
         }
       ]
@@ -723,8 +723,8 @@
           "code": "description",
           "value": {
             "kind": 3,
-            "text": "본인 업무는 자기 자리 번호로 기재. 보충 근무는 결원 자리 번호 뒤 S를 붙인다. 이번 달 토요일 N-2S, 대타 준 박.",
-            "label": "본인 업무는 자기 자리 번호로 기재. 보충 근무는 결원 자리 번호 뒤 S를 붙인다. 이번 달 토요일 N-2S, 대타 준 박."
+            "text": "본인 업무는 자기 자리 번호로 기재. 보충 근무는 결원 자리 번호 뒤 S를 붙인다. 이번 달 토요일 N-2S, 대타 June Parker.",
+            "label": "본인 업무는 자기 자리 번호로 기재. 보충 근무는 결원 자리 번호 뒤 S를 붙인다. 이번 달 토요일 N-2S, 대타 June Parker."
           }
         }
       ]
@@ -981,11 +981,11 @@
     {
       "id": "Mae",
       "schema": "Person",
-      "label": "메이 진",
+      "label": "Mae Foster",
       "names": [
         {
           "language": 1,
-          "name": "메이진"
+          "name": "MaeFoster"
         }
       ],
       "fields": [
@@ -1244,11 +1244,11 @@
     {
       "id": "busNote",
       "schema": "Document",
-      "label": "준 박의 전달 쪽지",
+      "label": "June Parker의 전달 쪽지",
       "names": [
         {
           "language": 1,
-          "name": "준박의전달쪽지"
+          "name": "JuneParker의전달쪽지"
         }
       ],
       "fields": [
@@ -1327,14 +1327,14 @@
           "triggersOff": [],
           "quests": []
         },
-        "body": "근무 계약 갱신 중단에 대한 이의가 들어왔습니다. 센터는 본인 의사를 녹음해 두었다고 회신했습니다.\n\n당사자 [[June|준 박]]이 기다리고 있습니다. 확보한 녹음이나 문서는 서로 대조할 수 있습니다."
+        "body": "근무 계약 갱신 중단에 대한 이의가 들어왔습니다. 센터는 본인 의사를 녹음해 두었다고 회신했습니다.\n\n당사자 [[June|June Parker]]가 기다리고 있습니다. 확보한 녹음이나 문서는 서로 대조할 수 있습니다."
       },
       "phase": "01  자기 목소리"
     },
     {
       "id": "info_June",
       "kind": 7,
-      "title": "준 박",
+      "title": "June Parker",
       "x": 522,
       "y": 55,
       "editorWidth": 302,
@@ -1348,7 +1348,7 @@
     {
       "id": "connect",
       "kind": 8,
-      "title": "준 박에게 전화",
+      "title": "June Parker에게 전화",
       "x": 522,
       "y": 217,
       "editorWidth": 302,
@@ -1425,7 +1425,7 @@
     {
       "id": "run_work",
       "kind": 0,
-      "title": "준 박 · 대화하기",
+      "title": "June Parker · 대화하기",
       "x": 994,
       "y": 55,
       "editorWidth": 302,
@@ -1440,7 +1440,7 @@
     {
       "id": "call",
       "kind": 9,
-      "title": "준 박",
+      "title": "June Parker",
       "x": 994,
       "y": 217,
       "editorWidth": 302,
@@ -1459,7 +1459,7 @@
     {
       "id": "work",
       "kind": 1,
-      "title": "응답 · 준 박 · 대화하기",
+      "title": "응답 · June Parker · 대화하기",
       "x": 1466,
       "y": 55,
       "editorWidth": 398,
@@ -1481,7 +1481,7 @@
     {
       "id": "line1",
       "kind": 10,
-      "title": "준 박",
+      "title": "June Parker",
       "x": 1466,
       "y": 343,
       "editorWidth": 394,
@@ -1552,7 +1552,7 @@
     {
       "id": "line2",
       "kind": 10,
-      "title": "준 박",
+      "title": "June Parker",
       "x": 1938,
       "y": 541,
       "editorWidth": 394,
@@ -1581,7 +1581,7 @@
     {
       "id": "run_moving",
       "kind": 0,
-      "title": "준 박 · 제시하기(배치 통지서)",
+      "title": "June Parker · 제시하기(배치 통지서)",
       "x": 2410,
       "y": 55,
       "editorWidth": 302,
@@ -1613,7 +1613,7 @@
     {
       "id": "moving",
       "kind": 1,
-      "title": "응답 · 준 박 · 제시하기(배치 통지서)",
+      "title": "응답 · June Parker · 제시하기(배치 통지서)",
       "x": 2882,
       "y": 55,
       "editorWidth": 398,
@@ -1713,7 +1713,7 @@
     {
       "id": "run_renter",
       "kind": 0,
-      "title": "준 박 · 제시하기(인사팀 녹음 사본)",
+      "title": "June Parker · 제시하기(인사팀 녹음 사본)",
       "x": 3826,
       "y": 55,
       "editorWidth": 302,
@@ -1762,7 +1762,7 @@
     {
       "id": "renter",
       "kind": 1,
-      "title": "응답 · 준 박 · 제시하기(인사팀 녹음 사본)",
+      "title": "응답 · June Parker · 제시하기(인사팀 녹음 사본)",
       "x": 4298,
       "y": 55,
       "editorWidth": 398,
@@ -2052,8 +2052,8 @@
       "response": {
         "result": {
           "kind": 3,
-          "text": "야간 기록조 N-6와 N-2. 두 사람 비상 연락처에 같은 동료 [[Owen|오언 리]]가 기재돼 있습니다. 뒷면에 [[commute|야간조 통근 안내]]가 붙어 있습니다.",
-          "label": "야간 기록조 N-6와 N-2. 두 사람 비상 연락처에 같은 동료 [[Owen|오언 리]]가 기재돼 있습니다. 뒷면에 [[commute|야간조 통근 안내]]가 붙어 있습니다."
+          "text": "야간 기록조 N-6와 N-2. 두 사람 비상 연락처에 같은 동료 [[Owen|Owen Lee]]가 기재돼 있습니다. 뒷면에 [[commute|야간조 통근 안내]]가 붙어 있습니다.",
+          "label": "야간 기록조 N-6와 N-2. 두 사람 비상 연락처에 같은 동료 [[Owen|Owen Lee]]가 기재돼 있습니다. 뒷면에 [[commute|야간조 통근 안내]]가 붙어 있습니다."
         },
         "onReport": {
           "triggers": [],
@@ -2338,7 +2338,7 @@
     {
       "id": "run_restore",
       "kind": 0,
-      "title": "준 박 · 제시하기(C-83 대조표)",
+      "title": "June Parker · 제시하기(C-83 대조표)",
       "x": 9658,
       "y": 55,
       "editorWidth": 302,
@@ -2355,7 +2355,7 @@
     {
       "id": "restore",
       "kind": 1,
-      "title": "응답 · 준 박 · 제시하기(C-83 대조표)",
+      "title": "응답 · June Parker · 제시하기(C-83 대조표)",
       "x": 10130,
       "y": 55,
       "editorWidth": 398,
@@ -2364,8 +2364,8 @@
       "response": {
         "result": {
           "kind": 3,
-          "text": "방금 팩스가 또 왔어요. 네, 제 이름이 다시 들어가 있어요. [[Owen|오언]]한테 얘기해야지. 내일 [[commute|첫 버스]]에서 잠 좀 자라고요.",
-          "label": "방금 팩스가 또 왔어요. 네, 제 이름이 다시 들어가 있어요. [[Owen|오언]]한테 얘기해야지. 내일 [[commute|첫 버스]]에서 잠 좀 자라고요."
+          "text": "방금 팩스가 또 왔어요. 네, 제 이름이 다시 들어가 있어요. [[Owen|Owen]]한테 얘기해야지. 내일 [[commute|첫 버스]]에서 잠 좀 자라고요.",
+          "label": "방금 팩스가 또 왔어요. 네, 제 이름이 다시 들어가 있어요. [[Owen|Owen]]한테 얘기해야지. 내일 [[commute|첫 버스]]에서 잠 좀 자라고요."
         },
         "onReport": {
           "triggers": [
@@ -2382,7 +2382,7 @@
     {
       "id": "sleep",
       "kind": 1,
-      "title": "응답 · 준 박 · 대화하기",
+      "title": "응답 · June Parker · 대화하기",
       "x": 10602,
       "y": 55,
       "editorWidth": 398,
@@ -2400,7 +2400,7 @@
     {
       "id": "info_Owen",
       "kind": 7,
-      "title": "오언 리",
+      "title": "Owen Lee",
       "x": 10602,
       "y": 323,
       "editorWidth": 302,
@@ -2428,7 +2428,7 @@
     {
       "id": "run_cinema",
       "kind": 0,
-      "title": "오언 리 · 대화하기",
+      "title": "Owen Lee · 대화하기",
       "x": 11074,
       "y": 55,
       "editorWidth": 302,
@@ -2443,7 +2443,7 @@
     {
       "id": "cinema",
       "kind": 1,
-      "title": "응답 · 오언 리 · 대화하기",
+      "title": "응답 · Owen Lee · 대화하기",
       "x": 11546,
       "y": 55,
       "editorWidth": 398,
@@ -3071,8 +3071,8 @@
       "response": {
         "result": {
           "kind": 3,
-          "text": "교체가 잡혀 있으면 결원 통보를 확인하죠. 여기 [[voucher|311번]]이요. 신청받은 사람이 애벗 씨네요. 다음 사람은 [[Mae|메이 진]] 씨고요. 인사팀이 가져간 장에는 시간이 안 찍혀요. 본인한테 언제 오셨는지 물어보세요.",
-          "label": "교체가 잡혀 있으면 결원 통보를 확인하죠. 여기 [[voucher|311번]]이요. 신청받은 사람이 애벗 씨네요. 다음 사람은 [[Mae|메이 진]] 씨고요. 인사팀이 가져간 장에는 시간이 안 찍혀요. 본인한테 언제 오셨는지 물어보세요."
+          "text": "교체가 잡혀 있으면 결원 통보를 확인하죠. 여기 [[voucher|311번]]이요. 신청받은 사람이 애벗 씨네요. 다음 사람은 [[Mae|Mae Foster]] 씨고요. 인사팀이 가져간 장에는 시간이 안 찍혀요. 본인한테 언제 오셨는지 물어보세요.",
+          "label": "교체가 잡혀 있으면 결원 통보를 확인하죠. 여기 [[voucher|311번]]이요. 신청받은 사람이 애벗 씨네요. 다음 사람은 [[Mae|Mae Foster]] 씨고요. 인사팀이 가져간 장에는 시간이 안 찍혀요. 본인한테 언제 오셨는지 물어보세요."
         },
         "onReport": {
           "triggers": [],
@@ -3098,7 +3098,7 @@
     {
       "id": "info_Mae",
       "kind": 7,
-      "title": "메이 진",
+      "title": "Mae Foster",
       "x": 18018,
       "y": 217,
       "editorWidth": 302,
@@ -3243,7 +3243,7 @@
           },
           {
             "id": "stampQ3",
-            "prompt": "이후 준의 답변을 처음 녹음한 시각을 어디서 확인할 수 있습니까?",
+            "prompt": "이후 June의 답변을 처음 녹음한 시각을 어디서 확인할 수 있습니까?",
             "slots": [
               {
                 "id": "stampQ3S1",
@@ -3283,7 +3283,7 @@
     {
       "id": "run_copy",
       "kind": 0,
-      "title": "메이 진 · 제시하기(후임 배정 전표)",
+      "title": "Mae Foster · 제시하기(후임 배정 전표)",
       "x": 18490,
       "y": 635,
       "editorWidth": 302,
@@ -3300,7 +3300,7 @@
     {
       "id": "run_wages",
       "kind": 0,
-      "title": "메이 진 · 대화하기",
+      "title": "Mae Foster · 대화하기",
       "x": 18490,
       "y": 797,
       "editorWidth": 302,
@@ -3359,7 +3359,7 @@
     {
       "id": "copy",
       "kind": 1,
-      "title": "응답 · 메이 진 · 제시하기(후임 배정 전표)",
+      "title": "응답 · Mae Foster · 제시하기(후임 배정 전표)",
       "x": 18962,
       "y": 591,
       "editorWidth": 398,
@@ -3381,7 +3381,7 @@
     {
       "id": "wages",
       "kind": 1,
-      "title": "응답 · 메이 진 · 대화하기",
+      "title": "응답 · Mae Foster · 대화하기",
       "x": 18962,
       "y": 859,
       "editorWidth": 398,
@@ -3462,7 +3462,7 @@
     {
       "id": "run_jobLoss",
       "kind": 0,
-      "title": "준 박 · 제시하기(신청인 보관용 부본)",
+      "title": "June Parker · 제시하기(신청인 보관용 부본)",
       "x": 19906,
       "y": 217,
       "editorWidth": 302,
@@ -3501,7 +3501,7 @@
     {
       "id": "jobLoss",
       "kind": 1,
-      "title": "응답 · 준 박 · 제시하기(신청인 보관용 부본)",
+      "title": "응답 · June Parker · 제시하기(신청인 보관용 부본)",
       "x": 20378,
       "y": 321,
       "editorWidth": 398,
@@ -3676,7 +3676,7 @@
           },
           {
             "id": "question17",
-            "prompt": "교체 신청에 거절 확인이 찍힌 시각과 준이 실제로 대답한 시각 중 무엇이 먼저였습니까? 두 시각을 한 기록으로 제출하십시오.",
+            "prompt": "교체 신청에 거절 확인이 찍힌 시각과 June이 실제로 대답한 시각 중 무엇이 먼저였습니까? 두 시각을 한 기록으로 제출하십시오.",
             "slots": [
               {
                 "id": "answer17",
@@ -3792,7 +3792,7 @@
     {
       "id": "run_aftermath",
       "kind": 0,
-      "title": "메이 진 · 제시하기(재알선 정산서)",
+      "title": "Mae Foster · 제시하기(재알선 정산서)",
       "x": 24794,
       "y": 55,
       "editorWidth": 302,
@@ -3809,7 +3809,7 @@
     {
       "id": "aftermath",
       "kind": 1,
-      "title": "응답 · 메이 진 · 제시하기(재알선 정산서)",
+      "title": "응답 · Mae Foster · 제시하기(재알선 정산서)",
       "x": 25266,
       "y": 55,
       "editorWidth": 398,
@@ -4332,7 +4332,7 @@
     {
       "id": "run_askOrder",
       "kind": 0,
-      "title": "메이 진 · 제시하기(인쇄 순서 대조표)",
+      "title": "Mae Foster · 제시하기(인쇄 순서 대조표)",
       "x": 17398,
       "y": 1910,
       "editorWidth": 302,
@@ -4349,7 +4349,7 @@
     {
       "id": "askOrder",
       "kind": 1,
-      "title": "응답 · 메이 진 · 제시하기(인쇄 순서 대조표)",
+      "title": "응답 · Mae Foster · 제시하기(인쇄 순서 대조표)",
       "x": 17870,
       "y": 1910,
       "editorWidth": 398,
@@ -4432,7 +4432,7 @@
     {
       "id": "info_busNote",
       "kind": 7,
-      "title": "준 박의 전달 쪽지",
+      "title": "June Parker의 전달 쪽지",
       "x": 18438,
       "y": 3050,
       "editorWidth": 302,
@@ -4485,7 +4485,7 @@
     {
       "id": "run_shareRide",
       "kind": 0,
-      "title": "준 박 · 제시하기(후임의 버스표)",
+      "title": "June Parker · 제시하기(후임의 버스표)",
       "x": 17494,
       "y": 3050,
       "editorWidth": 302,
@@ -4502,7 +4502,7 @@
     {
       "id": "shareRide",
       "kind": 1,
-      "title": "응답 · 준 박 · 제시하기(후임의 버스표)",
+      "title": "응답 · June Parker · 제시하기(후임의 버스표)",
       "x": 17966,
       "y": 3050,
       "editorWidth": 398,
@@ -4524,7 +4524,7 @@
     {
       "id": "run_releaseCopy",
       "kind": 0,
-      "title": "메이 진 · 제시하기(대기번호 보존 확인)",
+      "title": "Mae Foster · 제시하기(대기번호 보존 확인)",
       "x": 18910,
       "y": 2700,
       "editorWidth": 302,
@@ -4541,7 +4541,7 @@
     {
       "id": "releaseCopy",
       "kind": 1,
-      "title": "응답 · 메이 진 · 제시하기(대기번호 보존 확인)",
+      "title": "응답 · Mae Foster · 제시하기(대기번호 보존 확인)",
       "x": 19382,
       "y": 2700,
       "editorWidth": 398,
@@ -4563,7 +4563,7 @@
     {
       "id": "run_showCopy",
       "kind": 0,
-      "title": "메이 진 · 제시하기(준 박의 전달 쪽지)",
+      "title": "Mae Foster · 제시하기(June Parker의 전달 쪽지)",
       "x": 18910,
       "y": 3050,
       "editorWidth": 302,
@@ -4580,7 +4580,7 @@
     {
       "id": "showCopy",
       "kind": 1,
-      "title": "응답 · 메이 진 · 제시하기(준 박의 전달 쪽지)",
+      "title": "응답 · Mae Foster · 제시하기(June Parker의 전달 쪽지)",
       "x": 19382,
       "y": 3050,
       "editorWidth": 398,
@@ -4602,7 +4602,7 @@
     {
       "id": "placeKept",
       "kind": 1,
-      "title": "응답 · 메이 진 · 대화하기",
+      "title": "응답 · Mae Foster · 대화하기",
       "x": 18962,
       "y": 1420,
       "editorWidth": 398,
@@ -4624,7 +4624,7 @@
     {
       "id": "mitten",
       "kind": 1,
-      "title": "응답 · 메이 진 · 대화하기",
+      "title": "응답 · Mae Foster · 대화하기",
       "x": 18962,
       "y": 1700,
       "editorWidth": 398,
@@ -4646,7 +4646,7 @@
     {
       "id": "myNumber",
       "kind": 1,
-      "title": "응답 · 메이 진 · 제시하기(후임 배정 전표)",
+      "title": "응답 · Mae Foster · 제시하기(후임 배정 전표)",
       "x": 19434,
       "y": 680,
       "editorWidth": 398,
@@ -4668,7 +4668,7 @@
     {
       "id": "underCarbon",
       "kind": 1,
-      "title": "응답 · 메이 진 · 제시하기(인쇄 순서 대조표)",
+      "title": "응답 · Mae Foster · 제시하기(인쇄 순서 대조표)",
       "x": 17870,
       "y": 2250,
       "editorWidth": 398,

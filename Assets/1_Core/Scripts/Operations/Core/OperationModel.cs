@@ -202,6 +202,8 @@ namespace Codetective.Operations
         public CommandException(string message) : base(message) { }
     }
 
+    public enum ConsultationEmotion { Neutral, Warm, Worried, Pensive, Curious, Firm }
+
     [Serializable]
     public sealed class ConsultationLine
     {
@@ -214,6 +216,7 @@ namespace Codetective.Operations
         // Presentation-only. The graph, authored episodes and saved route keep a
         // stable motion ID, not a reference to a particular visitor prefab.
         public string motionId = "";
+        public ConsultationEmotion emotion;
         public string keyword;
         public string fact;
         public string dataName;

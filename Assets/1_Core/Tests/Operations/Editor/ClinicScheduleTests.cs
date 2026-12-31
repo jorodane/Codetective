@@ -22,6 +22,25 @@ namespace Codetective.Tests.Operations
         private static void Leave(KernelRuntime r) { while (r.IsClinicTransitioning) Advance(r); }
 
         [Test]
+        public void RenamedVisitorKeepsTheSavedAppointmentAndDialoguePosition()
+        {
+            KernelRuntime before = World();
+            before.WaitForNextAppointment();
+            Advance(before);
+            before.Reply();
+            KernelSnapshot saved = before.Capture();
+            var old = saved.clinicDay.appointments[0];
+            old.patientName = "old name";
+            KernelRuntime after = World();
+            after.Restore(saved);
+            Assert.That(after.CurrentAppointment.patientName, Is.EqualTo("client"));
+            Assert.That(after.CurrentAppointment.profileId, Is.EqualTo(old.profileId));
+            Assert.That(after.CurrentAppointment.cursor, Is.EqualTo(old.cursor));
+            Assert.That(after.CurrentConsultation.sentence, Is.EqualTo("두 번째 진술"));
+            Assert.That(old.patientName, Is.EqualTo("old name"));
+        }
+
+        [Test]
         public void GraphAppointmentHearsOnlyTheChosenPathAndResumesWithoutLeakingTheOtherClue()
         {
             var appointment = new PatientAppointment { id = "branch", profileId = "client", entryLineId = "question", dialogue = new[]
@@ -311,7 +330,7 @@ namespace Codetective.Tests.Operations
             r.RegisterConsultationPool("routine", new[] { "시계", "양말", "베개" }.Select(topic => new ConsultationEpisode { id = topic,
                 lines = new[] { new ConsultationLine { sentence = topic }, new ConsultationLine { sentence = "어떻게 생각하세요?", responses = new[] { "음.", "글쎄요." } },
                     new ConsultationLine { sentence = "그렇군요." } } }).ToArray());
-            var visit = new PatientAppointment { id = "regular", profileId = "regular", patientName = "한정우", title = "일상 스트레스 상담",
+            var visit = new PatientAppointment { id = "regular", profileId = "regular", patientName = "Arthur Bell", title = "일상 스트레스 상담",
                 startMinute = 540, endMinute = 600, beforeAssignment = true, afterConversation = "briefing", episodePoolId = "routine" };
             r.RegisterClinicDay(new ClinicDayPlan { appointments = new[] { visit, Visit("case", "client", 660) } });
             PatientAppointment recurring = visit.Copy(); recurring.beforeAssignment = false; recurring.afterConversation = "";

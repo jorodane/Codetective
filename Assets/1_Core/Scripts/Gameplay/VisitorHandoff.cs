@@ -64,6 +64,8 @@ namespace Codetective.Gameplay
             }
         }
 
+        public float Sip => drink?.Sip ?? 0;
+
         public void BeforeMotion() => drink?.RestorePose();
 
         public void AfterMotion(KernelRuntime runtime, float deltaTime)
@@ -78,7 +80,7 @@ namespace Codetective.Gameplay
                 drink = new VisitorDrink(rig, cupTemplate);
                 if (usingGuestCup) cupTemplate.gameObject.SetActive(false);
             }
-            drink?.Sample(deltaTime);
+            drink?.Sample(deltaTime, active);
         }
 
         public void Clear(bool restoreCup)
