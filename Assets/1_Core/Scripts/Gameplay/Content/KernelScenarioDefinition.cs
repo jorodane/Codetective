@@ -8,6 +8,19 @@ namespace Codetective.Gameplay
     [CreateAssetMenu(menuName = "Codetective/Operations/Scenario", fileName = "KernelScenario")]
     public sealed class KernelScenarioDefinition : ScriptableObject
     {
+        [Tooltip("저장 기록에 남기는 고정 ID. ID 도입 전 시나리오는 비워 둡니다.")]
+        public string campaignId = "";
+        public KernelScenarioDefinition[] previousCampaigns = Array.Empty<KernelScenarioDefinition>();
+
+        public KernelScenarioDefinition ForSave(string savedId)
+        {
+            // Old slots predate campaign IDs. Only the original campaign has an empty ID.
+            string id = savedId ?? "";
+            if ((campaignId ?? "") == id) return this;
+            return previousCampaigns.FirstOrDefault(p => p != null && (p.campaignId ?? "") == id)
+                ?? throw new CommandException("이 저장 기록에 필요한 시나리오를 찾을 수 없습니다.");
+        }
+
         [Min(0.1f)] public float secondsPerGameMinute = 2f;
         public CommandLocale commandLanguage = CommandLocale.Korean;
         [Tooltip("Empty uses the World's Display Language (or ko without a World). Independent of Command Language.")]
@@ -44,6 +57,7 @@ namespace Codetective.Gameplay
         public KernelRuntime CreateRuntime()
         {
             KernelRuntime runtime = ClinicScenario.Create();
+            runtime.CampaignId = campaignId ?? "";
             worldData?.ConfigureClock(runtime);
             runtime.Language = commandLanguage;
             runtime.DisplayLanguage = string.IsNullOrWhiteSpace(displayLanguage) ? worldData != null ? worldData.displayLanguage : "ko" : displayLanguage;

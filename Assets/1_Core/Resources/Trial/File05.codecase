@@ -1,0 +1,2185 @@
+{
+  "version": 2,
+  "id": "c04",
+  "title": "CASE 04 · 여섯 번째 창문",
+  "graphLayoutVersion": 1,
+  "objects": [
+    {
+      "id": "Miles",
+      "schema": "Person",
+      "label": "마일스 브룩",
+      "names": [
+        {
+          "language": 1,
+          "name": "마일스브룩"
+        }
+      ],
+      "fields": [
+        {
+          "code": "occupation",
+          "value": {
+            "kind": 3,
+            "text": "시립 아동도서관 야간 경비원",
+            "label": "시립 아동도서관 야간 경비원"
+          }
+        },
+        {
+          "code": "voice",
+          "value": {
+            "kind": 3,
+            "text": "오래 뜸을 들이는 남성",
+            "label": "오래 뜸을 들이는 남성"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Joy",
+      "schema": "Person",
+      "label": "조이 블랙",
+      "names": [
+        {
+          "language": 1,
+          "name": "조이블랙"
+        }
+      ],
+      "fields": [
+        {
+          "code": "occupation",
+          "value": {
+            "kind": 3,
+            "text": "폐쇄 시설 인수반 수간호사",
+            "label": "폐쇄 시설 인수반 수간호사"
+          }
+        },
+        {
+          "code": "voice",
+          "value": {
+            "kind": 3,
+            "text": "감기로 코가 막힌 여성",
+            "label": "감기로 코가 막힌 여성"
+          }
+        }
+      ],
+      "placement": {
+        "placeId": "station",
+        "x": 57,
+        "y": 64,
+        "appearTrigger": "case.c04.response.whereBus",
+        "patrolMinutes": 4,
+        "alternateX": 67,
+        "alternateY": 55
+      }
+    },
+    {
+      "id": "Kit",
+      "schema": "Person",
+      "label": "킷 하트",
+      "names": [
+        {
+          "language": 1,
+          "name": "킷하트"
+        }
+      ],
+      "fields": [
+        {
+          "code": "occupation",
+          "value": {
+            "kind": 3,
+            "text": "시청 임시 이송팀 무전수",
+            "label": "시청 임시 이송팀 무전수"
+          }
+        },
+        {
+          "code": "voice",
+          "value": {
+            "kind": 3,
+            "text": "말을 더듬는 청년",
+            "label": "말을 더듬는 청년"
+          }
+        }
+      ]
+    },
+    {
+      "id": "glow",
+      "schema": "Event",
+      "label": "빈 병동의 불빛",
+      "names": [
+        {
+          "language": 1,
+          "name": "빈병동의불빛"
+        }
+      ],
+      "fields": [
+        {
+          "code": "content",
+          "value": {
+            "kind": 3,
+            "text": "병동 시정 명령 이후 소등 점검 중 여섯 번째 창에서 비상등이 점멸했다.",
+            "label": "병동 시정 명령 이후 소등 점검 중 여섯 번째 창에서 비상등이 점멸했다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "library",
+      "schema": "Place",
+      "label": "별관 옥상",
+      "names": [
+        {
+          "language": 1,
+          "name": "별관옥상"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "야외 열람대에서 맞은편 병원이 보인다.",
+            "label": "야외 열람대에서 맞은편 병원이 보인다."
+          }
+        }
+      ],
+      "map": {
+        "enabled": true,
+        "column": 0,
+        "row": 1,
+        "entryMeters": 30,
+        "passages": [
+          {
+            "otherId": "annex",
+            "meters": 24
+          }
+        ],
+        "sounds": [
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 11,
+              "text": "얇은 책장이 넘어간다.",
+              "peaks": "1358712333422001234675321"
+            },
+            "x": 22,
+            "y": 66
+          },
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 13,
+              "text": "시내버스 지붕을 치는 싸락눈.",
+              "peaks": "2343100242613846310001"
+            },
+            "x": 70,
+            "y": 54
+          },
+          {
+            "segment": {
+              "kind": 2,
+              "seconds": 13
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "annex",
+      "schema": "Place",
+      "label": "북관",
+      "names": [
+        {
+          "language": 1,
+          "name": "북관"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "잔여 인원 없음. 소방 점검을 위한 출입증이 남아 있다.",
+            "label": "잔여 인원 없음. 소방 점검을 위한 출입증이 남아 있다."
+          }
+        }
+      ],
+      "map": {
+        "enabled": true,
+        "column": 1,
+        "row": 1,
+        "entryMeters": 30,
+        "passages": [
+          {
+            "otherId": "station",
+            "meters": 24
+          }
+        ],
+        "sounds": [
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 11,
+              "text": "보일러가 식으며 팽창관이 두 번 울린다.",
+              "peaks": "1358712333422001234675321"
+            },
+            "x": 22,
+            "y": 66
+          },
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 13,
+              "text": "계단 아래서 팩스가 걸린다.",
+              "peaks": "2343100242613846310001"
+            },
+            "x": 70,
+            "y": 54
+          },
+          {
+            "segment": {
+              "kind": 2,
+              "seconds": 13
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "station",
+      "schema": "Place",
+      "label": "별관 대기소",
+      "names": [
+        {
+          "language": 1,
+          "name": "별관대기소"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "기록상 폐쇄된 승차장. 복지관에 인수되지 않은 차량이 있다.",
+            "label": "기록상 폐쇄된 승차장. 복지관에 인수되지 않은 차량이 있다."
+          }
+        }
+      ],
+      "map": {
+        "enabled": true,
+        "column": 2,
+        "row": 1,
+        "entryMeters": 30,
+        "passages": [],
+        "sounds": [
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 11,
+              "text": "사람 수를 세는 소리.",
+              "peaks": "1358712333422001234675321"
+            },
+            "x": 22,
+            "y": 66
+          },
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 13,
+              "text": "엔진 시동이 세 번 꺼진다.",
+              "peaks": "2343100242613846310001"
+            },
+            "x": 70,
+            "y": 54
+          },
+          {
+            "segment": {
+              "kind": 2,
+              "seconds": 13
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "count",
+      "schema": "Document",
+      "label": "순찰 수첩",
+      "names": [
+        {
+          "language": 1,
+          "name": "순찰수첩"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "직원용 창문 다섯 개 바깥에서 여섯 번째 불빛. 나머지 창과 세로로 반 칸 어긋났다.",
+            "label": "직원용 창문 다섯 개 바깥에서 여섯 번째 불빛. 나머지 창과 세로로 반 칸 어긋났다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "planB",
+      "schema": "Document",
+      "label": "북관 준공도",
+      "names": [
+        {
+          "language": 1,
+          "name": "북관준공도"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "북관에는 창이 다섯 개뿐이다. 그 너머는 철거한 승차장으로 이어지는 계단.",
+            "label": "북관에는 창이 다섯 개뿐이다. 그 너머는 철거한 승차장으로 이어지는 계단."
+          }
+        }
+      ]
+    },
+    {
+      "id": "lens",
+      "schema": "Document",
+      "label": "망원경 관측",
+      "names": [
+        {
+          "language": 1,
+          "name": "망원경관측"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "다섯 번째와 여섯 번째 창 사이로 눈이 지나간다. 불빛이 눈 위에서 움직였다.",
+            "label": "다섯 번째와 여섯 번째 창 사이로 눈이 지나간다. 불빛이 눈 위에서 움직였다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "yard",
+      "schema": "Document",
+      "label": "좌표 보정표",
+      "names": [
+        {
+          "language": 1,
+          "name": "좌표보정표"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "마지막 빛은 유리 너머가 아니라 지면보다 낮은 승차장을 돌던 차의 등화였다.",
+            "label": "마지막 빛은 유리 너머가 아니라 지면보다 낮은 승차장을 돌던 차의 등화였다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stop",
+      "schema": "Document",
+      "label": "임시 인수표",
+      "names": [
+        {
+          "language": 1,
+          "name": "임시인수표"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "시청이 배차한 6호차. 다섯 명을 태우고 회차로에 진입. 배차표를 기다리는 중.",
+            "label": "시청이 배차한 6호차. 다섯 명을 태우고 회차로에 진입. 배차표를 기다리는 중."
+          }
+        }
+      ]
+    },
+    {
+      "id": "earlyBus",
+      "schema": "Document",
+      "label": "시립 인수 확인",
+      "names": [
+        {
+          "language": 1,
+          "name": "시립인수확인"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "복지관 당직이 남아 있을 때 환자 전원을 복지관으로 이송했다.",
+            "label": "복지관 당직이 남아 있을 때 환자 전원을 복지관으로 이송했다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "lateBus",
+      "schema": "Document",
+      "label": "임시 보호 확인",
+      "names": [
+        {
+          "language": 1,
+          "name": "임시보호확인"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "복지관 당직이 돌아간 뒤 승객 모두 체육관으로 이송. 한 명이 저체온으로 응급 처치 중이다.",
+            "label": "복지관 당직이 돌아간 뒤 승객 모두 체육관으로 이송. 한 명이 저체온으로 응급 처치 중이다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "reed",
+      "schema": "Program",
+      "label": "자료 복원기",
+      "names": [
+        {
+          "language": 1,
+          "name": "자료복원기"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "새로 입력한 문자열 아래에서 이전 작업의 흔적을 찾는다.",
+            "label": "새로 입력한 문자열 아래에서 이전 작업의 흔적을 찾는다."
+          }
+        }
+      ],
+      "diskKB": 176,
+      "scratchKB": 128,
+      "programDisk": 3
+    },
+    {
+      "id": "orderBus",
+      "schema": "DigitalFile",
+      "label": "이송 지시 사본",
+      "names": [
+        {
+          "language": 1,
+          "name": "이송지시사본"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "작업 번호 C-27. 취소란을 두 번 덮어썼다. 문서 끝에 F7 코드.",
+            "label": "작업 번호 C-27. 취소란을 두 번 덮어썼다. 문서 끝에 F7 코드."
+          }
+        }
+      ],
+      "diskKB": 74
+    },
+    {
+      "id": "under",
+      "schema": "Document",
+      "label": "변경 대조지",
+      "names": [
+        {
+          "language": 1,
+          "name": "변경대조지"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "기존 문구 “시립 접수처로 직행”. 바꾼 문구 “전원 귀가”. 경유지에는 C-27이 남음. 송신번호 F7.",
+            "label": "기존 문구 “시립 접수처로 직행”. 바꾼 문구 “전원 귀가”. 경유지에는 C-27이 남음. 송신번호 F7."
+          }
+        }
+      ]
+    },
+    {
+      "id": "faxLog",
+      "schema": "Document",
+      "label": "시청 송신원장",
+      "names": [
+        {
+          "language": 1,
+          "name": "시청송신원장"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "F7은 폐쇄 집행반 공용기. 명령은 퇴거 시한 68분 전에 일괄 송신했다.",
+            "label": "F7은 폐쇄 집행반 공용기. 명령은 퇴거 시한 68분 전에 일괄 송신했다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "routing",
+      "schema": "Document",
+      "label": "경유 사유",
+      "names": [
+        {
+          "language": 1,
+          "name": "경유사유"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "복지관의 마지막 번호표를 받기 위해 승객을 귀가로 처리하라는 시청 지시. 전산상 귀가한 사람은 입소 대상에서 빠졌다.",
+            "label": "복지관의 마지막 번호표를 받기 위해 승객을 귀가로 처리하라는 시청 지시. 전산상 귀가한 사람은 입소 대상에서 빠졌다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "transfer",
+      "schema": "Document",
+      "label": "시정 명령 원문",
+      "names": [
+        {
+          "language": 1,
+          "name": "시정명령원문"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "통보 후 두 시간 안에 병동을 비울 것. 관리 전환 비용은 NSF 전액 부담. 인수 기관은 미지정.",
+            "label": "통보 후 두 시간 안에 병동을 비울 것. 관리 전환 비용은 NSF 전액 부담. 인수 기관은 미지정."
+          }
+        }
+      ]
+    },
+    {
+      "id": "cash",
+      "schema": "Document",
+      "label": "배차 대금 명세",
+      "names": [
+        {
+          "language": 1,
+          "name": "배차대금명세"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "당직 교대까지 미인수된 차량의 운송료가 민간 대기 사업자에게 재배정된다. 목적지 C-27은 서안 임시 물류소.",
+            "label": "당직 교대까지 미인수된 차량의 운송료가 민간 대기 사업자에게 재배정된다. 목적지 C-27은 서안 임시 물류소."
+          }
+        }
+      ]
+    },
+    {
+      "id": "lamp",
+      "schema": "Document",
+      "label": "6호차 고장 접수",
+      "names": [
+        {
+          "language": 1,
+          "name": "기록6호차고장접수"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "승차장 입구가 체인으로 막혔다. 버스는 돌아 나올 때 비상등을 켰다.",
+            "label": "승차장 입구가 체인으로 막혔다. 버스는 돌아 나올 때 비상등을 켰다."
+          }
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "mail",
+      "kind": 6,
+      "title": "메일 수신",
+      "phase": "01  접수",
+      "mail": {
+        "chapter": 4,
+        "showInIndex": true,
+        "day": 1,
+        "sender": "국가기록보안국 / 현장지원과",
+        "subject": "CASE 04 · 여섯 번째 창문",
+        "condition": {
+          "triggersOn": [
+            "case.supplement.resolved"
+          ],
+          "triggersOff": [],
+          "quests": []
+        },
+        "body": "행정 명령을 이행한 것으로 보고된 병동에서 [[glow|불빛]]이 보입니다. 인근 도서관 경비원 [[Miles|마일스 브룩]]의 제보입니다."
+      },
+      "x": 58,
+      "y": 45,
+      "editorWidth": 425,
+      "editorHeight": 348
+    },
+    {
+      "id": "info_Miles",
+      "kind": 7,
+      "title": "마일스 브룩",
+      "phase": "01  접수",
+      "informationId": "Miles",
+      "informationFields": [
+        "occupation",
+        "voice"
+      ],
+      "x": 548,
+      "y": 45,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "info_glow",
+      "kind": 7,
+      "title": "빈 병동의 불빛",
+      "phase": "01  접수",
+      "informationId": "glow",
+      "informationFields": [
+        "content"
+      ],
+      "x": 2018,
+      "y": 45,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "connect",
+      "kind": 8,
+      "title": "제보자 연결",
+      "phase": "01  접수",
+      "x": 548,
+      "y": 257,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "call",
+      "kind": 9,
+      "title": "마일스 브룩",
+      "phase": "01  접수",
+      "contactId": "Miles",
+      "conversationSettings": {
+        "version": 1,
+        "disconnectPolicy": 0,
+        "advanceWithEnter": true,
+        "pauseWorld": true,
+        "introductionTitle": "Case.4",
+        "introductionSubtitle": "여섯 번째 창문"
+      },
+      "x": 1038,
+      "y": 45,
+      "editorWidth": 350,
+      "editorHeight": 194
+    },
+    {
+      "id": "line1",
+      "kind": 10,
+      "title": "마일스 브룩",
+      "phase": "01  접수",
+      "conversationId": "call",
+      "dialogueStep": {
+        "id": "line1",
+        "lines": [
+          {
+            "text": "[[Miles|마일스 브룩]]이라고 합니다. 눈이 많이 오는데 이 얘길 해도 되나 싶어서.",
+            "charactersPerSecond": 34,
+            "pauseAfter": 0.4
+          }
+        ],
+        "onComplete": {
+          "triggers": [],
+          "quests": []
+        },
+        "answers": [],
+        "goal": {
+          "kind": 0
+        }
+      },
+      "x": 1528,
+      "y": 45,
+      "editorWidth": 394,
+      "editorHeight": 240
+    },
+    {
+      "id": "line2",
+      "kind": 10,
+      "title": "마일스 브룩",
+      "phase": "01  접수",
+      "conversationId": "call",
+      "dialogueStep": {
+        "id": "line2",
+        "lines": [
+          {
+            "text": "열람실 창문에 비친 걸 보고 세다가 제가 옥상까지 갔어요. [[glow|여섯 번째 창]]이 자꾸 켜져서요.",
+            "charactersPerSecond": 34,
+            "pauseAfter": 0.4
+          }
+        ],
+        "onComplete": {
+          "triggers": [],
+          "quests": []
+        },
+        "answers": [],
+        "goal": {
+          "kind": 0
+        }
+      },
+      "x": 2018,
+      "y": 257,
+      "editorWidth": 394,
+      "editorHeight": 240
+    },
+    {
+      "id": "line3",
+      "kind": 10,
+      "title": "마일스 브룩",
+      "phase": "01  접수",
+      "conversationId": "call",
+      "dialogueStep": {
+        "id": "line3",
+        "lines": [
+          {
+            "text": "이 동네에 애들이 아직 셋이나 약을 가지러 오거든요. 열었으면 알려 주려고요.",
+            "charactersPerSecond": 34,
+            "pauseAfter": 0.4
+          }
+        ],
+        "onComplete": {
+          "triggers": [],
+          "quests": []
+        },
+        "answers": [],
+        "goal": {
+          "kind": 0
+        }
+      },
+      "x": 2508,
+      "y": 45,
+      "editorWidth": 394,
+      "editorHeight": 240
+    },
+    {
+      "id": "do_cloud",
+      "kind": 0,
+      "title": "마일스 브룩 · 대화하기()",
+      "phase": "01  접수",
+      "command": {
+        "targetId": "Miles",
+        "templateKey": "talk()",
+        "argumentIds": []
+      },
+      "x": 1038,
+      "y": 325,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "cloud",
+      "kind": 1,
+      "title": "응답 · 마일스 브룩 · 대화하기()",
+      "phase": "01  접수",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "하나씩 세면 다섯이고 [[glow|불이 켜지면]] 여섯이에요. 저도 눈이 좀 침침해지긴 했어요.",
+          "label": "하나씩 세면 다섯이고 [[glow|불이 켜지면]] 여섯이에요. 저도 눈이 좀 침침해지긴 했어요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 1528,
+      "y": 371,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "do_glint",
+      "kind": 0,
+      "title": "마일스 브룩 · 질문하기(빈 병동의 불빛)",
+      "phase": "01  접수",
+      "command": {
+        "targetId": "Miles",
+        "templateKey": "ask(Event:)",
+        "argumentIds": [
+          "glow"
+        ]
+      },
+      "x": 2508,
+      "y": 371,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "glint",
+      "kind": 1,
+      "title": "응답 · 마일스 브룩 · 질문하기(빈 병동의 불빛)",
+      "phase": "01  접수",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[count|수첩]]에 보이는 대로 그렸어요. [[library|별관 옥상]]에서 본 [[annex|북관]]이에요. 맨 끝 창만 좀 낮아요.",
+          "label": "[[count|수첩]]에 보이는 대로 그렸어요. [[library|별관 옥상]]에서 본 [[annex|북관]]이에요. 맨 끝 창만 좀 낮아요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 2998,
+      "y": 45,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_count",
+      "kind": 7,
+      "title": "순찰 수첩",
+      "phase": "01  접수",
+      "informationId": "count",
+      "informationFields": [
+        "description"
+      ],
+      "x": 3488,
+      "y": 45,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "info_library",
+      "kind": 7,
+      "title": "별관 옥상",
+      "phase": "01  접수",
+      "informationId": "library",
+      "informationFields": [
+        "description"
+      ],
+      "x": 3488,
+      "y": 257,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "info_annex",
+      "kind": 7,
+      "title": "북관",
+      "phase": "01  접수",
+      "informationId": "annex",
+      "informationFields": [
+        "description"
+      ],
+      "x": 3488,
+      "y": 469,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_roof",
+      "kind": 0,
+      "title": "별관 옥상 · 살펴보기()",
+      "phase": "01  접수",
+      "command": {
+        "targetId": "library",
+        "templateKey": "look()",
+        "argumentIds": []
+      },
+      "x": 3978,
+      "y": 45,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "roof",
+      "kind": 1,
+      "title": "응답 · 별관 옥상 · 살펴보기()",
+      "phase": "01  접수",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[lens|망원경 관측]] 창과 창 사이로 눈송이가 지나갔다. 여섯 번째 빛만 조금씩 오른쪽으로 움직인다.",
+          "label": "[[lens|망원경 관측]] 창과 창 사이로 눈송이가 지나갔다. 여섯 번째 빛만 조금씩 오른쪽으로 움직인다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 4468,
+      "y": 45,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_lens",
+      "kind": 7,
+      "title": "망원경 관측",
+      "phase": "01  접수",
+      "informationId": "lens",
+      "informationFields": [
+        "description"
+      ],
+      "x": 4958,
+      "y": 45,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_windows",
+      "kind": 0,
+      "title": "북관 · 진입하기()",
+      "phase": "01  접수",
+      "command": {
+        "targetId": "annex",
+        "templateKey": "enter()",
+        "argumentIds": []
+      },
+      "x": 3978,
+      "y": 253,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "windows",
+      "kind": 1,
+      "title": "응답 · 북관 · 진입하기()",
+      "phase": "01  접수",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "경비실에 [[planB|준공도]]와 [[transfer|시정 명령 원문]]이 남았다. 봉인된 병동 창은 전부 다섯 개다.",
+          "label": "경비실에 [[planB|준공도]]와 [[transfer|시정 명령 원문]]이 남았다. 봉인된 병동 창은 전부 다섯 개다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 4468,
+      "y": 407,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_planB",
+      "kind": 7,
+      "title": "북관 준공도",
+      "phase": "01  접수",
+      "informationId": "planB",
+      "informationFields": [
+        "description"
+      ],
+      "x": 4958,
+      "y": 257,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "info_transfer",
+      "kind": 7,
+      "title": "시정 명령 원문",
+      "phase": "01  접수",
+      "informationId": "transfer",
+      "informationFields": [
+        "description"
+      ],
+      "x": 12308,
+      "y": 45,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_parallax",
+      "kind": 0,
+      "title": "망원경 관측 · 대조하기(북관 준공도)",
+      "phase": "01  접수",
+      "command": {
+        "targetId": "lens",
+        "templateKey": "compare(Document:)",
+        "argumentIds": [
+          "planB"
+        ]
+      },
+      "x": 5448,
+      "y": 45,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "parallax",
+      "kind": 1,
+      "title": "응답 · 망원경 관측 · 대조하기(북관 준공도)",
+      "phase": "01  접수",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[yard|좌표 보정표]] 반 층 아래 [[station|별관 대기소]]에서 불빛이 온다.",
+          "label": "[[yard|좌표 보정표]] 반 층 아래 [[station|별관 대기소]]에서 불빛이 온다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 5938,
+      "y": 45,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_yard",
+      "kind": 7,
+      "title": "좌표 보정표",
+      "phase": "01  접수",
+      "informationId": "yard",
+      "informationFields": [
+        "description"
+      ],
+      "x": 6428,
+      "y": 45,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "info_station",
+      "kind": 7,
+      "title": "별관 대기소",
+      "phase": "01  접수",
+      "informationId": "station",
+      "informationFields": [
+        "description"
+      ],
+      "x": 6428,
+      "y": 257,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "page1",
+      "kind": 11,
+      "title": "소등 점검",
+      "phase": "01  접수",
+      "reportOrder": 1,
+      "reportPage": {
+        "id": "page1",
+        "title": "소등 점검",
+        "questions": [
+          {
+            "id": "q1x1",
+            "prompt": "무엇이 어긋나 있었습니까?",
+            "slots": [
+              {
+                "id": "s1x1",
+                "alternatives": [
+                  {
+                    "entityId": "count",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "q1x2",
+            "prompt": "마지막 불빛의 높이는?",
+            "slots": [
+              {
+                "id": "s1x2",
+                "alternatives": [
+                  {
+                    "entityId": "yard",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ],
+                "corrections": [
+                  {
+                    "entityId": "lens",
+                    "message": "지도를 기준으로 관측 위치에서 보이는 높이를 다시 계산하십시오."
+                  },
+                  {
+                    "entityId": "planB",
+                    "message": "도면만으로는 불빛의 실제 위치를 특정할 수 없습니다."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "lead": "관측 위치와 건물을 모두 확인하고 망원경으로 본 장면을 준공도와 대조하십시오."
+      },
+      "x": 548,
+      "y": 469,
+      "editorWidth": 398,
+      "editorHeight": 266
+    },
+    {
+      "id": "do_whereBus",
+      "kind": 0,
+      "title": "별관 대기소 · 진입하기()",
+      "phase": "02  마지막 당직",
+      "command": {
+        "targetId": "station",
+        "templateKey": "enter()",
+        "argumentIds": []
+      },
+      "x": 6918,
+      "y": 45,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "whereBus",
+      "kind": 1,
+      "title": "응답 · 별관 대기소 · 진입하기()",
+      "phase": "02  마지막 당직",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[Joy|조이 블랙]]과 다섯 명이 차 안에서 기다립니다. [[stop|임시 인수표]]와 [[orderBus|이송 지시 사본]], [[reed|자료 복원기]]를 받았습니다. 복지관 당직자가 곧 퇴근합니다. 복원 전에 대기소에서 먼저 이송할 수 있습니다.",
+          "label": "[[Joy|조이 블랙]]과 다섯 명이 차 안에서 기다립니다. [[stop|임시 인수표]]와 [[orderBus|이송 지시 사본]], [[reed|자료 복원기]]를 받았습니다. 복지관 당직자가 곧 퇴근합니다. 복원 전에 대기소에서 먼저 이송할 수 있습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 7408,
+      "y": 45,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_Joy",
+      "kind": 7,
+      "title": "조이 블랙",
+      "phase": "02  마지막 당직",
+      "informationId": "Joy",
+      "informationFields": [
+        "occupation",
+        "voice"
+      ],
+      "x": 7898,
+      "y": 45,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "info_stop",
+      "kind": 7,
+      "title": "임시 인수표",
+      "phase": "02  마지막 당직",
+      "informationId": "stop",
+      "informationFields": [
+        "description"
+      ],
+      "x": 7898,
+      "y": 257,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "info_orderBus",
+      "kind": 7,
+      "title": "이송 지시 사본",
+      "phase": "02  마지막 당직",
+      "informationId": "orderBus",
+      "informationFields": [
+        "description"
+      ],
+      "x": 7898,
+      "y": 469,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "info_reed",
+      "kind": 7,
+      "title": "자료 복원기",
+      "phase": "02  마지막 당직",
+      "informationId": "reed",
+      "informationFields": [
+        "description"
+      ],
+      "x": 7898,
+      "y": 681,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_van",
+      "kind": 0,
+      "title": "조이 블랙 · 대화하기()",
+      "phase": "02  마지막 당직",
+      "command": {
+        "targetId": "Joy",
+        "templateKey": "talk()",
+        "argumentIds": []
+      },
+      "x": 8388,
+      "y": 45,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "van",
+      "kind": 1,
+      "title": "응답 · 조이 블랙 · 대화하기()",
+      "phase": "02  마지막 당직",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "아이 셋, 어른 하나, 저까지 다섯. [[lamp|고장 접수]]는 벌써 했어요. 손전등도 안 돼서 차 불을 켠 거예요. 빨리 좀 데려가 주세요.",
+          "label": "아이 셋, 어른 하나, 저까지 다섯. [[lamp|고장 접수]]는 벌써 했어요. 손전등도 안 돼서 차 불을 켠 거예요. 빨리 좀 데려가 주세요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 8878,
+      "y": 45,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_lamp",
+      "kind": 7,
+      "title": "6호차 고장 접수",
+      "phase": "02  마지막 당직",
+      "informationId": "lamp",
+      "informationFields": [
+        "description"
+      ],
+      "x": 9368,
+      "y": 45,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "ck36",
+      "kind": 2,
+      "title": "case.c04.response.move",
+      "phase": "02  마지막 당직",
+      "condition": {
+        "kind": 0,
+        "subject": "case.c04.response.move",
+        "negate": true
+      },
+      "x": 58,
+      "y": 479,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "ck37",
+      "kind": 2,
+      "title": "transfer.late",
+      "phase": "02  마지막 당직",
+      "condition": {
+        "kind": 0,
+        "subject": "transfer.late",
+        "negate": true
+      },
+      "x": 58,
+      "y": 691,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_move",
+      "kind": 0,
+      "title": "별관 대기소 · 대피()",
+      "phase": "02  마지막 당직",
+      "command": {
+        "targetId": "station",
+        "templateKey": "evacuate()",
+        "argumentIds": []
+      },
+      "x": 7898,
+      "y": 893,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "move",
+      "kind": 1,
+      "title": "응답 · 별관 대기소 · 대피()",
+      "phase": "02  마지막 당직",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[earlyBus|시립 인수 확인]] 당직자가 막 문을 닫으려던 참이었습니다. 다섯 명 모두 인수했습니다.",
+          "label": "[[earlyBus|시립 인수 확인]] 당직자가 막 문을 닫으려던 참이었습니다. 다섯 명 모두 인수했습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 8388,
+      "y": 253,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_earlyBus",
+      "kind": 7,
+      "title": "시립 인수 확인",
+      "phase": "02  마지막 당직",
+      "informationId": "earlyBus",
+      "informationFields": [
+        "description"
+      ],
+      "x": 8878,
+      "y": 407,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_rebuild",
+      "kind": 0,
+      "title": "자료 복원기 · 실행(이송 지시 사본)",
+      "phase": "02  마지막 당직",
+      "command": {
+        "targetId": "reed",
+        "templateKey": "run(Any:DigitalFile)",
+        "argumentIds": [
+          "orderBus"
+        ],
+        "workMinutes": 9,
+        "programStep": "중복 저장 영역 재구성",
+        "workRamKB": 56
+      },
+      "x": 8388,
+      "y": 615,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "rebuild",
+      "kind": 1,
+      "title": "응답 · 자료 복원기 · 실행(이송 지시 사본)",
+      "phase": "02  마지막 당직",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[under|변경 대조지]] 직행 지시 위에 전원 귀가를 덮어썼습니다. F7. 복지관 당직이 끝났습니다.",
+          "label": "[[under|변경 대조지]] 직행 지시 위에 전원 귀가를 덮어썼습니다. F7. 복지관 당직이 끝났습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 8878,
+      "y": 619,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_under",
+      "kind": 7,
+      "title": "변경 대조지",
+      "phase": "02  마지막 당직",
+      "informationId": "under",
+      "informationFields": [
+        "description"
+      ],
+      "x": 9368,
+      "y": 257,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "cold",
+      "kind": 1,
+      "title": "인계처 변경",
+      "phase": "02  마지막 당직",
+      "priority": 50,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "복지관에 불이 꺼졌습니다. 체육관에서 다섯 명을 인수했고 한 명에게 응급 처치 중입니다. [[lateBus|임시 보호 확인]]입니다.",
+          "label": "복지관에 불이 꺼졌습니다. 체육관에서 다섯 명을 인수했고 한 명에게 응급 처치 중입니다. [[lateBus|임시 보호 확인]]입니다."
+        },
+        "onReport": {
+          "triggers": [
+            {
+              "id": "transfer.late",
+              "value": true
+            }
+          ],
+          "quests": []
+        }
+      },
+      "x": 9368,
+      "y": 469,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_lateBus",
+      "kind": 7,
+      "title": "임시 보호 확인",
+      "phase": "02  마지막 당직",
+      "informationId": "lateBus",
+      "informationFields": [
+        "description"
+      ],
+      "x": 9858,
+      "y": 45,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "page2",
+      "kind": 11,
+      "title": "이송 지휘",
+      "phase": "02  마지막 당직",
+      "reportOrder": 2,
+      "reportPage": {
+        "id": "page2",
+        "title": "이송 지휘",
+        "questions": [
+          {
+            "id": "q2x1",
+            "prompt": "차량에 남은 사람은?",
+            "slots": [
+              {
+                "id": "s2x1",
+                "alternatives": [
+                  {
+                    "entityId": "stop",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "q2x2",
+            "prompt": "실제 인계처는?",
+            "slots": [
+              {
+                "id": "s2x2",
+                "alternatives": [
+                  {
+                    "entityId": "earlyBus",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  },
+                  {
+                    "entityId": "lateBus",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "q2x3",
+            "prompt": "무슨 지시가 바뀌었습니까?",
+            "slots": [
+              {
+                "id": "s2x3",
+                "alternatives": [
+                  {
+                    "entityId": "under",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ],
+                "corrections": [
+                  {
+                    "entityId": "orderBus",
+                    "message": "현재 보이는 지시만 남아 있습니다. 이를 바꾸기 전의 내용이 필요합니다."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "lead": "환자를 먼저 보낼 수 있습니다. 복원이 끝나면 복지관 당직이 종료됩니다. 이송 결과와 바뀐 지시를 확인하십시오."
+      },
+      "x": 1038,
+      "y": 533,
+      "editorWidth": 398,
+      "editorHeight": 266
+    },
+    {
+      "id": "do_operator",
+      "kind": 0,
+      "title": "조이 블랙 · 제시하기(변경 대조지)",
+      "phase": "03  송신 번호",
+      "command": {
+        "targetId": "Joy",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "under"
+        ]
+      },
+      "x": 9858,
+      "y": 257,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "operator",
+      "kind": 1,
+      "title": "응답 · 조이 블랙 · 제시하기(변경 대조지)",
+      "phase": "03  송신 번호",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "우리가 그랬겠어요? 옷까지 입혀 놓고? [[Kit|킷 하트]]가 [[faxLog|시청 송신원장]]을 보내 줬어요. 그 번호 맞잖아요.",
+          "label": "우리가 그랬겠어요? 옷까지 입혀 놓고? [[Kit|킷 하트]]가 [[faxLog|시청 송신원장]]을 보내 줬어요. 그 번호 맞잖아요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 10348,
+      "y": 45,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_Kit",
+      "kind": 7,
+      "title": "킷 하트",
+      "phase": "03  송신 번호",
+      "informationId": "Kit",
+      "informationFields": [
+        "occupation",
+        "voice"
+      ],
+      "x": 10838,
+      "y": 45,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "info_faxLog",
+      "kind": 7,
+      "title": "시청 송신원장",
+      "phase": "03  송신 번호",
+      "informationId": "faxLog",
+      "informationFields": [
+        "description"
+      ],
+      "x": 10838,
+      "y": 257,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_checkFax",
+      "kind": 0,
+      "title": "시청 송신원장 · 대조하기(변경 대조지)",
+      "phase": "03  송신 번호",
+      "command": {
+        "targetId": "faxLog",
+        "templateKey": "compare(Document:)",
+        "argumentIds": [
+          "under"
+        ]
+      },
+      "x": 11328,
+      "y": 45,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "checkFax",
+      "kind": 1,
+      "title": "응답 · 시청 송신원장 · 대조하기(변경 대조지)",
+      "phase": "03  송신 번호",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[routing|경유 사유]] F7은 시청 집행반 회선이다. 대기 번호를 먼저 받으려면 귀가로 처리하라고 지시했다. 그러자 입소 화면에서 이름이 사라졌다.",
+          "label": "[[routing|경유 사유]] F7은 시청 집행반 회선이다. 대기 번호를 먼저 받으려면 귀가로 처리하라고 지시했다. 그러자 입소 화면에서 이름이 사라졌다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 11818,
+      "y": 45,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_routing",
+      "kind": 7,
+      "title": "경유 사유",
+      "phase": "03  송신 번호",
+      "informationId": "routing",
+      "informationFields": [
+        "description"
+      ],
+      "x": 12308,
+      "y": 257,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_invoice",
+      "kind": 0,
+      "title": "킷 하트 · 제시하기(경유 사유)",
+      "phase": "03  송신 번호",
+      "command": {
+        "targetId": "Kit",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "routing"
+        ]
+      },
+      "x": 12798,
+      "y": 45,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "invoice",
+      "kind": 1,
+      "title": "응답 · 킷 하트 · 제시하기(경유 사유)",
+      "phase": "03  송신 번호",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "잠깐만요. 회차하면 시에서 비용을 내야 하거든요. 그래서 저희는 교대까지만, 그렇게… 이게 [[cash|배차 대금 명세]]예요. 인수처는 제가 못 골라요.",
+          "label": "잠깐만요. 회차하면 시에서 비용을 내야 하거든요. 그래서 저희는 교대까지만, 그렇게… 이게 [[cash|배차 대금 명세]]예요. 인수처는 제가 못 골라요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 13288,
+      "y": 45,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_cash",
+      "kind": 7,
+      "title": "배차 대금 명세",
+      "phase": "03  송신 번호",
+      "informationId": "cash",
+      "informationFields": [
+        "description"
+      ],
+      "x": 13778,
+      "y": 45,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_blame",
+      "kind": 0,
+      "title": "킷 하트 · 대화하기()",
+      "phase": "03  송신 번호",
+      "command": {
+        "targetId": "Kit",
+        "templateKey": "talk()",
+        "argumentIds": []
+      },
+      "x": 11328,
+      "y": 253,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "blame",
+      "kind": 1,
+      "title": "응답 · 킷 하트 · 대화하기()",
+      "phase": "03  송신 번호",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "보세요. [[transfer|명령서]]가 먼저 내려왔어요. 두 시간 안에, 이렇게. 저 아직 어떤 서류가 어디로 가는지도 못 외웠는데요.",
+          "label": "보세요. [[transfer|명령서]]가 먼저 내려왔어요. 두 시간 안에, 이렇게. 저 아직 어떤 서류가 어디로 가는지도 못 외웠는데요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 11818,
+      "y": 407,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "page3",
+      "kind": 11,
+      "title": "최종 보고서",
+      "phase": "03  송신 번호",
+      "reportOrder": 3,
+      "reportPage": {
+        "id": "page3",
+        "title": "최종 보고서",
+        "questions": [
+          {
+            "id": "q3x1",
+            "prompt": "병동을 비워야 했던 시한은?",
+            "slots": [
+              {
+                "id": "s3x1",
+                "alternatives": [
+                  {
+                    "entityId": "transfer",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "q3x2",
+            "prompt": "누가 지시를 변경했습니까?",
+            "slots": [
+              {
+                "id": "s3x2",
+                "alternatives": [
+                  {
+                    "entityId": "routing",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ],
+                "corrections": [
+                  {
+                    "entityId": "under",
+                    "message": "발신 번호를 누가 쓰는지 확인하십시오."
+                  },
+                  {
+                    "entityId": "faxLog",
+                    "message": "그 번호로 어떤 문장이 전달됐는지 함께 확인하십시오."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "q3x3",
+            "prompt": "인수가 늦어지면 어디로 대금이 갑니까?",
+            "slots": [
+              {
+                "id": "s3x3",
+                "alternatives": [
+                  {
+                    "entityId": "cash",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "q3x4",
+            "prompt": "실제로 인계가 끝났습니까?",
+            "slots": [
+              {
+                "id": "s3x4",
+                "alternatives": [
+                  {
+                    "entityId": "earlyBus",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  },
+                  {
+                    "entityId": "lateBus",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "lead": "복원본을 인솔자에게 제시하고 송신원장과 대조하십시오. 경유가 결정된 경위를 무전수에게 확인하십시오."
+      },
+      "x": 1528,
+      "y": 733,
+      "editorWidth": 398,
+      "editorHeight": 266
+    }
+  ],
+  "links": [
+    {
+      "from": "mail",
+      "to": "info_Miles"
+    },
+    {
+      "from": "mail",
+      "to": "info_glow"
+    },
+    {
+      "from": "mail",
+      "to": "connect"
+    },
+    {
+      "from": "connect",
+      "to": "call"
+    },
+    {
+      "from": "call",
+      "to": "line1"
+    },
+    {
+      "from": "line1",
+      "to": "line2"
+    },
+    {
+      "from": "line2",
+      "to": "line3"
+    },
+    {
+      "from": "do_cloud",
+      "to": "cloud"
+    },
+    {
+      "from": "info_Miles",
+      "to": "do_cloud"
+    },
+    {
+      "from": "cloud",
+      "to": "info_glow"
+    },
+    {
+      "from": "do_glint",
+      "to": "glint"
+    },
+    {
+      "from": "info_Miles",
+      "to": "do_glint"
+    },
+    {
+      "from": "info_glow",
+      "to": "do_glint"
+    },
+    {
+      "from": "glint",
+      "to": "info_count"
+    },
+    {
+      "from": "glint",
+      "to": "info_library"
+    },
+    {
+      "from": "glint",
+      "to": "info_annex"
+    },
+    {
+      "from": "do_roof",
+      "to": "roof"
+    },
+    {
+      "from": "info_library",
+      "to": "do_roof"
+    },
+    {
+      "from": "roof",
+      "to": "info_lens"
+    },
+    {
+      "from": "do_windows",
+      "to": "windows"
+    },
+    {
+      "from": "info_annex",
+      "to": "do_windows"
+    },
+    {
+      "from": "windows",
+      "to": "info_planB"
+    },
+    {
+      "from": "windows",
+      "to": "info_transfer"
+    },
+    {
+      "from": "do_parallax",
+      "to": "parallax"
+    },
+    {
+      "from": "info_lens",
+      "to": "do_parallax"
+    },
+    {
+      "from": "info_planB",
+      "to": "do_parallax"
+    },
+    {
+      "from": "parallax",
+      "to": "info_yard"
+    },
+    {
+      "from": "parallax",
+      "to": "info_station"
+    },
+    {
+      "from": "mail",
+      "to": "page1"
+    },
+    {
+      "from": "do_whereBus",
+      "to": "whereBus"
+    },
+    {
+      "from": "info_station",
+      "to": "do_whereBus"
+    },
+    {
+      "from": "whereBus",
+      "to": "info_Joy"
+    },
+    {
+      "from": "whereBus",
+      "to": "info_stop"
+    },
+    {
+      "from": "whereBus",
+      "to": "info_orderBus"
+    },
+    {
+      "from": "whereBus",
+      "to": "info_reed"
+    },
+    {
+      "from": "do_van",
+      "to": "van"
+    },
+    {
+      "from": "info_Joy",
+      "to": "do_van"
+    },
+    {
+      "from": "van",
+      "to": "info_lamp"
+    },
+    {
+      "from": "do_move",
+      "to": "move"
+    },
+    {
+      "from": "info_station",
+      "to": "do_move"
+    },
+    {
+      "from": "whereBus",
+      "to": "do_move"
+    },
+    {
+      "from": "ck36",
+      "to": "do_move"
+    },
+    {
+      "from": "ck37",
+      "to": "do_move"
+    },
+    {
+      "from": "move",
+      "to": "info_earlyBus"
+    },
+    {
+      "from": "do_rebuild",
+      "to": "rebuild"
+    },
+    {
+      "from": "info_reed",
+      "to": "do_rebuild"
+    },
+    {
+      "from": "info_orderBus",
+      "to": "do_rebuild"
+    },
+    {
+      "from": "rebuild",
+      "to": "info_under"
+    },
+    {
+      "from": "do_move",
+      "to": "cold"
+    },
+    {
+      "from": "rebuild",
+      "to": "cold"
+    },
+    {
+      "from": "cold",
+      "to": "info_lateBus"
+    },
+    {
+      "from": "page1",
+      "to": "page2"
+    },
+    {
+      "from": "do_operator",
+      "to": "operator"
+    },
+    {
+      "from": "info_Joy",
+      "to": "do_operator"
+    },
+    {
+      "from": "info_under",
+      "to": "do_operator"
+    },
+    {
+      "from": "operator",
+      "to": "info_Kit"
+    },
+    {
+      "from": "operator",
+      "to": "info_faxLog"
+    },
+    {
+      "from": "do_checkFax",
+      "to": "checkFax"
+    },
+    {
+      "from": "info_faxLog",
+      "to": "do_checkFax"
+    },
+    {
+      "from": "info_under",
+      "to": "do_checkFax"
+    },
+    {
+      "from": "checkFax",
+      "to": "info_routing"
+    },
+    {
+      "from": "do_invoice",
+      "to": "invoice"
+    },
+    {
+      "from": "info_Kit",
+      "to": "do_invoice"
+    },
+    {
+      "from": "info_routing",
+      "to": "do_invoice"
+    },
+    {
+      "from": "invoice",
+      "to": "info_cash"
+    },
+    {
+      "from": "do_blame",
+      "to": "blame"
+    },
+    {
+      "from": "info_Kit",
+      "to": "do_blame"
+    },
+    {
+      "from": "blame",
+      "to": "info_transfer"
+    },
+    {
+      "from": "page2",
+      "to": "page3"
+    }
+  ]
+}

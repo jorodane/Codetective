@@ -1,0 +1,3908 @@
+{
+  "version": 2,
+  "id": "c05",
+  "title": "CASE 05 · 한 사람을 위한 합창",
+  "graphLayoutVersion": 1,
+  "objects": [
+    {
+      "id": "Kit",
+      "schema": "Person",
+      "label": "킷 하트",
+      "names": [
+        {
+          "language": 1,
+          "name": "킷하트"
+        }
+      ],
+      "fields": [
+        {
+          "code": "occupation",
+          "value": {
+            "kind": 3,
+            "text": "시청 임시 이송팀 무전수",
+            "label": "시청 임시 이송팀 무전수"
+          }
+        },
+        {
+          "code": "voice",
+          "value": {
+            "kind": 3,
+            "text": "말을 더듬는 청년",
+            "label": "말을 더듬는 청년"
+          }
+        }
+      ],
+      "shared": true
+    },
+    {
+      "id": "tagA",
+      "schema": "Document",
+      "label": "피아노 도착표",
+      "names": [
+        {
+          "language": 1,
+          "name": "피아노도착표"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "차량 운송 경로 C-27. 8K의 최종 하역지는 램프가 두 개인 서안 창고. 도착일은 공란이다.",
+            "label": "차량 운송 경로 C-27. 8K의 최종 하역지는 램프가 두 개인 서안 창고. 도착일은 공란이다."
+          }
+        }
+      ],
+      "shared": true
+    },
+    {
+      "id": "nightOrder",
+      "schema": "Document",
+      "label": "대체근무 각서",
+      "names": [
+        {
+          "language": 1,
+          "name": "대체근무각서"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "코라가 샘 대신 출근하기로 한 약속과 휴가를 취소하지 않기로 한 부기. 코라 벨과 휴 로웰의 서명이 있다.",
+            "label": "코라가 샘 대신 출근하기로 한 약속과 휴가를 취소하지 않기로 한 부기. 코라 벨과 휴 로웰의 서명이 있다."
+          }
+        }
+      ],
+      "shared": true
+    },
+    {
+      "id": "headCount",
+      "schema": "Document",
+      "label": "귀원 명부",
+      "names": [
+        {
+          "language": 1,
+          "name": "귀원명부"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "종료 9분 후. 인솔자 리드가 전원 귀원에 서명. 기사와 환자는 집계 대상이 다르다.",
+            "label": "종료 9분 후. 인솔자 리드가 전원 귀원에 서명. 기사와 환자는 집계 대상이 다르다."
+          }
+        }
+      ],
+      "shared": true
+    },
+    {
+      "id": "cash",
+      "schema": "Document",
+      "label": "배차 대금 명세",
+      "names": [
+        {
+          "language": 1,
+          "name": "배차대금명세"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "당직 교대까지 미인수된 차량의 운송료가 민간 대기 사업자에게 재배정된다. 목적지 C-27은 서안 임시 물류소.",
+            "label": "당직 교대까지 미인수된 차량의 운송료가 민간 대기 사업자에게 재배정된다. 목적지 C-27은 서안 임시 물류소."
+          }
+        }
+      ],
+      "shared": true
+    },
+    {
+      "id": "reed",
+      "schema": "Program",
+      "label": "자료 복원기",
+      "names": [
+        {
+          "language": 1,
+          "name": "자료복원기"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "새로 입력한 문자열 아래에서 이전 작업의 흔적을 찾는다.",
+            "label": "새로 입력한 문자열 아래에서 이전 작업의 흔적을 찾는다."
+          }
+        }
+      ],
+      "diskKB": 176,
+      "scratchKB": 128,
+      "programDisk": 3,
+      "shared": true
+    },
+    {
+      "id": "duet",
+      "schema": "Program",
+      "label": "동시 신호 대조기",
+      "names": [
+        {
+          "language": 1,
+          "name": "동시신호대조기"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "두 파일에 공통으로 들어간 소리를 맞춰서 시간차를 계산한다.",
+            "label": "두 파일에 공통으로 들어간 소리를 맞춰서 시간차를 계산한다."
+          }
+        }
+      ],
+      "diskKB": 176,
+      "scratchKB": 128,
+      "programDisk": 2,
+      "shared": true
+    },
+    {
+      "id": "Liv",
+      "schema": "Person",
+      "label": "리브 그레이",
+      "names": [
+        {
+          "language": 1,
+          "name": "리브그레이"
+        }
+      ],
+      "fields": [
+        {
+          "code": "occupation",
+          "value": {
+            "kind": 3,
+            "text": "서안 물류소에서 자료를 정리하던 속기사",
+            "label": "서안 물류소에서 자료를 정리하던 속기사"
+          }
+        },
+        {
+          "code": "voice",
+          "value": {
+            "kind": 3,
+            "text": "부드러운 저음의 여성",
+            "label": "부드러운 저음의 여성"
+          }
+        }
+      ],
+      "placement": {
+        "placeId": "quay",
+        "x": 32,
+        "y": 68,
+        "appearTrigger": "case.c05.response.access",
+        "patrolMinutes": 4,
+        "alternateX": 42,
+        "alternateY": 59
+      }
+    },
+    {
+      "id": "Dale",
+      "schema": "Person",
+      "label": "데일 녹스",
+      "names": [
+        {
+          "language": 1,
+          "name": "데일녹스"
+        }
+      ],
+      "fields": [
+        {
+          "code": "occupation",
+          "value": {
+            "kind": 3,
+            "text": "NSF 임상 기록실장. 회상 재활 연구 책임자",
+            "label": "NSF 임상 기록실장. 회상 재활 연구 책임자"
+          }
+        },
+        {
+          "code": "voice",
+          "value": {
+            "kind": 3,
+            "text": "마른기침을 하는 남성",
+            "label": "마른기침을 하는 남성"
+          }
+        }
+      ],
+      "placement": {
+        "placeId": "gallery",
+        "x": 41,
+        "y": 40,
+        "appearTrigger": "case.c05.response.hall",
+        "patrolMinutes": 4,
+        "alternateX": 51,
+        "alternateY": 31
+      }
+    },
+    {
+      "id": "Bell",
+      "schema": "Person",
+      "label": "아서 랜달",
+      "names": [
+        {
+          "language": 1,
+          "name": "아서랜달"
+        }
+      ],
+      "fields": [
+        {
+          "code": "occupation",
+          "value": {
+            "kind": 3,
+            "text": "서안 물류소장. NSF 특별 사업 대리인",
+            "label": "서안 물류소장. NSF 특별 사업 대리인"
+          }
+        },
+        {
+          "code": "voice",
+          "value": {
+            "kind": 3,
+            "text": "성량이 큰 남성",
+            "label": "성량이 큰 남성"
+          }
+        }
+      ],
+      "placement": {
+        "placeId": "cabinet",
+        "x": 38,
+        "y": 66,
+        "appearTrigger": "case.c05.response.coldRoom",
+        "patrolMinutes": 4,
+        "alternateX": 48,
+        "alternateY": 57
+      }
+    },
+    {
+      "id": "quay",
+      "schema": "Place",
+      "label": "서안 물류소",
+      "names": [
+        {
+          "language": 1,
+          "name": "서안물류소"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "큰 경사로 두 개, 수하물 대기실 네 칸.",
+            "label": "큰 경사로 두 개, 수하물 대기실 네 칸."
+          }
+        }
+      ],
+      "map": {
+        "enabled": true,
+        "column": 0,
+        "row": 0,
+        "entryMeters": 30,
+        "passages": [
+          {
+            "otherId": "boothB",
+            "meters": 24
+          },
+          {
+            "otherId": "hub",
+            "meters": 33
+          }
+        ],
+        "sounds": [
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 11,
+              "text": "차량 차단기 소리.",
+              "peaks": "1358712333422001234675321"
+            },
+            "x": 22,
+            "y": 66
+          },
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 13,
+              "text": "바퀴가 돌 때마다 낮은 피아노 음이 난다.",
+              "peaks": "2343100242613846310001"
+            },
+            "x": 70,
+            "y": 54
+          },
+          {
+            "segment": {
+              "kind": 2,
+              "seconds": 13
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "boothB",
+      "schema": "Place",
+      "label": "상차 방송실",
+      "names": [
+        {
+          "language": 1,
+          "name": "상차방송실"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "마이크, 녹음 장치, 내선 하나가 전부인 방.",
+            "label": "마이크, 녹음 장치, 내선 하나가 전부인 방."
+          }
+        }
+      ],
+      "map": {
+        "enabled": true,
+        "column": 1,
+        "row": 0,
+        "entryMeters": 30,
+        "passages": [
+          {
+            "otherId": "gallery",
+            "meters": 24
+          }
+        ],
+        "sounds": [
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 11,
+              "text": "환풍기 모터가 천천히 돈다.",
+              "peaks": "1358712333422001234675321"
+            },
+            "x": 22,
+            "y": 66
+          },
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 13,
+              "text": "짧은 종이 네 번. 같은 간격으로 네 번 더.",
+              "peaks": "2343100242613846310001"
+            },
+            "x": 70,
+            "y": 54
+          },
+          {
+            "segment": {
+              "kind": 2,
+              "seconds": 13
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "hub",
+      "schema": "Place",
+      "label": "분류 대합실",
+      "names": [
+        {
+          "language": 1,
+          "name": "분류대합실"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "입소자에게 이름을 묻는 곳. 귀가 안내와 차편 안내가 다른 색이다.",
+            "label": "입소자에게 이름을 묻는 곳. 귀가 안내와 차편 안내가 다른 색이다."
+          }
+        }
+      ],
+      "map": {
+        "enabled": true,
+        "column": 0,
+        "row": 1,
+        "entryMeters": 30,
+        "passages": [
+          {
+            "otherId": "gallery",
+            "meters": 24
+          }
+        ],
+        "sounds": [
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 11,
+              "text": "짧은 종이 세 번. 누가 더 있을 때만 네 번째를 친다.",
+              "peaks": "1358712333422001234675321"
+            },
+            "x": 22,
+            "y": 66
+          },
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 13,
+              "text": "열 명 남짓의 기침 소리.",
+              "peaks": "2343100242613846310001"
+            },
+            "x": 70,
+            "y": 54,
+            "pinTrigger": "hall.pin"
+          },
+          {
+            "segment": {
+              "kind": 2,
+              "seconds": 13
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "gallery",
+      "schema": "Place",
+      "label": "합창실",
+      "names": [
+        {
+          "language": 1,
+          "name": "합창실"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "자물쇠가 없는 네 줄의 칸막이. 좌석마다 헤드셋과 백지 한 장.",
+            "label": "자물쇠가 없는 네 줄의 칸막이. 좌석마다 헤드셋과 백지 한 장."
+          }
+        }
+      ],
+      "map": {
+        "enabled": true,
+        "column": 1,
+        "row": 1,
+        "entryMeters": 30,
+        "passages": [
+          {
+            "otherId": "cabinet",
+            "meters": 24
+          }
+        ],
+        "sounds": [
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 11,
+              "text": "“식사 전에 알던 사람부터 적으세요.”",
+              "peaks": "1358712333422001234675321"
+            },
+            "x": 22,
+            "y": 66
+          },
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 13,
+              "text": "여러 사람이 박자를 맞춰 이름을 읽는다.",
+              "peaks": "2343100242613846310001"
+            },
+            "x": 70,
+            "y": 54
+          },
+          {
+            "segment": {
+              "kind": 2,
+              "seconds": 13
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "cabinet",
+      "schema": "Place",
+      "label": "원본 보관실",
+      "names": [
+        {
+          "language": 1,
+          "name": "원본보관실"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "임상 원본과 송출 원판을 함께 보관하는 항온실.",
+            "label": "임상 원본과 송출 원판을 함께 보관하는 항온실."
+          }
+        }
+      ],
+      "map": {
+        "enabled": true,
+        "column": 2,
+        "row": 1,
+        "entryMeters": 30,
+        "passages": [],
+        "sounds": [
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 11,
+              "text": "경보 타이머가 딱, 딱, 딱, 한 박자를 건너뛴다.",
+              "peaks": "1358712333422001234675321"
+            },
+            "x": 22,
+            "y": 66
+          },
+          {
+            "segment": {
+              "kind": 2,
+              "seconds": 13
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "pickup",
+      "schema": "Document",
+      "label": "빈차 운행표",
+      "names": [
+        {
+          "language": 1,
+          "name": "빈차운행표"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "시청에서 교대를 넘긴 회차 차량을 매입한 곳은 C-27. 목적지의 두 램프 중 작은 쪽은 승객용.",
+            "label": "시청에서 교대를 넘긴 회차 차량을 매입한 곳은 C-27. 목적지의 두 램프 중 작은 쪽은 승객용."
+          }
+        }
+      ]
+    },
+    {
+      "id": "dockMatch",
+      "schema": "Document",
+      "label": "화물 노선 대조",
+      "names": [
+        {
+          "language": 1,
+          "name": "화물노선대조"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "악기와 미인수 차량은 같은 C-27로 갔다. 도착표의 이중 램프 그림이 서안 물류소 약도와 일치.",
+            "label": "악기와 미인수 차량은 같은 C-27로 갔다. 도착표의 이중 램프 그림이 서안 물류소 약도와 일치."
+          }
+        }
+      ]
+    },
+    {
+      "id": "boxes",
+      "schema": "Document",
+      "label": "수납대 색인",
+      "names": [
+        {
+          "language": 1,
+          "name": "수납대색인"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "7번 근로자, 8번 진료, 9번 이송. 이니셜과 생일이 같은 사람을 묶었으며 우측에는 합류란 한 칸.",
+            "label": "7번 근로자, 8번 진료, 9번 이송. 이니셜과 생일이 같은 사람을 묶었으며 우측에는 합류란 한 칸."
+          }
+        }
+      ]
+    },
+    {
+      "id": "authorization",
+      "schema": "Document",
+      "label": "대리 신청서",
+      "names": [
+        {
+          "language": 1,
+          "name": "대리신청서"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "7번 연장근무자의 대필과 8번 치료사의 단체 복귀 확인이 신규 연구 신청으로 옮겨졌다.",
+            "label": "7번 연장근무자의 대필과 8번 치료사의 단체 복귀 확인이 신규 연구 신청으로 옮겨졌다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "hired",
+      "schema": "Document",
+      "label": "대필 근거 대조",
+      "names": [
+        {
+          "language": 1,
+          "name": "대필근거대조"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "펠의 대체근무 각서가 연구 참여 동의 7호로 쓰였다. 작성자는 입원 중이라 서명을 할 수 없었다.",
+            "label": "펠의 대체근무 각서가 연구 참여 동의 7호로 쓰였다. 작성자는 입원 중이라 서명을 할 수 없었다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "returnList",
+      "schema": "Document",
+      "label": "단체 서명 대조",
+      "names": [
+        {
+          "language": 1,
+          "name": "단체서명대조"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "인솔자 한 명이 쓴 귀원 확인이 탑승자 전원의 동의서로 인쇄됐다.",
+            "label": "인솔자 한 명이 쓴 귀원 확인이 탑승자 전원의 동의서로 인쇄됐다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "blue",
+      "schema": "Document",
+      "label": "청색 대기표",
+      "names": [
+        {
+          "language": 1,
+          "name": "청색대기표"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "세 번 울리면 우측 버스로, 네 번 울리면 승객 전원 좌석에서 대기.",
+            "label": "세 번 울리면 우측 버스로, 네 번 울리면 승객 전원 좌석에서 대기."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bellLog",
+      "schema": "Document",
+      "label": "현장 청취 기록",
+      "names": [
+        {
+          "language": 1,
+          "name": "현장청취기록"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "대합실에서 여러 사람의 기침과 기계음이 겹쳤다. 네 번째 종을 기다리는 승객이 남아 있다.",
+            "label": "대합실에서 여러 사람의 기침과 기계음이 겹쳤다. 네 번째 종을 기다리는 승객이 남아 있다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "loop",
+      "schema": "Recording",
+      "label": "대합실 중계본",
+      "names": [
+        {
+          "language": 1,
+          "name": "대합실중계본"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "한 사람이 이름을 대고 합창이 이어진다.",
+            "label": "한 사람이 이름을 대고 합창이 이어진다."
+          }
+        }
+      ],
+      "recording": [
+        {
+          "text": "이제 다 갔어요. 저 혼자예요.",
+          "seconds": 2.4,
+          "voiceTag": "젊은 여성"
+        },
+        {
+          "text": "종이 네 번 울린다.",
+          "seconds": 1.6,
+          "kind": 1,
+          "peaks": "012378821021021836443210"
+        },
+        {
+          "text": "내 이름은, 내 이름은…",
+          "seconds": 1.9,
+          "voiceTag": "여러 사람"
+        },
+        {
+          "text": "목록 줄 바꿀게요. 다시요.",
+          "seconds": 2.1,
+          "speakerId": "Liv"
+        }
+      ]
+    },
+    {
+      "id": "origin",
+      "schema": "DigitalFile",
+      "label": "방송실 원판",
+      "names": [
+        {
+          "language": 1,
+          "name": "방송실원판"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "출입 인원을 방송하기 전날 녹음했다.",
+            "label": "출입 인원을 방송하기 전날 녹음했다."
+          }
+        }
+      ],
+      "diskKB": 74
+    },
+    {
+      "id": "feed",
+      "schema": "DigitalFile",
+      "label": "대합실 중계 파일",
+      "names": [
+        {
+          "language": 1,
+          "name": "대합실중계파일"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "실시간이라고 기재된 중계 파일.",
+            "label": "실시간이라고 기재된 중계 파일."
+          }
+        }
+      ],
+      "diskKB": 74
+    },
+    {
+      "id": "same",
+      "schema": "Document",
+      "label": "중복 구간 판정",
+      "names": [
+        {
+          "language": 1,
+          "name": "중복구간판정"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "“저 혼자예요” 뒤의 종 타격음과 숨소리까지 전날 녹음에 일치한다. 현장에 사람이 없는 것처럼 중계하고 있다.",
+            "label": "“저 혼자예요” 뒤의 종 타격음과 숨소리까지 전날 녹음에 일치한다. 현장에 사람이 없는 것처럼 중계하고 있다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "pass",
+      "schema": "Document",
+      "label": "이송 인수증",
+      "names": [
+        {
+          "language": 1,
+          "name": "이송인수증"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "인수자가 대합실에 남은 열세 명과 비상구를 통해 나갔다.",
+            "label": "인수자가 대합실에 남은 열세 명과 비상구를 통해 나갔다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sealed",
+      "schema": "Document",
+      "label": "무인 인수증",
+      "names": [
+        {
+          "language": 1,
+          "name": "무인인수증"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "중계 방송에 따라 차를 돌려보냈다. 차단기가 내려가고 인원 인수는 중단됐다.",
+            "label": "중계 방송에 따라 차를 돌려보냈다. 차단기가 내려가고 인원 인수는 중단됐다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "pact",
+      "schema": "Document",
+      "label": "치료 동의 원본",
+      "names": [
+        {
+          "language": 1,
+          "name": "치료동의원본"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "수술 과정을 겪은 환자가 스스로 불러 준 기록을 들려주고, 불편할 때 즉시 멈춘다고 명시.",
+            "label": "수술 과정을 겪은 환자가 스스로 불러 준 기록을 들려주고, 불편할 때 즉시 멈춘다고 명시."
+          }
+        }
+      ]
+    },
+    {
+      "id": "aim",
+      "schema": "Document",
+      "label": "제작 지시",
+      "names": [
+        {
+          "language": 1,
+          "name": "제작지시"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "입소자들이 동의서에 서명한 장면을 녹음한 뒤 일괄 기억 소거. 본인의 회상 대신 집단 낭독을 삽입할 것.",
+            "label": "입소자들이 동의서에 서명한 장면을 녹음한 뒤 일괄 기억 소거. 본인의 회상 대신 집단 낭독을 삽입할 것."
+          }
+        }
+      ]
+    },
+    {
+      "id": "work",
+      "schema": "DigitalFile",
+      "label": "교체된 낭독본",
+      "names": [
+        {
+          "language": 1,
+          "name": "교체된낭독본"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "진료용 원고에 제작용 원고를 겹쳐 저장했다. 원문 끝에 눈에 띄는 종이 잡음.",
+            "label": "진료용 원고에 제작용 원고를 겹쳐 저장했다. 원문 끝에 눈에 띄는 종이 잡음."
+          }
+        }
+      ],
+      "diskKB": 74
+    },
+    {
+      "id": "version",
+      "schema": "Document",
+      "label": "원문 복원지",
+      "names": [
+        {
+          "language": 1,
+          "name": "원문복원지"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "사용자의 회상 13종을 같은 한 문장으로 덮었다. “나는 자원했다. 맞아, 합창이 끝나면 집으로 간다고 했다.” 원지 출력은 랜달 소장의 단말기.",
+            "label": "사용자의 회상 13종을 같은 한 문장으로 덮었다. “나는 자원했다. 맞아, 합창이 끝나면 집으로 간다고 했다.” 원지 출력은 랜달 소장의 단말기."
+          }
+        }
+      ]
+    },
+    {
+      "id": "logged",
+      "schema": "Document",
+      "label": "책임자 대조",
+      "names": [
+        {
+          "language": 1,
+          "name": "책임자대조"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "데일 녹스가 동의한 것은 개별 회상 재생이며 원본의 폐기는 아서 랜달의 첨부 지시다.",
+            "label": "데일 녹스가 동의한 것은 개별 회상 재생이며 원본의 폐기는 아서 랜달의 첨부 지시다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stopped",
+      "schema": "Document",
+      "label": "송출 중단 확인",
+      "names": [
+        {
+          "language": 1,
+          "name": "송출중단확인"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "합창실 기억 소거 동기 회선을 분리하고 지역 송출을 중단했다.",
+            "label": "합창실 기억 소거 동기 회선을 분리하고 지역 송출을 중단했다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "originals",
+      "schema": "Document",
+      "label": "진료 원본 인수증",
+      "names": [
+        {
+          "language": 1,
+          "name": "진료원본인수증"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "이름과 처방을 분리해 개별 병원에 돌려보냈다. 개인별 회상 훈련을 이어갈 수 있다.",
+            "label": "이름과 처방을 분리해 개별 병원에 돌려보냈다. 개인별 회상 훈련을 이어갈 수 있다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "erased",
+      "schema": "Document",
+      "label": "소각 집행증",
+      "names": [
+        {
+          "language": 1,
+          "name": "소각집행증"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "기억 주입과 회상 훈련에 쓰인 모든 원판을 폐기했다. 최초 의뢰인에 대해서도 예외 없음.",
+            "label": "기억 주입과 회상 훈련에 쓰인 모든 원판을 폐기했다. 최초 의뢰인에 대해서도 예외 없음."
+          }
+        }
+      ]
+    },
+    {
+      "id": "guarded",
+      "schema": "Document",
+      "label": "대리인 신병 인계",
+      "names": [
+        {
+          "language": 1,
+          "name": "대리인신병인계"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "송출 중단 2분 후. 보관실에서 아서 랜달을 현행범으로 체포. 특별 사업의 재결재를 받은 서면은 없다.",
+            "label": "송출 중단 2분 후. 보관실에서 아서 랜달을 현행범으로 체포. 특별 사업의 재결재를 받은 서면은 없다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bagK",
+      "schema": "Document",
+      "label": "미분류 봉투",
+      "names": [
+        {
+          "language": 1,
+          "name": "미분류봉투"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "지도 담당자 앞으로 온 상담 접수 봉투. 세로로 접은 자국이 있고 주소가 이 상담소와 같다.",
+            "label": "지도 담당자 앞으로 온 상담 접수 봉투. 세로로 접은 자국이 있고 주소가 이 상담소와 같다."
+          }
+        }
+      ],
+      "inspection": {
+        "shape": 1,
+        "faces": [
+          {
+            "side": 0,
+            "parts": [
+              {
+                "id": "seal",
+                "label": "발행란",
+                "note": "종이 왼쪽 아래가 뒤로 접혀 있다.",
+                "x": 135,
+                "y": 300,
+                "w": 318,
+                "h": 80
+              }
+            ],
+            "marks": [
+              {
+                "kind": 3,
+                "x": 180,
+                "y": 170,
+                "w": 240,
+                "h": 44,
+                "text": "COPY"
+              }
+            ]
+          },
+          {
+            "side": 2,
+            "parts": [
+              {
+                "id": "fold",
+                "label": "얇은 예약 원지",
+                "note": "마른 풀 위로 자국이 일어난다.",
+                "x": 134,
+                "y": 155,
+                "w": 358,
+                "h": 128
+              }
+            ],
+            "marks": [
+              {
+                "kind": 3,
+                "x": 200,
+                "y": 190,
+                "w": 206,
+                "h": 50,
+                "text": "/////  07"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "total",
+      "schema": "Document",
+      "label": "현장 봉인본",
+      "names": [
+        {
+          "language": 1,
+          "name": "현장봉인본"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "단말기의 기록도 함께 전송하고 보안국의 일괄 회수 절차에 따름. 지휘관 이름은 비워 둔다.",
+            "label": "단말기의 기록도 함께 전송하고 보안국의 일괄 회수 절차에 따름. 지휘관 이름은 비워 둔다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "open",
+      "schema": "Document",
+      "label": "공개 인계본",
+      "names": [
+        {
+          "language": 1,
+          "name": "공개인계본"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "실험 지시와 행정 명령서를 함께 시의회에 송부. 책임자란에 Kernel이 서명함.",
+            "label": "실험 지시와 행정 명령서를 함께 시의회에 송부. 책임자란에 Kernel이 서명함."
+          }
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "mail",
+      "kind": 6,
+      "title": "메일 수신",
+      "phase": "01  접수",
+      "mail": {
+        "chapter": 5,
+        "showInIndex": false,
+        "day": 1,
+        "sender": "국가기록보안국 / 현장지원과",
+        "subject": "CASE 05 · 한 사람을 위한 합창",
+        "condition": {
+          "triggersOn": [
+            "breach.over"
+          ],
+          "triggersOff": [],
+          "quests": []
+        },
+        "closeCommandsOnCompletion": true,
+        "body": "작전망을 임시 복구했습니다. 귀환 지시를 철회합니다. [[Kit|킷 하트]]가 돌려보낸 차가 영업소에 도착하지 않았습니다. 마지막 운송 내역을 추적하십시오."
+      },
+      "x": 58,
+      "y": 45,
+      "editorWidth": 425,
+      "editorHeight": 348
+    },
+    {
+      "id": "info_Kit",
+      "kind": 7,
+      "title": "킷 하트",
+      "phase": "01  접수",
+      "informationId": "Kit",
+      "informationFields": [
+        "occupation",
+        "voice"
+      ],
+      "x": 548,
+      "y": 45,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "connect",
+      "kind": 8,
+      "title": "배차실 연결",
+      "phase": "01  접수",
+      "x": 548,
+      "y": 257,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "call",
+      "kind": 9,
+      "title": "킷 하트",
+      "phase": "01  접수",
+      "contactId": "Kit",
+      "conversationSettings": {
+        "version": 1,
+        "disconnectPolicy": 0,
+        "advanceWithEnter": true,
+        "pauseWorld": true,
+        "introductionTitle": "Case.5",
+        "introductionSubtitle": "한 사람을 위한 합창"
+      },
+      "x": 1038,
+      "y": 45,
+      "editorWidth": 350,
+      "editorHeight": 194
+    },
+    {
+      "id": "line1",
+      "kind": 10,
+      "title": "킷 하트",
+      "phase": "01  접수",
+      "conversationId": "call",
+      "dialogueStep": {
+        "id": "line1",
+        "lines": [
+          {
+            "text": "[[Kit|킷 하트]]입니다. 제 자리 전화가 계속 울려요. 집에 보내드렸다던 분들이 다 같은 번호로 전화를 해요.",
+            "charactersPerSecond": 34,
+            "pauseAfter": 0.4
+          }
+        ],
+        "onComplete": {
+          "triggers": [],
+          "quests": []
+        },
+        "answers": [],
+        "goal": {
+          "kind": 0
+        }
+      },
+      "x": 1528,
+      "y": 45,
+      "editorWidth": 394,
+      "editorHeight": 240
+    },
+    {
+      "id": "line2",
+      "kind": 10,
+      "title": "킷 하트",
+      "phase": "01  접수",
+      "conversationId": "call",
+      "dialogueStep": {
+        "id": "line2",
+        "lines": [
+          {
+            "text": "한 대가 아니에요. 임시 대기 처리한 차량이 매일 몇 대씩, 몇 달 전부터요.",
+            "charactersPerSecond": 34,
+            "pauseAfter": 0.4
+          }
+        ],
+        "onComplete": {
+          "triggers": [],
+          "quests": []
+        },
+        "answers": [],
+        "goal": {
+          "kind": 0
+        }
+      },
+      "x": 2018,
+      "y": 45,
+      "editorWidth": 394,
+      "editorHeight": 240
+    },
+    {
+      "id": "line3",
+      "kind": 10,
+      "title": "킷 하트",
+      "phase": "01  접수",
+      "conversationId": "call",
+      "dialogueStep": {
+        "id": "line3",
+        "lines": [
+          {
+            "text": "그 번호로 거꾸로 걸면요. …피아노 소리가 나요.",
+            "charactersPerSecond": 34,
+            "pauseAfter": 0.4
+          }
+        ],
+        "onComplete": {
+          "triggers": [],
+          "quests": []
+        },
+        "answers": [],
+        "goal": {
+          "kind": 0
+        }
+      },
+      "x": 2508,
+      "y": 45,
+      "editorWidth": 394,
+      "editorHeight": 240
+    },
+    {
+      "id": "do_callout",
+      "kind": 0,
+      "title": "킷 하트 · 대화하기()",
+      "phase": "01  접수",
+      "command": {
+        "targetId": "Kit",
+        "templateKey": "talk()",
+        "argumentIds": []
+      },
+      "x": 1038,
+      "y": 325,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "callout",
+      "kind": 1,
+      "title": "응답 · 킷 하트 · 대화하기()",
+      "phase": "01  접수",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[pickup|빈차 운행표]]입니다. 전에 보신 [[cash|배차 대금 명세]]랑 같은 번호. 옛 [[tagA|피아노 도착표]]에도 두 줄 그어진 표시가 있었죠?",
+          "label": "[[pickup|빈차 운행표]]입니다. 전에 보신 [[cash|배차 대금 명세]]랑 같은 번호. 옛 [[tagA|피아노 도착표]]에도 두 줄 그어진 표시가 있었죠?"
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 1528,
+      "y": 371,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_pickup",
+      "kind": 7,
+      "title": "빈차 운행표",
+      "phase": "01  접수",
+      "informationId": "pickup",
+      "informationFields": [
+        "description"
+      ],
+      "x": 2018,
+      "y": 371,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "info_cash",
+      "kind": 7,
+      "title": "배차 대금 명세",
+      "phase": "01  접수",
+      "informationId": "cash",
+      "informationFields": [
+        "description"
+      ],
+      "x": 2018,
+      "y": 583,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "info_tagA",
+      "kind": 7,
+      "title": "피아노 도착표",
+      "phase": "01  접수",
+      "informationId": "tagA",
+      "informationFields": [
+        "description"
+      ],
+      "x": 2018,
+      "y": 795,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_freight",
+      "kind": 0,
+      "title": "피아노 도착표 · 대조하기(배차 대금 명세)",
+      "phase": "01  접수",
+      "command": {
+        "targetId": "tagA",
+        "templateKey": "compare(Document:)",
+        "argumentIds": [
+          "cash"
+        ]
+      },
+      "x": 2508,
+      "y": 371,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "freight",
+      "kind": 1,
+      "title": "응답 · 피아노 도착표 · 대조하기(배차 대금 명세)",
+      "phase": "01  접수",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[dockMatch|화물 노선 대조]] 두 램프의 간격, C-27. [[quay|서안 물류소]]다.",
+          "label": "[[dockMatch|화물 노선 대조]] 두 램프의 간격, C-27. [[quay|서안 물류소]]다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 2998,
+      "y": 45,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_dockMatch",
+      "kind": 7,
+      "title": "화물 노선 대조",
+      "phase": "01  접수",
+      "informationId": "dockMatch",
+      "informationFields": [
+        "description"
+      ],
+      "x": 3488,
+      "y": 45,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "info_quay",
+      "kind": 7,
+      "title": "서안 물류소",
+      "phase": "01  접수",
+      "informationId": "quay",
+      "informationFields": [
+        "description"
+      ],
+      "x": 3488,
+      "y": 257,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "page1",
+      "kind": 11,
+      "title": "회차 지점",
+      "phase": "01  접수",
+      "reportOrder": 1,
+      "reportPage": {
+        "id": "page1",
+        "title": "회차 지점",
+        "questions": [
+          {
+            "id": "q1x1",
+            "prompt": "민간 사업자에게 넘어간 차는?",
+            "slots": [
+              {
+                "id": "s1x1",
+                "alternatives": [
+                  {
+                    "entityId": "pickup",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "q1x2",
+            "prompt": "화물과 승객의 목적지를 묶는 근거는?",
+            "slots": [
+              {
+                "id": "s1x2",
+                "alternatives": [
+                  {
+                    "entityId": "dockMatch",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ],
+                "corrections": [
+                  {
+                    "entityId": "cash",
+                    "message": "배차 대금에 찍힌 짧은 기호가 다른 운송 기록에도 있었습니까?"
+                  },
+                  {
+                    "entityId": "tagA",
+                    "message": "악기만으로 승객의 목적지를 확인할 수는 없습니다."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "lead": "배차실에서 운행 내역을 요청하십시오. 지난 사건들의 차량 서류를 다시 대조할 수 있습니다."
+      },
+      "x": 548,
+      "y": 469,
+      "editorWidth": 398,
+      "editorHeight": 266
+    },
+    {
+      "id": "do_access",
+      "kind": 0,
+      "title": "서안 물류소 · 진입하기()",
+      "phase": "02  이름 옮기기",
+      "command": {
+        "targetId": "quay",
+        "templateKey": "enter()",
+        "argumentIds": []
+      },
+      "x": 3978,
+      "y": 45,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "access",
+      "kind": 1,
+      "title": "응답 · 서안 물류소 · 진입하기()",
+      "phase": "02  이름 옮기기",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[Liv|리브 그레이]]가 [[boxes|수납대 색인]] 앞에 있다. [[boothB|상차 방송실]]과 [[hub|분류 대합실]]은 따로 돌아간다.",
+          "label": "[[Liv|리브 그레이]]가 [[boxes|수납대 색인]] 앞에 있다. [[boothB|상차 방송실]]과 [[hub|분류 대합실]]은 따로 돌아간다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 4468,
+      "y": 45,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_Liv",
+      "kind": 7,
+      "title": "리브 그레이",
+      "phase": "02  이름 옮기기",
+      "informationId": "Liv",
+      "informationFields": [
+        "occupation",
+        "voice"
+      ],
+      "x": 4958,
+      "y": 45,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "info_boxes",
+      "kind": 7,
+      "title": "수납대 색인",
+      "phase": "02  이름 옮기기",
+      "informationId": "boxes",
+      "informationFields": [
+        "description"
+      ],
+      "x": 6428,
+      "y": 45,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "info_boothB",
+      "kind": 7,
+      "title": "상차 방송실",
+      "phase": "02  이름 옮기기",
+      "informationId": "boothB",
+      "informationFields": [
+        "description"
+      ],
+      "x": 4958,
+      "y": 257,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "info_hub",
+      "kind": 7,
+      "title": "분류 대합실",
+      "phase": "02  이름 옮기기",
+      "informationId": "hub",
+      "informationFields": [
+        "description"
+      ],
+      "x": 4958,
+      "y": 469,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_line",
+      "kind": 0,
+      "title": "리브 그레이 · 대화하기()",
+      "phase": "02  이름 옮기기",
+      "command": {
+        "targetId": "Liv",
+        "templateKey": "talk()",
+        "argumentIds": []
+      },
+      "x": 5448,
+      "y": 45,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "line",
+      "kind": 1,
+      "title": "응답 · 리브 그레이 · 대화하기()",
+      "phase": "02  이름 옮기기",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "저는 다 읽을 시간이 없죠. 하나 건너뛰면 다음 장 이름이 한 줄씩 밀려요. [[boxes|색인]]에 그렇게 쓰여 있지 않아요?",
+          "label": "저는 다 읽을 시간이 없죠. 하나 건너뛰면 다음 장 이름이 한 줄씩 밀려요. [[boxes|색인]]에 그렇게 쓰여 있지 않아요?"
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 5938,
+      "y": 45,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "do_typist",
+      "kind": 0,
+      "title": "리브 그레이 · 제시하기(수납대 색인)",
+      "phase": "02  이름 옮기기",
+      "command": {
+        "targetId": "Liv",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "boxes"
+        ]
+      },
+      "x": 6918,
+      "y": 45,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "typist",
+      "kind": 1,
+      "title": "응답 · 리브 그레이 · 제시하기(수납대 색인)",
+      "phase": "02  이름 옮기기",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "왼쪽에서 오른쪽으로 이름을 옮겨 적어요. 이게 [[authorization|대리 신청서]]. 원래 붙어 있던 건 [[nightOrder|대체근무 각서]]하고 [[headCount|귀원 명부]]예요. 여긴 이름 하나마다 돈이 나오거든요.",
+          "label": "왼쪽에서 오른쪽으로 이름을 옮겨 적어요. 이게 [[authorization|대리 신청서]]. 원래 붙어 있던 건 [[nightOrder|대체근무 각서]]하고 [[headCount|귀원 명부]]예요. 여긴 이름 하나마다 돈이 나오거든요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 7408,
+      "y": 45,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_authorization",
+      "kind": 7,
+      "title": "대리 신청서",
+      "phase": "02  이름 옮기기",
+      "informationId": "authorization",
+      "informationFields": [
+        "description"
+      ],
+      "x": 7898,
+      "y": 45,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "info_nightOrder",
+      "kind": 7,
+      "title": "대체근무 각서",
+      "phase": "02  이름 옮기기",
+      "informationId": "nightOrder",
+      "informationFields": [
+        "description"
+      ],
+      "x": 7898,
+      "y": 257,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "info_headCount",
+      "kind": 7,
+      "title": "귀원 명부",
+      "phase": "02  이름 옮기기",
+      "informationId": "headCount",
+      "informationFields": [
+        "description"
+      ],
+      "x": 7898,
+      "y": 469,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_priorWork",
+      "kind": 0,
+      "title": "대리 신청서 · 대조하기(대체근무 각서)",
+      "phase": "02  이름 옮기기",
+      "command": {
+        "targetId": "authorization",
+        "templateKey": "compare(Document:)",
+        "argumentIds": [
+          "nightOrder"
+        ]
+      },
+      "x": 8388,
+      "y": 45,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "priorWork",
+      "kind": 1,
+      "title": "응답 · 대리 신청서 · 대조하기(대체근무 각서)",
+      "phase": "02  이름 옮기기",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[hired|대필 근거 대조]] 수술 중이던 사람을 자원자로 만들었다.",
+          "label": "[[hired|대필 근거 대조]] 수술 중이던 사람을 자원자로 만들었다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 8878,
+      "y": 45,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_hired",
+      "kind": 7,
+      "title": "대필 근거 대조",
+      "phase": "02  이름 옮기기",
+      "informationId": "hired",
+      "informationFields": [
+        "description"
+      ],
+      "x": 9368,
+      "y": 45,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_priorPatient",
+      "kind": 0,
+      "title": "대리 신청서 · 대조하기(귀원 명부)",
+      "phase": "02  이름 옮기기",
+      "command": {
+        "targetId": "authorization",
+        "templateKey": "compare(Document:)",
+        "argumentIds": [
+          "headCount"
+        ]
+      },
+      "x": 8388,
+      "y": 253,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "priorPatient",
+      "kind": 1,
+      "title": "응답 · 대리 신청서 · 대조하기(귀원 명부)",
+      "phase": "02  이름 옮기기",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[returnList|단체 서명 대조]] 인솔자의 복귀 확인 하나가 환자 전원의 서명으로 늘어났다.",
+          "label": "[[returnList|단체 서명 대조]] 인솔자의 복귀 확인 하나가 환자 전원의 서명으로 늘어났다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 8878,
+      "y": 407,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_returnList",
+      "kind": 7,
+      "title": "단체 서명 대조",
+      "phase": "02  이름 옮기기",
+      "informationId": "returnList",
+      "informationFields": [
+        "description"
+      ],
+      "x": 9368,
+      "y": 257,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "page2",
+      "kind": 11,
+      "title": "지원자 확인",
+      "phase": "02  이름 옮기기",
+      "reportOrder": 2,
+      "reportPage": {
+        "id": "page2",
+        "title": "지원자 확인",
+        "questions": [
+          {
+            "id": "q2x1",
+            "prompt": "출근자를 옮기는 데 사용한 증빙은?",
+            "slots": [
+              {
+                "id": "s2x1",
+                "alternatives": [
+                  {
+                    "entityId": "hired",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ],
+                "corrections": [
+                  {
+                    "entityId": "nightOrder",
+                    "message": "서류를 쓸 당시 동의한 일과 지금 신청된 일이 같습니까?"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "q2x2",
+            "prompt": "환자별 동의를 어떻게 처리했습니까?",
+            "slots": [
+              {
+                "id": "s2x2",
+                "alternatives": [
+                  {
+                    "entityId": "returnList",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ],
+                "corrections": [
+                  {
+                    "entityId": "headCount",
+                    "message": "이 명부에 서명한 사람과 신청자 숫자가 맞지 않습니다."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "lead": "물류소에서 색인의 용도를 물어보고 이전 두 사건의 원본 서류와 신청서를 각각 대조하십시오."
+      },
+      "x": 1038,
+      "y": 533,
+      "editorWidth": 398,
+      "editorHeight": 266
+    },
+    {
+      "id": "do_monitorB",
+      "kind": 0,
+      "title": "상차 방송실 · 진입하기()",
+      "phase": "03  두 개의 대합실",
+      "command": {
+        "targetId": "boothB",
+        "templateKey": "enter()",
+        "argumentIds": []
+      },
+      "x": 5448,
+      "y": 253,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "monitorB",
+      "kind": 1,
+      "title": "응답 · 상차 방송실 · 진입하기()",
+      "phase": "03  두 개의 대합실",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[loop|중계본]]엔 종이 네 번. 마이크는 상자 안에 들어 있습니다. [[origin|방송실 원판]]을 [[duet|동시 신호 대조기]]에 걸 수 있습니다.",
+          "label": "[[loop|중계본]]엔 종이 네 번. 마이크는 상자 안에 들어 있습니다. [[origin|방송실 원판]]을 [[duet|동시 신호 대조기]]에 걸 수 있습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 5938,
+      "y": 407,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_loop",
+      "kind": 7,
+      "title": "대합실 중계본",
+      "phase": "03  두 개의 대합실",
+      "informationId": "loop",
+      "informationFields": [
+        "description"
+      ],
+      "x": 6428,
+      "y": 257,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "info_origin",
+      "kind": 7,
+      "title": "방송실 원판",
+      "phase": "03  두 개의 대합실",
+      "informationId": "origin",
+      "informationFields": [
+        "description"
+      ],
+      "x": 6428,
+      "y": 469,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "info_duet",
+      "kind": 7,
+      "title": "동시 신호 대조기",
+      "phase": "03  두 개의 대합실",
+      "informationId": "duet",
+      "informationFields": [
+        "description"
+      ],
+      "x": 6428,
+      "y": 681,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_audience",
+      "kind": 0,
+      "title": "분류 대합실 · 진입하기()",
+      "phase": "03  두 개의 대합실",
+      "command": {
+        "targetId": "hub",
+        "templateKey": "enter()",
+        "argumentIds": []
+      },
+      "x": 5448,
+      "y": 461,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "audience",
+      "kind": 1,
+      "title": "응답 · 분류 대합실 · 진입하기()",
+      "phase": "03  두 개의 대합실",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[blue|청색 대기표]] 위의 램프가 켜졌다. [[feed|대합실 중계 파일]]은 무인 상태라고 한다.",
+          "label": "[[blue|청색 대기표]] 위의 램프가 켜졌다. [[feed|대합실 중계 파일]]은 무인 상태라고 한다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 5938,
+      "y": 769,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_blue",
+      "kind": 7,
+      "title": "청색 대기표",
+      "phase": "03  두 개의 대합실",
+      "informationId": "blue",
+      "informationFields": [
+        "description"
+      ],
+      "x": 6428,
+      "y": 893,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "info_feed",
+      "kind": 7,
+      "title": "대합실 중계 파일",
+      "phase": "03  두 개의 대합실",
+      "informationId": "feed",
+      "informationFields": [
+        "description"
+      ],
+      "x": 6428,
+      "y": 1105,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_against",
+      "kind": 0,
+      "title": "동시 신호 대조기 · 실행(방송실 원판, 대합실 중계 파일)",
+      "phase": "03  두 개의 대합실",
+      "command": {
+        "targetId": "duet",
+        "templateKey": "run(Any:DigitalFile,Any:DigitalFile)",
+        "argumentIds": [
+          "origin",
+          "feed"
+        ],
+        "workMinutes": 4,
+        "programStep": "동일 구간 추출",
+        "workRamKB": 56
+      },
+      "x": 6918,
+      "y": 253,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "against",
+      "kind": 1,
+      "title": "응답 · 동시 신호 대조기 · 실행(방송실 원판, 대합실 중계 파일)",
+      "phase": "03  두 개의 대합실",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[same|중복 구간 판정]] 말소리와 종소리 모두 전날과 같다. 숨을 멈춘 순간까지 일치한다.",
+          "label": "[[same|중복 구간 판정]] 말소리와 종소리 모두 전날과 같다. 숨을 멈춘 순간까지 일치한다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 7408,
+      "y": 407,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_same",
+      "kind": 7,
+      "title": "중복 구간 판정",
+      "phase": "03  두 개의 대합실",
+      "informationId": "same",
+      "informationFields": [
+        "description"
+      ],
+      "x": 7898,
+      "y": 681,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "ck49",
+      "kind": 2,
+      "title": "hall.pin",
+      "phase": "03  두 개의 대합실",
+      "condition": {
+        "kind": 0,
+        "subject": "hall.pin",
+        "negate": false
+      },
+      "x": 58,
+      "y": 479,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_pinHall",
+      "kind": 0,
+      "title": "분류 대합실 · 살펴보기()",
+      "phase": "03  두 개의 대합실",
+      "command": {
+        "targetId": "hub",
+        "templateKey": "look()",
+        "argumentIds": []
+      },
+      "x": 6428,
+      "y": 1317,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "pinHall",
+      "kind": 1,
+      "title": "응답 · 분류 대합실 · 살펴보기()",
+      "phase": "03  두 개의 대합실",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[bellLog|현장 청취 기록]] 칸막이 너머 사람이 있습니다. 안쪽은 [[gallery|합창실]]. 문이 닫히기 전 이송이 가능합니다.",
+          "label": "[[bellLog|현장 청취 기록]] 칸막이 너머 사람이 있습니다. 안쪽은 [[gallery|합창실]]. 문이 닫히기 전 이송이 가능합니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 6918,
+      "y": 461,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_bellLog",
+      "kind": 7,
+      "title": "현장 청취 기록",
+      "phase": "03  두 개의 대합실",
+      "informationId": "bellLog",
+      "informationFields": [
+        "description"
+      ],
+      "x": 7408,
+      "y": 769,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "info_gallery",
+      "kind": 7,
+      "title": "합창실",
+      "phase": "03  두 개의 대합실",
+      "informationId": "gallery",
+      "informationFields": [
+        "description"
+      ],
+      "x": 7408,
+      "y": 981,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "ck54",
+      "kind": 2,
+      "title": "door.shut",
+      "phase": "03  두 개의 대합실",
+      "condition": {
+        "kind": 0,
+        "subject": "door.shut",
+        "negate": true
+      },
+      "x": 58,
+      "y": 691,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_peopleOut",
+      "kind": 0,
+      "title": "분류 대합실 · 대피()",
+      "phase": "03  두 개의 대합실",
+      "command": {
+        "targetId": "hub",
+        "templateKey": "evacuate()",
+        "argumentIds": []
+      },
+      "x": 7408,
+      "y": 1193,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "peopleOut",
+      "kind": 1,
+      "title": "응답 · 분류 대합실 · 대피()",
+      "phase": "03  두 개의 대합실",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[pass|이송 인수증]] 열세 명을 확인했습니다. 마지막 분이 손에 쥔 종이를 놓지 않습니다.",
+          "label": "[[pass|이송 인수증]] 열세 명을 확인했습니다. 마지막 분이 손에 쥔 종이를 놓지 않습니다."
+        },
+        "onReport": {
+          "triggers": [
+            {
+              "id": "subjects.safe",
+              "value": true
+            }
+          ],
+          "quests": []
+        }
+      },
+      "x": 7898,
+      "y": 893,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_pass",
+      "kind": 7,
+      "title": "이송 인수증",
+      "phase": "03  두 개의 대합실",
+      "informationId": "pass",
+      "informationFields": [
+        "description"
+      ],
+      "x": 8388,
+      "y": 461,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "ck58",
+      "kind": 2,
+      "title": "subjects.safe",
+      "phase": "03  두 개의 대합실",
+      "condition": {
+        "kind": 0,
+        "subject": "subjects.safe",
+        "negate": true
+      },
+      "x": 58,
+      "y": 903,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_lock",
+      "kind": 0,
+      "title": "분류 대합실 · 확보하기()",
+      "phase": "03  두 개의 대합실",
+      "command": {
+        "targetId": "hub",
+        "templateKey": "secure()",
+        "argumentIds": []
+      },
+      "x": 7408,
+      "y": 1401,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "lock",
+      "kind": 1,
+      "title": "응답 · 분류 대합실 · 확보하기()",
+      "phase": "03  두 개의 대합실",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[sealed|무인 인수증]] 회송 버튼을 눌렀습니다. 입구의 차단기가 내렸습니다.",
+          "label": "[[sealed|무인 인수증]] 회송 버튼을 눌렀습니다. 입구의 차단기가 내렸습니다."
+        },
+        "onReport": {
+          "triggers": [
+            {
+              "id": "door.shut",
+              "value": true
+            }
+          ],
+          "quests": []
+        }
+      },
+      "x": 7898,
+      "y": 1255,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_sealed",
+      "kind": 7,
+      "title": "무인 인수증",
+      "phase": "03  두 개의 대합실",
+      "informationId": "sealed",
+      "informationFields": [
+        "description"
+      ],
+      "x": 8388,
+      "y": 673,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "page3",
+      "kind": 11,
+      "title": "승객 인계",
+      "phase": "03  두 개의 대합실",
+      "reportOrder": 3,
+      "reportPage": {
+        "id": "page3",
+        "title": "승객 인계",
+        "questions": [
+          {
+            "id": "q3x1",
+            "prompt": "중계의 신뢰도는?",
+            "slots": [
+              {
+                "id": "s3x1",
+                "alternatives": [
+                  {
+                    "entityId": "same",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ],
+                "corrections": [
+                  {
+                    "entityId": "feed",
+                    "message": "발신 측이 붙인 시각입니다. 전날의 원판과 겹치는 부분이 있는지 확인하십시오."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "q3x2",
+            "prompt": "실제 현장 상황은?",
+            "slots": [
+              {
+                "id": "s3x2",
+                "alternatives": [
+                  {
+                    "entityId": "bellLog",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ],
+                "corrections": [
+                  {
+                    "entityId": "loop",
+                    "message": "이 중계는 밖으로 내보낸 소리입니다. 그 자리에 있는 인력의 관측이 필요합니다."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "q3x3",
+            "prompt": "인계 결과를 첨부하십시오.",
+            "slots": [
+              {
+                "id": "s3x3",
+                "alternatives": [
+                  {
+                    "entityId": "pass",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  },
+                  {
+                    "entityId": "sealed",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "lead": "방송실 원판과 중계 파일을 대조하십시오. 지도에서 대합실의 기침을 표시하고 살펴보십시오. 승객을 이송하거나 현장을 확보하면 인수 처리가 끝납니다."
+      },
+      "x": 1528,
+      "y": 733,
+      "editorWidth": 398,
+      "editorHeight": 266
+    },
+    {
+      "id": "do_hall",
+      "kind": 0,
+      "title": "합창실 · 진입하기()",
+      "phase": "04  첫 문장",
+      "command": {
+        "targetId": "gallery",
+        "templateKey": "enter()",
+        "argumentIds": []
+      },
+      "x": 7898,
+      "y": 1617,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "hall",
+      "kind": 1,
+      "title": "응답 · 합창실 · 진입하기()",
+      "phase": "04  첫 문장",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[Dale|데일 녹스]]가 [[pact|치료 동의 원본]]을 쥐고 있습니다. [[work|낭독본]]의 빈 장을 [[reed|자료 복원기]]로 읽을 수 있습니다. 소장이 [[cabinet|원본 보관실]]에 들어갑니다.",
+          "label": "[[Dale|데일 녹스]]가 [[pact|치료 동의 원본]]을 쥐고 있습니다. [[work|낭독본]]의 빈 장을 [[reed|자료 복원기]]로 읽을 수 있습니다. 소장이 [[cabinet|원본 보관실]]에 들어갑니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 8388,
+      "y": 885,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_Dale",
+      "kind": 7,
+      "title": "데일 녹스",
+      "phase": "04  첫 문장",
+      "informationId": "Dale",
+      "informationFields": [
+        "occupation",
+        "voice"
+      ],
+      "x": 8878,
+      "y": 769,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "info_pact",
+      "kind": 7,
+      "title": "치료 동의 원본",
+      "phase": "04  첫 문장",
+      "informationId": "pact",
+      "informationFields": [
+        "description"
+      ],
+      "x": 10348,
+      "y": 45,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "info_work",
+      "kind": 7,
+      "title": "교체된 낭독본",
+      "phase": "04  첫 문장",
+      "informationId": "work",
+      "informationFields": [
+        "description"
+      ],
+      "x": 8878,
+      "y": 981,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "info_reed",
+      "kind": 7,
+      "title": "자료 복원기",
+      "phase": "04  첫 문장",
+      "informationId": "reed",
+      "informationFields": [
+        "description"
+      ],
+      "x": 8878,
+      "y": 1193,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "info_cabinet",
+      "kind": 7,
+      "title": "원본 보관실",
+      "phase": "04  첫 문장",
+      "informationId": "cabinet",
+      "informationFields": [
+        "description"
+      ],
+      "x": 8878,
+      "y": 1405,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_priorText",
+      "kind": 0,
+      "title": "자료 복원기 · 실행(교체된 낭독본)",
+      "phase": "04  첫 문장",
+      "command": {
+        "targetId": "reed",
+        "templateKey": "run(Any:DigitalFile)",
+        "argumentIds": [
+          "work"
+        ],
+        "workMinutes": 8,
+        "programStep": "지워진 회상 낭독 원문",
+        "workRamKB": 56
+      },
+      "x": 9368,
+      "y": 469,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "priorText",
+      "kind": 1,
+      "title": "응답 · 자료 복원기 · 실행(교체된 낭독본)",
+      "phase": "04  첫 문장",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[version|원문 복원지]] 열세 명이 말한 첫 문장이 모두 다릅니다. 위에 다시 쓴 문장은 하나입니다. “나는 자원했다.”",
+          "label": "[[version|원문 복원지]] 열세 명이 말한 첫 문장이 모두 다릅니다. 위에 다시 쓴 문장은 하나입니다. “나는 자원했다.”"
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 9858,
+      "y": 45,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_version",
+      "kind": 7,
+      "title": "원문 복원지",
+      "phase": "04  첫 문장",
+      "informationId": "version",
+      "informationFields": [
+        "description"
+      ],
+      "x": 10348,
+      "y": 257,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_limits",
+      "kind": 0,
+      "title": "데일 녹스 · 대화하기()",
+      "phase": "04  첫 문장",
+      "command": {
+        "targetId": "Dale",
+        "templateKey": "talk()",
+        "argumentIds": []
+      },
+      "x": 9368,
+      "y": 677,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "limits",
+      "kind": 1,
+      "title": "응답 · 데일 녹스 · 대화하기()",
+      "phase": "04  첫 문장",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "제 환자는 한 분이 얘기하실 때 다른 분이 듣지 않게 해요. 말을 섞지 않아요. [[pact|치료 동의]]도 한 분씩 받습니다.",
+          "label": "제 환자는 한 분이 얘기하실 때 다른 분이 듣지 않게 해요. 말을 섞지 않아요. [[pact|치료 동의]]도 한 분씩 받습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 9858,
+      "y": 407,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "do_ethics",
+      "kind": 0,
+      "title": "데일 녹스 · 제시하기(원문 복원지)",
+      "phase": "04  첫 문장",
+      "command": {
+        "targetId": "Dale",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "version"
+        ]
+      },
+      "x": 10838,
+      "y": 45,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "ethics",
+      "kind": 1,
+      "title": "응답 · 데일 녹스 · 제시하기(원문 복원지)",
+      "phase": "04  첫 문장",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "말이 끊기는 데서 녹음을 끊으라고 가르쳤어요. 뒤에 무슨 말을 붙일지는 각자 정해야 하니까. 이 [[aim|제작 지시]]는 누가 했죠? 제 도장은 여기 [[logged|책임자 대조]]까지예요.",
+          "label": "말이 끊기는 데서 녹음을 끊으라고 가르쳤어요. 뒤에 무슨 말을 붙일지는 각자 정해야 하니까. 이 [[aim|제작 지시]]는 누가 했죠? 제 도장은 여기 [[logged|책임자 대조]]까지예요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 11328,
+      "y": 45,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_logged",
+      "kind": 7,
+      "title": "책임자 대조",
+      "phase": "04  첫 문장",
+      "informationId": "logged",
+      "informationFields": [
+        "description"
+      ],
+      "x": 11818,
+      "y": 45,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "info_aim",
+      "kind": 7,
+      "title": "제작 지시",
+      "phase": "04  첫 문장",
+      "informationId": "aim",
+      "informationFields": [
+        "description"
+      ],
+      "x": 11818,
+      "y": 257,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_coldRoom",
+      "kind": 0,
+      "title": "원본 보관실 · 진입하기()",
+      "phase": "04  첫 문장",
+      "command": {
+        "targetId": "cabinet",
+        "templateKey": "enter()",
+        "argumentIds": []
+      },
+      "x": 9368,
+      "y": 885,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "coldRoom",
+      "kind": 1,
+      "title": "응답 · 원본 보관실 · 진입하기()",
+      "phase": "04  첫 문장",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[Bell|아서 랜달]]이 보관실에 있습니다. 창구 옆 [[bagK|미분류 봉투]]의 수취인 주소는 이 상담소와 같습니다. 프로필에 열람 항목이 추가됐습니다.",
+          "label": "[[Bell|아서 랜달]]이 보관실에 있습니다. 창구 옆 [[bagK|미분류 봉투]]의 수취인 주소는 이 상담소와 같습니다. 프로필에 열람 항목이 추가됐습니다."
+        },
+        "onReport": {
+          "triggers": [
+            {
+              "id": "history.open",
+              "value": true
+            }
+          ],
+          "quests": []
+        }
+      },
+      "x": 9858,
+      "y": 769,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_Bell",
+      "kind": 7,
+      "title": "아서 랜달",
+      "phase": "04  첫 문장",
+      "informationId": "Bell",
+      "informationFields": [
+        "occupation",
+        "voice"
+      ],
+      "x": 10348,
+      "y": 469,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "info_bagK",
+      "kind": 7,
+      "title": "미분류 봉투",
+      "phase": "04  첫 문장",
+      "informationId": "bagK",
+      "informationFields": [
+        "description"
+      ],
+      "x": 10348,
+      "y": 681,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_director",
+      "kind": 0,
+      "title": "아서 랜달 · 대화하기()",
+      "phase": "04  첫 문장",
+      "command": {
+        "targetId": "Bell",
+        "templateKey": "talk()",
+        "argumentIds": []
+      },
+      "x": 10838,
+      "y": 253,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "director",
+      "kind": 1,
+      "title": "응답 · 아서 랜달 · 대화하기()",
+      "phase": "04  첫 문장",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "우리는 분명 물어봤어요. 고개를 끄덕인 사람만 태웠습니다. 어느 질문에 끄덕였는지까지 관리하라는 조항은 [[aim|지시]]에 없어요.",
+          "label": "우리는 분명 물어봤어요. 고개를 끄덕인 사람만 태웠습니다. 어느 질문에 끄덕였는지까지 관리하라는 조항은 [[aim|지시]]에 없어요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 11328,
+      "y": 407,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "page4",
+      "kind": 11,
+      "title": "임상 원고",
+      "phase": "04  첫 문장",
+      "reportOrder": 4,
+      "reportPage": {
+        "id": "page4",
+        "title": "임상 원고",
+        "questions": [
+          {
+            "id": "q4x1",
+            "prompt": "원래 어떤 치료였습니까?",
+            "slots": [
+              {
+                "id": "s4x1",
+                "alternatives": [
+                  {
+                    "entityId": "pact",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "q4x2",
+            "prompt": "원고에서 바뀐 내용은?",
+            "slots": [
+              {
+                "id": "s4x2",
+                "alternatives": [
+                  {
+                    "entityId": "version",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ],
+                "corrections": [
+                  {
+                    "entityId": "work",
+                    "message": "가장 위에 적힌 문장만으로 어떤 내용이 사라졌는지는 알 수 없습니다."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "q4x3",
+            "prompt": "누가 범위를 넘어섰습니까?",
+            "slots": [
+              {
+                "id": "s4x3",
+                "alternatives": [
+                  {
+                    "entityId": "logged",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ],
+                "corrections": [
+                  {
+                    "entityId": "Dale",
+                    "message": "직함만으로 누가 어디까지 승인했는지는 판단할 수 없습니다."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "q4x4",
+            "prompt": "연구 외 지시를 담은 문서는?",
+            "slots": [
+              {
+                "id": "s4x4",
+                "alternatives": [
+                  {
+                    "entityId": "aim",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "lead": "복원한 판본을 연구 책임자에게 제시하고 보관실로 진입하십시오."
+      },
+      "x": 2018,
+      "y": 1007,
+      "editorWidth": 398,
+      "editorHeight": 266
+    },
+    {
+      "id": "do_cut",
+      "kind": 0,
+      "title": "합창실 · 중단()",
+      "phase": "05  인계",
+      "command": {
+        "targetId": "gallery",
+        "templateKey": "halt()",
+        "argumentIds": []
+      },
+      "x": 7898,
+      "y": 1825,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "cut",
+      "kind": 1,
+      "title": "응답 · 합창실 · 중단()",
+      "phase": "05  인계",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[stopped|송출 중단 확인]] 기억 소거 중단. 분리한 회선에서 직원들이 각자 다른 목소리로 대답합니다.",
+          "label": "[[stopped|송출 중단 확인]] 기억 소거 중단. 분리한 회선에서 직원들이 각자 다른 목소리로 대답합니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 8388,
+      "y": 1247,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_stopped",
+      "kind": 7,
+      "title": "송출 중단 확인",
+      "phase": "05  인계",
+      "informationId": "stopped",
+      "informationFields": [
+        "description"
+      ],
+      "x": 8878,
+      "y": 1617,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_arrest",
+      "kind": 0,
+      "title": "아서 랜달 · 체포()",
+      "phase": "05  인계",
+      "command": {
+        "targetId": "Bell",
+        "templateKey": "detain()",
+        "argumentIds": []
+      },
+      "x": 10838,
+      "y": 461,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "arrest",
+      "kind": 1,
+      "title": "응답 · 아서 랜달 · 체포()",
+      "phase": "05  인계",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[guarded|대리인 신병 인계]] 녹음실 열쇠와 빈 서명판 두 장을 압수했습니다.",
+          "label": "[[guarded|대리인 신병 인계]] 녹음실 열쇠와 빈 서명판 두 장을 압수했습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 11328,
+      "y": 769,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_guarded",
+      "kind": 7,
+      "title": "대리인 신병 인계",
+      "phase": "05  인계",
+      "informationId": "guarded",
+      "informationFields": [
+        "description"
+      ],
+      "x": 11818,
+      "y": 469,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "ck92",
+      "kind": 2,
+      "title": "copies.burned",
+      "phase": "05  인계",
+      "condition": {
+        "kind": 0,
+        "subject": "copies.burned",
+        "negate": true
+      },
+      "x": 58,
+      "y": 1115,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_keep",
+      "kind": 0,
+      "title": "원본 보관실 · 확보하기()",
+      "phase": "05  인계",
+      "command": {
+        "targetId": "cabinet",
+        "templateKey": "secure()",
+        "argumentIds": []
+      },
+      "x": 11818,
+      "y": 681,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "keep",
+      "kind": 1,
+      "title": "응답 · 원본 보관실 · 확보하기()",
+      "phase": "05  인계",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[originals|진료 원본 인수증]] 이름과 처방을 분리한 뒤 개별 병원에 돌려보냈습니다.",
+          "label": "[[originals|진료 원본 인수증]] 이름과 처방을 분리한 뒤 개별 병원에 돌려보냈습니다."
+        },
+        "onReport": {
+          "triggers": [
+            {
+              "id": "medicine.safe",
+              "value": true
+            }
+          ],
+          "quests": []
+        }
+      },
+      "x": 12308,
+      "y": 45,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_originals",
+      "kind": 7,
+      "title": "진료 원본 인수증",
+      "phase": "05  인계",
+      "informationId": "originals",
+      "informationFields": [
+        "description"
+      ],
+      "x": 12798,
+      "y": 45,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "ck96",
+      "kind": 2,
+      "title": "medicine.safe",
+      "phase": "05  인계",
+      "condition": {
+        "kind": 0,
+        "subject": "medicine.safe",
+        "negate": true
+      },
+      "x": 58,
+      "y": 1327,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_burn",
+      "kind": 0,
+      "title": "원본 보관실 · 중단()",
+      "phase": "05  인계",
+      "command": {
+        "targetId": "cabinet",
+        "templateKey": "halt()",
+        "argumentIds": []
+      },
+      "x": 11818,
+      "y": 889,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "burn",
+      "kind": 1,
+      "title": "응답 · 원본 보관실 · 중단()",
+      "phase": "05  인계",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[erased|소각 집행증]] 상담소장 본인 이름으로 된 것까지 전량 폐기했습니다.",
+          "label": "[[erased|소각 집행증]] 상담소장 본인 이름으로 된 것까지 전량 폐기했습니다."
+        },
+        "onReport": {
+          "triggers": [
+            {
+              "id": "copies.burned",
+              "value": true
+            }
+          ],
+          "quests": []
+        }
+      },
+      "x": 12308,
+      "y": 407,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_erased",
+      "kind": 7,
+      "title": "소각 집행증",
+      "phase": "05  인계",
+      "informationId": "erased",
+      "informationFields": [
+        "description"
+      ],
+      "x": 12798,
+      "y": 257,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_drafts",
+      "kind": 0,
+      "title": "대리인 신병 인계 · 읽기()",
+      "phase": "05  인계",
+      "command": {
+        "targetId": "guarded",
+        "templateKey": "read()",
+        "argumentIds": []
+      },
+      "x": 12308,
+      "y": 769,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "drafts",
+      "kind": 1,
+      "title": "응답 · 대리인 신병 인계 · 읽기()",
+      "phase": "05  인계",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "신병 인계서의 전송 부본이 두 갈래입니다. [[open|공개 인계본]]은 지휘자 실명과 행정 명령을 남깁니다. [[total|현장 봉인본]]은 작전망을 포함해 일체의 기록을 회수합니다. 최종 첨부가 곧 서명입니다.",
+          "label": "신병 인계서의 전송 부본이 두 갈래입니다. [[open|공개 인계본]]은 지휘자 실명과 행정 명령을 남깁니다. [[total|현장 봉인본]]은 작전망을 포함해 일체의 기록을 회수합니다. 최종 첨부가 곧 서명입니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 12798,
+      "y": 469,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_open",
+      "kind": 7,
+      "title": "공개 인계본",
+      "phase": "05  인계",
+      "informationId": "open",
+      "informationFields": [
+        "description"
+      ],
+      "x": 13288,
+      "y": 45,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "info_total",
+      "kind": 7,
+      "title": "현장 봉인본",
+      "phase": "05  인계",
+      "informationId": "total",
+      "informationFields": [
+        "description"
+      ],
+      "x": 13288,
+      "y": 257,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "page5",
+      "kind": 11,
+      "title": "최종 보고서",
+      "phase": "05  인계",
+      "reportOrder": 5,
+      "reportPage": {
+        "id": "page5",
+        "title": "최종 보고서",
+        "questions": [
+          {
+            "id": "q5x1",
+            "prompt": "기억 소거 중단 증명은?",
+            "slots": [
+              {
+                "id": "s5x1",
+                "alternatives": [
+                  {
+                    "entityId": "stopped",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "q5x2",
+            "prompt": "실행 책임자에 대한 조치는?",
+            "slots": [
+              {
+                "id": "s5x2",
+                "alternatives": [
+                  {
+                    "entityId": "guarded",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ],
+                "corrections": [
+                  {
+                    "entityId": "Bell",
+                    "message": "신원과 신병 인계는 별개입니다."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "q5x3",
+            "prompt": "임상 원본을 어떻게 처리했습니까?",
+            "slots": [
+              {
+                "id": "s5x3",
+                "alternatives": [
+                  {
+                    "entityId": "originals",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  },
+                  {
+                    "entityId": "erased",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "q5x4",
+            "prompt": "최종적으로 보낼 기록은 어느 쪽입니까?",
+            "slots": [
+              {
+                "id": "s5x4",
+                "alternatives": [
+                  {
+                    "entityId": "open",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": "end.center"
+                  },
+                  {
+                    "entityId": "total",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": "end.washed"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "lead": "합창실을 중단하고 소장을 체포하십시오. 보관실 확보는 진료 원본 인계, 중단은 전량 폐기입니다. 신병 인계서를 읽고 전송할 부본을 결정하십시오."
+      },
+      "x": 2508,
+      "y": 579,
+      "editorWidth": 398,
+      "editorHeight": 266
+    }
+  ],
+  "links": [
+    {
+      "from": "mail",
+      "to": "info_Kit"
+    },
+    {
+      "from": "mail",
+      "to": "connect"
+    },
+    {
+      "from": "connect",
+      "to": "call"
+    },
+    {
+      "from": "call",
+      "to": "line1"
+    },
+    {
+      "from": "line1",
+      "to": "line2"
+    },
+    {
+      "from": "line2",
+      "to": "line3"
+    },
+    {
+      "from": "do_callout",
+      "to": "callout"
+    },
+    {
+      "from": "info_Kit",
+      "to": "do_callout"
+    },
+    {
+      "from": "callout",
+      "to": "info_pickup"
+    },
+    {
+      "from": "callout",
+      "to": "info_cash"
+    },
+    {
+      "from": "callout",
+      "to": "info_tagA"
+    },
+    {
+      "from": "do_freight",
+      "to": "freight"
+    },
+    {
+      "from": "info_tagA",
+      "to": "do_freight"
+    },
+    {
+      "from": "info_cash",
+      "to": "do_freight"
+    },
+    {
+      "from": "freight",
+      "to": "info_dockMatch"
+    },
+    {
+      "from": "freight",
+      "to": "info_quay"
+    },
+    {
+      "from": "mail",
+      "to": "page1"
+    },
+    {
+      "from": "do_access",
+      "to": "access"
+    },
+    {
+      "from": "info_quay",
+      "to": "do_access"
+    },
+    {
+      "from": "access",
+      "to": "info_Liv"
+    },
+    {
+      "from": "access",
+      "to": "info_boxes"
+    },
+    {
+      "from": "access",
+      "to": "info_boothB"
+    },
+    {
+      "from": "access",
+      "to": "info_hub"
+    },
+    {
+      "from": "do_line",
+      "to": "line"
+    },
+    {
+      "from": "info_Liv",
+      "to": "do_line"
+    },
+    {
+      "from": "line",
+      "to": "info_boxes"
+    },
+    {
+      "from": "do_typist",
+      "to": "typist"
+    },
+    {
+      "from": "info_Liv",
+      "to": "do_typist"
+    },
+    {
+      "from": "info_boxes",
+      "to": "do_typist"
+    },
+    {
+      "from": "typist",
+      "to": "info_authorization"
+    },
+    {
+      "from": "typist",
+      "to": "info_nightOrder"
+    },
+    {
+      "from": "typist",
+      "to": "info_headCount"
+    },
+    {
+      "from": "do_priorWork",
+      "to": "priorWork"
+    },
+    {
+      "from": "info_authorization",
+      "to": "do_priorWork"
+    },
+    {
+      "from": "info_nightOrder",
+      "to": "do_priorWork"
+    },
+    {
+      "from": "priorWork",
+      "to": "info_hired"
+    },
+    {
+      "from": "do_priorPatient",
+      "to": "priorPatient"
+    },
+    {
+      "from": "info_authorization",
+      "to": "do_priorPatient"
+    },
+    {
+      "from": "info_headCount",
+      "to": "do_priorPatient"
+    },
+    {
+      "from": "priorPatient",
+      "to": "info_returnList"
+    },
+    {
+      "from": "page1",
+      "to": "page2"
+    },
+    {
+      "from": "do_monitorB",
+      "to": "monitorB"
+    },
+    {
+      "from": "info_boothB",
+      "to": "do_monitorB"
+    },
+    {
+      "from": "monitorB",
+      "to": "info_loop"
+    },
+    {
+      "from": "monitorB",
+      "to": "info_origin"
+    },
+    {
+      "from": "monitorB",
+      "to": "info_duet"
+    },
+    {
+      "from": "do_audience",
+      "to": "audience"
+    },
+    {
+      "from": "info_hub",
+      "to": "do_audience"
+    },
+    {
+      "from": "audience",
+      "to": "info_blue"
+    },
+    {
+      "from": "audience",
+      "to": "info_feed"
+    },
+    {
+      "from": "do_against",
+      "to": "against"
+    },
+    {
+      "from": "info_duet",
+      "to": "do_against"
+    },
+    {
+      "from": "info_origin",
+      "to": "do_against"
+    },
+    {
+      "from": "info_feed",
+      "to": "do_against"
+    },
+    {
+      "from": "against",
+      "to": "info_same"
+    },
+    {
+      "from": "do_pinHall",
+      "to": "pinHall"
+    },
+    {
+      "from": "info_hub",
+      "to": "do_pinHall"
+    },
+    {
+      "from": "audience",
+      "to": "do_pinHall"
+    },
+    {
+      "from": "ck49",
+      "to": "do_pinHall"
+    },
+    {
+      "from": "pinHall",
+      "to": "info_bellLog"
+    },
+    {
+      "from": "pinHall",
+      "to": "info_gallery"
+    },
+    {
+      "from": "do_peopleOut",
+      "to": "peopleOut"
+    },
+    {
+      "from": "info_hub",
+      "to": "do_peopleOut"
+    },
+    {
+      "from": "pinHall",
+      "to": "do_peopleOut"
+    },
+    {
+      "from": "ck54",
+      "to": "do_peopleOut"
+    },
+    {
+      "from": "peopleOut",
+      "to": "info_pass"
+    },
+    {
+      "from": "do_lock",
+      "to": "lock"
+    },
+    {
+      "from": "info_hub",
+      "to": "do_lock"
+    },
+    {
+      "from": "pinHall",
+      "to": "do_lock"
+    },
+    {
+      "from": "ck58",
+      "to": "do_lock"
+    },
+    {
+      "from": "lock",
+      "to": "info_sealed"
+    },
+    {
+      "from": "page2",
+      "to": "page3"
+    },
+    {
+      "from": "do_hall",
+      "to": "hall"
+    },
+    {
+      "from": "info_gallery",
+      "to": "do_hall"
+    },
+    {
+      "from": "page3",
+      "to": "do_hall"
+    },
+    {
+      "from": "hall",
+      "to": "info_Dale"
+    },
+    {
+      "from": "hall",
+      "to": "info_pact"
+    },
+    {
+      "from": "hall",
+      "to": "info_work"
+    },
+    {
+      "from": "hall",
+      "to": "info_reed"
+    },
+    {
+      "from": "hall",
+      "to": "info_cabinet"
+    },
+    {
+      "from": "do_priorText",
+      "to": "priorText"
+    },
+    {
+      "from": "info_reed",
+      "to": "do_priorText"
+    },
+    {
+      "from": "info_work",
+      "to": "do_priorText"
+    },
+    {
+      "from": "priorText",
+      "to": "info_version"
+    },
+    {
+      "from": "do_limits",
+      "to": "limits"
+    },
+    {
+      "from": "info_Dale",
+      "to": "do_limits"
+    },
+    {
+      "from": "limits",
+      "to": "info_pact"
+    },
+    {
+      "from": "do_ethics",
+      "to": "ethics"
+    },
+    {
+      "from": "info_Dale",
+      "to": "do_ethics"
+    },
+    {
+      "from": "info_version",
+      "to": "do_ethics"
+    },
+    {
+      "from": "ethics",
+      "to": "info_logged"
+    },
+    {
+      "from": "ethics",
+      "to": "info_aim"
+    },
+    {
+      "from": "do_coldRoom",
+      "to": "coldRoom"
+    },
+    {
+      "from": "info_cabinet",
+      "to": "do_coldRoom"
+    },
+    {
+      "from": "hall",
+      "to": "do_coldRoom"
+    },
+    {
+      "from": "coldRoom",
+      "to": "info_Bell"
+    },
+    {
+      "from": "coldRoom",
+      "to": "info_bagK"
+    },
+    {
+      "from": "do_director",
+      "to": "director"
+    },
+    {
+      "from": "info_Bell",
+      "to": "do_director"
+    },
+    {
+      "from": "director",
+      "to": "info_aim"
+    },
+    {
+      "from": "page3",
+      "to": "page4"
+    },
+    {
+      "from": "do_cut",
+      "to": "cut"
+    },
+    {
+      "from": "info_gallery",
+      "to": "do_cut"
+    },
+    {
+      "from": "page4",
+      "to": "do_cut"
+    },
+    {
+      "from": "cut",
+      "to": "info_stopped"
+    },
+    {
+      "from": "do_arrest",
+      "to": "arrest"
+    },
+    {
+      "from": "info_Bell",
+      "to": "do_arrest"
+    },
+    {
+      "from": "cut",
+      "to": "do_arrest"
+    },
+    {
+      "from": "arrest",
+      "to": "info_guarded"
+    },
+    {
+      "from": "do_keep",
+      "to": "keep"
+    },
+    {
+      "from": "info_cabinet",
+      "to": "do_keep"
+    },
+    {
+      "from": "arrest",
+      "to": "do_keep"
+    },
+    {
+      "from": "ck92",
+      "to": "do_keep"
+    },
+    {
+      "from": "keep",
+      "to": "info_originals"
+    },
+    {
+      "from": "do_burn",
+      "to": "burn"
+    },
+    {
+      "from": "info_cabinet",
+      "to": "do_burn"
+    },
+    {
+      "from": "arrest",
+      "to": "do_burn"
+    },
+    {
+      "from": "ck96",
+      "to": "do_burn"
+    },
+    {
+      "from": "burn",
+      "to": "info_erased"
+    },
+    {
+      "from": "do_drafts",
+      "to": "drafts"
+    },
+    {
+      "from": "info_guarded",
+      "to": "do_drafts"
+    },
+    {
+      "from": "drafts",
+      "to": "info_open"
+    },
+    {
+      "from": "drafts",
+      "to": "info_total"
+    },
+    {
+      "from": "page4",
+      "to": "page5"
+    }
+  ]
+}

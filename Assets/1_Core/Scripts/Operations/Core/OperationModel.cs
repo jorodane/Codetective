@@ -241,6 +241,7 @@ namespace Codetective.Operations
     [Serializable]
     public sealed class KernelSnapshot
     {
+        public string campaignId;
         public string activeTerminalConversation;
         public TerminalConversationProgress[] terminalConversations;
         public TerminalConsoleSnapshot terminalConsole;

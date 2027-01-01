@@ -1,0 +1,2553 @@
+{
+  "version": 2,
+  "id": "c02",
+  "title": "CASE 02 · 두 사람 몫의 새벽",
+  "graphLayoutVersion": 1,
+  "objects": [
+    {
+      "id": "Cora",
+      "schema": "Person",
+      "label": "코라 벨",
+      "names": [
+        {
+          "language": 1,
+          "name": "코라벨"
+        }
+      ],
+      "fields": [
+        {
+          "code": "occupation",
+          "value": {
+            "kind": 3,
+            "text": "항만 병원 린넨실 작업반장",
+            "label": "항만 병원 린넨실 작업반장"
+          }
+        },
+        {
+          "code": "voice",
+          "value": {
+            "kind": 3,
+            "text": "걸걸한 중년 여성",
+            "label": "걸걸한 중년 여성"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Sam",
+      "schema": "Person",
+      "label": "샘 펠",
+      "names": [
+        {
+          "language": 1,
+          "name": "샘펠"
+        }
+      ],
+      "fields": [
+        {
+          "code": "occupation",
+          "value": {
+            "kind": 3,
+            "text": "린넨실 새벽 반장 대리. 지난 월요일 뇌출혈로 입원했다.",
+            "label": "린넨실 새벽 반장 대리. 지난 월요일 뇌출혈로 입원했다."
+          }
+        },
+        {
+          "code": "voice",
+          "value": {
+            "kind": 3,
+            "text": "낮은 남성",
+            "label": "낮은 남성"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Ruth",
+      "schema": "Person",
+      "label": "루스 클라인",
+      "names": [
+        {
+          "language": 1,
+          "name": "루스클라인"
+        }
+      ],
+      "fields": [
+        {
+          "code": "occupation",
+          "value": {
+            "kind": 3,
+            "text": "주간 탈수기 담당. 샘의 통근차를 매일 얻어 탔다.",
+            "label": "주간 탈수기 담당. 샘의 통근차를 매일 얻어 탔다."
+          }
+        },
+        {
+          "code": "voice",
+          "value": {
+            "kind": 3,
+            "text": "단어를 길게 늘이는 여성",
+            "label": "단어를 길게 늘이는 여성"
+          }
+        }
+      ],
+      "placement": {
+        "placeId": "press",
+        "x": 47,
+        "y": 58,
+        "appearTrigger": "case.c02.response.floor",
+        "patrolMinutes": 4,
+        "alternateX": 57,
+        "alternateY": 49
+      }
+    },
+    {
+      "id": "Hugh",
+      "schema": "Person",
+      "label": "휴 로웰",
+      "names": [
+        {
+          "language": 1,
+          "name": "휴로웰"
+        }
+      ],
+      "fields": [
+        {
+          "code": "occupation",
+          "value": {
+            "kind": 3,
+            "text": "커리어 센터 시급 정산원",
+            "label": "커리어 센터 시급 정산원"
+          }
+        },
+        {
+          "code": "voice",
+          "value": {
+            "kind": 3,
+            "text": "비음 섞인 젊은 남성",
+            "label": "비음 섞인 젊은 남성"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Strike",
+      "schema": "Event",
+      "label": "급여 보류",
+      "names": [
+        {
+          "language": 1,
+          "name": "급여보류"
+        }
+      ],
+      "fields": [
+        {
+          "code": "content",
+          "value": {
+            "kind": 3,
+            "text": "같은 작업증으로 서로 다른 명의의 청구가 들어왔다는 이유로 새벽 반 전체의 마지막 주 급여를 보류했다.",
+            "label": "같은 작업증으로 서로 다른 명의의 청구가 들어왔다는 이유로 새벽 반 전체의 마지막 주 급여를 보류했다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "wash",
+      "schema": "Place",
+      "label": "하버 세탁소",
+      "names": [
+        {
+          "language": 1,
+          "name": "하버세탁소"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "항만 병원 부설 세탁소. 외주 인력은 NSF 커리어 센터가 공급한다.",
+            "label": "항만 병원 부설 세탁소. 외주 인력은 NSF 커리어 센터가 공급한다."
+          }
+        }
+      ],
+      "map": {
+        "enabled": true,
+        "column": 0,
+        "row": 1,
+        "entryMeters": 30,
+        "passages": [
+          {
+            "otherId": "press",
+            "meters": 24
+          }
+        ],
+        "sounds": [
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 11,
+              "text": "쏴아. 물이 차오르고, 짧은 종이 울리고, 다시 물이 들어온다.",
+              "peaks": "1358712333422001234675321"
+            },
+            "x": 22,
+            "y": 66
+          },
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 13,
+              "text": "“하나, 둘!” 방수포를 턴다.",
+              "peaks": "2343100242613846310001"
+            },
+            "x": 70,
+            "y": 54
+          },
+          {
+            "segment": {
+              "kind": 2,
+              "seconds": 13
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "press",
+      "schema": "Place",
+      "label": "탈수실",
+      "names": [
+        {
+          "language": 1,
+          "name": "탈수실"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "탈수기 동작 중에는 안쪽 손잡이를 양손으로 붙잡아야 한다.",
+            "label": "탈수기 동작 중에는 안쪽 손잡이를 양손으로 붙잡아야 한다."
+          }
+        }
+      ],
+      "map": {
+        "enabled": true,
+        "column": 1,
+        "row": 1,
+        "entryMeters": 30,
+        "passages": [],
+        "sounds": [
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 11,
+              "text": "저음의 진동. 오른쪽 발판이 들릴 때마다 철판이 운다.",
+              "peaks": "1358712333422001234675321"
+            },
+            "x": 22,
+            "y": 66
+          },
+          {
+            "segment": {
+              "kind": 2,
+              "seconds": 13
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "pier",
+      "schema": "Place",
+      "label": "남쪽 잔교",
+      "names": [
+        {
+          "language": 1,
+          "name": "남쪽잔교"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "예전 도선 선착장. 저녁에도 환자 수송용 승강기를 쓴다.",
+            "label": "예전 도선 선착장. 저녁에도 환자 수송용 승강기를 쓴다."
+          }
+        }
+      ],
+      "map": {
+        "enabled": true,
+        "column": 2,
+        "row": 1,
+        "entryMeters": 30,
+        "passages": [],
+        "sounds": [
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 11,
+              "text": "헐거운 철판이 달그락거린다.",
+              "peaks": "1358712333422001234675321"
+            },
+            "x": 22,
+            "y": 66
+          },
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 13,
+              "text": "뱃고동 세 번, 이어서 길게 한 번.",
+              "peaks": "2343100242613846310001"
+            },
+            "x": 70,
+            "y": 54
+          },
+          {
+            "segment": {
+              "kind": 2,
+              "seconds": 13
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "cardS",
+      "schema": "Document",
+      "label": "새벽 작업증",
+      "names": [
+        {
+          "language": 1,
+          "name": "새벽작업증"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "S13. 샘 펠. 03:10부터 04:00까지. 지난 수요일 지급 완료 도장.",
+            "label": "S13. 샘 펠. 03:10부터 04:00까지. 지난 수요일 지급 완료 도장."
+          }
+        }
+      ]
+    },
+    {
+      "id": "register",
+      "schema": "Document",
+      "label": "입원 회신",
+      "names": [
+        {
+          "language": 1,
+          "name": "입원회신"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "샘 펠. 지난 월요일 입원. 수요일 0시부터 정오까지 중환자실에 체류.",
+            "label": "샘 펠. 지난 월요일 입원. 수요일 0시부터 정오까지 중환자실에 체류."
+          }
+        }
+      ]
+    },
+    {
+      "id": "tickets",
+      "schema": "Document",
+      "label": "두 장의 청구서",
+      "names": [
+        {
+          "language": 1,
+          "name": "두장의청구서"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "같은 날 같은 시간, 같은 작업증 S13. 이름은 샘 펠과 루스 클라인으로 서로 다르다.",
+            "label": "같은 날 같은 시간, 같은 작업증 S13. 이름은 샘 펠과 루스 클라인으로 서로 다르다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "knot",
+      "schema": "Document",
+      "label": "탈수 지침",
+      "names": [
+        {
+          "language": 1,
+          "name": "탈수지침"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "안쪽 고리와 바깥 페달을 동시에 10초 눌러야 가동. 2인 1조 의무. 거리 4.6m.",
+            "label": "안쪽 고리와 바깥 페달을 동시에 10초 눌러야 가동. 2인 1조 의무. 거리 4.6m."
+          }
+        }
+      ]
+    },
+    {
+      "id": "cycle",
+      "schema": "Document",
+      "label": "작동 점검표",
+      "names": [
+        {
+          "language": 1,
+          "name": "작동점검표"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "수요일 새벽 03:24. 탈수기 가동. 작업복 재봉실에서 무전으로 시작 신호를 받음.",
+            "label": "수요일 새벽 03:24. 탈수기 가동. 작업복 재봉실에서 무전으로 시작 신호를 받음."
+          }
+        }
+      ]
+    },
+    {
+      "id": "pair",
+      "schema": "Document",
+      "label": "작업 인원 산정",
+      "names": [
+        {
+          "language": 1,
+          "name": "작업인원산정"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "4.6m 떨어진 두 스위치가 03:24에 함께 눌린 채 10초간 유지됐다. 두 명 이상 투입.",
+            "label": "4.6m 떨어진 두 스위치가 03:24에 함께 눌린 채 10초간 유지됐다. 두 명 이상 투입."
+          }
+        }
+      ]
+    },
+    {
+      "id": "callS",
+      "schema": "Recording",
+      "label": "무전 기록",
+      "names": [
+        {
+          "language": 1,
+          "name": "무전기록"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "같은 시각 두 회선으로 호출이 들어왔다.",
+            "label": "같은 시각 두 회선으로 호출이 들어왔다."
+          }
+        }
+      ],
+      "recording": [
+        {
+          "text": "열, 아홉… 어, 저쪽 물 튀어요!",
+          "seconds": 2.7,
+          "speakerId": "Ruth"
+        },
+        {
+          "text": "실린더가 닫히며 종소리가 두 번 난다.",
+          "seconds": 3.0,
+          "kind": 1,
+          "peaks": "012378821021021836443210"
+        },
+        {
+          "text": "내 쪽은 됐어요. 내려요, 루스!",
+          "seconds": 2.6,
+          "speakerId": "Cora"
+        },
+        {
+          "text": "짧은 종. 직전과 같은 음높이.",
+          "seconds": 2.4,
+          "kind": 1,
+          "peaks": "012378821021021836443210"
+        }
+      ]
+    },
+    {
+      "id": "duet",
+      "schema": "Program",
+      "label": "동시 신호 대조기",
+      "names": [
+        {
+          "language": 1,
+          "name": "동시신호대조기"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "두 파일에 공통으로 들어간 소리를 맞춰서 시간차를 계산한다.",
+            "label": "두 파일에 공통으로 들어간 소리를 맞춰서 시간차를 계산한다."
+          }
+        }
+      ],
+      "diskKB": 176,
+      "scratchKB": 128,
+      "programDisk": 2
+    },
+    {
+      "id": "inside",
+      "schema": "DigitalFile",
+      "label": "내선 녹음본",
+      "names": [
+        {
+          "language": 1,
+          "name": "내선녹음본"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "탈수기 안쪽 송수신기.",
+            "label": "탈수기 안쪽 송수신기."
+          }
+        }
+      ],
+      "diskKB": 74
+    },
+    {
+      "id": "outside",
+      "schema": "DigitalFile",
+      "label": "외선 녹음본",
+      "names": [
+        {
+          "language": 1,
+          "name": "외선녹음본"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "바깥 페달 쪽 송수신기.",
+            "label": "바깥 페달 쪽 송수신기."
+          }
+        }
+      ],
+      "diskKB": 74
+    },
+    {
+      "id": "sync",
+      "schema": "Document",
+      "label": "회선 대조표",
+      "names": [
+        {
+          "language": 1,
+          "name": "회선대조표"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "같은 세 번의 종소리 위로 두 사람 목소리가 겹친다. 안쪽 루스, 바깥쪽 코라.",
+            "label": "같은 세 번의 종소리 위로 두 사람 목소리가 겹친다. 안쪽 루스, 바깥쪽 코라."
+          }
+        }
+      ]
+    },
+    {
+      "id": "nightPass",
+      "schema": "Tool",
+      "label": "야간조 통근증",
+      "names": [
+        {
+          "language": 1,
+          "name": "야간조통근증"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "세탁소에 배정된 인력의 휴가표를 인쇄할 수 있다.",
+            "label": "세탁소에 배정된 인력의 휴가표를 인쇄할 수 있다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "roster",
+      "schema": "Document",
+      "label": "반장 근무지",
+      "names": [
+        {
+          "language": 1,
+          "name": "반장근무지"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "수요일 코라 벨은 자택에서 휴가 중으로 신고. 유급휴가 수당 수령.",
+            "label": "수요일 코라 벨은 자택에서 휴가 중으로 신고. 유급휴가 수당 수령."
+          }
+        }
+      ]
+    },
+    {
+      "id": "billS",
+      "schema": "Document",
+      "label": "센터 원장",
+      "names": [
+        {
+          "language": 1,
+          "name": "센터원장"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "병원에 청구한 일당은 두 명분. 샘의 지급계좌 마지막 네 자리는 2031. 휴 로웰이 변경을 승인했다.",
+            "label": "병원에 청구한 일당은 두 명분. 샘의 지급계좌 마지막 네 자리는 2031. 휴 로웰이 변경을 승인했다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "envelope",
+      "schema": "Document",
+      "label": "정산 봉투",
+      "names": [
+        {
+          "language": 1,
+          "name": "정산봉투"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "2031은 센터의 병상 보증금 전용 계좌다. 급여 수령 날인이 없다.",
+            "label": "2031은 센터의 병상 보증금 전용 계좌다. 급여 수령 날인이 없다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bond",
+      "schema": "Document",
+      "label": "병원 입금증",
+      "names": [
+        {
+          "language": 1,
+          "name": "병원입금증"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "펠의 보증금 55달러를 대신 입금했다. 송금인은 커리어 센터 당직실.",
+            "label": "펠의 보증금 55달러를 대신 입금했다. 송금인은 커리어 센터 당직실."
+          }
+        }
+      ]
+    },
+    {
+      "id": "nightOrder",
+      "schema": "Document",
+      "label": "대체근무 각서",
+      "names": [
+        {
+          "language": 1,
+          "name": "대체근무각서"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "코라가 샘 대신 출근하기로 한 약속과 휴가를 취소하지 않기로 한 부기. 코라 벨과 휴 로웰의 서명이 있다.",
+            "label": "코라가 샘 대신 출근하기로 한 약속과 휴가를 취소하지 않기로 한 부기. 코라 벨과 휴 로웰의 서명이 있다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "payment",
+      "schema": "Document",
+      "label": "지급 정정서",
+      "names": [
+        {
+          "language": 1,
+          "name": "지급정정서"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "펠의 치료비는 상조회가 인수. 코라의 휴가는 취소. 실제 새벽조 급여 지급을 재개한다.",
+            "label": "펠의 치료비는 상조회가 인수. 코라의 휴가는 취소. 실제 새벽조 급여 지급을 재개한다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "pierLog",
+      "schema": "Document",
+      "label": "잔교 초동 기록",
+      "names": [
+        {
+          "language": 1,
+          "name": "잔교초동기록"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "훈련 종료 17분 후. 강에 정박한 도선에서 구조 신호가 돌아왔다. 수면에는 기름 한 방울 없다.",
+            "label": "훈련 종료 17분 후. 강에 정박한 도선에서 구조 신호가 돌아왔다. 수면에는 기름 한 방울 없다."
+          }
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "mail",
+      "kind": 6,
+      "title": "메일 수신",
+      "phase": "01  접수",
+      "mail": {
+        "chapter": 2,
+        "showInIndex": true,
+        "day": 1,
+        "sender": "국가기록보안국 / 현장지원과",
+        "subject": "CASE 02 · 두 사람 몫의 새벽",
+        "condition": {
+          "triggersOn": [
+            "career.arrived"
+          ],
+          "triggersOff": [],
+          "quests": []
+        },
+        "body": "야간 작업자 전원의 급여가 보류됐습니다. 병원에서 신고한 [[Strike|이중 청구]]를 확인하십시오. 당직은 [[Cora|코라 벨]]입니다."
+      },
+      "x": 58,
+      "y": 45,
+      "editorWidth": 425,
+      "editorHeight": 348
+    },
+    {
+      "id": "info_Strike",
+      "kind": 7,
+      "title": "급여 보류",
+      "phase": "01  접수",
+      "informationId": "Strike",
+      "informationFields": [
+        "content"
+      ],
+      "x": 2018,
+      "y": 45,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "info_Cora",
+      "kind": 7,
+      "title": "코라 벨",
+      "phase": "01  접수",
+      "informationId": "Cora",
+      "informationFields": [
+        "occupation",
+        "voice"
+      ],
+      "x": 548,
+      "y": 45,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "connect",
+      "kind": 8,
+      "title": "반장 연결",
+      "phase": "01  접수",
+      "x": 548,
+      "y": 257,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "call",
+      "kind": 9,
+      "title": "코라 벨",
+      "phase": "01  접수",
+      "contactId": "Cora",
+      "conversationSettings": {
+        "version": 1,
+        "disconnectPolicy": 0,
+        "advanceWithEnter": true,
+        "pauseWorld": true,
+        "introductionTitle": "Case.2",
+        "introductionSubtitle": "두 사람 몫의 새벽"
+      },
+      "x": 1038,
+      "y": 45,
+      "editorWidth": 350,
+      "editorHeight": 194
+    },
+    {
+      "id": "line1",
+      "kind": 10,
+      "title": "코라 벨",
+      "phase": "01  접수",
+      "conversationId": "call",
+      "dialogueStep": {
+        "id": "line1",
+        "lines": [
+          {
+            "text": "[[Cora|코라 벨]]이에요. 저는 토요일마다 쉰다고 애들한테 딱 한 번 거짓말한 게 다인데요. 이번 주엔 월급이 나온다고도 했거든요.",
+            "charactersPerSecond": 34,
+            "pauseAfter": 0.4
+          }
+        ],
+        "onComplete": {
+          "triggers": [],
+          "quests": []
+        },
+        "answers": [],
+        "goal": {
+          "kind": 0
+        }
+      },
+      "x": 1528,
+      "y": 45,
+      "editorWidth": 394,
+      "editorHeight": 240
+    },
+    {
+      "id": "line2",
+      "kind": 10,
+      "title": "코라 벨",
+      "phase": "01  접수",
+      "conversationId": "call",
+      "dialogueStep": {
+        "id": "line2",
+        "lines": [
+          {
+            "text": "[[Sam|샘 펠]]이란 친구가 있어요. 병원에 누워서 어떻게 우리 세탁소에서 또 일을 해요?",
+            "charactersPerSecond": 34,
+            "pauseAfter": 0.4
+          }
+        ],
+        "onComplete": {
+          "triggers": [],
+          "quests": []
+        },
+        "answers": [],
+        "goal": {
+          "kind": 0
+        }
+      },
+      "x": 2018,
+      "y": 257,
+      "editorWidth": 394,
+      "editorHeight": 240
+    },
+    {
+      "id": "line3",
+      "kind": 10,
+      "title": "코라 벨",
+      "phase": "01  접수",
+      "conversationId": "call",
+      "dialogueStep": {
+        "id": "line3",
+        "lines": [
+          {
+            "text": "두 장이 붙어서 그렇대요. 그게 [[Strike|급여 보류]] 사유가 된대요.",
+            "charactersPerSecond": 34,
+            "pauseAfter": 0.4
+          }
+        ],
+        "onComplete": {
+          "triggers": [],
+          "quests": []
+        },
+        "answers": [],
+        "goal": {
+          "kind": 0
+        }
+      },
+      "x": 2508,
+      "y": 45,
+      "editorWidth": 394,
+      "editorHeight": 240
+    },
+    {
+      "id": "info_Sam",
+      "kind": 7,
+      "title": "샘 펠",
+      "phase": "01  접수",
+      "informationId": "Sam",
+      "informationFields": [
+        "occupation",
+        "voice"
+      ],
+      "x": 2018,
+      "y": 583,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_sub",
+      "kind": 0,
+      "title": "코라 벨 · 질문하기(샘 펠)",
+      "phase": "01  접수",
+      "command": {
+        "targetId": "Cora",
+        "templateKey": "ask(Person:)",
+        "argumentIds": [
+          "Sam"
+        ]
+      },
+      "x": 2508,
+      "y": 371,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "sub",
+      "kind": 1,
+      "title": "응답 · 코라 벨 · 질문하기(샘 펠)",
+      "phase": "01  접수",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[register|입원 회신]] 날짜 보세요. 아직 누워 있다니까요. [[cardS|작업증]]에 도장 찍힌 수요일도요.",
+          "label": "[[register|입원 회신]] 날짜 보세요. 아직 누워 있다니까요. [[cardS|작업증]]에 도장 찍힌 수요일도요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 2998,
+      "y": 45,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_register",
+      "kind": 7,
+      "title": "입원 회신",
+      "phase": "01  접수",
+      "informationId": "register",
+      "informationFields": [
+        "description"
+      ],
+      "x": 3488,
+      "y": 45,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "info_cardS",
+      "kind": 7,
+      "title": "새벽 작업증",
+      "phase": "01  접수",
+      "informationId": "cardS",
+      "informationFields": [
+        "description"
+      ],
+      "x": 3488,
+      "y": 257,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_cause",
+      "kind": 0,
+      "title": "코라 벨 · 질문하기(급여 보류)",
+      "phase": "01  접수",
+      "command": {
+        "targetId": "Cora",
+        "templateKey": "ask(Event:)",
+        "argumentIds": [
+          "Strike"
+        ]
+      },
+      "x": 2508,
+      "y": 579,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "cause",
+      "kind": 1,
+      "title": "응답 · 코라 벨 · 질문하기(급여 보류)",
+      "phase": "01  접수",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[tickets|청구서]]를 두 장 받았대요. 하나는 [[Ruth|루스 클라인]] 거고요. 저희 [[wash|하버 세탁소]]는 한 조에 둘씩 일합니다.",
+          "label": "[[tickets|청구서]]를 두 장 받았대요. 하나는 [[Ruth|루스 클라인]] 거고요. 저희 [[wash|하버 세탁소]]는 한 조에 둘씩 일합니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 2998,
+      "y": 407,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_tickets",
+      "kind": 7,
+      "title": "두 장의 청구서",
+      "phase": "01  접수",
+      "informationId": "tickets",
+      "informationFields": [
+        "description"
+      ],
+      "x": 13778,
+      "y": 45,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "info_wash",
+      "kind": 7,
+      "title": "하버 세탁소",
+      "phase": "01  접수",
+      "informationId": "wash",
+      "informationFields": [
+        "description"
+      ],
+      "x": 3488,
+      "y": 469,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "info_Ruth",
+      "kind": 7,
+      "title": "루스 클라인",
+      "phase": "01  접수",
+      "informationId": "Ruth",
+      "informationFields": [
+        "occupation",
+        "voice"
+      ],
+      "x": 6428,
+      "y": 45,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_worry",
+      "kind": 0,
+      "title": "코라 벨 · 대화하기()",
+      "phase": "01  접수",
+      "command": {
+        "targetId": "Cora",
+        "templateKey": "talk()",
+        "argumentIds": []
+      },
+      "x": 1038,
+      "y": 325,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "worry",
+      "kind": 1,
+      "title": "응답 · 코라 벨 · 대화하기()",
+      "phase": "01  접수",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "샘이 눈을 떠야 물어라도 보죠. [[Sam|샘 펠]]이요. 그 애 일로 [[Strike|이번 주 급여]] 전부가 묶였어요.",
+          "label": "샘이 눈을 떠야 물어라도 보죠. [[Sam|샘 펠]]이요. 그 애 일로 [[Strike|이번 주 급여]] 전부가 묶였어요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 1528,
+      "y": 371,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "page1",
+      "kind": 11,
+      "title": "이중 청구",
+      "phase": "01  접수",
+      "reportOrder": 1,
+      "reportPage": {
+        "id": "page1",
+        "title": "이중 청구",
+        "questions": [
+          {
+            "id": "q1x1",
+            "prompt": "같은 작업에 두 이름이 올라온 서류는?",
+            "slots": [
+              {
+                "id": "s1x1",
+                "alternatives": [
+                  {
+                    "entityId": "tickets",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ],
+                "corrections": [
+                  {
+                    "entityId": "cardS",
+                    "message": "지급 도장이 찍힌 것은 한 사람 몫입니다. 보류 사유에는 다른 이름도 있었습니까?"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "q1x2",
+            "prompt": "센터가 이미 처리한 것은?",
+            "slots": [
+              {
+                "id": "s1x2",
+                "alternatives": [
+                  {
+                    "entityId": "cardS",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "q1x3",
+            "prompt": "그 시간 펠은 어디에 있었습니까?",
+            "slots": [
+              {
+                "id": "s1x3",
+                "alternatives": [
+                  {
+                    "entityId": "register",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "lead": "근무와 입원을 모두 확인하십시오."
+      },
+      "x": 548,
+      "y": 469,
+      "editorWidth": 398,
+      "editorHeight": 266
+    },
+    {
+      "id": "do_tour",
+      "kind": 0,
+      "title": "하버 세탁소 · 진입하기()",
+      "phase": "02  같은 시간",
+      "command": {
+        "targetId": "wash",
+        "templateKey": "enter()",
+        "argumentIds": []
+      },
+      "x": 3978,
+      "y": 45,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "tour",
+      "kind": 1,
+      "title": "응답 · 하버 세탁소 · 진입하기()",
+      "phase": "02  같은 시간",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "탈수실에 들어가기 전 [[knot|지침]]을 읽으랍니다. [[press|탈수실]] 밖에는 두 회선을 합친 [[callS|무전 기록]]이 있습니다.",
+          "label": "탈수실에 들어가기 전 [[knot|지침]]을 읽으랍니다. [[press|탈수실]] 밖에는 두 회선을 합친 [[callS|무전 기록]]이 있습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 4468,
+      "y": 45,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_knot",
+      "kind": 7,
+      "title": "탈수 지침",
+      "phase": "02  같은 시간",
+      "informationId": "knot",
+      "informationFields": [
+        "description"
+      ],
+      "x": 4958,
+      "y": 45,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "info_press",
+      "kind": 7,
+      "title": "탈수실",
+      "phase": "02  같은 시간",
+      "informationId": "press",
+      "informationFields": [
+        "description"
+      ],
+      "x": 4958,
+      "y": 257,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "info_callS",
+      "kind": 7,
+      "title": "무전 기록",
+      "phase": "02  같은 시간",
+      "informationId": "callS",
+      "informationFields": [
+        "description"
+      ],
+      "x": 7898,
+      "y": 45,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_floor",
+      "kind": 0,
+      "title": "탈수실 · 살펴보기()",
+      "phase": "02  같은 시간",
+      "command": {
+        "targetId": "press",
+        "templateKey": "look()",
+        "argumentIds": []
+      },
+      "x": 5448,
+      "y": 45,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "floor",
+      "kind": 1,
+      "title": "응답 · 탈수실 · 살펴보기()",
+      "phase": "02  같은 시간",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[cycle|작동 점검표]] 03:24 한 번 가동. 안쪽에 [[Ruth|루스]]가 있습니다. 본인은 주간 근무라고 합니다.",
+          "label": "[[cycle|작동 점검표]] 03:24 한 번 가동. 안쪽에 [[Ruth|루스]]가 있습니다. 본인은 주간 근무라고 합니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 5938,
+      "y": 45,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_cycle",
+      "kind": 7,
+      "title": "작동 점검표",
+      "phase": "02  같은 시간",
+      "informationId": "cycle",
+      "informationFields": [
+        "description"
+      ],
+      "x": 6428,
+      "y": 257,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_twoHands",
+      "kind": 0,
+      "title": "작동 점검표 · 대조하기(탈수 지침)",
+      "phase": "02  같은 시간",
+      "command": {
+        "targetId": "cycle",
+        "templateKey": "compare(Document:)",
+        "argumentIds": [
+          "knot"
+        ]
+      },
+      "x": 6918,
+      "y": 45,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "twoHands",
+      "kind": 1,
+      "title": "응답 · 작동 점검표 · 대조하기(탈수 지침)",
+      "phase": "02  같은 시간",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[pair|작업 인원 산정]] 두 스위치를 함께 눌러야 합니다. 한 사람이 두 자리를 오갈 수는 없습니다.",
+          "label": "[[pair|작업 인원 산정]] 두 스위치를 함께 눌러야 합니다. 한 사람이 두 자리를 오갈 수는 없습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 7408,
+      "y": 45,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_pair",
+      "kind": 7,
+      "title": "작업 인원 산정",
+      "phase": "02  같은 시간",
+      "informationId": "pair",
+      "informationFields": [
+        "description"
+      ],
+      "x": 7898,
+      "y": 257,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_split",
+      "kind": 0,
+      "title": "무전 기록 · 읽기()",
+      "phase": "02  같은 시간",
+      "command": {
+        "targetId": "callS",
+        "templateKey": "read()",
+        "argumentIds": []
+      },
+      "x": 8388,
+      "y": 45,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "split",
+      "kind": 1,
+      "title": "응답 · 무전 기록 · 읽기()",
+      "phase": "02  같은 시간",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "종이 울릴 때마다 수신등 두 개가 함께 켜진다. [[inside|내선]]과 [[outside|외선]] 원본을 [[duet|동시 신호 대조기]]로 보낸다.",
+          "label": "종이 울릴 때마다 수신등 두 개가 함께 켜진다. [[inside|내선]]과 [[outside|외선]] 원본을 [[duet|동시 신호 대조기]]로 보낸다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 8878,
+      "y": 45,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_inside",
+      "kind": 7,
+      "title": "내선 녹음본",
+      "phase": "02  같은 시간",
+      "informationId": "inside",
+      "informationFields": [
+        "description"
+      ],
+      "x": 9368,
+      "y": 45,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "info_outside",
+      "kind": 7,
+      "title": "외선 녹음본",
+      "phase": "02  같은 시간",
+      "informationId": "outside",
+      "informationFields": [
+        "description"
+      ],
+      "x": 9368,
+      "y": 257,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "info_duet",
+      "kind": 7,
+      "title": "동시 신호 대조기",
+      "phase": "02  같은 시간",
+      "informationId": "duet",
+      "informationFields": [
+        "description"
+      ],
+      "x": 9368,
+      "y": 469,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_voices",
+      "kind": 0,
+      "title": "동시 신호 대조기 · 실행(내선 녹음본, 외선 녹음본)",
+      "phase": "02  같은 시간",
+      "command": {
+        "targetId": "duet",
+        "templateKey": "run(Any:DigitalFile,Any:DigitalFile)",
+        "argumentIds": [
+          "inside",
+          "outside"
+        ],
+        "workMinutes": 4,
+        "programStep": "종소리 간격 일치",
+        "workRamKB": 56
+      },
+      "x": 9858,
+      "y": 45,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "voices",
+      "kind": 1,
+      "title": "응답 · 동시 신호 대조기 · 실행(내선 녹음본, 외선 녹음본)",
+      "phase": "02  같은 시간",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[sync|회선 대조표]] 종이 처음 울릴 때 바깥에서 “내 쪽은 됐어요”. 안쪽 루스의 카운트는 그 사이에도 계속됐다.",
+          "label": "[[sync|회선 대조표]] 종이 처음 울릴 때 바깥에서 “내 쪽은 됐어요”. 안쪽 루스의 카운트는 그 사이에도 계속됐다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 10348,
+      "y": 45,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_sync",
+      "kind": 7,
+      "title": "회선 대조표",
+      "phase": "02  같은 시간",
+      "informationId": "sync",
+      "informationFields": [
+        "description"
+      ],
+      "x": 10838,
+      "y": 45,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "ck40",
+      "kind": 2,
+      "title": "nightPass",
+      "phase": "02  같은 시간",
+      "condition": {
+        "kind": 16,
+        "subject": "nightPass",
+        "negate": false
+      },
+      "x": 58,
+      "y": 479,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_reissue",
+      "kind": 0,
+      "title": "야간조 통근증 · 사용하기(하버 세탁소)",
+      "phase": "02  같은 시간",
+      "command": {
+        "targetId": "nightPass",
+        "templateKey": "use(Any:Physical)",
+        "argumentIds": [
+          "wash"
+        ]
+      },
+      "x": 3978,
+      "y": 253,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "reissue",
+      "kind": 1,
+      "title": "응답 · 야간조 통근증 · 사용하기(하버 세탁소)",
+      "phase": "02  같은 시간",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[roster|반장 휴가표]]를 출력했습니다. 승인 담당은 [[Hugh|휴 로웰]]. 통근증을 지휘소로 다시 요청하면 주인에게 돌려줄 수 있습니다.",
+          "label": "[[roster|반장 휴가표]]를 출력했습니다. 승인 담당은 [[Hugh|휴 로웰]]. 통근증을 지휘소로 다시 요청하면 주인에게 돌려줄 수 있습니다."
+        },
+        "onReport": {
+          "triggers": [
+            {
+              "id": "c02.passPrinted",
+              "value": true
+            }
+          ],
+          "quests": []
+        }
+      },
+      "x": 4468,
+      "y": 407,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_roster",
+      "kind": 7,
+      "title": "반장 근무지",
+      "phase": "02  같은 시간",
+      "informationId": "roster",
+      "informationFields": [
+        "description"
+      ],
+      "x": 12308,
+      "y": 45,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "info_Hugh",
+      "kind": 7,
+      "title": "휴 로웰",
+      "phase": "02  같은 시간",
+      "informationId": "Hugh",
+      "informationFields": [
+        "occupation",
+        "voice"
+      ],
+      "x": 12308,
+      "y": 257,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_accountS",
+      "kind": 0,
+      "title": "루스 클라인 · 제시하기(회선 대조표)",
+      "phase": "02  같은 시간",
+      "command": {
+        "targetId": "Ruth",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "sync"
+        ]
+      },
+      "x": 11328,
+      "y": 45,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "accountS",
+      "kind": 1,
+      "title": "응답 · 루스 클라인 · 제시하기(회선 대조표)",
+      "phase": "02  같은 시간",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "맞아요. 벨 반장님 목소리예요. [[roster|휴가표]]에는 집에 계셨겠죠. 근무표를 바꾸는 건 [[Hugh|휴 로웰]] 씨예요.",
+          "label": "맞아요. 벨 반장님 목소리예요. [[roster|휴가표]]에는 집에 계셨겠죠. 근무표를 바꾸는 건 [[Hugh|휴 로웰]] 씨예요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 11818,
+      "y": 45,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "do_excuseS",
+      "kind": 0,
+      "title": "루스 클라인 · 대화하기()",
+      "phase": "02  같은 시간",
+      "command": {
+        "targetId": "Ruth",
+        "templateKey": "talk()",
+        "argumentIds": []
+      },
+      "x": 6918,
+      "y": 253,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "excuseS",
+      "kind": 1,
+      "title": "응답 · 루스 클라인 · 대화하기()",
+      "phase": "02  같은 시간",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "샘 작업증이요? 끈이 짧아서 절대로 제 목엔 안 맞아요. [[callS|무전]] 켤 때도 벽에 걸어 놨는데.",
+          "label": "샘 작업증이요? 끈이 짧아서 절대로 제 목엔 안 맞아요. [[callS|무전]] 켤 때도 벽에 걸어 놨는데."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 7408,
+      "y": 407,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "page2",
+      "kind": 11,
+      "title": "두 자리",
+      "phase": "02  같은 시간",
+      "reportOrder": 2,
+      "reportPage": {
+        "id": "page2",
+        "title": "두 자리",
+        "questions": [
+          {
+            "id": "q2x1",
+            "prompt": "물리적으로 몇 명이 필요했습니까?",
+            "slots": [
+              {
+                "id": "s2x1",
+                "alternatives": [
+                  {
+                    "entityId": "pair",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ],
+                "corrections": [
+                  {
+                    "entityId": "knot",
+                    "message": "작업 지침만으로 그날 실제로 기계가 돌아갔는지는 알 수 없습니다."
+                  },
+                  {
+                    "entityId": "cycle",
+                    "message": "한 사람이 번갈아 누를 수 있었는지도 검토하십시오."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "q2x2",
+            "prompt": "누구의 목소리가 겹쳤습니까?",
+            "slots": [
+              {
+                "id": "s2x2",
+                "alternatives": [
+                  {
+                    "entityId": "sync",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ],
+                "corrections": [
+                  {
+                    "entityId": "callS",
+                    "message": "순서를 바꾸어 녹음해도 같은 소리가 날 수 있습니다. 두 회선에 함께 잡힌 소리가 있습니까?"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "q2x3",
+            "prompt": "누가 현장에 없어야 했습니까?",
+            "slots": [
+              {
+                "id": "s2x3",
+                "alternatives": [
+                  {
+                    "entityId": "roster",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "lead": "탈수기의 가동 조건을 대조하고 무전 기록의 두 회선을 비교하십시오. 작업자에게 분석 결과를 보여 주십시오."
+      },
+      "x": 1038,
+      "y": 533,
+      "editorWidth": 398,
+      "editorHeight": 266
+    },
+    {
+      "id": "do_order",
+      "kind": 0,
+      "title": "코라 벨 · 제시하기(반장 근무지)",
+      "phase": "03  하루 일당",
+      "command": {
+        "targetId": "Cora",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "roster"
+        ]
+      },
+      "x": 12798,
+      "y": 45,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "order",
+      "kind": 1,
+      "title": "응답 · 코라 벨 · 제시하기(반장 근무지)",
+      "phase": "03  하루 일당",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "반납할 휴가가 남았으면 진작 냈어요. [[nightOrder|대체근무 각서]]요. 샘 일당만큼은 보내 달랬어요. 어디로 갔는진 물어보셨죠?",
+          "label": "반납할 휴가가 남았으면 진작 냈어요. [[nightOrder|대체근무 각서]]요. 샘 일당만큼은 보내 달랬어요. 어디로 갔는진 물어보셨죠?"
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 13288,
+      "y": 45,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_nightOrder",
+      "kind": 7,
+      "title": "대체근무 각서",
+      "phase": "03  하루 일당",
+      "informationId": "nightOrder",
+      "informationFields": [
+        "description"
+      ],
+      "x": 13778,
+      "y": 257,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_ledgerTip",
+      "kind": 0,
+      "title": "휴 로웰 · 대화하기()",
+      "phase": "03  하루 일당",
+      "command": {
+        "targetId": "Hugh",
+        "templateKey": "talk()",
+        "argumentIds": []
+      },
+      "x": 12798,
+      "y": 253,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "ledgerTip",
+      "kind": 1,
+      "title": "응답 · 휴 로웰 · 대화하기()",
+      "phase": "03  하루 일당",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "두 장이라면 한 장은 반려됐겠죠. …반려된 쪽도 없어요? 잠깐만요. [[tickets|청구서]]의 왼쪽 모서리 좀 보여 주실래요?",
+          "label": "두 장이라면 한 장은 반려됐겠죠. …반려된 쪽도 없어요? 잠깐만요. [[tickets|청구서]]의 왼쪽 모서리 좀 보여 주실래요?"
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 13288,
+      "y": 407,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "do_clerk",
+      "kind": 0,
+      "title": "휴 로웰 · 제시하기(두 장의 청구서)",
+      "phase": "03  하루 일당",
+      "command": {
+        "targetId": "Hugh",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "tickets"
+        ]
+      },
+      "x": 14268,
+      "y": 45,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "clerk",
+      "kind": 1,
+      "title": "응답 · 휴 로웰 · 제시하기(두 장의 청구서)",
+      "phase": "03  하루 일당",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "펠 앞으로 발송한 수표가 없어요. [[billS|센터 원장]]에는 지급이라고요? 그럼 [[envelope|정산 봉투]]도 같이 보세요.",
+          "label": "펠 앞으로 발송한 수표가 없어요. [[billS|센터 원장]]에는 지급이라고요? 그럼 [[envelope|정산 봉투]]도 같이 보세요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 14758,
+      "y": 45,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_billS",
+      "kind": 7,
+      "title": "센터 원장",
+      "phase": "03  하루 일당",
+      "informationId": "billS",
+      "informationFields": [
+        "description"
+      ],
+      "x": 15248,
+      "y": 45,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "info_envelope",
+      "kind": 7,
+      "title": "정산 봉투",
+      "phase": "03  하루 일당",
+      "informationId": "envelope",
+      "informationFields": [
+        "description"
+      ],
+      "x": 15248,
+      "y": 257,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_address",
+      "kind": 0,
+      "title": "센터 원장 · 대조하기(정산 봉투)",
+      "phase": "03  하루 일당",
+      "command": {
+        "targetId": "billS",
+        "templateKey": "compare(Document:)",
+        "argumentIds": [
+          "envelope"
+        ]
+      },
+      "x": 15738,
+      "y": 45,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "address",
+      "kind": 1,
+      "title": "응답 · 센터 원장 · 대조하기(정산 봉투)",
+      "phase": "03  하루 일당",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[bond|병원 입금증]] 급여가 들어간 2031은 펠의 계좌가 아니었다. 입원 보증금을 받는 병원 창구다.",
+          "label": "[[bond|병원 입금증]] 급여가 들어간 2031은 펠의 계좌가 아니었다. 입원 보증금을 받는 병원 창구다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 16228,
+      "y": 45,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_bond",
+      "kind": 7,
+      "title": "병원 입금증",
+      "phase": "03  하루 일당",
+      "informationId": "bond",
+      "informationFields": [
+        "description"
+      ],
+      "x": 16718,
+      "y": 45,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_justify",
+      "kind": 0,
+      "title": "휴 로웰 · 제시하기(대체근무 각서)",
+      "phase": "03  하루 일당",
+      "command": {
+        "targetId": "Hugh",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "nightOrder"
+        ]
+      },
+      "x": 16718,
+      "y": 257,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "justify",
+      "kind": 1,
+      "title": "응답 · 휴 로웰 · 제시하기(대체근무 각서)",
+      "phase": "03  하루 일당",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "두 사람이 일했으니 두 사람 값을 받았어요. 그중 한 사람 이름을 바꾼 게 접니다. 펠을 복도로 내보낸다고 해서요. [[payment|지급 정정서]]를 다시 올리겠습니다.",
+          "label": "두 사람이 일했으니 두 사람 값을 받았어요. 그중 한 사람 이름을 바꾼 게 접니다. 펠을 복도로 내보낸다고 해서요. [[payment|지급 정정서]]를 다시 올리겠습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 17208,
+      "y": 45,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_payment",
+      "kind": 7,
+      "title": "지급 정정서",
+      "phase": "03  하루 일당",
+      "informationId": "payment",
+      "informationFields": [
+        "description"
+      ],
+      "x": 17698,
+      "y": 45,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "page3",
+      "kind": 11,
+      "title": "최종 보고서",
+      "phase": "03  하루 일당",
+      "reportOrder": 3,
+      "reportPage": {
+        "id": "page3",
+        "title": "최종 보고서",
+        "questions": [
+          {
+            "id": "q3x1",
+            "prompt": "실제 투입 인원을 정한 합의는?",
+            "slots": [
+              {
+                "id": "s3x1",
+                "alternatives": [
+                  {
+                    "entityId": "nightOrder",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "q3x2",
+            "prompt": "일당이 도착한 곳은?",
+            "slots": [
+              {
+                "id": "s3x2",
+                "alternatives": [
+                  {
+                    "entityId": "bond",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ],
+                "corrections": [
+                  {
+                    "entityId": "billS",
+                    "message": "원장의 수취인란과 실제 계좌 명의가 일치하는지 확인하십시오."
+                  },
+                  {
+                    "entityId": "envelope",
+                    "message": "계좌 명의만으로는 이번 지급을 증명할 수 없습니다."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "q3x3",
+            "prompt": "밀린 급여는 어떻게 처리됐습니까?",
+            "slots": [
+              {
+                "id": "s3x3",
+                "alternatives": [
+                  {
+                    "entityId": "payment",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ],
+                "corrections": [
+                  {
+                    "entityId": "nightOrder",
+                    "message": "근로자의 사전 약속이 이후의 지급을 보장하지는 않습니다."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "lead": "반장과 정산원에게 각자 담당한 서류를 확인하십시오. 돈을 따라간 뒤 대체근무 약속을 정산원에게 제시하십시오."
+      },
+      "x": 1528,
+      "y": 733,
+      "editorWidth": 398,
+      "editorHeight": 266
+    },
+    {
+      "id": "ck66",
+      "kind": 2,
+      "title": "pier",
+      "phase": "04  전화 전",
+      "condition": {
+        "kind": 2,
+        "subject": "pier",
+        "negate": false
+      },
+      "x": 58,
+      "y": 691,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_callPier",
+      "kind": 0,
+      "title": "남쪽 잔교 · 살펴보기()",
+      "phase": "04  전화 전",
+      "command": {
+        "targetId": "pier",
+        "templateKey": "look()",
+        "argumentIds": []
+      },
+      "x": 548,
+      "y": 821,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "callPier",
+      "kind": 1,
+      "title": "응답 · 남쪽 잔교 · 살펴보기()",
+      "phase": "04  전화 전",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[pierLog|잔교 초동 기록]] 배에서 구조 신호가 들립니다. 관할 수상대에 연락했습니다.",
+          "label": "[[pierLog|잔교 초동 기록]] 배에서 구조 신호가 들립니다. 관할 수상대에 연락했습니다."
+        },
+        "onReport": {
+          "triggers": [
+            {
+              "id": "river.alert",
+              "value": true
+            }
+          ],
+          "quests": []
+        }
+      },
+      "x": 1038,
+      "y": 885,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_pierLog",
+      "kind": 7,
+      "title": "잔교 초동 기록",
+      "phase": "04  전화 전",
+      "informationId": "pierLog",
+      "informationFields": [
+        "description"
+      ],
+      "x": 1528,
+      "y": 1085,
+      "editorWidth": 310,
+      "editorHeight": 126
+    }
+  ],
+  "links": [
+    {
+      "from": "mail",
+      "to": "info_Strike"
+    },
+    {
+      "from": "mail",
+      "to": "info_Cora"
+    },
+    {
+      "from": "mail",
+      "to": "connect"
+    },
+    {
+      "from": "connect",
+      "to": "call"
+    },
+    {
+      "from": "call",
+      "to": "line1"
+    },
+    {
+      "from": "line1",
+      "to": "line2"
+    },
+    {
+      "from": "line2",
+      "to": "line3"
+    },
+    {
+      "from": "call",
+      "to": "info_Sam"
+    },
+    {
+      "from": "do_sub",
+      "to": "sub"
+    },
+    {
+      "from": "info_Cora",
+      "to": "do_sub"
+    },
+    {
+      "from": "info_Sam",
+      "to": "do_sub"
+    },
+    {
+      "from": "sub",
+      "to": "info_register"
+    },
+    {
+      "from": "sub",
+      "to": "info_cardS"
+    },
+    {
+      "from": "do_cause",
+      "to": "cause"
+    },
+    {
+      "from": "info_Cora",
+      "to": "do_cause"
+    },
+    {
+      "from": "info_Strike",
+      "to": "do_cause"
+    },
+    {
+      "from": "cause",
+      "to": "info_tickets"
+    },
+    {
+      "from": "cause",
+      "to": "info_wash"
+    },
+    {
+      "from": "cause",
+      "to": "info_Ruth"
+    },
+    {
+      "from": "do_worry",
+      "to": "worry"
+    },
+    {
+      "from": "info_Cora",
+      "to": "do_worry"
+    },
+    {
+      "from": "worry",
+      "to": "info_Sam"
+    },
+    {
+      "from": "worry",
+      "to": "info_Strike"
+    },
+    {
+      "from": "mail",
+      "to": "page1"
+    },
+    {
+      "from": "do_tour",
+      "to": "tour"
+    },
+    {
+      "from": "info_wash",
+      "to": "do_tour"
+    },
+    {
+      "from": "tour",
+      "to": "info_knot"
+    },
+    {
+      "from": "tour",
+      "to": "info_press"
+    },
+    {
+      "from": "tour",
+      "to": "info_callS"
+    },
+    {
+      "from": "do_floor",
+      "to": "floor"
+    },
+    {
+      "from": "info_press",
+      "to": "do_floor"
+    },
+    {
+      "from": "floor",
+      "to": "info_cycle"
+    },
+    {
+      "from": "floor",
+      "to": "info_Ruth"
+    },
+    {
+      "from": "do_twoHands",
+      "to": "twoHands"
+    },
+    {
+      "from": "info_cycle",
+      "to": "do_twoHands"
+    },
+    {
+      "from": "info_knot",
+      "to": "do_twoHands"
+    },
+    {
+      "from": "twoHands",
+      "to": "info_pair"
+    },
+    {
+      "from": "do_split",
+      "to": "split"
+    },
+    {
+      "from": "info_callS",
+      "to": "do_split"
+    },
+    {
+      "from": "split",
+      "to": "info_inside"
+    },
+    {
+      "from": "split",
+      "to": "info_outside"
+    },
+    {
+      "from": "split",
+      "to": "info_duet"
+    },
+    {
+      "from": "do_voices",
+      "to": "voices"
+    },
+    {
+      "from": "info_duet",
+      "to": "do_voices"
+    },
+    {
+      "from": "info_inside",
+      "to": "do_voices"
+    },
+    {
+      "from": "info_outside",
+      "to": "do_voices"
+    },
+    {
+      "from": "voices",
+      "to": "info_sync"
+    },
+    {
+      "from": "do_reissue",
+      "to": "reissue"
+    },
+    {
+      "from": "ck40",
+      "to": "do_reissue"
+    },
+    {
+      "from": "info_wash",
+      "to": "do_reissue"
+    },
+    {
+      "from": "reissue",
+      "to": "info_roster"
+    },
+    {
+      "from": "reissue",
+      "to": "info_Hugh"
+    },
+    {
+      "from": "do_accountS",
+      "to": "accountS"
+    },
+    {
+      "from": "info_Ruth",
+      "to": "do_accountS"
+    },
+    {
+      "from": "info_sync",
+      "to": "do_accountS"
+    },
+    {
+      "from": "accountS",
+      "to": "info_roster"
+    },
+    {
+      "from": "accountS",
+      "to": "info_Hugh"
+    },
+    {
+      "from": "do_excuseS",
+      "to": "excuseS"
+    },
+    {
+      "from": "info_Ruth",
+      "to": "do_excuseS"
+    },
+    {
+      "from": "excuseS",
+      "to": "info_callS"
+    },
+    {
+      "from": "page1",
+      "to": "page2"
+    },
+    {
+      "from": "do_order",
+      "to": "order"
+    },
+    {
+      "from": "info_Cora",
+      "to": "do_order"
+    },
+    {
+      "from": "info_roster",
+      "to": "do_order"
+    },
+    {
+      "from": "order",
+      "to": "info_nightOrder"
+    },
+    {
+      "from": "do_ledgerTip",
+      "to": "ledgerTip"
+    },
+    {
+      "from": "info_Hugh",
+      "to": "do_ledgerTip"
+    },
+    {
+      "from": "ledgerTip",
+      "to": "info_tickets"
+    },
+    {
+      "from": "do_clerk",
+      "to": "clerk"
+    },
+    {
+      "from": "info_Hugh",
+      "to": "do_clerk"
+    },
+    {
+      "from": "info_tickets",
+      "to": "do_clerk"
+    },
+    {
+      "from": "clerk",
+      "to": "info_billS"
+    },
+    {
+      "from": "clerk",
+      "to": "info_envelope"
+    },
+    {
+      "from": "do_address",
+      "to": "address"
+    },
+    {
+      "from": "info_billS",
+      "to": "do_address"
+    },
+    {
+      "from": "info_envelope",
+      "to": "do_address"
+    },
+    {
+      "from": "address",
+      "to": "info_bond"
+    },
+    {
+      "from": "do_justify",
+      "to": "justify"
+    },
+    {
+      "from": "info_Hugh",
+      "to": "do_justify"
+    },
+    {
+      "from": "info_nightOrder",
+      "to": "do_justify"
+    },
+    {
+      "from": "address",
+      "to": "do_justify"
+    },
+    {
+      "from": "justify",
+      "to": "info_payment"
+    },
+    {
+      "from": "page2",
+      "to": "page3"
+    },
+    {
+      "from": "do_callPier",
+      "to": "callPier"
+    },
+    {
+      "from": "ck66",
+      "to": "do_callPier"
+    },
+    {
+      "from": "callPier",
+      "to": "info_pierLog"
+    }
+  ]
+}

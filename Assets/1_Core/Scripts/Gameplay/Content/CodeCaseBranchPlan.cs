@@ -387,12 +387,15 @@ namespace Codetective.Gameplay
             template.Parameters.Select((parameter, i) => discovered.Contains(ids[i]) && objects.TryGetValue(ids[i], out Datum value) &&
                 catalog.Schemas.Accepts(parameter.Kind, parameter.SchemaId, value, catalog.Entity)).All(match => match);
 
+        // A recorded clue or an item handed over in consultation can establish an
+        // identity before this graph opens. This grants no unobserved fields.
+        private static bool ConfirmsIdentity(CaseCheckKind kind) =>
+            kind == CaseCheckKind.Evidence || kind == CaseCheckKind.AtHeadquarters || kind == CaseCheckKind.CarriedByThread;
+
         private IEnumerable<string> DiscoveriesFrom(CaseNode node, IReadOnlyDictionary<string, string> dialoguePath = null)
         {
-            // Holding an object from an external consultation proves its identity here,
-            // even if there is no discovery node for it inside this investigation.
             if (node.kind == CaseNodeKind.Condition && node.condition != null && !node.condition.negate &&
-                (node.condition.kind == CaseCheckKind.AtHeadquarters || node.condition.kind == CaseCheckKind.CarriedByThread))
+                ConfirmsIdentity(node.condition.kind))
                 yield return node.condition.subject;
             if (node.kind != CaseNodeKind.Mail && node.kind != CaseNodeKind.Response &&
                 node.kind != CaseNodeKind.MailChoice && node.kind != CaseNodeKind.Dialogue && node.kind != CaseNodeKind.Conversation &&

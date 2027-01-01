@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 575fde60b1403303a672c554f621dbc4, type: 3}
+  m_Name: Notice01
+  m_EditorClassIdentifier: ''
+  message:
+    id: dispatch-01
+    day: 1
+    dateOnDelivery: 1
+    mailbox: 1
+    sender: 비밀 수사 관리국
+    recipient: Kernel
+    subject: 방송국 회신 및 처분 통지
+    body: '에린 모스 씨와 따님이 귀가했습니다. 학교는 악기 세 대를 실제로 인수한 뒤 다시 정산하기로 했습니다.
+
+
+      금일부로 NSF 홍보부의 대외 홍보 활동을 90일간 정지합니다. 예정된 기증 방송도 포함합니다.'
+    condition:
+      triggersOn:
+      - case.c01.resolved
+      triggersOff: []
+      quests: []
+    paragraphs: []

@@ -1,0 +1,693 @@
+{
+  "version": 2,
+  "id": "supplement",
+  "title": "CASE 03 · 수사 결과 검토 통보",
+  "graphLayoutVersion": 1,
+  "objects": [
+    {
+      "id": "Ellen",
+      "schema": "Person",
+      "label": "엘런 리드",
+      "names": [
+        {
+          "language": 1,
+          "name": "엘런리드"
+        }
+      ],
+      "fields": [
+        {
+          "code": "occupation",
+          "value": {
+            "kind": 3,
+            "text": "도선 개조 공사를 감독한 작업 치료사",
+            "label": "도선 개조 공사를 감독한 작업 치료사"
+          }
+        },
+        {
+          "code": "voice",
+          "value": {
+            "kind": 3,
+            "text": "차분한 중년 여성",
+            "label": "차분한 중년 여성"
+          }
+        }
+      ],
+      "shared": true
+    },
+    {
+      "id": "stamp",
+      "schema": "Document",
+      "label": "정비 봉인",
+      "names": [
+        {
+          "language": 1,
+          "name": "정비봉인"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "차로를 도선 측에서 인수했다는 봉인. 마모된 스프링 아래서 기름때가 나옴.",
+            "label": "차로를 도선 측에서 인수했다는 봉인. 마모된 스프링 아래서 기름때가 나옴."
+          }
+        }
+      ],
+      "shared": true
+    },
+    {
+      "id": "useList",
+      "schema": "Document",
+      "label": "운행 배차표",
+      "names": [
+        {
+          "language": 1,
+          "name": "운행배차표"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "훈련 종료 직후. 직원 1명, 기사 1명, 빈 이동차. 고정핀 잠금 점검은 도선 측에 위임.",
+            "label": "훈련 종료 직후. 직원 1명, 기사 1명, 빈 이동차. 고정핀 잠금 점검은 도선 측에 위임."
+          }
+        }
+      ],
+      "shared": true
+    },
+    {
+      "id": "override",
+      "schema": "Document",
+      "label": "출발 경위서",
+      "names": [
+        {
+          "language": 1,
+          "name": "출발경위서"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "퇴근 차량 시간이 다가오자 기사와 동승 직원이 스프링을 젖히고 고정핀을 미리 뽑았다. 경사판을 대기 전에 운반대가 내려갔다.",
+            "label": "퇴근 차량 시간이 다가오자 기사와 동승 직원이 스프링을 젖히고 고정핀을 미리 뽑았다. 경사판을 대기 전에 운반대가 내려갔다."
+          }
+        }
+      ],
+      "shared": true
+    },
+    {
+      "id": "lease",
+      "schema": "Document",
+      "label": "도선 사용 계약",
+      "names": [
+        {
+          "language": 1,
+          "name": "도선사용계약"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "환자 훈련 장소의 임차인 NSF. 승강기 관리 책임은 선주. 변경은 쌍방 서면으로 신고.",
+            "label": "환자 훈련 장소의 임차인 NSF. 승강기 관리 책임은 선주. 변경은 쌍방 서면으로 신고."
+          }
+        }
+      ]
+    },
+    {
+      "id": "red",
+      "schema": "Document",
+      "label": "첨부 인계표",
+      "names": [
+        {
+          "language": 1,
+          "name": "첨부인계표"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "고정핀 검사 책임자가 공란이다. 뒷장에서 시설 이용자 실명과 진단 코드까지 한꺼번에 복사했다.",
+            "label": "고정핀 검사 책임자가 공란이다. 뒷장에서 시설 이용자 실명과 진단 코드까지 한꺼번에 복사했다."
+          }
+        }
+      ],
+      "inspection": {
+        "shape": 1,
+        "faces": [
+          {
+            "side": 0,
+            "parts": [
+              {
+                "id": "seal",
+                "label": "발행란",
+                "note": "종이 왼쪽 아래가 뒤로 접혀 있다.",
+                "x": 135,
+                "y": 300,
+                "w": 318,
+                "h": 80
+              }
+            ],
+            "marks": [
+              {
+                "kind": 3,
+                "x": 180,
+                "y": 170,
+                "w": 240,
+                "h": 44,
+                "text": "COPY"
+              }
+            ]
+          },
+          {
+            "side": 2,
+            "parts": [
+              {
+                "id": "fold",
+                "label": "접수 직인",
+                "note": "두 번째 장에 접수인이 찍혀 있다.",
+                "x": 134,
+                "y": 155,
+                "w": 358,
+                "h": 128
+              }
+            ],
+            "marks": [
+              {
+                "kind": 3,
+                "x": 200,
+                "y": 190,
+                "w": 206,
+                "h": 50,
+                "text": "/////  07"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "slip",
+      "schema": "Document",
+      "label": "시설 변경 통지",
+      "names": [
+        {
+          "language": 1,
+          "name": "시설변경통지"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "훈련 시작일보다 사흘 늦게 접수했다. 기한은 운용 개시 전날까지.",
+            "label": "훈련 시작일보다 사흘 늦게 접수했다. 기한은 운용 개시 전날까지."
+          }
+        }
+      ]
+    },
+    {
+      "id": "narrow",
+      "schema": "Document",
+      "label": "시설 부분 사본",
+      "names": [
+        {
+          "language": 1,
+          "name": "시설부분사본"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "시설명, 훈련일, 접수 직인만 포함한다. 병동 이용자 내역은 접어 가렸다.",
+            "label": "시설명, 훈련일, 접수 직인만 포함한다. 병동 이용자 내역은 접어 가렸다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "days",
+      "schema": "Document",
+      "label": "제출 기한 대조",
+      "names": [
+        {
+          "language": 1,
+          "name": "제출기한대조"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "사용 계약 제9조. 모든 변경 서류는 훈련 시작 전에 제출할 것. 책임자 공란인 채 기한 초과.",
+            "label": "사용 계약 제9조. 모든 변경 서류는 훈련 시작 전에 제출할 것. 책임자 공란인 채 기한 초과."
+          }
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "mail",
+      "kind": 6,
+      "title": "메일 수신",
+      "phase": "01  접수",
+      "mail": {
+        "chapter": 3,
+        "showInIndex": false,
+        "day": 1,
+        "sender": "국가기록보안국 / 현장지원과",
+        "subject": "CASE 03 · 수사 결과 검토 통보",
+        "condition": {
+          "triggersOn": [
+            "ward.request"
+          ],
+          "triggersOff": [],
+          "quests": []
+        },
+        "returnedCaseId": "c03",
+        "body": "사건 경위, 관련 인물, 두 사람의 구조를 확인했습니다.\n\n보고서 반려\n제출하신 자료로는 NSF 해당 시설에 대한 행정적 조치를 시행하기 어렵습니다.\n\n어떻게든 NSF의 활동을 저지하십시오.\n\n[[Ellen|리드]]에게 [[stamp|정비 봉인]]의 인수 내역을 요청하십시오. 부속 서류는 위반 사실이 확인되는 범위에서 첨부하십시오."
+      },
+      "x": 58,
+      "y": 45,
+      "editorWidth": 425,
+      "editorHeight": 348
+    },
+    {
+      "id": "info_Ellen",
+      "kind": 7,
+      "title": "엘런 리드",
+      "phase": "01  접수",
+      "informationId": "Ellen",
+      "informationFields": [
+        "occupation",
+        "voice"
+      ],
+      "x": 548,
+      "y": 45,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "info_stamp",
+      "kind": 7,
+      "title": "정비 봉인",
+      "phase": "01  접수",
+      "informationId": "stamp",
+      "informationFields": [
+        "description"
+      ],
+      "x": 548,
+      "y": 257,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_request",
+      "kind": 0,
+      "title": "엘런 리드 · 제시하기(정비 봉인)",
+      "phase": "01  접수",
+      "command": {
+        "targetId": "Ellen",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "stamp"
+        ]
+      },
+      "x": 1038,
+      "y": 45,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "request",
+      "kind": 1,
+      "title": "응답 · 엘런 리드 · 제시하기(정비 봉인)",
+      "phase": "01  접수",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "제가 인수한 건 난간까지예요. [[lease|사용 계약]]과 [[red|인계표]]요. 맨 뒤에 진료과로 보낸 명단도 붙어 있어요. 복사하실 때 좀 접어 주세요.",
+          "label": "제가 인수한 건 난간까지예요. [[lease|사용 계약]]과 [[red|인계표]]요. 맨 뒤에 진료과로 보낸 명단도 붙어 있어요. 복사하실 때 좀 접어 주세요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 1528,
+      "y": 45,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_red",
+      "kind": 7,
+      "title": "첨부 인계표",
+      "phase": "01  접수",
+      "informationId": "red",
+      "informationFields": [
+        "description"
+      ],
+      "x": 2018,
+      "y": 45,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "info_lease",
+      "kind": 7,
+      "title": "도선 사용 계약",
+      "phase": "01  접수",
+      "informationId": "lease",
+      "informationFields": [
+        "description"
+      ],
+      "x": 2018,
+      "y": 257,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_post",
+      "kind": 0,
+      "title": "첨부 인계표 · 조사하기()",
+      "phase": "01  접수",
+      "command": {
+        "targetId": "red",
+        "templateKey": "examine()",
+        "argumentIds": []
+      },
+      "x": 2508,
+      "y": 45,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "post",
+      "kind": 1,
+      "title": "응답 · 첨부 인계표 · 조사하기()",
+      "phase": "01  접수",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[slip|시설 변경 통지]]의 접수 직인이 비친다. 첫 훈련일보다 사흘 늦다.",
+          "label": "[[slip|시설 변경 통지]]의 접수 직인이 비친다. 첫 훈련일보다 사흘 늦다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        },
+        "partId": "fold"
+      },
+      "x": 2998,
+      "y": 45,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_slip",
+      "kind": 7,
+      "title": "시설 변경 통지",
+      "phase": "01  접수",
+      "informationId": "slip",
+      "informationFields": [
+        "description"
+      ],
+      "x": 3488,
+      "y": 45,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_narrow",
+      "kind": 0,
+      "title": "시설 변경 통지 · 읽기()",
+      "phase": "01  접수",
+      "command": {
+        "targetId": "slip",
+        "templateKey": "read()",
+        "argumentIds": []
+      },
+      "x": 3978,
+      "y": 45,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "narrow",
+      "kind": 1,
+      "title": "응답 · 시설 변경 통지 · 읽기()",
+      "phase": "01  접수",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "명단을 뒤로 접었다. 날짜와 직인만 남긴 [[narrow|시설 부분 사본]] 한 장.",
+          "label": "명단을 뒤로 접었다. 날짜와 직인만 남긴 [[narrow|시설 부분 사본]] 한 장."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 4468,
+      "y": 45,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_narrow",
+      "kind": 7,
+      "title": "시설 부분 사본",
+      "phase": "01  접수",
+      "informationId": "narrow",
+      "informationFields": [
+        "description"
+      ],
+      "x": 4958,
+      "y": 45,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_compareDays",
+      "kind": 0,
+      "title": "시설 변경 통지 · 대조하기(도선 사용 계약)",
+      "phase": "01  접수",
+      "command": {
+        "targetId": "slip",
+        "templateKey": "compare(Document:)",
+        "argumentIds": [
+          "lease"
+        ]
+      },
+      "x": 3978,
+      "y": 253,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "compareDays",
+      "kind": 1,
+      "title": "응답 · 시설 변경 통지 · 대조하기(도선 사용 계약)",
+      "phase": "01  접수",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[days|기한 대조]] 사전 신고 조항 제9조를 위반했다. 사고 원인과의 관련은 확인되지 않았다.",
+          "label": "[[days|기한 대조]] 사전 신고 조항 제9조를 위반했다. 사고 원인과의 관련은 확인되지 않았다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 4468,
+      "y": 407,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_days",
+      "kind": 7,
+      "title": "제출 기한 대조",
+      "phase": "01  접수",
+      "informationId": "days",
+      "informationFields": [
+        "description"
+      ],
+      "x": 4958,
+      "y": 257,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "page1",
+      "kind": 11,
+      "title": "추가 최종 보고서",
+      "phase": "01  접수",
+      "reportOrder": 1,
+      "reportPage": {
+        "id": "page1",
+        "title": "추가 최종 보고서",
+        "questions": [
+          {
+            "id": "q1x1",
+            "prompt": "적용할 수 있는 조항은?",
+            "slots": [
+              {
+                "id": "s1x1",
+                "alternatives": [
+                  {
+                    "entityId": "days",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ],
+                "corrections": [
+                  {
+                    "entityId": "slip",
+                    "message": "접수 날짜를 확인했습니다. 적용되는 기한은 무엇입니까?"
+                  },
+                  {
+                    "entityId": "lease",
+                    "message": "계약에 실제 접수 날짜가 적혀 있지는 않습니다."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "q1x2",
+            "prompt": "첨부할 인계 자료를 선택하십시오.",
+            "slots": [
+              {
+                "id": "s1x2",
+                "alternatives": [
+                  {
+                    "entityId": "narrow",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": "records.limited"
+                  },
+                  {
+                    "entityId": "red",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": "records.full"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "lead": "인계표 뒷면의 통지와 계약을 대조하십시오. 통지를 읽으면 제출할 부분만 따로 복사할 수 있습니다."
+      },
+      "x": 548,
+      "y": 469,
+      "editorWidth": 398,
+      "editorHeight": 266
+    }
+  ],
+  "links": [
+    {
+      "from": "mail",
+      "to": "info_Ellen"
+    },
+    {
+      "from": "mail",
+      "to": "info_stamp"
+    },
+    {
+      "from": "do_request",
+      "to": "request"
+    },
+    {
+      "from": "info_Ellen",
+      "to": "do_request"
+    },
+    {
+      "from": "info_stamp",
+      "to": "do_request"
+    },
+    {
+      "from": "request",
+      "to": "info_red"
+    },
+    {
+      "from": "request",
+      "to": "info_lease"
+    },
+    {
+      "from": "do_post",
+      "to": "post"
+    },
+    {
+      "from": "info_red",
+      "to": "do_post"
+    },
+    {
+      "from": "post",
+      "to": "info_slip"
+    },
+    {
+      "from": "do_narrow",
+      "to": "narrow"
+    },
+    {
+      "from": "info_slip",
+      "to": "do_narrow"
+    },
+    {
+      "from": "narrow",
+      "to": "info_narrow"
+    },
+    {
+      "from": "do_compareDays",
+      "to": "compareDays"
+    },
+    {
+      "from": "info_slip",
+      "to": "do_compareDays"
+    },
+    {
+      "from": "info_lease",
+      "to": "do_compareDays"
+    },
+    {
+      "from": "compareDays",
+      "to": "info_days"
+    },
+    {
+      "from": "mail",
+      "to": "page1"
+    }
+  ]
+}

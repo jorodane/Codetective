@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 575fde60b1403303a672c554f621dbc4, type: 3}
+  m_Name: Notice02
+  m_EditorClassIdentifier: ''
+  message:
+    id: dispatch-02
+    day: 1
+    dateOnDelivery: 1
+    mailbox: 1
+    sender: 비밀 수사 관리국
+    recipient: Kernel
+    subject: 지급 정정 완료
+    body: '하버 세탁소가 새벽조의 급여를 전액 이체했습니다. 병원은 펠 씨의 자리를 유지합니다.
+
+
+      NSF 커리어 센터의 신규 알선 접수를 중지합니다. 산하 사업장의 결원 충원은 별도 심사합니다.'
+    condition:
+      triggersOn:
+      - case.c02.resolved
+      triggersOff: []
+      quests: []
+    paragraphs: []

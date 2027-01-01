@@ -35,7 +35,7 @@ namespace Codetective.Gameplay
                 if (!clinicItems.TryGetValue(id, out var prop))
                 {
                     prop = new GameObject(KernelRuntime.ParcelStorageId(id)).AddComponent<ClinicItem>();
-                    var catalog = scenario != null ? scenario.profiles : null;
+                    var catalog = sessionScenario != null ? sessionScenario.profiles : null;
                     prop.Initialize(id, Runtime.ClinicItemName(id), catalog?.Find(id) as ToolProfileAsset, Carry, font, catalog?.RoomProp(id));
                     clinicItems.Add(id, prop);
                 }

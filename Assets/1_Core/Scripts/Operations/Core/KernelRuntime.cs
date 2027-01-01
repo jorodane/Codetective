@@ -36,6 +36,7 @@ namespace Codetective.Operations
         public readonly HashSet<string> RecordedClues = new HashSet<string>(StringComparer.Ordinal);
         public IReadOnlyDictionary<string, DataSlot> Data => data;
         public IReadOnlyDictionary<string, Protocol> Protocols => protocols;
+        public string CampaignId { get; set; } = "";
         public bool DryRun { get; private set; }
         public event Action<string> Message;
         public event Action<string, string> SceneActionRequested;

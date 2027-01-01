@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 575fde60b1403303a672c554f621dbc4, type: 3}
+  m_Name: Notice05B
+  m_EditorClassIdentifier: ''
+  message:
+    id: dispatch-05B
+    day: 1
+    dateOnDelivery: 1
+    mailbox: 1
+    sender: 비밀 수사 관리국
+    recipient: Kernel
+    subject: 반송지 없음
+    body: '공적 기록은 봉인됐습니다. 이번 작전에서 귀하가 수행한 역할을 묻는 통화에는 응답하지 마십시오. 귀하의 복무 기록도 함께 회수합니다.
+
+
+      내일 오전 아홉 시, 새 지휘관이 부임합니다. 열쇠는 늘 두시던 곳에 놓아 주십시오.'
+    condition:
+      triggersOn:
+      - case.c05.resolved
+      - end.washed
+      triggersOff: []
+      quests: []
+    paragraphs:
+    - condition:
+        triggersOn:
+        - subjects.safe
+        triggersOff: []
+        quests: []
+      text: 시립 인수처에서 대합실에 남아 있던 열세 명을 모두 확인했습니다.
+    - condition:
+        triggersOn:
+        - door.shut
+        triggersOff: []
+        quests: []
+      text: 수색반이 차단기를 열었을 때 대합실에는 가방 열세 개가 남아 있었습니다.
+    - condition:
+        triggersOn:
+        - medicine.safe
+        triggersOff: []
+        quests: []
+      text: 개인 진료 원본은 각각 다른 병원에 전달했습니다. 오늘 첫 환자가 자기 이야기를 다시 녹음했습니다.
+    - condition:
+        triggersOn:
+        - copies.burned
+        triggersOff: []
+        quests: []
+      text: 송출 원판과 진료 원본을 모두 소각했습니다. 보관실에 걸려 있던 이름표는 각 가정에 우편으로 전달합니다.
+    - condition:
+        triggersOn:
+        - kernel.known
+        triggersOff: []
+        quests: []
+      text: 0번 기록의 마지막 줄에 다음과 같은 자필 메모가 있었습니다. “다음번엔 거절해도 돼.”

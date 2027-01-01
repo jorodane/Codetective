@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e3dfe70aba5641e18179a1ce8fef487d, type: 3}
+  m_Name: Opening
+  m_EditorClassIdentifier: ''
+  conversation:
+    id: case01-briefing
+    requiredMailAccepted: government-first-mission
+    pageId: kernel
+    variableBase: caseRecord
+    koreanVariableBase: 사건자료
+    introductionTitle: Case.1
+    introductionSubtitle: 마지막 신청곡
+    speaker: 에이다 그린
+    speakerKey: ''
+    contactId: Ada
+    useSpeakerPrompt: 1
+    firstDay: 1
+    lastDay: 2147483647
+    pauseWorld: 1
+    stayConnected: 1
+    advanceWithEnter: 1
+    condition:
+      triggersOn: []
+      triggersOff: []
+      quests: []
+    forgivingReplies: []
+    angryReplies: []
+    angryAfter: 3
+    onComplete:
+      triggers: []
+      quests: []
+    steps:
+    - id: receive-report
+      lines:
+      - text: '[[Ada|에이다 그린]]입니다. 지금 음악을 틀어 놓고 거는 거예요. [[Erin|에린 모스]] 씨가 전화도 안 받고, 객석에 있던 따님은 계속 저만 보네요.'
+        charactersPerSecond: 31
+        pauseAfter: 0.4
+      - text: 아까 분명히 저랑 방송을 했거든요. 녹음도 다 남아 있어요. 그런데 여긴 아무도 그 애 엄마가 나오는 걸 못 봤대요.
+        charactersPerSecond: 31
+        pauseAfter: 0.4
+      - text: 잠시만요. 이 곡이 짧아서… 네, 한 곡 더 걸었어요. 물어보세요.
+        charactersPerSecond: 31
+        pauseAfter: 0.4
+      goal:
+        kind: 0
+        condition:
+          triggersOn: []
+          triggersOff: []
+          quests: []
+      answers: []
+      onComplete:
+        triggers: []
+        quests: []
+      discoveries:
+      - Ada
+      - Erin
+      reports: []
+  textTables: []

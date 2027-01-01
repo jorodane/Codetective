@@ -1,0 +1,4644 @@
+{
+  "version": 2,
+  "id": "c01",
+  "title": "CASE 01 · 마지막 신청곡",
+  "graphLayoutVersion": 1,
+  "objects": [
+    {
+      "id": "Ada",
+      "schema": "Person",
+      "label": "에이다 그린",
+      "names": [
+        {
+          "language": 1,
+          "name": "에이다그린"
+        }
+      ],
+      "fields": [
+        {
+          "code": "occupation",
+          "value": {
+            "kind": 3,
+            "text": "지역 방송 WAB의 아침 프로그램 진행자",
+            "label": "지역 방송 WAB의 아침 프로그램 진행자"
+          }
+        },
+        {
+          "code": "voice",
+          "value": {
+            "kind": 3,
+            "text": "말끝에 숨을 들이마시는 여성",
+            "label": "말끝에 숨을 들이마시는 여성"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Erin",
+      "schema": "Person",
+      "label": "에린 모스",
+      "names": [
+        {
+          "language": 1,
+          "name": "에린모스"
+        }
+      ],
+      "fields": [
+        {
+          "code": "occupation",
+          "value": {
+            "kind": 3,
+            "text": "모스 피아노 공방 조율사 겸 오늘의 악기 인수인",
+            "label": "모스 피아노 공방 조율사 겸 오늘의 악기 인수인"
+          }
+        },
+        {
+          "code": "voice",
+          "value": {
+            "kind": 3,
+            "text": "작은 목소리의 여성",
+            "label": "작은 목소리의 여성"
+          }
+        }
+      ],
+      "placement": {
+        "placeId": "booth",
+        "x": 24,
+        "y": 72,
+        "appearTrigger": "case.c01.response.rescue",
+        "patrolMinutes": 4,
+        "alternateX": 34,
+        "alternateY": 63
+      }
+    },
+    {
+      "id": "Ned",
+      "schema": "Person",
+      "label": "네드 로웬",
+      "names": [
+        {
+          "language": 1,
+          "name": "네드로웬"
+        }
+      ],
+      "fields": [
+        {
+          "code": "occupation",
+          "value": {
+            "kind": 3,
+            "text": "재단 공개방송 음향 담당",
+            "label": "재단 공개방송 음향 담당"
+          }
+        },
+        {
+          "code": "voice",
+          "value": {
+            "kind": 3,
+            "text": "쉰 목소리의 남성",
+            "label": "쉰 목소리의 남성"
+          }
+        }
+      ],
+      "placement": {
+        "placeId": "radio",
+        "x": 22,
+        "y": 53,
+        "appearTrigger": "case.c01.response.arrive",
+        "patrolMinutes": 4,
+        "alternateX": 32,
+        "alternateY": 44
+      }
+    },
+    {
+      "id": "Glen",
+      "schema": "Person",
+      "label": "글렌 파이크",
+      "names": [
+        {
+          "language": 1,
+          "name": "글렌파이크"
+        }
+      ],
+      "fields": [
+        {
+          "code": "occupation",
+          "value": {
+            "kind": 3,
+            "text": "파이크 운송 대표. 재단의 악기 기증 사업 위탁 업체",
+            "label": "파이크 운송 대표. 재단의 악기 기증 사업 위탁 업체"
+          }
+        },
+        {
+          "code": "voice",
+          "value": {
+            "kind": 3,
+            "text": "목소리가 굵은 남성",
+            "label": "목소리가 굵은 남성"
+          }
+        }
+      ],
+      "placement": {
+        "placeId": "ramp",
+        "x": 42,
+        "y": 51,
+        "appearTrigger": "case.c01.response.dock",
+        "patrolMinutes": 4,
+        "alternateX": 52,
+        "alternateY": 42
+      }
+    },
+    {
+      "id": "OnAir",
+      "schema": "Event",
+      "label": "겨울 공개방송",
+      "names": [
+        {
+          "language": 1,
+          "name": "겨울공개방송"
+        }
+      ],
+      "fields": [
+        {
+          "code": "content",
+          "value": {
+            "kind": 3,
+            "text": "NSF 홍보부 주최. 애시필드 학교에 중고 피아노를 기증하는 모금 방송.",
+            "label": "NSF 홍보부 주최. 애시필드 학교에 중고 피아노를 기증하는 모금 방송."
+          }
+        }
+      ]
+    },
+    {
+      "id": "radio",
+      "schema": "Place",
+      "label": "오크 방송국",
+      "names": [
+        {
+          "language": 1,
+          "name": "오크방송국"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "키스 거리 43번지. 객석 뒤 방음창 옆이 조정실이다.",
+            "label": "키스 거리 43번지. 객석 뒤 방음창 옆이 조정실이다."
+          }
+        }
+      ],
+      "map": {
+        "enabled": true,
+        "column": 0,
+        "row": 0,
+        "entryMeters": 30,
+        "passages": [
+          {
+            "otherId": "ramp",
+            "meters": 24
+          }
+        ],
+        "sounds": [
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 11,
+              "text": "리허설 중인 합창단이 한 음에 오래 머문다.",
+              "peaks": "1358712333422001234675321"
+            },
+            "x": 22,
+            "y": 66
+          },
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 13,
+              "text": "마이크를 두드리는 소리. 잠시 뒤 똑같은 소리가 한 번 더 들린다.",
+              "peaks": "2343100242613846310001"
+            },
+            "x": 70,
+            "y": 54
+          },
+          {
+            "segment": {
+              "kind": 2,
+              "seconds": 13
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "ramp",
+      "schema": "Place",
+      "label": "반입장",
+      "names": [
+        {
+          "language": 1,
+          "name": "반입장"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "서쪽 화물 승강장이 있는 반입장. 피아노를 포장하는 천이 걸려 있다.",
+            "label": "서쪽 화물 승강장이 있는 반입장. 피아노를 포장하는 천이 걸려 있다."
+          }
+        }
+      ],
+      "map": {
+        "enabled": true,
+        "column": 1,
+        "row": 0,
+        "entryMeters": 30,
+        "passages": [
+          {
+            "otherId": "booth",
+            "meters": 24
+          }
+        ],
+        "sounds": [
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 11,
+              "text": "나무 바퀴가 턱을 넘는다.",
+              "peaks": "1358712333422001234675321"
+            },
+            "x": 22,
+            "y": 66
+          },
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 13,
+              "text": "벽을 통해 일정한 간격으로 세 번씩 두드리는 소리가 온다.",
+              "peaks": "2343100242613846310001"
+            },
+            "x": 70,
+            "y": 54
+          },
+          {
+            "segment": {
+              "kind": 2,
+              "seconds": 13
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "booth",
+      "schema": "Place",
+      "label": "방음 시험실",
+      "names": [
+        {
+          "language": 1,
+          "name": "방음시험실"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "반입장 옆 옛 녹음실. 문 안쪽에 손잡이가 없다.",
+            "label": "반입장 옆 옛 녹음실. 문 안쪽에 손잡이가 없다."
+          }
+        }
+      ],
+      "map": {
+        "enabled": true,
+        "column": 2,
+        "row": 0,
+        "entryMeters": 30,
+        "passages": [],
+        "sounds": [
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 11,
+              "text": "손바닥으로 유리창을 두드린다.",
+              "peaks": "1358712333422001234675321"
+            },
+            "x": 22,
+            "y": 66
+          },
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 13,
+              "text": "희미한 기침이 문 아래로 샌다.",
+              "peaks": "2343100242613846310001"
+            },
+            "x": 70,
+            "y": 54
+          },
+          {
+            "segment": {
+              "kind": 2,
+              "seconds": 13
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "stub",
+      "schema": "Document",
+      "label": "인수인 대본",
+      "names": [
+        {
+          "language": 1,
+          "name": "인수인대본"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "4부 마지막 순서. 에이다가 학교 이름을 부르면 에린이 피아노 안에 붙인 번호를 읽고 인수증에 서명한다. 서명 칸이 비어 있다.",
+            "label": "4부 마지막 순서. 에이다가 학교 이름을 부르면 에린이 피아노 안에 붙인 번호를 읽고 인수증에 서명한다. 서명 칸이 비어 있다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "airtime",
+      "schema": "Document",
+      "label": "방송 시간표",
+      "names": [
+        {
+          "language": 1,
+          "name": "방송시간표"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "8시 08분. 모스 공방 인사와 3번 피아노 독주. 방송국에 제출한 실제 송출표.",
+            "label": "8시 08분. 모스 공방 인사와 3번 피아노 독주. 방송국에 제출한 실제 송출표."
+          }
+        }
+      ]
+    },
+    {
+      "id": "reel",
+      "schema": "Recording",
+      "label": "송출 테이프",
+      "names": [
+        {
+          "language": 1,
+          "name": "송출테이프"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "8시 08분에 전파를 탄 14초 분량. 방송국 보관본.",
+            "label": "8시 08분에 전파를 탄 14초 분량. 방송국 보관본."
+          }
+        }
+      ],
+      "recording": [
+        {
+          "text": "세 번째 상자를 열어 보고 계신가요?",
+          "seconds": 2.9,
+          "speakerId": "Ada"
+        },
+        {
+          "text": "재채기. 짧은 웃음. 뚜껑 닫히는 소리.",
+          "seconds": 3.1,
+          "kind": 1,
+          "peaks": "012378821021021836443210"
+        },
+        {
+          "text": "어머, 죄송해요. 솜이 이렇게 많이 들었어요.",
+          "seconds": 3.6,
+          "speakerId": "Erin"
+        },
+        {
+          "text": "낮은 건반 세 개가 차례로 울린다.",
+          "seconds": 2.7,
+          "kind": 1,
+          "peaks": "012378821021021836443210"
+        }
+      ]
+    },
+    {
+      "id": "airFile",
+      "schema": "DigitalFile",
+      "label": "송출기 사본",
+      "names": [
+        {
+          "language": 1,
+          "name": "송출기사본"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "AIR.LST / 예약된 순서와 실제로 나간 소리를 한 줄씩 기록한다.",
+            "label": "AIR.LST / 예약된 순서와 실제로 나간 소리를 한 줄씩 기록한다."
+          }
+        }
+      ],
+      "diskKB": 74
+    },
+    {
+      "id": "spool",
+      "schema": "Program",
+      "label": "릴 색인기",
+      "names": [
+        {
+          "language": 1,
+          "name": "릴색인기"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "방송국 송출기 사본에서 재생 원본과 최초 녹음 시각을 읽는다.",
+            "label": "방송국 송출기 사본에서 재생 원본과 최초 녹음 시각을 읽는다."
+          }
+        }
+      ],
+      "diskKB": 176,
+      "scratchKB": 128,
+      "programDisk": 1
+    },
+    {
+      "id": "sourceReel",
+      "schema": "Document",
+      "label": "릴 사용 내역",
+      "names": [
+        {
+          "language": 1,
+          "name": "릴사용내역"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "8시 08분 채널 3은 6시 22분에 만든 예비 릴 B의 14초를 재생. 스튜디오 회선은 닫혀 있었다.",
+            "label": "8시 08분 채널 3은 6시 22분에 만든 예비 릴 B의 14초를 재생. 스튜디오 회선은 닫혀 있었다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "photo",
+      "schema": "Photo",
+      "label": "현상소 밀착 인화",
+      "names": [
+        {
+          "language": 1,
+          "name": "현상소밀착인화"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "방송국 사진부에서 보낸 원판. 필름의 가장자리 번호가 오른쪽에 있다.",
+            "label": "방송국 사진부에서 보낸 원판. 필름의 가장자리 번호가 오른쪽에 있다."
+          }
+        },
+        {
+          "code": "image",
+          "value": {
+            "kind": 3,
+            "text": "CasePhotos/TrialFrame",
+            "label": "CasePhotos/TrialFrame"
+          }
+        }
+      ],
+      "photoMirrored": true
+    },
+    {
+      "id": "crate",
+      "schema": "Document",
+      "label": "포장 표식 판독표",
+      "names": [
+        {
+          "language": 1,
+          "name": "포장표식판독표"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "손수레 맨 아래에 인쇄된 운송장 8K. 모서리에 ‘W’ 도장과 7시 51분 검인.",
+            "label": "손수레 맨 아래에 인쇄된 운송장 8K. 모서리에 ‘W’ 도장과 7시 51분 검인."
+          }
+        }
+      ]
+    },
+    {
+      "id": "route",
+      "schema": "Document",
+      "label": "운송장 부본",
+      "names": [
+        {
+          "language": 1,
+          "name": "운송장부본"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "7시 51분 에린 모스가 W 반입장에서 8K의 봉인을 풀었다. 파이크 운송 반입 담당자 서명. 원지 밑에 얇은 종이가 남았다.",
+            "label": "7시 51분 에린 모스가 W 반입장에서 8K의 봉인을 풀었다. 파이크 운송 반입 담당자 서명. 원지 밑에 얇은 종이가 남았다."
+          }
+        }
+      ],
+      "inspection": {
+        "shape": 1,
+        "faces": [
+          {
+            "side": 0,
+            "parts": [
+              {
+                "id": "seal",
+                "label": "발행란",
+                "note": "종이 왼쪽 아래가 뒤로 접혀 있다.",
+                "x": 135,
+                "y": 300,
+                "w": 318,
+                "h": 80
+              }
+            ],
+            "marks": [
+              {
+                "kind": 3,
+                "x": 180,
+                "y": 170,
+                "w": 240,
+                "h": 44,
+                "text": "COPY"
+              }
+            ]
+          },
+          {
+            "side": 2,
+            "parts": [
+              {
+                "id": "fold",
+                "label": "푸른 먹지",
+                "note": "종이 뒷면에 파란 글자가 묻어 있다.",
+                "x": 134,
+                "y": 155,
+                "w": 358,
+                "h": 128
+              }
+            ],
+            "marks": [
+              {
+                "kind": 3,
+                "x": 200,
+                "y": 190,
+                "w": 206,
+                "h": 50,
+                "text": "/////  07"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "receipt",
+      "schema": "Document",
+      "label": "분리한 먹지",
+      "names": [
+        {
+          "language": 1,
+          "name": "분리한먹지"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "8K. 학교에 도착한 것으로 서명한 날짜는 사흘 전. 서명란에는 조율사 모스의 이름이 들어가 있다.",
+            "label": "8K. 학교에 도착한 것으로 서명한 날짜는 사흘 전. 서명란에는 조율사 모스의 이름이 들어가 있다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "account",
+      "schema": "Document",
+      "label": "방음실 구조 보고",
+      "names": [
+        {
+          "language": 1,
+          "name": "방음실구조보고"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "8시 이후 연락이 끊긴 에린 모스를 방음 시험실에서 구조했다. 문 밖 빗장 위로 피아노 운반끈이 묶여 있었다.",
+            "label": "8시 이후 연락이 끊긴 에린 모스를 방음 시험실에서 구조했다. 문 밖 빗장 위로 피아노 운반끈이 묶여 있었다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "tally",
+      "schema": "Document",
+      "label": "창고 당직표",
+      "names": [
+        {
+          "language": 1,
+          "name": "창고당직표"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "해당 시간 창고에 배정한 작업증. 로웬은 5번, 파이크는 9번, 모스는 11번.",
+            "label": "해당 시간 창고에 배정한 작업증. 로웬은 5번, 파이크는 9번, 모스는 11번."
+          }
+        }
+      ]
+    },
+    {
+      "id": "witness",
+      "schema": "Document",
+      "label": "인계 확인서",
+      "names": [
+        {
+          "language": 1,
+          "name": "인계확인서"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "모스는 포장된 세 대 모두 도착 증명부터 해 달라는 제안을 거절했다. 글렌이 전화 부스를 안내한 뒤 문을 막았다.",
+            "label": "모스는 포장된 세 대 모두 도착 증명부터 해 달라는 제안을 거절했다. 글렌이 전화 부스를 안내한 뒤 문을 막았다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "bill",
+      "schema": "Document",
+      "label": "도착 정산서",
+      "names": [
+        {
+          "language": 1,
+          "name": "도착정산서"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "학교 인수 도장을 받은 날 악기 한 대당 운임 80달러와 수리비 220달러를 지급. 총 900달러가 파이크 운송에 이미 송금됐다.",
+            "label": "학교 인수 도장을 받은 날 악기 한 대당 운임 80달러와 수리비 220달러를 지급. 총 900달러가 파이크 운송에 이미 송금됐다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "entrySlip",
+      "schema": "Document",
+      "label": "구역별 작업표",
+      "names": [
+        {
+          "language": 1,
+          "name": "구역별작업표"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "7시 52분 11번과 9번이 시험실 안쪽을 통과했다. 7시 55분 9번만 나왔다. 5번은 하루 종일 조정실 출입만 기록했다.",
+            "label": "7시 52분 11번과 9번이 시험실 안쪽을 통과했다. 7시 55분 9번만 나왔다. 5번은 하루 종일 조정실 출입만 기록했다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "namesMatch",
+      "schema": "Document",
+      "label": "반입장 출입 대조",
+      "names": [
+        {
+          "language": 1,
+          "name": "반입장출입대조"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "파이크와 모스 두 사람이 방음실 통로에 들어갔다. 묶은 끈을 풀 때까지 혼자 나온 사람은 파이크뿐이다.",
+            "label": "파이크와 모스 두 사람이 방음실 통로에 들어갔다. 묶은 끈을 풀 때까지 혼자 나온 사람은 파이크뿐이다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "statement",
+      "schema": "Document",
+      "label": "운송인 조서",
+      "names": [
+        {
+          "language": 1,
+          "name": "운송인조서"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "파이크 진술. 학교에서 받은 선금을 아침 급여 이체에 걸어 뒀다. 이체가 끝날 때까지 모스가 전화를 못 하게 문을 묶어 뒀다.",
+            "label": "파이크 진술. 학교에서 받은 선금을 아침 급여 이체에 걸어 뒀다. 이체가 끝날 때까지 모스가 전화를 못 하게 문을 묶어 뒀다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "tagA",
+      "schema": "Document",
+      "label": "피아노 도착표",
+      "names": [
+        {
+          "language": 1,
+          "name": "피아노도착표"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "차량 운송 경로 C-27. 8K의 최종 하역지는 램프가 두 개인 서안 창고. 도착일은 공란이다.",
+            "label": "차량 운송 경로 C-27. 8K의 최종 하역지는 램프가 두 개인 서안 창고. 도착일은 공란이다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "flatBit",
+      "schema": "Item",
+      "label": "드라이버심(-)",
+      "names": [
+        {
+          "language": 1,
+          "name": "드라이버심(-)"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "공구갑 왼쪽 칸. 끝이 납작하다.",
+            "label": "공구갑 왼쪽 칸. 끝이 납작하다."
+          }
+        }
+      ],
+      "placement": {
+        "placeId": "ramp",
+        "x": 55,
+        "y": 70,
+        "form": "일자"
+      },
+      "inspection": {
+        "shape": 10,
+        "faces": [
+          {
+            "side": 0,
+            "parts": [
+              {
+                "id": "root",
+                "x": 322,
+                "y": 65,
+                "w": 76,
+                "h": 70,
+                "label": "사각 축",
+                "note": "홈이 한 바퀴 둘러져 있다. 손잡이의 걸쇠가 여기에 물린다.",
+                "referenceId": "flatBit"
+              },
+              {
+                "id": "blade",
+                "x": 310,
+                "y": 303,
+                "w": 100,
+                "h": 88,
+                "label": "날 끝",
+                "note": "끝에 납작한 날 하나가 가로로 뻗어 있다.",
+                "referenceId": "flatBit"
+              }
+            ]
+          },
+          {
+            "side": 1,
+            "parts": [
+              {
+                "id": "edge",
+                "x": 314,
+                "y": 302,
+                "w": 92,
+                "h": 90,
+                "label": "날의 옆면",
+                "note": "옆에서 보면 종이처럼 얇다.",
+                "referenceId": "flatBit"
+              }
+            ]
+          },
+          {
+            "side": 5,
+            "parts": [
+              {
+                "id": "point",
+                "x": 247,
+                "y": 107,
+                "w": 226,
+                "h": 236,
+                "label": "심 단면",
+                "note": "끝에 납작한 날 하나가 가로로 뻗어 있다.",
+                "referenceId": "flatBit"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "driverGrip",
+      "schema": "Item",
+      "label": "드라이버손잡이",
+      "names": [
+        {
+          "language": 1,
+          "name": "드라이버손잡이"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "공구갑 가운데 칸. 심을 갈아 끼워 쓰는 나무 손잡이.",
+            "label": "공구갑 가운데 칸. 심을 갈아 끼워 쓰는 나무 손잡이."
+          }
+        }
+      ],
+      "placement": {
+        "placeId": "ramp",
+        "x": 79,
+        "y": 32,
+        "form": "손잡이"
+      },
+      "inspection": {
+        "shape": 9,
+        "faces": [
+          {
+            "side": 0,
+            "parts": [
+              {
+                "id": "grip",
+                "x": 296,
+                "y": 97,
+                "w": 128,
+                "h": 181,
+                "label": "나무 자루",
+                "note": "나뭇결을 따라 홈을 네 줄 팠다.",
+                "referenceId": "driverGrip"
+              },
+              {
+                "id": "socket",
+                "x": 311,
+                "y": 267,
+                "w": 96,
+                "h": 61,
+                "label": "고정쇠",
+                "note": "쇠고리를 밀면 끼워 둔 심이 빠진다."
+              }
+            ]
+          },
+          {
+            "side": 5,
+            "parts": [
+              {
+                "id": "square",
+                "x": 310,
+                "y": 175,
+                "w": 100,
+                "h": 98,
+                "label": "사각 소켓",
+                "note": "안쪽에 작은 걸쇠가 있다. 심의 사각 축을 물릴 수 있다.",
+                "referenceId": "driverGrip"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "flatDriver",
+      "schema": "Tool",
+      "label": "일자드라이버",
+      "names": [
+        {
+          "language": 1,
+          "name": "일자드라이버"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "공용 손잡이에 납작한 심을 끼운 상태. 필요할 때 다시 맞춰 쓸 수 있다.",
+            "label": "공용 손잡이에 납작한 심을 끼운 상태. 필요할 때 다시 맞춰 쓸 수 있다."
+          }
+        }
+      ],
+      "inspection": {
+        "shape": 12,
+        "faces": [
+          {
+            "side": 0,
+            "parts": [
+              {
+                "id": "grip",
+                "x": 292,
+                "y": 26,
+                "w": 136,
+                "h": 181,
+                "label": "손잡이",
+                "note": "공구갑에서 꺼낸 교체식 나무 손잡이다.",
+                "referenceId": "driverGrip"
+              },
+              {
+                "id": "bit",
+                "x": 319,
+                "y": 232,
+                "w": 82,
+                "h": 194,
+                "label": "끼운 심",
+                "note": "끝에 납작한 날 하나가 가로로 뻗어 있다.",
+                "referenceId": "flatBit"
+              }
+            ]
+          },
+          {
+            "side": 2,
+            "parts": [
+              {
+                "id": "clip",
+                "x": 302,
+                "y": 188,
+                "w": 116,
+                "h": 55,
+                "label": "고정쇠",
+                "note": "스프링 자국이 동그랗게 남아 있다.",
+                "referenceId": "driverGrip"
+              }
+            ]
+          },
+          {
+            "side": 4,
+            "parts": [
+              {
+                "id": "top",
+                "x": 233,
+                "y": 94,
+                "w": 254,
+                "h": 258,
+                "label": "손잡이 끝",
+                "note": "니스를 입힌 나무다.",
+                "referenceId": "driverGrip"
+              }
+            ]
+          },
+          {
+            "side": 5,
+            "parts": [
+              {
+                "id": "head",
+                "x": 277,
+                "y": 142,
+                "w": 166,
+                "h": 166,
+                "label": "심 단면",
+                "note": "끝에 납작한 날 하나가 가로로 뻗어 있다.",
+                "referenceId": "flatBit"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "punchClock",
+      "schema": "Item",
+      "label": "출입기록계",
+      "names": [
+        {
+          "language": 1,
+          "name": "출입기록계"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "반입장 통로 기록기. 급지구에 종이가 걸려 있다. 덮개의 나사 머리에 가로 홈 하나.",
+            "label": "반입장 통로 기록기. 급지구에 종이가 걸려 있다. 덮개의 나사 머리에 가로 홈 하나."
+          }
+        }
+      ],
+      "placement": {
+        "placeId": "ramp",
+        "x": 24,
+        "y": 31,
+        "fixedObject": true,
+        "form": "덮개 닫힘",
+        "changeTrigger": "case.c01.response.openCover",
+        "changedForm": "덮개 열림"
+      },
+      "inspection": {
+        "shape": 8,
+        "faces": [
+          {
+            "side": 0,
+            "parts": [
+              {
+                "id": "slot",
+                "x": 215,
+                "y": 94,
+                "w": 292,
+                "h": 49,
+                "label": "작업증 투입구",
+                "note": "플라스틱 증 한 장이 꼭 맞을 너비다."
+              },
+              {
+                "id": "cover",
+                "x": 207,
+                "y": 163,
+                "w": 306,
+                "h": 181,
+                "label": "앞 덮개",
+                "note": "덮개는 아래쪽 두 고리에 걸려 있다.",
+                "referenceId": "punchClock"
+              },
+              {
+                "id": "screw",
+                "x": 440,
+                "y": 178,
+                "w": 60,
+                "h": 55,
+                "label": "나사 머리",
+                "note": "페인트 아래로 가느다란 홈이 가로로 길게 나 있다."
+              }
+            ],
+            "marks": [
+              {
+                "kind": 3,
+                "x": 222,
+                "y": 184,
+                "w": 180,
+                "h": 26,
+                "text": "IN   /   OUT",
+                "faint": true
+              }
+            ]
+          },
+          {
+            "side": 4,
+            "parts": [
+              {
+                "id": "roller",
+                "x": 210,
+                "y": 171,
+                "w": 303,
+                "h": 47,
+                "label": "급지 홈",
+                "note": "종이를 잡아당긴 자국이 오른쪽에 몰려 있다."
+              }
+            ]
+          },
+          {
+            "side": 5,
+            "parts": [
+              {
+                "id": "rubber",
+                "x": 230,
+                "y": 219,
+                "w": 248,
+                "h": 80,
+                "label": "당직표",
+                "note": "교대자와 작업증 번호를 적은 표가 붙어 있다.",
+                "referenceId": "tally"
+              }
+            ],
+            "marks": [
+              {
+                "kind": 1,
+                "x": 229,
+                "y": 217,
+                "w": 260,
+                "h": 84,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 241,
+                "y": 232,
+                "w": 220,
+                "h": 0,
+                "faint": true
+              }
+            ]
+          },
+          {
+            "side": 0,
+            "after": "case.c01.response.openCover",
+            "blank": true,
+            "marks": [
+              {
+                "kind": 1,
+                "x": 182,
+                "y": 50,
+                "w": 356,
+                "h": 350
+              },
+              {
+                "kind": 1,
+                "x": 195,
+                "y": 64,
+                "w": 330,
+                "h": 322,
+                "faint": true
+              },
+              {
+                "kind": 1,
+                "x": 216,
+                "y": 99,
+                "w": 288,
+                "h": 36
+              },
+              {
+                "kind": 1,
+                "x": 230,
+                "y": 110,
+                "w": 260,
+                "h": 14,
+                "faint": true
+              },
+              {
+                "kind": 1,
+                "x": 233,
+                "y": 338,
+                "w": 27,
+                "h": 14
+              },
+              {
+                "kind": 1,
+                "x": 460,
+                "y": 338,
+                "w": 27,
+                "h": 14
+              },
+              {
+                "kind": 0,
+                "x": 209,
+                "y": 167,
+                "w": 302,
+                "h": 0
+              },
+              {
+                "kind": 0,
+                "x": 209,
+                "y": 167,
+                "w": 0,
+                "h": 172
+              },
+              {
+                "kind": 0,
+                "x": 511,
+                "y": 167,
+                "w": 0,
+                "h": 172
+              },
+              {
+                "kind": 0,
+                "x": 209,
+                "y": 339,
+                "w": 52,
+                "h": 0
+              },
+              {
+                "kind": 0,
+                "x": 392,
+                "y": 339,
+                "w": 119,
+                "h": 0
+              },
+              {
+                "kind": 0,
+                "x": 218,
+                "y": 176,
+                "w": 284,
+                "h": 0,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 218,
+                "y": 176,
+                "w": 0,
+                "h": 154,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 502,
+                "y": 176,
+                "w": 0,
+                "h": 154,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 218,
+                "y": 330,
+                "w": 43,
+                "h": 0,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 392,
+                "y": 330,
+                "w": 110,
+                "h": 0,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 209,
+                "y": 339,
+                "w": -56,
+                "h": 75
+              },
+              {
+                "kind": 0,
+                "x": 511,
+                "y": 339,
+                "w": 56,
+                "h": 75
+              },
+              {
+                "kind": 0,
+                "x": 153,
+                "y": 414,
+                "w": 414,
+                "h": 0
+              },
+              {
+                "kind": 0,
+                "x": 184,
+                "y": 403,
+                "w": 352,
+                "h": 0,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 231,
+                "y": 360,
+                "w": 258,
+                "h": 0,
+                "faint": true
+              },
+              {
+                "kind": 2,
+                "x": 489,
+                "y": 375,
+                "w": 18,
+                "h": 18
+              },
+              {
+                "kind": 2,
+                "x": 494,
+                "y": 380,
+                "w": 8,
+                "h": 8,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 214,
+                "y": 370,
+                "w": -8,
+                "h": 24,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 223,
+                "y": 370,
+                "w": -8,
+                "h": 24,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 232,
+                "y": 370,
+                "w": -8,
+                "h": 24,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 241,
+                "y": 370,
+                "w": -8,
+                "h": 24,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 250,
+                "y": 370,
+                "w": -8,
+                "h": 24,
+                "faint": true
+              },
+              {
+                "kind": 1,
+                "x": 240,
+                "y": 191,
+                "w": 176,
+                "h": 29
+              },
+              {
+                "kind": 1,
+                "x": 226,
+                "y": 200,
+                "w": 14,
+                "h": 11,
+                "faint": true
+              },
+              {
+                "kind": 1,
+                "x": 416,
+                "y": 200,
+                "w": 18,
+                "h": 11,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 247,
+                "y": 193,
+                "w": 0,
+                "h": 25,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 254,
+                "y": 193,
+                "w": 0,
+                "h": 25,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 261,
+                "y": 193,
+                "w": 0,
+                "h": 25,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 395,
+                "y": 193,
+                "w": 0,
+                "h": 25,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 402,
+                "y": 193,
+                "w": 0,
+                "h": 25,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 409,
+                "y": 193,
+                "w": 0,
+                "h": 25,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 240,
+                "y": 282,
+                "w": 0,
+                "h": 29
+              },
+              {
+                "kind": 0,
+                "x": 416,
+                "y": 282,
+                "w": 0,
+                "h": 29
+              },
+              {
+                "kind": 0,
+                "x": 240,
+                "y": 282,
+                "w": 21,
+                "h": 0
+              },
+              {
+                "kind": 0,
+                "x": 392,
+                "y": 282,
+                "w": 24,
+                "h": 0
+              },
+              {
+                "kind": 0,
+                "x": 240,
+                "y": 311,
+                "w": 17,
+                "h": 0
+              },
+              {
+                "kind": 0,
+                "x": 386,
+                "y": 311,
+                "w": 30,
+                "h": 0
+              },
+              {
+                "kind": 1,
+                "x": 226,
+                "y": 291,
+                "w": 14,
+                "h": 11,
+                "faint": true
+              },
+              {
+                "kind": 1,
+                "x": 416,
+                "y": 291,
+                "w": 18,
+                "h": 11,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 247,
+                "y": 284,
+                "w": 0,
+                "h": 25,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 252,
+                "y": 284,
+                "w": 0,
+                "h": 25,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 395,
+                "y": 284,
+                "w": 0,
+                "h": 25,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 402,
+                "y": 284,
+                "w": 0,
+                "h": 25,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 409,
+                "y": 284,
+                "w": 0,
+                "h": 25,
+                "faint": true
+              },
+              {
+                "kind": 2,
+                "x": 441,
+                "y": 218,
+                "w": 54,
+                "h": 54
+              },
+              {
+                "kind": 2,
+                "x": 447,
+                "y": 224,
+                "w": 42,
+                "h": 42,
+                "faint": true
+              },
+              {
+                "kind": 2,
+                "x": 459,
+                "y": 236,
+                "w": 18,
+                "h": 18
+              },
+              {
+                "kind": 1,
+                "x": 465,
+                "y": 208,
+                "w": 6,
+                "h": 6,
+                "faint": true
+              },
+              {
+                "kind": 1,
+                "x": 465,
+                "y": 276,
+                "w": 6,
+                "h": 6,
+                "faint": true
+              },
+              {
+                "kind": 1,
+                "x": 429,
+                "y": 242,
+                "w": 6,
+                "h": 6,
+                "faint": true
+              },
+              {
+                "kind": 1,
+                "x": 495,
+                "y": 242,
+                "w": 6,
+                "h": 6,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 269,
+                "y": 220,
+                "w": 0,
+                "h": 46
+              },
+              {
+                "kind": 0,
+                "x": 269,
+                "y": 266,
+                "w": -14,
+                "h": 34
+              },
+              {
+                "kind": 0,
+                "x": 255,
+                "y": 300,
+                "w": 11,
+                "h": 53
+              },
+              {
+                "kind": 0,
+                "x": 266,
+                "y": 353,
+                "w": 128,
+                "h": 0
+              },
+              {
+                "kind": 0,
+                "x": 394,
+                "y": 353,
+                "w": -11,
+                "h": -53
+              },
+              {
+                "kind": 0,
+                "x": 383,
+                "y": 300,
+                "w": 14,
+                "h": -34
+              },
+              {
+                "kind": 0,
+                "x": 397,
+                "y": 266,
+                "w": 0,
+                "h": -46
+              },
+              {
+                "kind": 0,
+                "x": 269,
+                "y": 266,
+                "w": 128,
+                "h": 0
+              },
+              {
+                "kind": 0,
+                "x": 255,
+                "y": 300,
+                "w": 128,
+                "h": 0
+              },
+              {
+                "kind": 2,
+                "x": 275,
+                "y": 229,
+                "w": 6,
+                "h": 6,
+                "faint": true
+              },
+              {
+                "kind": 2,
+                "x": 383,
+                "y": 229,
+                "w": 6,
+                "h": 6,
+                "faint": true
+              },
+              {
+                "kind": 2,
+                "x": 275,
+                "y": 249,
+                "w": 6,
+                "h": 6,
+                "faint": true
+              },
+              {
+                "kind": 2,
+                "x": 383,
+                "y": 249,
+                "w": 6,
+                "h": 6,
+                "faint": true
+              },
+              {
+                "kind": 2,
+                "x": 269,
+                "y": 278,
+                "w": 6,
+                "h": 6,
+                "faint": true
+              },
+              {
+                "kind": 2,
+                "x": 377,
+                "y": 278,
+                "w": 6,
+                "h": 6,
+                "faint": true
+              },
+              {
+                "kind": 2,
+                "x": 264,
+                "y": 309,
+                "w": 6,
+                "h": 6,
+                "faint": true
+              },
+              {
+                "kind": 2,
+                "x": 372,
+                "y": 309,
+                "w": 6,
+                "h": 6,
+                "faint": true
+              },
+              {
+                "kind": 2,
+                "x": 268,
+                "y": 332,
+                "w": 6,
+                "h": 6,
+                "faint": true
+              },
+              {
+                "kind": 2,
+                "x": 376,
+                "y": 332,
+                "w": 6,
+                "h": 6,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 296,
+                "y": 234,
+                "w": 33,
+                "h": 0,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 338,
+                "y": 234,
+                "w": 16,
+                "h": 0,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 296,
+                "y": 247,
+                "w": 33,
+                "h": 0,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 338,
+                "y": 247,
+                "w": 23,
+                "h": 0,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 285,
+                "y": 277,
+                "w": 33,
+                "h": 0,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 327,
+                "y": 277,
+                "w": 30,
+                "h": 0,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 285,
+                "y": 288,
+                "w": 33,
+                "h": 0,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 327,
+                "y": 288,
+                "w": 16,
+                "h": 0,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 285,
+                "y": 316,
+                "w": 33,
+                "h": 0,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 327,
+                "y": 316,
+                "w": 23,
+                "h": 0,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 285,
+                "y": 329,
+                "w": 33,
+                "h": 0,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 327,
+                "y": 329,
+                "w": 30,
+                "h": 0,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 285,
+                "y": 341,
+                "w": 33,
+                "h": 0,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 327,
+                "y": 341,
+                "w": 16,
+                "h": 0,
+                "faint": true
+              }
+            ],
+            "parts": [
+              {
+                "id": "reader",
+                "x": 215,
+                "y": 94,
+                "w": 292,
+                "h": 49,
+                "label": "작업증 투입구",
+                "note": "플라스틱 증 한 장이 꼭 맞을 너비다."
+              },
+              {
+                "id": "wheel",
+                "x": 432,
+                "y": 206,
+                "w": 71,
+                "h": 77,
+                "label": "장력 조절판",
+                "note": "종이를 미는 톱니에 작은 종잇조각이 끼어 있다."
+              },
+              {
+                "id": "hinge",
+                "x": 200,
+                "y": 359,
+                "w": 320,
+                "h": 48,
+                "label": "덮개 안쪽",
+                "note": "고리 두 개가 아래쪽에 남아 있다. 나사는 덮개에 고정되어 있다."
+              },
+              {
+                "id": "jammedTape",
+                "x": 252,
+                "y": 220,
+                "w": 148,
+                "h": 136,
+                "label": "접힌 타각지",
+                "note": "롤러 사이에 종이가 두 겹으로 말려 있다.",
+                "requiresPresence": true
+              }
+            ]
+          },
+          {
+            "side": 0,
+            "after": "case.c01.response.paperJam",
+            "blank": true,
+            "marks": [
+              {
+                "kind": 1,
+                "x": 182,
+                "y": 50,
+                "w": 356,
+                "h": 350
+              },
+              {
+                "kind": 1,
+                "x": 195,
+                "y": 64,
+                "w": 330,
+                "h": 322,
+                "faint": true
+              },
+              {
+                "kind": 1,
+                "x": 216,
+                "y": 99,
+                "w": 288,
+                "h": 36
+              },
+              {
+                "kind": 1,
+                "x": 230,
+                "y": 110,
+                "w": 260,
+                "h": 14,
+                "faint": true
+              },
+              {
+                "kind": 1,
+                "x": 233,
+                "y": 338,
+                "w": 27,
+                "h": 14
+              },
+              {
+                "kind": 1,
+                "x": 460,
+                "y": 338,
+                "w": 27,
+                "h": 14
+              },
+              {
+                "kind": 1,
+                "x": 209,
+                "y": 167,
+                "w": 302,
+                "h": 172
+              },
+              {
+                "kind": 1,
+                "x": 218,
+                "y": 176,
+                "w": 284,
+                "h": 154,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 209,
+                "y": 339,
+                "w": -56,
+                "h": 75
+              },
+              {
+                "kind": 0,
+                "x": 511,
+                "y": 339,
+                "w": 56,
+                "h": 75
+              },
+              {
+                "kind": 0,
+                "x": 153,
+                "y": 414,
+                "w": 414,
+                "h": 0
+              },
+              {
+                "kind": 0,
+                "x": 184,
+                "y": 403,
+                "w": 352,
+                "h": 0,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 231,
+                "y": 360,
+                "w": 258,
+                "h": 0,
+                "faint": true
+              },
+              {
+                "kind": 2,
+                "x": 489,
+                "y": 375,
+                "w": 18,
+                "h": 18
+              },
+              {
+                "kind": 2,
+                "x": 494,
+                "y": 380,
+                "w": 8,
+                "h": 8,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 214,
+                "y": 370,
+                "w": -8,
+                "h": 24,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 223,
+                "y": 370,
+                "w": -8,
+                "h": 24,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 232,
+                "y": 370,
+                "w": -8,
+                "h": 24,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 241,
+                "y": 370,
+                "w": -8,
+                "h": 24,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 250,
+                "y": 370,
+                "w": -8,
+                "h": 24,
+                "faint": true
+              },
+              {
+                "kind": 1,
+                "x": 240,
+                "y": 191,
+                "w": 176,
+                "h": 29
+              },
+              {
+                "kind": 1,
+                "x": 226,
+                "y": 200,
+                "w": 14,
+                "h": 11,
+                "faint": true
+              },
+              {
+                "kind": 1,
+                "x": 416,
+                "y": 200,
+                "w": 18,
+                "h": 11,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 247,
+                "y": 193,
+                "w": 0,
+                "h": 25,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 254,
+                "y": 193,
+                "w": 0,
+                "h": 25,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 261,
+                "y": 193,
+                "w": 0,
+                "h": 25,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 395,
+                "y": 193,
+                "w": 0,
+                "h": 25,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 402,
+                "y": 193,
+                "w": 0,
+                "h": 25,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 409,
+                "y": 193,
+                "w": 0,
+                "h": 25,
+                "faint": true
+              },
+              {
+                "kind": 1,
+                "x": 240,
+                "y": 282,
+                "w": 176,
+                "h": 29
+              },
+              {
+                "kind": 1,
+                "x": 226,
+                "y": 291,
+                "w": 14,
+                "h": 11,
+                "faint": true
+              },
+              {
+                "kind": 1,
+                "x": 416,
+                "y": 291,
+                "w": 18,
+                "h": 11,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 247,
+                "y": 284,
+                "w": 0,
+                "h": 25,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 254,
+                "y": 284,
+                "w": 0,
+                "h": 25,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 261,
+                "y": 284,
+                "w": 0,
+                "h": 25,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 395,
+                "y": 284,
+                "w": 0,
+                "h": 25,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 402,
+                "y": 284,
+                "w": 0,
+                "h": 25,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 409,
+                "y": 284,
+                "w": 0,
+                "h": 25,
+                "faint": true
+              },
+              {
+                "kind": 2,
+                "x": 441,
+                "y": 218,
+                "w": 54,
+                "h": 54
+              },
+              {
+                "kind": 2,
+                "x": 447,
+                "y": 224,
+                "w": 42,
+                "h": 42,
+                "faint": true
+              },
+              {
+                "kind": 2,
+                "x": 459,
+                "y": 236,
+                "w": 18,
+                "h": 18
+              },
+              {
+                "kind": 1,
+                "x": 465,
+                "y": 208,
+                "w": 6,
+                "h": 6,
+                "faint": true
+              },
+              {
+                "kind": 1,
+                "x": 465,
+                "y": 276,
+                "w": 6,
+                "h": 6,
+                "faint": true
+              },
+              {
+                "kind": 1,
+                "x": 429,
+                "y": 242,
+                "w": 6,
+                "h": 6,
+                "faint": true
+              },
+              {
+                "kind": 1,
+                "x": 495,
+                "y": 242,
+                "w": 6,
+                "h": 6,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 273,
+                "y": 221,
+                "w": 0,
+                "h": 60,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 385,
+                "y": 221,
+                "w": 0,
+                "h": 60,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 271,
+                "y": 200,
+                "w": 115,
+                "h": 0,
+                "faint": true
+              },
+              {
+                "kind": 0,
+                "x": 271,
+                "y": 291,
+                "w": 115,
+                "h": 0,
+                "faint": true
+              }
+            ],
+            "parts": [
+              {
+                "id": "readerEmpty",
+                "x": 215,
+                "y": 94,
+                "w": 292,
+                "h": 49,
+                "label": "작업증 투입구",
+                "note": "플라스틱 증 한 장이 꼭 맞을 너비다."
+              },
+              {
+                "id": "wheelEmpty",
+                "x": 432,
+                "y": 206,
+                "w": 71,
+                "h": 77,
+                "label": "장력 조절판",
+                "note": "톱니가 제자리로 돌아왔다."
+              },
+              {
+                "id": "hingeEmpty",
+                "x": 200,
+                "y": 359,
+                "w": 320,
+                "h": 48,
+                "label": "덮개 안쪽",
+                "note": "고리 두 개가 아래쪽에 남아 있다. 나사는 덮개에 고정되어 있다."
+              },
+              {
+                "id": "emptyGuide",
+                "x": 252,
+                "y": 220,
+                "w": 148,
+                "h": 100,
+                "label": "빈 급지대",
+                "note": "두 롤러 사이에 종이가 남아 있지 않다."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "nodes": [
+    {
+      "id": "mail",
+      "kind": 6,
+      "title": "메일 수신",
+      "phase": "01  접수",
+      "mail": {
+        "chapter": 1,
+        "showInIndex": true,
+        "day": 1,
+        "sender": "국가기록보안국 / 현장지원과",
+        "subject": "CASE 01 · 마지막 신청곡",
+        "condition": {
+          "triggersOn": [],
+          "triggersOff": [],
+          "quests": []
+        },
+        "deliveryId": "government-first-mission",
+        "body": "Kernel 귀하.\n\n시 교육국에 악기를 기증하는 NSF 공개방송에서 실종 신고가 접수됐습니다. 관할 경찰의 요청으로 지휘를 이관합니다.\n\n승인하면 진행자 [[Ada|에이다 그린]]을 연결합니다. 통화에서 들은 이름은 입력창으로 옮겨 저장할 수 있습니다. 책상에 도착한 사건 디스크는 A 드라이브에 직접 넣으십시오. 연결이 끊어지면 상대의 이름 뒤에 .대화하기()를 입력하십시오."
+      },
+      "x": 58,
+      "y": 45,
+      "editorWidth": 425,
+      "editorHeight": 348
+    },
+    {
+      "id": "info_Ada",
+      "kind": 7,
+      "title": "에이다 그린",
+      "phase": "01  접수",
+      "informationId": "Ada",
+      "informationFields": [
+        "occupation",
+        "voice"
+      ],
+      "x": 548,
+      "y": 45,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "name_Erin",
+      "kind": 7,
+      "title": "에린 모스",
+      "phase": "01  접수",
+      "informationId": "Erin",
+      "informationFields": [],
+      "x": 2018,
+      "y": 45,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_hello",
+      "kind": 0,
+      "title": "에이다 그린 · 대화하기()",
+      "phase": "01  접수",
+      "command": {
+        "targetId": "Ada",
+        "templateKey": "talk()",
+        "argumentIds": []
+      },
+      "x": 1038,
+      "y": 45,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "hello",
+      "kind": 1,
+      "title": "응답 · 에이다 그린 · 대화하기()",
+      "phase": "01  접수",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "그린입니다. 제가 찾는 분은 [[Erin|에린 모스]] 씨예요. 오늘 [[OnAir|겨울 공개방송]] 마지막에 나올 분이요.",
+          "label": "그린입니다. 제가 찾는 분은 [[Erin|에린 모스]] 씨예요. 오늘 [[OnAir|겨울 공개방송]] 마지막에 나올 분이요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 1528,
+      "y": 45,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_OnAir",
+      "kind": 7,
+      "title": "겨울 공개방송",
+      "phase": "01  접수",
+      "informationId": "OnAir",
+      "informationFields": [
+        "content"
+      ],
+      "x": 3488,
+      "y": 45,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_askErin",
+      "kind": 0,
+      "title": "에이다 그린 · 질문하기(에린 모스)",
+      "phase": "01  접수",
+      "command": {
+        "targetId": "Ada",
+        "templateKey": "ask(Person:)",
+        "argumentIds": [
+          "Erin"
+        ]
+      },
+      "x": 2508,
+      "y": 45,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "askErin",
+      "kind": 1,
+      "title": "응답 · 에이다 그린 · 질문하기(에린 모스)",
+      "phase": "01  접수",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "작년부터 우리 피아노를 맡아 준 조율사예요. 오늘은 아이들 대신 악기를 받을 분이라 [[stub|인수인 대본]]까지 맞췄어요. [[OnAir|겨울 공개방송]]에서요.",
+          "label": "작년부터 우리 피아노를 맡아 준 조율사예요. 오늘은 아이들 대신 악기를 받을 분이라 [[stub|인수인 대본]]까지 맞췄어요. [[OnAir|겨울 공개방송]]에서요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 2998,
+      "y": 45,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_Erin",
+      "kind": 7,
+      "title": "에린 모스",
+      "phase": "01  접수",
+      "informationId": "Erin",
+      "informationFields": [
+        "occupation",
+        "voice"
+      ],
+      "x": 3488,
+      "y": 257,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "info_stub",
+      "kind": 7,
+      "title": "인수인 대본",
+      "phase": "01  접수",
+      "informationId": "stub",
+      "informationFields": [
+        "description"
+      ],
+      "x": 3488,
+      "y": 469,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_where",
+      "kind": 0,
+      "title": "에이다 그린 · 질문하기(겨울 공개방송)",
+      "phase": "01  접수",
+      "command": {
+        "targetId": "Ada",
+        "templateKey": "ask(Event:)",
+        "argumentIds": [
+          "OnAir"
+        ]
+      },
+      "x": 3978,
+      "y": 45,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "where",
+      "kind": 1,
+      "title": "응답 · 에이다 그린 · 질문하기(겨울 공개방송)",
+      "phase": "01  접수",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[radio|오크 방송국]] 1층으로 오시면 돼요. [[airtime|방송 시간표]] 보이죠? 여덟 시 팔 분. 에린하고 제가 얘기한 시간이에요.",
+          "label": "[[radio|오크 방송국]] 1층으로 오시면 돼요. [[airtime|방송 시간표]] 보이죠? 여덟 시 팔 분. 에린하고 제가 얘기한 시간이에요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 4468,
+      "y": 45,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_radio",
+      "kind": 7,
+      "title": "오크 방송국",
+      "phase": "01  접수",
+      "informationId": "radio",
+      "informationFields": [
+        "description"
+      ],
+      "x": 4958,
+      "y": 45,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "info_airtime",
+      "kind": 7,
+      "title": "방송 시간표",
+      "phase": "01  접수",
+      "informationId": "airtime",
+      "informationFields": [
+        "description"
+      ],
+      "x": 4958,
+      "y": 257,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "page1",
+      "kind": 11,
+      "title": "신고 접수",
+      "phase": "01  접수",
+      "reportOrder": 1,
+      "reportPage": {
+        "id": "page1",
+        "title": "신고 접수",
+        "questions": [
+          {
+            "id": "q1x1",
+            "prompt": "실종자의 신원과 직업은?",
+            "slots": [
+              {
+                "id": "s1x1",
+                "alternatives": [
+                  {
+                    "entityId": "Erin",
+                    "fields": [
+                      {
+                        "code": "occupation"
+                      }
+                    ],
+                    "acceptedTrigger": "",
+                    "incompleteMessage": "이름은 확인했습니다. 이 사람이 무슨 일을 하는지 신고자에게 직접 확인하십시오."
+                  }
+                ],
+                "corrections": [
+                  {
+                    "entityId": "Ada",
+                    "message": "전화한 사람과 연락이 끊긴 사람의 신원을 구분하십시오."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "q1x2",
+            "prompt": "오늘 맡은 일은?",
+            "slots": [
+              {
+                "id": "s1x2",
+                "alternatives": [
+                  {
+                    "entityId": "stub",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ],
+                "corrections": [
+                  {
+                    "entityId": "airtime",
+                    "message": "방송할 시각은 적혀 있습니다. 서명하기로 한 역할이 나타난 자료가 필요합니다."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "q1x3",
+            "prompt": "마지막 일정이 잡힌 건물은?",
+            "slots": [
+              {
+                "id": "s1x3",
+                "alternatives": [
+                  {
+                    "entityId": "radio",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ],
+                "corrections": [
+                  {
+                    "entityId": "OnAir",
+                    "message": "행사명을 확인했습니다. 현장 인력이 들어갈 장소를 지정하십시오."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "lead": "연결된 상대에게 대화하기()로 말을 걸 수 있습니다. 인물과 행사 이름을 저장한 뒤 신고자.질문하기(실종자)처럼 물어보십시오."
+      },
+      "x": 548,
+      "y": 257,
+      "editorWidth": 398,
+      "editorHeight": 266
+    },
+    {
+      "id": "do_arrive",
+      "kind": 0,
+      "title": "오크 방송국 · 진입하기()",
+      "phase": "02  시보",
+      "command": {
+        "targetId": "radio",
+        "templateKey": "enter()",
+        "argumentIds": []
+      },
+      "x": 5448,
+      "y": 45,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "arrive",
+      "kind": 1,
+      "title": "응답 · 오크 방송국 · 진입하기()",
+      "phase": "02  시보",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "객석 반대편에 [[Ned|네드 로웬]]이 있습니다. [[reel|송출 테이프]]와 [[photo|밀착 인화]]를 받았습니다. 필름은 유제면이 위로 오게 뒤집어 보랍니다.",
+          "label": "객석 반대편에 [[Ned|네드 로웬]]이 있습니다. [[reel|송출 테이프]]와 [[photo|밀착 인화]]를 받았습니다. 필름은 유제면이 위로 오게 뒤집어 보랍니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 5938,
+      "y": 45,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_Ned",
+      "kind": 7,
+      "title": "네드 로웬",
+      "phase": "02  시보",
+      "informationId": "Ned",
+      "informationFields": [
+        "occupation",
+        "voice"
+      ],
+      "x": 6428,
+      "y": 45,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "info_reel",
+      "kind": 7,
+      "title": "송출 테이프",
+      "phase": "02  시보",
+      "informationId": "reel",
+      "informationFields": [
+        "description"
+      ],
+      "x": 6428,
+      "y": 257,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "info_photo",
+      "kind": 7,
+      "title": "현상소 밀착 인화",
+      "phase": "02  시보",
+      "informationId": "photo",
+      "informationFields": [
+        "description",
+        "image"
+      ],
+      "x": 6428,
+      "y": 469,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_mix",
+      "kind": 0,
+      "title": "네드 로웬 · 대화하기()",
+      "phase": "02  시보",
+      "command": {
+        "targetId": "Ned",
+        "templateKey": "talk()",
+        "argumentIds": []
+      },
+      "x": 6918,
+      "y": 45,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "mix",
+      "kind": 1,
+      "title": "응답 · 네드 로웬 · 대화하기()",
+      "phase": "02  시보",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "공개방송이면 다 생방송인 줄들 아시는데요. 혹시 모르니 [[airFile|송출기 사본]] 드릴게요. 릴 번호는 [[spool|릴 색인기]]로 읽으세요.",
+          "label": "공개방송이면 다 생방송인 줄들 아시는데요. 혹시 모르니 [[airFile|송출기 사본]] 드릴게요. 릴 번호는 [[spool|릴 색인기]]로 읽으세요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 7408,
+      "y": 45,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_airFile",
+      "kind": 7,
+      "title": "송출기 사본",
+      "phase": "02  시보",
+      "informationId": "airFile",
+      "informationFields": [
+        "description"
+      ],
+      "x": 7898,
+      "y": 45,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "info_spool",
+      "kind": 7,
+      "title": "릴 색인기",
+      "phase": "02  시보",
+      "informationId": "spool",
+      "informationFields": [
+        "description"
+      ],
+      "x": 7898,
+      "y": 257,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_hear",
+      "kind": 0,
+      "title": "송출 테이프 · 읽기()",
+      "phase": "02  시보",
+      "command": {
+        "targetId": "reel",
+        "templateKey": "read()",
+        "argumentIds": []
+      },
+      "x": 6918,
+      "y": 253,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "hear",
+      "kind": 1,
+      "title": "응답 · 송출 테이프 · 읽기()",
+      "phase": "02  시보",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "“어머, 죄송해요.” 재채기와 조율사의 목소리. 전체 파형은 재생으로, 녹음 시각은 [[spool|릴 색인기]]에 [[airFile|송출기 사본]]을 넣어 확인할 수 있다.",
+          "label": "“어머, 죄송해요.” 재채기와 조율사의 목소리. 전체 파형은 재생으로, 녹음 시각은 [[spool|릴 색인기]]에 [[airFile|송출기 사본]]을 넣어 확인할 수 있다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 7408,
+      "y": 407,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "do_air",
+      "kind": 0,
+      "title": "릴 색인기 · 실행(송출기 사본)",
+      "phase": "02  시보",
+      "command": {
+        "targetId": "spool",
+        "templateKey": "run(Any:DigitalFile)",
+        "argumentIds": [
+          "airFile"
+        ],
+        "workMinutes": 2,
+        "programStep": "재생 원본 찾기",
+        "workRamKB": 56
+      },
+      "x": 8388,
+      "y": 45,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "air",
+      "kind": 1,
+      "title": "응답 · 릴 색인기 · 실행(송출기 사본)",
+      "phase": "02  시보",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[sourceReel|릴 사용 내역]]  08:08 재생 / 예비 릴 B 녹음 06:22. 3번 마이크 닫힘.",
+          "label": "[[sourceReel|릴 사용 내역]]  08:08 재생 / 예비 릴 B 녹음 06:22. 3번 마이크 닫힘."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 8878,
+      "y": 45,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_sourceReel",
+      "kind": 7,
+      "title": "릴 사용 내역",
+      "phase": "02  시보",
+      "informationId": "sourceReel",
+      "informationFields": [
+        "description"
+      ],
+      "x": 9368,
+      "y": 45,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_refute",
+      "kind": 0,
+      "title": "에이다 그린 · 제시하기(릴 사용 내역)",
+      "phase": "02  시보",
+      "command": {
+        "targetId": "Ada",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "sourceReel"
+        ]
+      },
+      "x": 9858,
+      "y": 45,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "refute",
+      "kind": 1,
+      "title": "응답 · 에이다 그린 · 제시하기(릴 사용 내역)",
+      "phase": "02  시보",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "아, 그래서 제가 웃기도 전에 벌써 웃고 있었구나. 예비 녹음 때 애가 솜을 날렸어요. 끝나고는 [[ramp|반입장]]으로 내려갔고요.",
+          "label": "아, 그래서 제가 웃기도 전에 벌써 웃고 있었구나. 예비 녹음 때 애가 솜을 날렸어요. 끝나고는 [[ramp|반입장]]으로 내려갔고요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 10348,
+      "y": 45,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_ramp",
+      "kind": 7,
+      "title": "반입장",
+      "phase": "02  시보",
+      "informationId": "ramp",
+      "informationFields": [
+        "description"
+      ],
+      "x": 10838,
+      "y": 45,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_plate",
+      "kind": 0,
+      "title": "현상소 밀착 인화 · 판독()",
+      "phase": "02  시보",
+      "command": {
+        "targetId": "photo",
+        "templateKey": "inspectPhoto()",
+        "argumentIds": []
+      },
+      "x": 6918,
+      "y": 461,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "plate",
+      "kind": 1,
+      "title": "응답 · 현상소 밀착 인화 · 판독()",
+      "phase": "02  시보",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[crate|포장 표식 판독표]] 8K / W / 07:51. W는 서쪽 [[ramp|반입장]]이다.",
+          "label": "[[crate|포장 표식 판독표]] 8K / W / 07:51. W는 서쪽 [[ramp|반입장]]이다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        },
+        "photoRegion": {
+          "x": 0.58,
+          "y": 0.55,
+          "width": 0.22,
+          "height": 0.21,
+          "orientation": 2
+        }
+      },
+      "x": 7408,
+      "y": 769,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_crate",
+      "kind": 7,
+      "title": "포장 표식 판독표",
+      "phase": "02  시보",
+      "informationId": "crate",
+      "informationFields": [
+        "description"
+      ],
+      "x": 7898,
+      "y": 469,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "detail35",
+      "kind": 1,
+      "title": "인화지 · 송장에 찍힌 글자의 뒷",
+      "phase": "02  시보",
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "송장에 찍힌 글자의 뒷면 같다. 오른쪽에서 왼쪽으로 읽힌다.",
+          "label": "송장에 찍힌 글자의 뒷면 같다. 오른쪽에서 왼쪽으로 읽힌다."
+        },
+        "photoRegion": {
+          "x": 0.56,
+          "y": 0.52,
+          "width": 0.26,
+          "height": 0.25,
+          "orientation": 1
+        }
+      },
+      "x": 7408,
+      "y": 1131,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "detail36",
+      "kind": 1,
+      "title": "인화지 · 방송국 이름이 거꾸로 ",
+      "phase": "02  시보",
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "방송국 이름이 거꾸로 찍혔다.",
+          "label": "방송국 이름이 거꾸로 찍혔다."
+        },
+        "photoRegion": {
+          "x": 0.05,
+          "y": 0.1,
+          "width": 0.19,
+          "height": 0.12,
+          "orientation": 1
+        }
+      },
+      "x": 7408,
+      "y": 1493,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "detail37",
+      "kind": 1,
+      "title": "인화지 · WAB. 오크 방송국 ",
+      "phase": "02  시보",
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "WAB. 오크 방송국 서쪽 스튜디오.",
+          "label": "WAB. 오크 방송국 서쪽 스튜디오."
+        },
+        "photoRegion": {
+          "x": 0.05,
+          "y": 0.1,
+          "width": 0.19,
+          "height": 0.12,
+          "orientation": 2
+        }
+      },
+      "x": 7408,
+      "y": 1855,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "detail38",
+      "kind": 1,
+      "title": "인화지 · 아직 덮개가 벗겨지지 ",
+      "phase": "02  시보",
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "아직 덮개가 벗겨지지 않은 건반. 건반 오른쪽에 포장용 솜이 남아 있다.",
+          "label": "아직 덮개가 벗겨지지 않은 건반. 건반 오른쪽에 포장용 솜이 남아 있다."
+        },
+        "photoRegion": {
+          "x": 0.08,
+          "y": 0.28,
+          "width": 0.28,
+          "height": 0.4,
+          "orientation": 0
+        }
+      },
+      "x": 7408,
+      "y": 2217,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "detail39",
+      "kind": 1,
+      "title": "인화지 · 손수레 오른쪽 바퀴의 ",
+      "phase": "02  시보",
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "손수레 오른쪽 바퀴의 고무가 벗겨졌다.",
+          "label": "손수레 오른쪽 바퀴의 고무가 벗겨졌다."
+        },
+        "photoRegion": {
+          "x": 0.57,
+          "y": 0.77,
+          "width": 0.29,
+          "height": 0.18,
+          "orientation": 0
+        }
+      },
+      "x": 7408,
+      "y": 2579,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "detail40",
+      "kind": 1,
+      "title": "인화지 · 위로 향한 화살표가 두",
+      "phase": "02  시보",
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "위로 향한 화살표가 두 개 그려져 있다. 운송장 모서리에 같은 잉크가 묻었다.",
+          "label": "위로 향한 화살표가 두 개 그려져 있다. 운송장 모서리에 같은 잉크가 묻었다."
+        },
+        "photoRegion": {
+          "x": 0.55,
+          "y": 0.31,
+          "width": 0.31,
+          "height": 0.19,
+          "orientation": 0
+        }
+      },
+      "x": 7408,
+      "y": 2941,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "detail41",
+      "kind": 1,
+      "title": "인화지 · 필름 가장자리의 숫자 ",
+      "phase": "02  시보",
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "필름 가장자리의 숫자 21은 촬영 순번이다.",
+          "label": "필름 가장자리의 숫자 21은 촬영 순번이다."
+        },
+        "photoRegion": {
+          "x": 0.89,
+          "y": 0.02,
+          "width": 0.1,
+          "height": 0.92,
+          "orientation": 0
+        }
+      },
+      "x": 7408,
+      "y": 3303,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "page2",
+      "kind": 11,
+      "title": "방송 시각",
+      "phase": "02  시보",
+      "reportOrder": 2,
+      "reportPage": {
+        "id": "page2",
+        "title": "방송 시각",
+        "questions": [
+          {
+            "id": "q2x1",
+            "prompt": "신고자가 목소리를 들은 시각은?",
+            "slots": [
+              {
+                "id": "s2x1",
+                "alternatives": [
+                  {
+                    "entityId": "airtime",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  },
+                  {
+                    "entityId": "reel",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "q2x2",
+            "prompt": "그 소리를 처음 녹음한 시각은?",
+            "slots": [
+              {
+                "id": "s2x2",
+                "alternatives": [
+                  {
+                    "entityId": "sourceReel",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ],
+                "corrections": [
+                  {
+                    "entityId": "reel",
+                    "message": "이 테이프는 수신기가 남긴 사본입니다. 방송 전에 무엇이 준비돼 있었습니까?"
+                  },
+                  {
+                    "entityId": "airtime",
+                    "message": "편성표에는 청취자가 들은 시각만 적힙니다."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "q2x3",
+            "prompt": "뒤늦게 도착한 짐의 표식은?",
+            "slots": [
+              {
+                "id": "s2x3",
+                "alternatives": [
+                  {
+                    "entityId": "crate",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ],
+                "corrections": [
+                  {
+                    "entityId": "photo",
+                    "message": "원판을 접수했습니다. 표식을 읽을 수 있는 방향으로 놓고 해당 부분을 판독하십시오."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "lead": "음향 담당자가 보관한 파일을 자료실에서 분석하십시오. 밀착 인화 속 손수레의 운송장도 판독해 주십시오."
+      },
+      "x": 1038,
+      "y": 253,
+      "editorWidth": 398,
+      "editorHeight": 266
+    },
+    {
+      "id": "do_dock",
+      "kind": 0,
+      "title": "반입장 · 진입하기()",
+      "phase": "03  악기 인수",
+      "command": {
+        "targetId": "ramp",
+        "templateKey": "enter()",
+        "argumentIds": []
+      },
+      "x": 11328,
+      "y": 45,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "dock",
+      "kind": 1,
+      "title": "응답 · 반입장 · 진입하기()",
+      "phase": "03  악기 인수",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[Glen|글렌 파이크]]가 화물차를 빼고 있다. [[route|운송장 부본]]과 [[tagA|피아노 도착표]]를 받았다. 벽 너머 [[booth|방음 시험실]]에서 뭔가 부딪친다.",
+          "label": "[[Glen|글렌 파이크]]가 화물차를 빼고 있다. [[route|운송장 부본]]과 [[tagA|피아노 도착표]]를 받았다. 벽 너머 [[booth|방음 시험실]]에서 뭔가 부딪친다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 11818,
+      "y": 45,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_Glen",
+      "kind": 7,
+      "title": "글렌 파이크",
+      "phase": "03  악기 인수",
+      "informationId": "Glen",
+      "informationFields": [
+        "occupation",
+        "voice"
+      ],
+      "x": 12308,
+      "y": 45,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "info_route",
+      "kind": 7,
+      "title": "운송장 부본",
+      "phase": "03  악기 인수",
+      "informationId": "route",
+      "informationFields": [
+        "description"
+      ],
+      "x": 13778,
+      "y": 45,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "info_booth",
+      "kind": 7,
+      "title": "방음 시험실",
+      "phase": "03  악기 인수",
+      "informationId": "booth",
+      "informationFields": [
+        "description"
+      ],
+      "x": 12308,
+      "y": 257,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "info_tagA",
+      "kind": 7,
+      "title": "피아노 도착표",
+      "phase": "03  악기 인수",
+      "informationId": "tagA",
+      "informationFields": [
+        "description"
+      ],
+      "x": 12308,
+      "y": 469,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_excuse",
+      "kind": 0,
+      "title": "글렌 파이크 · 대화하기()",
+      "phase": "03  악기 인수",
+      "command": {
+        "targetId": "Glen",
+        "templateKey": "talk()",
+        "argumentIds": []
+      },
+      "x": 12798,
+      "y": 45,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "excuse",
+      "kind": 1,
+      "title": "응답 · 글렌 파이크 · 대화하기()",
+      "phase": "03  악기 인수",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "전 여덟 시 전에 문 닫고 나왔어요. 그 뒤로도 방송 나왔잖아요. 에린이 그 시간에 어떻게 거기 있어요?",
+          "label": "전 여덟 시 전에 문 닫고 나왔어요. 그 뒤로도 방송 나왔잖아요. 에린이 그 시간에 어떻게 거기 있어요?"
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 13288,
+      "y": 45,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "do_rescue",
+      "kind": 0,
+      "title": "방음 시험실 · 진입하기()",
+      "phase": "03  악기 인수",
+      "command": {
+        "targetId": "booth",
+        "templateKey": "enter()",
+        "argumentIds": []
+      },
+      "x": 12798,
+      "y": 253,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "rescue",
+      "kind": 1,
+      "title": "응답 · 방음 시험실 · 진입하기()",
+      "phase": "03  악기 인수",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "운반끈을 자르고 문을 열었습니다. 안에서 여성이 조율용 망치로 벽을 치고 있었습니다. [[account|구조 보고]]를 전송합니다.",
+          "label": "운반끈을 자르고 문을 열었습니다. 안에서 여성이 조율용 망치로 벽을 치고 있었습니다. [[account|구조 보고]]를 전송합니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 13288,
+      "y": 407,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_account",
+      "kind": 7,
+      "title": "방음실 구조 보고",
+      "phase": "03  악기 인수",
+      "informationId": "account",
+      "informationFields": [
+        "description"
+      ],
+      "x": 13778,
+      "y": 257,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_interview",
+      "kind": 0,
+      "title": "에린 모스 · 대화하기()",
+      "phase": "03  악기 인수",
+      "command": {
+        "targetId": "Erin",
+        "templateKey": "talk()",
+        "argumentIds": []
+      },
+      "x": 13778,
+      "y": 469,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "interview",
+      "kind": 1,
+      "title": "응답 · 에린 모스 · 대화하기()",
+      "phase": "03  악기 인수",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "파이크 씨가 전화는 저기서 하랬어요. 학교에 물어보려고요. 제가 아직 만져 보지도 못한 피아노를 어떻게 잘 받았다고 써요? [[tally|당직표]]는 벽에 붙어 있어요. [[witness|인계 확인서]]에 서명할게요.",
+          "label": "파이크 씨가 전화는 저기서 하랬어요. 학교에 물어보려고요. 제가 아직 만져 보지도 못한 피아노를 어떻게 잘 받았다고 써요? [[tally|당직표]]는 벽에 붙어 있어요. [[witness|인계 확인서]]에 서명할게요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 14268,
+      "y": 45,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_witness",
+      "kind": 7,
+      "title": "인계 확인서",
+      "phase": "03  악기 인수",
+      "informationId": "witness",
+      "informationFields": [
+        "description"
+      ],
+      "x": 14758,
+      "y": 45,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "info_tally",
+      "kind": 7,
+      "title": "창고 당직표",
+      "phase": "03  악기 인수",
+      "informationId": "tally",
+      "informationFields": [
+        "description"
+      ],
+      "x": 14758,
+      "y": 257,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "page3",
+      "kind": 11,
+      "title": "현장 확인",
+      "phase": "03  악기 인수",
+      "reportOrder": 3,
+      "reportPage": {
+        "id": "page3",
+        "title": "현장 확인",
+        "questions": [
+          {
+            "id": "q3x1",
+            "prompt": "누구를 어디서 발견했습니까?",
+            "slots": [
+              {
+                "id": "s3x1",
+                "alternatives": [
+                  {
+                    "entityId": "account",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "q3x2",
+            "prompt": "문이 닫히기 전 무엇을 부탁받았습니까?",
+            "slots": [
+              {
+                "id": "s3x2",
+                "alternatives": [
+                  {
+                    "entityId": "witness",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "lead": "반입장 주변을 수색하고 당사자에게 직접 확인하십시오."
+      },
+      "x": 1528,
+      "y": 407,
+      "editorWidth": 398,
+      "editorHeight": 266
+    },
+    {
+      "id": "do_findKit",
+      "kind": 0,
+      "title": "반입장 · 살펴보기()",
+      "phase": "04  장부",
+      "command": {
+        "targetId": "ramp",
+        "templateKey": "look()",
+        "argumentIds": []
+      },
+      "x": 11328,
+      "y": 253,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "findKit",
+      "kind": 1,
+      "title": "응답 · 반입장 · 살펴보기()",
+      "phase": "04  장부",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "출입구의 [[punchClock|기록기]]에 종이가 걸려 있습니다. 벽에 [[tally|당직표]], 수리함 안에는 [[flatBit|일자 심]]과 [[driverGrip|손잡이]]가 있습니다.",
+          "label": "출입구의 [[punchClock|기록기]]에 종이가 걸려 있습니다. 벽에 [[tally|당직표]], 수리함 안에는 [[flatBit|일자 심]]과 [[driverGrip|손잡이]]가 있습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 11818,
+      "y": 407,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_flatBit",
+      "kind": 7,
+      "title": "드라이버심(-)",
+      "phase": "04  장부",
+      "informationId": "flatBit",
+      "informationFields": [
+        "description"
+      ],
+      "x": 12308,
+      "y": 681,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "info_driverGrip",
+      "kind": 7,
+      "title": "드라이버손잡이",
+      "phase": "04  장부",
+      "informationId": "driverGrip",
+      "informationFields": [
+        "description"
+      ],
+      "x": 12308,
+      "y": 893,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "info_punchClock",
+      "kind": 7,
+      "title": "출입기록계",
+      "phase": "04  장부",
+      "informationId": "punchClock",
+      "informationFields": [
+        "description"
+      ],
+      "x": 12308,
+      "y": 1105,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_assemble",
+      "kind": 0,
+      "title": "드라이버심(-) · 조합(드라이버손잡이)",
+      "phase": "04  장부",
+      "command": {
+        "targetId": "flatBit",
+        "templateKey": "combine(Any:Physical)",
+        "argumentIds": [
+          "driverGrip"
+        ]
+      },
+      "x": 12798,
+      "y": 461,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "assemble",
+      "kind": 1,
+      "title": "응답 · 드라이버심(-) · 조합(드라이버손잡이)",
+      "phase": "04  장부",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "홈 하나에 맞는 [[flatDriver|일자드라이버]] 조립 완료.",
+          "label": "홈 하나에 맞는 [[flatDriver|일자드라이버]] 조립 완료."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        },
+        "productId": "flatDriver"
+      },
+      "x": 13288,
+      "y": 769,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_flatDriver",
+      "kind": 7,
+      "title": "일자드라이버",
+      "phase": "04  장부",
+      "informationId": "flatDriver",
+      "informationFields": [
+        "description"
+      ],
+      "x": 13778,
+      "y": 677,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_openCover",
+      "kind": 0,
+      "title": "출입기록계 · 분해하기(일자드라이버)",
+      "phase": "04  장부",
+      "command": {
+        "targetId": "punchClock",
+        "templateKey": "disassemble(Any:Tool)",
+        "argumentIds": [
+          "flatDriver"
+        ],
+        "toolPartId": "screw"
+      },
+      "x": 14268,
+      "y": 407,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "openCover",
+      "kind": 1,
+      "title": "응답 · 출입기록계 · 분해하기(일자드라이버)",
+      "phase": "04  장부",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "덮개가 열렸다. 급지 롤러 뒤에 종이가 한 겹 접혀 있다.",
+          "label": "덮개가 열렸다. 급지 롤러 뒤에 종이가 한 겹 접혀 있다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 14758,
+      "y": 469,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "do_paperJam",
+      "kind": 0,
+      "title": "출입기록계 · 조사하기()",
+      "phase": "04  장부",
+      "command": {
+        "targetId": "punchClock",
+        "templateKey": "examine()",
+        "argumentIds": []
+      },
+      "x": 15248,
+      "y": 45,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "paperJam",
+      "kind": 1,
+      "title": "응답 · 출입기록계 · 조사하기()",
+      "phase": "04  장부",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "걸린 [[entrySlip|구역별 작업표]]를 꺼냈다. 마지막 두 줄의 작업증 번호가 남아 있다.",
+          "label": "걸린 [[entrySlip|구역별 작업표]]를 꺼냈다. 마지막 두 줄의 작업증 번호가 남아 있다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        },
+        "partId": "jammedTape"
+      },
+      "x": 15738,
+      "y": 45,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_entrySlip",
+      "kind": 7,
+      "title": "구역별 작업표",
+      "phase": "04  장부",
+      "informationId": "entrySlip",
+      "informationFields": [
+        "description"
+      ],
+      "x": 16228,
+      "y": 45,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_align",
+      "kind": 0,
+      "title": "구역별 작업표 · 대조하기(창고 당직표)",
+      "phase": "04  장부",
+      "command": {
+        "targetId": "entrySlip",
+        "templateKey": "compare(Document:)",
+        "argumentIds": [
+          "tally"
+        ]
+      },
+      "x": 16718,
+      "y": 45,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "align",
+      "kind": 1,
+      "title": "응답 · 구역별 작업표 · 대조하기(창고 당직표)",
+      "phase": "04  장부",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[namesMatch|반입장 출입 대조]] 모스와 파이크가 들어간 뒤 9번 파이크만 나왔다.",
+          "label": "[[namesMatch|반입장 출입 대조]] 모스와 파이크가 들어간 뒤 9번 파이크만 나왔다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 17208,
+      "y": 45,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_namesMatch",
+      "kind": 7,
+      "title": "반입장 출입 대조",
+      "phase": "04  장부",
+      "informationId": "namesMatch",
+      "informationFields": [
+        "description"
+      ],
+      "x": 17698,
+      "y": 45,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_carbon",
+      "kind": 0,
+      "title": "운송장 부본 · 조사하기()",
+      "phase": "04  장부",
+      "command": {
+        "targetId": "route",
+        "templateKey": "examine()",
+        "argumentIds": []
+      },
+      "x": 14268,
+      "y": 615,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "carbon",
+      "kind": 1,
+      "title": "응답 · 운송장 부본 · 조사하기()",
+      "phase": "04  장부",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "뒷면에 붙은 [[receipt|먹지]]가 한 장 떨어졌다. 수령일이 사흘 전이다.",
+          "label": "뒷면에 붙은 [[receipt|먹지]]가 한 장 떨어졌다. 수령일이 사흘 전이다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        },
+        "partId": "fold"
+      },
+      "x": 14758,
+      "y": 831,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_receipt",
+      "kind": 7,
+      "title": "분리한 먹지",
+      "phase": "04  장부",
+      "informationId": "receipt",
+      "informationFields": [
+        "description"
+      ],
+      "x": 15248,
+      "y": 253,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_funds",
+      "kind": 0,
+      "title": "에이다 그린 · 제시하기(분리한 먹지)",
+      "phase": "04  장부",
+      "command": {
+        "targetId": "Ada",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "receipt"
+        ]
+      },
+      "x": 15738,
+      "y": 407,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "funds",
+      "kind": 1,
+      "title": "응답 · 에이다 그린 · 제시하기(분리한 먹지)",
+      "phase": "04  장부",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "그 학교 교장 선생님은 오늘 처음 오셨는데요? 재단에서 [[bill|도착 정산서]]를 보내 왔어요. 벌써 돈이 나갔어요.",
+          "label": "그 학교 교장 선생님은 오늘 처음 오셨는데요? 재단에서 [[bill|도착 정산서]]를 보내 왔어요. 벌써 돈이 나갔어요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 16228,
+      "y": 257,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_bill",
+      "kind": 7,
+      "title": "도착 정산서",
+      "phase": "04  장부",
+      "informationId": "bill",
+      "informationFields": [
+        "description"
+      ],
+      "x": 16718,
+      "y": 253,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_tease",
+      "kind": 0,
+      "title": "글렌 파이크 · 제시하기(분리한 먹지)",
+      "phase": "04  장부",
+      "command": {
+        "targetId": "Glen",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "receipt"
+        ]
+      },
+      "x": 15738,
+      "y": 615,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "tease",
+      "kind": 1,
+      "title": "응답 · 글렌 파이크 · 제시하기(분리한 먹지)",
+      "phase": "04  장부",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "사흘 전 건은 저한테 묻지 마세요. 학교는 이 부본도 못 받았다니까요. 그거 돈은 어디서 나왔대요?",
+          "label": "사흘 전 건은 저한테 묻지 마세요. 학교는 이 부본도 못 받았다니까요. 그거 돈은 어디서 나왔대요?"
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 16228,
+      "y": 619,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "do_admit",
+      "kind": 0,
+      "title": "글렌 파이크 · 제시하기(반입장 출입 대조)",
+      "phase": "04  장부",
+      "command": {
+        "targetId": "Glen",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "namesMatch"
+        ]
+      },
+      "x": 18188,
+      "y": 45,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "admit",
+      "kind": 1,
+      "title": "응답 · 글렌 파이크 · 제시하기(반입장 출입 대조)",
+      "phase": "04  장부",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "내가 묶었어요. 근데 딱 아침에 월급 빠져나갈 때까지만요. 내일 갖다 주면 되잖아요. 학교에서 지금 돈을 도로 가져가면 우리 기사들이 어제 일한 걸 누가 줍니까? [[statement|조서]] 여기요.",
+          "label": "내가 묶었어요. 근데 딱 아침에 월급 빠져나갈 때까지만요. 내일 갖다 주면 되잖아요. 학교에서 지금 돈을 도로 가져가면 우리 기사들이 어제 일한 걸 누가 줍니까? [[statement|조서]] 여기요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 18678,
+      "y": 45,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_statement",
+      "kind": 7,
+      "title": "운송인 조서",
+      "phase": "04  장부",
+      "informationId": "statement",
+      "informationFields": [
+        "description"
+      ],
+      "x": 19168,
+      "y": 45,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "page4",
+      "kind": 11,
+      "title": "최종 보고서",
+      "phase": "04  장부",
+      "reportOrder": 4,
+      "reportPage": {
+        "id": "page4",
+        "title": "최종 보고서",
+        "questions": [
+          {
+            "id": "q4x1",
+            "prompt": "누가 마지막으로 혼자 나왔습니까?",
+            "slots": [
+              {
+                "id": "s4x1",
+                "alternatives": [
+                  {
+                    "entityId": "namesMatch",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ],
+                "corrections": [
+                  {
+                    "entityId": "entrySlip",
+                    "message": "번호만으로는 누가 나왔는지 알 수 없습니다. 그날의 배정 내역은 있습니까?"
+                  },
+                  {
+                    "entityId": "tally",
+                    "message": "배정 내역에 실제 통과 시각은 없습니다."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "q4x2",
+            "prompt": "실제 수령과 다른 기록은?",
+            "slots": [
+              {
+                "id": "s4x2",
+                "alternatives": [
+                  {
+                    "entityId": "receipt",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ],
+                "corrections": [
+                  {
+                    "entityId": "route",
+                    "message": "부본이 발행된 날과 수령했다고 서명한 날을 따로 확인하십시오."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "q4x3",
+            "prompt": "언제까지, 왜 시간을 벌었습니까?",
+            "slots": [
+              {
+                "id": "s4x3",
+                "alternatives": [
+                  {
+                    "entityId": "statement",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ],
+                "corrections": [
+                  {
+                    "entityId": "witness",
+                    "message": "인수인의 말로는 운전자가 기다린 시한을 알 수 없습니다."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "q4x4",
+            "prompt": "지급된 금액과 수령처는?",
+            "slots": [
+              {
+                "id": "s4x4",
+                "alternatives": [
+                  {
+                    "entityId": "bill",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "lead": "반입장과 서류 뒷면을 살펴보십시오. 지급 증빙을 확보한 뒤 출입 대조 결과를 제시하십시오."
+      },
+      "x": 2018,
+      "y": 257,
+      "editorWidth": 398,
+      "editorHeight": 266
+    }
+  ],
+  "links": [
+    {
+      "from": "mail",
+      "to": "info_Ada"
+    },
+    {
+      "from": "mail",
+      "to": "name_Erin"
+    },
+    {
+      "from": "do_hello",
+      "to": "hello"
+    },
+    {
+      "from": "info_Ada",
+      "to": "do_hello"
+    },
+    {
+      "from": "hello",
+      "to": "name_Erin"
+    },
+    {
+      "from": "hello",
+      "to": "info_OnAir"
+    },
+    {
+      "from": "do_askErin",
+      "to": "askErin"
+    },
+    {
+      "from": "info_Ada",
+      "to": "do_askErin"
+    },
+    {
+      "from": "name_Erin",
+      "to": "do_askErin"
+    },
+    {
+      "from": "askErin",
+      "to": "info_Erin"
+    },
+    {
+      "from": "askErin",
+      "to": "info_stub"
+    },
+    {
+      "from": "askErin",
+      "to": "info_OnAir"
+    },
+    {
+      "from": "do_where",
+      "to": "where"
+    },
+    {
+      "from": "info_Ada",
+      "to": "do_where"
+    },
+    {
+      "from": "info_OnAir",
+      "to": "do_where"
+    },
+    {
+      "from": "where",
+      "to": "info_radio"
+    },
+    {
+      "from": "where",
+      "to": "info_airtime"
+    },
+    {
+      "from": "mail",
+      "to": "page1"
+    },
+    {
+      "from": "do_arrive",
+      "to": "arrive"
+    },
+    {
+      "from": "info_radio",
+      "to": "do_arrive"
+    },
+    {
+      "from": "page1",
+      "to": "do_arrive"
+    },
+    {
+      "from": "arrive",
+      "to": "info_Ned"
+    },
+    {
+      "from": "arrive",
+      "to": "info_reel"
+    },
+    {
+      "from": "arrive",
+      "to": "info_photo"
+    },
+    {
+      "from": "do_mix",
+      "to": "mix"
+    },
+    {
+      "from": "info_Ned",
+      "to": "do_mix"
+    },
+    {
+      "from": "mix",
+      "to": "info_airFile"
+    },
+    {
+      "from": "mix",
+      "to": "info_spool"
+    },
+    {
+      "from": "do_hear",
+      "to": "hear"
+    },
+    {
+      "from": "info_reel",
+      "to": "do_hear"
+    },
+    {
+      "from": "hear",
+      "to": "info_airFile"
+    },
+    {
+      "from": "hear",
+      "to": "info_spool"
+    },
+    {
+      "from": "do_air",
+      "to": "air"
+    },
+    {
+      "from": "info_spool",
+      "to": "do_air"
+    },
+    {
+      "from": "info_airFile",
+      "to": "do_air"
+    },
+    {
+      "from": "air",
+      "to": "info_sourceReel"
+    },
+    {
+      "from": "do_refute",
+      "to": "refute"
+    },
+    {
+      "from": "info_Ada",
+      "to": "do_refute"
+    },
+    {
+      "from": "info_sourceReel",
+      "to": "do_refute"
+    },
+    {
+      "from": "refute",
+      "to": "info_ramp"
+    },
+    {
+      "from": "do_plate",
+      "to": "plate"
+    },
+    {
+      "from": "info_photo",
+      "to": "do_plate"
+    },
+    {
+      "from": "plate",
+      "to": "info_crate"
+    },
+    {
+      "from": "plate",
+      "to": "info_ramp"
+    },
+    {
+      "from": "do_plate",
+      "to": "detail35"
+    },
+    {
+      "from": "do_plate",
+      "to": "detail36"
+    },
+    {
+      "from": "do_plate",
+      "to": "detail37"
+    },
+    {
+      "from": "do_plate",
+      "to": "detail38"
+    },
+    {
+      "from": "do_plate",
+      "to": "detail39"
+    },
+    {
+      "from": "do_plate",
+      "to": "detail40"
+    },
+    {
+      "from": "do_plate",
+      "to": "detail41"
+    },
+    {
+      "from": "page1",
+      "to": "page2"
+    },
+    {
+      "from": "do_dock",
+      "to": "dock"
+    },
+    {
+      "from": "info_ramp",
+      "to": "do_dock"
+    },
+    {
+      "from": "dock",
+      "to": "info_Glen"
+    },
+    {
+      "from": "dock",
+      "to": "info_route"
+    },
+    {
+      "from": "dock",
+      "to": "info_booth"
+    },
+    {
+      "from": "dock",
+      "to": "info_tagA"
+    },
+    {
+      "from": "do_excuse",
+      "to": "excuse"
+    },
+    {
+      "from": "info_Glen",
+      "to": "do_excuse"
+    },
+    {
+      "from": "excuse",
+      "to": "info_route"
+    },
+    {
+      "from": "do_rescue",
+      "to": "rescue"
+    },
+    {
+      "from": "info_booth",
+      "to": "do_rescue"
+    },
+    {
+      "from": "rescue",
+      "to": "info_account"
+    },
+    {
+      "from": "do_interview",
+      "to": "interview"
+    },
+    {
+      "from": "info_Erin",
+      "to": "do_interview"
+    },
+    {
+      "from": "rescue",
+      "to": "do_interview"
+    },
+    {
+      "from": "interview",
+      "to": "info_witness"
+    },
+    {
+      "from": "interview",
+      "to": "info_tally"
+    },
+    {
+      "from": "page2",
+      "to": "page3"
+    },
+    {
+      "from": "do_findKit",
+      "to": "findKit"
+    },
+    {
+      "from": "info_ramp",
+      "to": "do_findKit"
+    },
+    {
+      "from": "findKit",
+      "to": "info_flatBit"
+    },
+    {
+      "from": "findKit",
+      "to": "info_driverGrip"
+    },
+    {
+      "from": "findKit",
+      "to": "info_punchClock"
+    },
+    {
+      "from": "findKit",
+      "to": "info_tally"
+    },
+    {
+      "from": "do_assemble",
+      "to": "assemble"
+    },
+    {
+      "from": "info_flatBit",
+      "to": "do_assemble"
+    },
+    {
+      "from": "info_driverGrip",
+      "to": "do_assemble"
+    },
+    {
+      "from": "assemble",
+      "to": "info_flatDriver"
+    },
+    {
+      "from": "do_openCover",
+      "to": "openCover"
+    },
+    {
+      "from": "info_punchClock",
+      "to": "do_openCover"
+    },
+    {
+      "from": "info_flatDriver",
+      "to": "do_openCover"
+    },
+    {
+      "from": "do_paperJam",
+      "to": "paperJam"
+    },
+    {
+      "from": "info_punchClock",
+      "to": "do_paperJam"
+    },
+    {
+      "from": "openCover",
+      "to": "do_paperJam"
+    },
+    {
+      "from": "paperJam",
+      "to": "info_entrySlip"
+    },
+    {
+      "from": "do_align",
+      "to": "align"
+    },
+    {
+      "from": "info_entrySlip",
+      "to": "do_align"
+    },
+    {
+      "from": "info_tally",
+      "to": "do_align"
+    },
+    {
+      "from": "align",
+      "to": "info_namesMatch"
+    },
+    {
+      "from": "do_carbon",
+      "to": "carbon"
+    },
+    {
+      "from": "info_route",
+      "to": "do_carbon"
+    },
+    {
+      "from": "carbon",
+      "to": "info_receipt"
+    },
+    {
+      "from": "do_funds",
+      "to": "funds"
+    },
+    {
+      "from": "info_Ada",
+      "to": "do_funds"
+    },
+    {
+      "from": "info_receipt",
+      "to": "do_funds"
+    },
+    {
+      "from": "funds",
+      "to": "info_bill"
+    },
+    {
+      "from": "do_tease",
+      "to": "tease"
+    },
+    {
+      "from": "info_Glen",
+      "to": "do_tease"
+    },
+    {
+      "from": "info_receipt",
+      "to": "do_tease"
+    },
+    {
+      "from": "do_admit",
+      "to": "admit"
+    },
+    {
+      "from": "info_Glen",
+      "to": "do_admit"
+    },
+    {
+      "from": "info_namesMatch",
+      "to": "do_admit"
+    },
+    {
+      "from": "funds",
+      "to": "do_admit"
+    },
+    {
+      "from": "admit",
+      "to": "info_statement"
+    },
+    {
+      "from": "page3",
+      "to": "page4"
+    }
+  ]
+}

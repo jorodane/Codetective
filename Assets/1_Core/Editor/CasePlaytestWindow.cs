@@ -15,7 +15,7 @@ namespace Codetective.CaseEditor
     {
         [Serializable] private sealed class Segment
         {
-            public string caseId, pageId;
+            public string campaignId, caseId, pageId;
             public float seconds;
             public int commands, failures, rejections, insufficientSlots, interest, clarity;
             public int hypothesis, approach;
@@ -43,7 +43,11 @@ namespace Codetective.CaseEditor
         {
             KernelGameController.PlaytestFrame += Sample;
             if (scenario == null)
-                scenario = AssetDatabase.LoadAssetAtPath<KernelScenarioDefinition>("Assets/1_Core/Operations/ClinicScenario.asset");
+            {
+                var controller = FindFirstObjectByType<KernelGameController>();
+                scenario = controller != null ? controller.CurrentScenario :
+                    AssetDatabase.LoadAssetAtPath<KernelScenarioDefinition>("Assets/1_Core/Operations/TrialScenario.asset");
+            }
         }
         private void OnDisable()
         {
@@ -79,9 +83,11 @@ namespace Codetective.CaseEditor
 
         private Segment GetSegment(string id, string page)
         {
-            var row = rows.LastOrDefault(r => r.caseId == id && r.pageId == page && !r.accepted);
+            // Two campaigns can use the same case and page IDs.
+            string campaign = current?.CampaignId ?? "";
+            var row = rows.LastOrDefault(r => (r.campaignId ?? "") == campaign && r.caseId == id && r.pageId == page && !r.accepted);
             if (row != null) return row;
-            row = new Segment { caseId = id, pageId = page };
+            row = new Segment { campaignId = campaign, caseId = id, pageId = page };
             rows.Add(row);
             return row;
         }
@@ -144,7 +150,8 @@ namespace Codetective.CaseEditor
                 {
                     using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
                     {
-                        EditorGUILayout.LabelField($"{row.caseId}  /  {row.pageId}   {(row.accepted ? "승인" : "진행 중")}   {row.seconds:0}초", EditorStyles.boldLabel);
+                        string prefix = string.IsNullOrEmpty(row.campaignId) ? "" : row.campaignId + "  /  ";
+                        EditorGUILayout.LabelField($"{prefix}{row.caseId}  /  {row.pageId}   {(row.accepted ? "승인" : "진행 중")}   {row.seconds:0}초", EditorStyles.boldLabel);
                         EditorGUILayout.LabelField($"명령 {row.commands}   오류 {row.failures}   반려 {row.rejections}   부족한 칸 누계 {row.insufficientSlots}");
                         row.interest = EditorGUILayout.IntSlider("계속 조사하고 싶었나", row.interest, 0, 5);
                         row.clarity = EditorGUILayout.IntSlider("결론에 납득이 갔나", row.clarity, 0, 5);
@@ -186,9 +193,9 @@ namespace Codetective.CaseEditor
         {
             string path = EditorUtility.SaveFilePanel("플레이테스트 저장", "", "case-playtest", "csv");
             if (string.IsNullOrEmpty(path)) return;
-            var lines = new List<string> { "case,page,seconds,commands,errors,rejections,insufficient_slots,accepted,interest,clarity,hypothesis,approach" };
+            var lines = new List<string> { "case,page,seconds,commands,errors,rejections,insufficient_slots,accepted,interest,clarity,hypothesis,approach,campaign" };
             foreach (Segment r in rows)
-                lines.Add(FormattableString.Invariant($"{r.caseId},{r.pageId},{r.seconds:F1},{r.commands},{r.failures},{r.rejections},{r.insufficientSlots},{r.accepted},{r.interest},{r.clarity},{Hypotheses[r.hypothesis]},{Approaches[r.approach]}"));
+                lines.Add(FormattableString.Invariant($"{r.caseId},{r.pageId},{r.seconds:F1},{r.commands},{r.failures},{r.rejections},{r.insufficientSlots},{r.accepted},{r.interest},{r.clarity},{Hypotheses[r.hypothesis]},{Approaches[r.approach]},{r.campaignId}"));
             File.WriteAllLines(path, lines);
         }
     }

@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace Codetective.Tests.Operations
 {
-    public sealed class CampaignTests
+    public sealed partial class CampaignTests
     {
         private KernelScenarioDefinition scenario;
         private KernelRuntime game;
@@ -744,13 +744,15 @@ namespace Codetective.Tests.Operations
             CompleteVisit(slow);
         }
 
-        private void CompleteVisit(bool slow = false)
+        private void CompleteVisit(bool slow = false, bool recordKeywords = false)
         {
             var visit = game.CurrentAppointment;
             game.AdvanceVisitPresentation(visit.id, VisitPhase.Arriving);
             if (slow) game.Tick(26);
             for (int n = 0; n < 16 && game.CurrentConsultation != null; n++)
             {
+                if (recordKeywords && !string.IsNullOrEmpty(game.CurrentConsultation.keyword))
+                    game.RecordClue(game.ConsultationIndex);
                 if (game.CurrentConsultation.ResponseCount > 0) game.ReplyToConsultationChoice(alternate ? 1 : 0);
                 else game.Reply();
             }
@@ -788,8 +790,9 @@ namespace Codetective.Tests.Operations
             Assert.That(game.RunningProgram, Is.Null, game.ClockText);
         }
 
-        private void Analyze(string program, string input, string reference, string expected, int minutes)
+        private void Analyze(string program, string input, string reference, string expected, int minutes, bool resume = false)
         {
+            int originalSize = game.DiskUsedKB;
             game.Language = CommandLocale.Korean;
             Mount("B" + game.AvailableFile(program).ProgramDisk.ToString("00"));
             var tool = game.ImportLibraryFile(program, "분석기");
@@ -807,7 +810,7 @@ namespace Codetective.Tests.Operations
             game.Tick(1);
             Assert.That(game.IsDiscovered(expected), Is.False);
             Assert.That(game.Threads.Any(t => t.State == AgentState.Executing), Is.False);
-            if (program == "waveComparator" || program == "systemHack") Reload();
+            if (resume || program == "waveComparator" || program == "systemHack") Reload();
             Assert.That(game.RunningProgram?.referenceId ?? "", Is.EqualTo(reference ?? ""));
             WaitForProgram();
             Assert.That(game.IsDiscovered(expected), Is.True, program + " / " + game.LastProgramReport);
@@ -816,7 +819,7 @@ namespace Codetective.Tests.Operations
             game.Free("입력본");
             game.Free("대조본");
             game.Free("분석표");
-            Assert.That(game.DiskUsedKB, Is.Zero);
+            Assert.That(game.DiskUsedKB, Is.EqualTo(originalSize));
         }
 
         private void Inspect(string id, EvidenceSide side, int x, int y, string part)
@@ -1754,10 +1757,11 @@ namespace Codetective.Tests.Operations
                 chapter + " / " + page + " can still be completed without " + target + "." + action);
         }
 
-        [Test]
-        public void EachGraphOpensAloneAndHasEvidenceRoutesForAllPages()
+        [TestCase("ClinicScenario", 32, 94)]
+        [TestCase("TrialScenario", 21, 59)]
+        public void EachGraphOpensAloneAndHasEvidenceRoutesForAllPages(string asset, int expectedPages, int expectedSlots)
         {
-            var definition = AssetDatabase.LoadAssetAtPath<KernelScenarioDefinition>("Assets/1_Core/Operations/ClinicScenario.asset");
+            var definition = AssetDatabase.LoadAssetAtPath<KernelScenarioDefinition>($"Assets/1_Core/Operations/{asset}.asset");
             var catalog = definition.CreateRuntime();
             int pages = 0, slots = 0;
             foreach (CodeCaseDocument original in definition.ReadCaseDocuments())
@@ -1779,8 +1783,8 @@ namespace Codetective.Tests.Operations
                 CodeCaseCompiler.Install(isolated, new[] { document }, isolatedPreview: true);
                 isolated.ReadMail(CodeCaseCompiler.EntryId(document));
             }
-            Assert.That(pages, Is.EqualTo(32));
-            Assert.That(slots, Is.EqualTo(94));
+            Assert.That(pages, Is.EqualTo(expectedPages));
+            Assert.That(slots, Is.EqualTo(expectedSlots));
             var appointments = definition.storyVisits.Single().plan.appointments;
             var draft = CodeCaseConsultationGraph.CreateDraft(appointments, "사건 내방");
             var firstVisit = draft.nodes.Single(n => n.consultationKey == "nightwork" && n.kind == CaseNodeKind.Conversation);

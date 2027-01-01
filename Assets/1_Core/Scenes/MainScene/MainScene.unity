@@ -7387,7 +7387,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e9def1e1ebc59744b10a47f9d2d56935, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  scenario: {fileID: 11400000, guid: a8e11aeaca22cbd5f775dd0d625ee529, type: 2}
+  scenario: {fileID: 11400000, guid: 6aefc8ec075348c2a4e9ce99f74f8c06, type: 2}
   terminalRoot: {fileID: 942849806}
   terminalBody: {fileID: 786780035}
   gramophone: {fileID: 2000000303}

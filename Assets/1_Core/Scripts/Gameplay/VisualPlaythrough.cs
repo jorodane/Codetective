@@ -174,7 +174,10 @@ namespace Codetective.Gameplay
             {
                 if (!runtime.TerminalConversationActive || runtime.TerminalLineInProgress) return false;
                 var spans = runtime.TerminalConsoleTranscript().Content.Spans;
-                return spans.Any(span => span.Id == "Maggie") && spans.Any(span => span.Id == "VictorHale");
+                string caller = runtime.ContactForTerminalConversation(runtime.TerminalConversationId).ProfileId;
+                return spans.Any(span => span.Id == caller && runtime.CanLinkObject(span.Id)) &&
+                    spans.Any(span => span.Id != caller && runtime.Entity(span.Id)?.Kind == DataKind.Person &&
+                        runtime.CanLinkObject(span.Id));
             });
             yield return Capture("18-reporter");
 

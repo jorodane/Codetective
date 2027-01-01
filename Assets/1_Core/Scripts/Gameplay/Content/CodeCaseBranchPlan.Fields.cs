@@ -134,8 +134,8 @@ namespace Codetective.Gameplay
             }
             if (node.kind == CaseNodeKind.Condition && node.condition != null && !node.condition.negate)
             {
-                if (node.condition.kind == CaseCheckKind.Discovered || node.condition.kind == CaseCheckKind.AtHeadquarters ||
-                    node.condition.kind == CaseCheckKind.CarriedByThread) AddIdentity(fields, node.condition.subject);
+                if (node.condition.kind == CaseCheckKind.Discovered || ConfirmsIdentity(node.condition.kind))
+                    AddIdentity(fields, node.condition.subject);
                 if (node.condition.kind == CaseCheckKind.Observation)
                     AddField(fields, node.condition.subject, node.condition.field, node.condition.expected);
             }

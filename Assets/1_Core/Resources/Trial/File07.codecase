@@ -1,0 +1,544 @@
+{
+  "version": 2,
+  "id": "personal",
+  "title": "개인 기록 · [데이터 말소됨]",
+  "graphLayoutVersion": 1,
+  "objects": [
+    {
+      "id": "bagK",
+      "schema": "Document",
+      "label": "미분류 봉투",
+      "names": [
+        {
+          "language": 1,
+          "name": "미분류봉투"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "지도 담당자 앞으로 온 상담 접수 봉투. 세로로 접은 자국이 있고 주소가 이 상담소와 같다.",
+            "label": "지도 담당자 앞으로 온 상담 접수 봉투. 세로로 접은 자국이 있고 주소가 이 상담소와 같다."
+          }
+        }
+      ],
+      "inspection": {
+        "shape": 1,
+        "faces": [
+          {
+            "side": 0,
+            "parts": [
+              {
+                "id": "seal",
+                "label": "발행란",
+                "note": "종이 왼쪽 아래가 뒤로 접혀 있다.",
+                "x": 135,
+                "y": 300,
+                "w": 318,
+                "h": 80
+              }
+            ],
+            "marks": [
+              {
+                "kind": 3,
+                "x": 180,
+                "y": 170,
+                "w": 240,
+                "h": 44,
+                "text": "COPY"
+              }
+            ]
+          },
+          {
+            "side": 2,
+            "parts": [
+              {
+                "id": "fold",
+                "label": "얇은 예약 원지",
+                "note": "마른 풀 위로 자국이 일어난다.",
+                "x": 134,
+                "y": 155,
+                "w": 358,
+                "h": 128
+              }
+            ],
+            "marks": [
+              {
+                "kind": 3,
+                "x": 200,
+                "y": 190,
+                "w": 206,
+                "h": 50,
+                "text": "/////  07"
+              }
+            ]
+          }
+        ]
+      },
+      "shared": true
+    },
+    {
+      "id": "pact",
+      "schema": "Document",
+      "label": "치료 동의 원본",
+      "names": [
+        {
+          "language": 1,
+          "name": "치료동의원본"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "수술 과정을 겪은 환자가 스스로 불러 준 기록을 들려주고, 불편할 때 즉시 멈춘다고 명시.",
+            "label": "수술 과정을 겪은 환자가 스스로 불러 준 기록을 들려주고, 불편할 때 즉시 멈춘다고 명시."
+          }
+        }
+      ],
+      "shared": true
+    },
+    {
+      "id": "carbonK",
+      "schema": "Document",
+      "label": "예약 원지",
+      "names": [
+        {
+          "language": 1,
+          "name": "예약원지"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "가장 오래된 예약. 의뢰인이 지휘관에게 맡긴 한 문장. “내 얘기를 대신 끝내지 마세요.”",
+            "label": "가장 오래된 예약. 의뢰인이 지휘관에게 맡긴 한 문장. “내 얘기를 대신 끝내지 마세요.”"
+          }
+        }
+      ]
+    },
+    {
+      "id": "replyK",
+      "schema": "Document",
+      "label": "수취 도장",
+      "names": [
+        {
+          "language": 1,
+          "name": "수취도장"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "상담소 개업 전날 받은 봉투. 받는 사람 이름 위에 Kernel이라고 두 번 덧찍었다.",
+            "label": "상담소 개업 전날 받은 봉투. 받는 사람 이름 위에 Kernel이라고 두 번 덧찍었다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "entryK",
+      "schema": "Document",
+      "label": "배치 전 기록",
+      "names": [
+        {
+          "language": 1,
+          "name": "배치전기록"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "개인별 재생 원본 0번. 자발적 기억 소거 첫 시술자. 상담소에 올 때마다 본인의 목소리로 다음 임무에 동의한다고 답했다.",
+            "label": "개인별 재생 원본 0번. 자발적 기억 소거 첫 시술자. 상담소에 올 때마다 본인의 목소리로 다음 임무에 동의한다고 답했다."
+          }
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "mail",
+      "kind": 6,
+      "title": "메일 수신",
+      "phase": "01  접수",
+      "mail": {
+        "chapter": 5,
+        "showInIndex": false,
+        "day": 1,
+        "sender": "국가기록보안국 / 현장지원과",
+        "subject": "개인 기록 · [데이터 말소됨]",
+        "condition": {
+          "triggersOn": [
+            "history.open"
+          ],
+          "triggersOff": [],
+          "quests": []
+        },
+        "profileId": "kernel",
+        "body": "[[bagK|미분류 봉투]]입니다. 적힌 주소와 수취 기록에 일치하는 프로필은 하나입니다. 자기 기록에 대한 열람은 별도 전송하지 않습니다."
+      },
+      "x": 58,
+      "y": 45,
+      "editorWidth": 425,
+      "editorHeight": 348
+    },
+    {
+      "id": "info_bagK",
+      "kind": 7,
+      "title": "미분류 봉투",
+      "phase": "01  접수",
+      "informationId": "bagK",
+      "informationFields": [
+        "description"
+      ],
+      "x": 548,
+      "y": 45,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "info_pact",
+      "kind": 7,
+      "title": "치료 동의 원본",
+      "phase": "01  접수",
+      "informationId": "pact",
+      "informationFields": [
+        "description"
+      ],
+      "x": 548,
+      "y": 257,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_openLetter",
+      "kind": 0,
+      "title": "미분류 봉투 · 읽기()",
+      "phase": "01  접수",
+      "command": {
+        "targetId": "bagK",
+        "templateKey": "read()",
+        "argumentIds": []
+      },
+      "x": 1038,
+      "y": 45,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "openLetter",
+      "kind": 1,
+      "title": "응답 · 미분류 봉투 · 읽기()",
+      "phase": "01  접수",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[replyK|수취 도장]] 이 이름을 받은 날이다. 뒤에 종이가 한 장 더 있다.",
+          "label": "[[replyK|수취 도장]] 이 이름을 받은 날이다. 뒤에 종이가 한 장 더 있다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 1528,
+      "y": 45,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_replyK",
+      "kind": 7,
+      "title": "수취 도장",
+      "phase": "01  접수",
+      "informationId": "replyK",
+      "informationFields": [
+        "description"
+      ],
+      "x": 2018,
+      "y": 45,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_turn",
+      "kind": 0,
+      "title": "미분류 봉투 · 조사하기()",
+      "phase": "01  접수",
+      "command": {
+        "targetId": "bagK",
+        "templateKey": "examine()",
+        "argumentIds": []
+      },
+      "x": 1038,
+      "y": 253,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "turn",
+      "kind": 1,
+      "title": "응답 · 미분류 봉투 · 조사하기()",
+      "phase": "01  접수",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[carbonK|예약 원지]] 의뢰인란의 필적이 수취인의 것과 같다.",
+          "label": "[[carbonK|예약 원지]] 의뢰인란의 필적이 수취인의 것과 같다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        },
+        "partId": "fold"
+      },
+      "x": 1528,
+      "y": 407,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_carbonK",
+      "kind": 7,
+      "title": "예약 원지",
+      "phase": "01  접수",
+      "informationId": "carbonK",
+      "informationFields": [
+        "description"
+      ],
+      "x": 2018,
+      "y": 257,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "page1",
+      "kind": 11,
+      "title": "첫 예약",
+      "phase": "01  접수",
+      "reportOrder": 1,
+      "reportPage": {
+        "id": "page1",
+        "title": "첫 예약",
+        "questions": [
+          {
+            "id": "q1x1",
+            "prompt": "누가 받았습니까?",
+            "slots": [
+              {
+                "id": "s1x1",
+                "alternatives": [
+                  {
+                    "entityId": "replyK",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "q1x2",
+            "prompt": "누구의 말입니까?",
+            "slots": [
+              {
+                "id": "s1x2",
+                "alternatives": [
+                  {
+                    "entityId": "carbonK",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "lead": "봉투의 앞뒷면에서 수취인과 의뢰인을 확인하십시오."
+      },
+      "x": 548,
+      "y": 469,
+      "editorWidth": 398,
+      "editorHeight": 266
+    },
+    {
+      "id": "do_identity",
+      "kind": 0,
+      "title": "예약 원지 · 대조하기(치료 동의 원본)",
+      "phase": "01  접수",
+      "command": {
+        "targetId": "carbonK",
+        "templateKey": "compare(Document:)",
+        "argumentIds": [
+          "pact"
+        ]
+      },
+      "x": 2508,
+      "y": 45,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "identity",
+      "kind": 1,
+      "title": "응답 · 예약 원지 · 대조하기(치료 동의 원본)",
+      "phase": "01  접수",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[entryK|배치 전 기록]] 0번. 재생할 수 있는 목소리는 하나입니다. “그 다음 일은 제가 하겠습니다.”",
+          "label": "[[entryK|배치 전 기록]] 0번. 재생할 수 있는 목소리는 하나입니다. “그 다음 일은 제가 하겠습니다.”"
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 2998,
+      "y": 45,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_entryK",
+      "kind": 7,
+      "title": "배치 전 기록",
+      "phase": "01  접수",
+      "informationId": "entryK",
+      "informationFields": [
+        "description"
+      ],
+      "x": 3488,
+      "y": 45,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "page2",
+      "kind": 11,
+      "title": "나의 진술",
+      "phase": "01  접수",
+      "reportOrder": 2,
+      "reportPage": {
+        "id": "page2",
+        "title": "나의 진술",
+        "questions": [
+          {
+            "id": "q2x1",
+            "prompt": "내가 이곳에 오기 전의 마지막 기록은?",
+            "slots": [
+              {
+                "id": "s2x1",
+                "alternatives": [
+                  {
+                    "entityId": "entryK",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": "kernel.known"
+                  }
+                ],
+                "corrections": [
+                  {
+                    "entityId": "replyK",
+                    "message": "이 도장은 지휘관에게 붙은 이름입니다. 그 이전의 기록이 필요합니다."
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "lead": "첫 예약과 치료 동의 원본을 대조하십시오."
+      },
+      "x": 1038,
+      "y": 461,
+      "editorWidth": 398,
+      "editorHeight": 266
+    }
+  ],
+  "links": [
+    {
+      "from": "mail",
+      "to": "info_bagK"
+    },
+    {
+      "from": "mail",
+      "to": "info_pact"
+    },
+    {
+      "from": "do_openLetter",
+      "to": "openLetter"
+    },
+    {
+      "from": "info_bagK",
+      "to": "do_openLetter"
+    },
+    {
+      "from": "openLetter",
+      "to": "info_replyK"
+    },
+    {
+      "from": "do_turn",
+      "to": "turn"
+    },
+    {
+      "from": "info_bagK",
+      "to": "do_turn"
+    },
+    {
+      "from": "turn",
+      "to": "info_carbonK"
+    },
+    {
+      "from": "mail",
+      "to": "page1"
+    },
+    {
+      "from": "do_identity",
+      "to": "identity"
+    },
+    {
+      "from": "info_carbonK",
+      "to": "do_identity"
+    },
+    {
+      "from": "info_pact",
+      "to": "do_identity"
+    },
+    {
+      "from": "page1",
+      "to": "do_identity"
+    },
+    {
+      "from": "identity",
+      "to": "info_entryK"
+    },
+    {
+      "from": "page1",
+      "to": "page2"
+    }
+  ]
+}

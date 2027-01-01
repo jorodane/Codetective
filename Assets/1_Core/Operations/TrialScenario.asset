@@ -1,0 +1,73 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6794e68cd8855db79b4fc00fa49fc00f, type: 3}
+  m_Name: TrialScenario
+  m_EditorClassIdentifier:
+  secondsPerGameMinute: 2
+  commandLanguage: 1
+  campaignId: trial01
+  previousCampaigns:
+  - {fileID: 11400000, guid: a8e11aeaca22cbd5f775dd0d625ee529, type: 2}
+  terminalConversations:
+  - {fileID: 11400000, guid: 164e9f5d2ea80bb983f64acaf58a8cd2, type: 2}
+  - {fileID: 11400000, guid: e8ffcb9531b1467eb86cca4171ed5180, type: 2}
+  consultation: []
+  schemas:
+  - {fileID: 11400000, guid: 7a7b5acfa9f224e0eef60045fb0d7a1f, type: 2}
+  - {fileID: 11400000, guid: 5094bec0175f424f83f9d91b371bcb5a, type: 2}
+  - {fileID: 11400000, guid: 2a5fcd7e8c554b76b1c3f63d8e476366, type: 2}
+  - {fileID: 11400000, guid: 89d9b7effc584bd7abd44ab708063dbf, type: 2}
+  - {fileID: 11400000, guid: 501cb26989174813a5c93c4922620531, type: 2}
+  - {fileID: 11400000, guid: b81c1170993c47e5bc57588273bb3df6, type: 2}
+  instances:
+  - {fileID: 11400000, guid: 388e213be3823da040e33922be25f145, type: 2}
+  - {fileID: 11400000, guid: 811778796e1091895ded67bc789d1a6a, type: 2}
+  - {fileID: 11400000, guid: fc8c87359769e1867da7b781df419a8b, type: 2}
+  - {fileID: 11400000, guid: 30b4e45445c190ce2d3af11c0d44f283, type: 2}
+  - {fileID: 11400000, guid: db40ad8f124448d6b5e899b1440ceab5, type: 2}
+  campaignCases:
+  - Trial/File01
+  - Trial/File02
+  - Trial/File03
+  - Trial/File04
+  - Trial/File05
+  - Trial/File06
+  - Trial/File07
+  additionalObjects: []
+  mail:
+  - {fileID: 11400000, guid: 657437bbd3ff730a5f0e3b9666c1f08e, type: 2}
+  - {fileID: 11400000, guid: e5609b382fc040a4afec4147515da450, type: 2}
+  - {fileID: 11400000, guid: e4ec938a9d6953cf9424ca64b1d1e1f8, type: 2}
+  - {fileID: 11400000, guid: e44bad86def60505ff144ae95f21acdd, type: 2}
+  - {fileID: 11400000, guid: aaaa43daced04d64afd6833df14e5b09, type: 2}
+  - {fileID: 11400000, guid: b2d4f2a27a5345fc86ce089bb845ec5d, type: 2}
+  - {fileID: 11400000, guid: c80721e5fc8c42fbbb7e4eb8a86d420e, type: 2}
+  - {fileID: 11400000, guid: 8e94f5cb054f4eceb370020b2fafa4a0, type: 2}
+  - {fileID: 11400000, guid: cbac6772b78844dc9fc782c17b6eed19, type: 2}
+  - {fileID: 11400000, guid: eb2a90e0c13741d3bad94b503a364581, type: 2}
+  newspaper:
+  - {fileID: 11400000, guid: abf57bc08d7dcd35d7a2010223d0a78c, type: 2}
+  - {fileID: 11400000, guid: fbf5ae086b65e6810237bb457cd0a20d, type: 2}
+  - {fileID: 11400000, guid: 1ebd659b713a49d9a01ecc2e03eafe17, type: 2}
+  - {fileID: 11400000, guid: 06f9518107ee4f33be065db058784beb, type: 2}
+  - {fileID: 11400000, guid: 4f25647014f34e30a57c4e5806fafff4, type: 2}
+  - {fileID: 11400000, guid: 0b10c1ce7ede4e11a22845fb401f63a0, type: 2}
+  storyStartFact: kernel_assignment_accepted
+  consultationPools:
+  - {fileID: 11400000, guid: 2379aa787d2d4de3b21c1045e071a3e4, type: 2}
+  clinicDays:
+  - {fileID: 11400000, guid: fbabd46d32a2c4000573b374f4f5bb5f, type: 2}
+  - {fileID: 11400000, guid: e56e98e7265481fc0278cb67681bbfa4, type: 2}
+  storyVisits:
+  - {fileID: 11400000, guid: 4a4741e61cb34a9eaed0c4466d0f6408, type: 2}
+  presentation: {fileID: 11400000, guid: feb72b49f80747d7b7202c9a1a4593fa, type: 2}
+  profiles: {fileID: 11400000, guid: 67ca8af4b3e5431e952f746c03576d47, type: 2}

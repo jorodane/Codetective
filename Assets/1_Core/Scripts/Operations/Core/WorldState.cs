@@ -160,6 +160,7 @@ namespace Codetective.Operations
             RefreshFieldSight();
             return new KernelSnapshot
             {
+                campaignId = CampaignId,
                 contentTextVersion = 1,
                 fieldObjects = placements.Values.Select(p => p.Copy()).ToArray(),
                 fieldMemory = fieldMemory.Values.Select(o => o.Copy()).ToArray(),
@@ -219,11 +220,13 @@ namespace Codetective.Operations
 
         public void Restore(KernelSnapshot snapshot)
         {
+            if (snapshot == null || snapshot.version != 1 || snapshot.day < 1 || snapshot.minute < 540 || snapshot.minute > 1080)
+                throw new CommandException("지원하지 않거나 손상된 저장 데이터입니다.");
+            if ((snapshot.campaignId ?? "") != CampaignId)
+                throw new CommandException("저장 기록과 시나리오가 일치하지 않습니다.");
             ActivePhoto = null;
             CloseInspection();
             CloseRecording();
-            if (snapshot == null || snapshot.version != 1 || snapshot.day < 1 || snapshot.minute < 540 || snapshot.minute > 1080)
-                throw new CommandException("지원하지 않거나 손상된 저장 데이터입니다.");
             var restoredProtocols = new Dictionary<string, Protocol>(StringComparer.Ordinal);
             foreach (string source in snapshot.protocols ?? Array.Empty<string>())
             {

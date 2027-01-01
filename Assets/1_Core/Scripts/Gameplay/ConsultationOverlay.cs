@@ -481,7 +481,12 @@ namespace Codetective.Gameplay
             }
             if (showingSequence || resetScroll) { showingSequence = false; feedback.text = "말풍선을 눌러 응답"; }
             speaker.text = visit?.patientName ?? line.speaker;
-            if (hasClue) clue.GetComponentInChildren<Text>().text = "● " + line.keyword + (game.Runtime.RecordedClues.Contains(line.fact) ? "  [기록됨]" : "");
+            if (hasClue)
+            {
+                bool recorded = game.Runtime.RecordedClues.Contains(line.fact);
+                string hint = !recorded ? "" : game.Runtime.CanLinkObject(line.fact) ? "  [입력창에 추가]" : "  [기록됨]";
+                clue.GetComponentInChildren<Text>().text = "● " + line.keyword + hint;
+            }
             bool scrollable = Position(showChoices, focusPrompt, hasClue, acknowledgements, choices, resetScroll, line);
             if (resetScroll)
             {
@@ -542,7 +547,18 @@ namespace Codetective.Gameplay
         private void CollectClue()
         {
             if (inspection.ModalInputBlocked || inspection.Mode == InspectionMode.Menu) return;
-            try { game.Runtime.RecordClue(game.Runtime.ConsultationIndex); feedback.text = "프로필에 단서를 기록했습니다."; }
+            ConsultationLine line = game.Runtime.CurrentConsultation;
+            if (line == null) return;
+            if (game.Runtime.RecordedClues.Contains(line.fact) && game.Runtime.CanLinkObject(line.fact))
+            {
+                game.InsertConsultationReference(line.fact, line.keyword);
+                return;
+            }
+            try
+            {
+                game.Runtime.RecordClue(game.Runtime.ConsultationIndex);
+                feedback.text = "프로필에 단서를 기록했습니다.";
+            }
             catch (CommandException error) { feedback.text = error.Message; }
         }
     }

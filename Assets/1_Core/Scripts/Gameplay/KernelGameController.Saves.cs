@@ -53,7 +53,10 @@ namespace Codetective.Gameplay
         {
             KernelSnapshot saved = JsonUtility.FromJson<KernelSnapshot>(json);
             if (saved == null) throw new CommandException("저장된 기록이 비어 있습니다.");
-            KernelRuntime candidate = CreateRuntime(); candidate.Restore(saved); ClinicScenario.EnsureKernelProfile(candidate); return candidate;
+            KernelRuntime candidate = scenario != null ? scenario.ForSave(saved.campaignId).CreateRuntime() : CreateRuntime();
+            candidate.Restore(saved);
+            ClinicScenario.EnsureKernelProfile(candidate);
+            return candidate;
         }
         private bool TrySave(GameSaveKind kind, string destination = null)
         {

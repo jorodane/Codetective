@@ -101,6 +101,8 @@ namespace Codetective.Gameplay
         private static KernelRuntime nextRuntime;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetSessionStart() { nextStart = SessionStart.Title; nextSaveId = null; nextRuntime = null; }
+        private KernelScenarioDefinition sessionScenario;
+        public KernelScenarioDefinition CurrentScenario => sessionScenario != null ? sessionScenario : scenario;
         private KernelRuntime CreateRuntime() => scenario != null ? scenario.CreateRuntime() : ClinicScenario.Create();
 
         private void Awake()
@@ -121,6 +123,7 @@ namespace Codetective.Gameplay
                 if (TryReadSave(saveId, out KernelRuntime restored, out string error)) { Runtime = restored; Feedback = "날짜 기록을 불러왔습니다."; }
                 else { IsSessionActive = false; ActiveSaveSlot = null; Feedback = error; }
             }
+            sessionScenario = scenario != null ? scenario.ForSave(Runtime.CampaignId) : null;
             ClinicScenario.EnsureKernelProfile(Runtime);
             CommandLocale defaultLanguage = Runtime.DisplayLanguage == "en" ? CommandLocale.English : CommandLocale.Korean;
             int preferredLanguage = PlayerPrefs.GetInt(PlayLanguagePreference, (int)defaultLanguage);
@@ -135,11 +138,11 @@ namespace Codetective.Gameplay
             views = inspection.GetComponent<CameraAngleController>();
             Transitions = inspection.GetComponent<SceneTransitionController>();
             if (Transitions == null) Transitions = inspection.gameObject.AddComponent<SceneTransitionController>();
-            Transitions.Initialize(views, display, scenario != null ? scenario.presentation : null, terminalBody);
+            Transitions.Initialize(views, display, sessionScenario != null ? sessionScenario.presentation : null, terminalBody);
             if (start != SessionStart.Title) Transitions.BeginLoadedSceneCovered();
             inspection.Transitions = Transitions;
-            Monitor?.AttachProfiles(scenario != null ? scenario.profiles : null);
-            Monitor?.AttachWorldData(scenario != null ? scenario.worldData : null);
+            Monitor?.AttachProfiles(sessionScenario != null ? sessionScenario.profiles : null);
+            Monitor?.AttachWorldData(sessionScenario != null ? sessionScenario.worldData : null);
             inspection.AngleEntered += EnterView;
             inspection.OverviewEntered += LeaveView;
             initialized = true;
@@ -174,7 +177,7 @@ namespace Codetective.Gameplay
             InitializeDrawers();
             InitializeDesktop();
             newspaper = gameObject.AddComponent<DeskNewspaper>();
-            newspaper.Initialize(newspaperAnchor, desktopPlacement, font, Carry, scenario != null ? scenario.newspaper : null);
+            newspaper.Initialize(newspaperAnchor, desktopPlacement, font, Carry, sessionScenario != null ? sessionScenario.newspaper : null);
             newspaper.Deliver(Runtime); newspaper.AreaClicked += ReadPrintedArea;
             InitializeProfileSheet();
             // Register first so saved drawer slots can be restored before placing new arrivals.
@@ -185,7 +188,7 @@ namespace Codetective.Gameplay
             if (Runtime.Facts.Contains("turnOffLights")) SetLightsOff();
             visits = GetComponent<ClinicVisitPresentation>();
             if (visits == null) visits = gameObject.AddComponent<ClinicVisitPresentation>();
-            visits.Configure(scenario != null ? scenario.profiles : null, Transitions, dialoguePresentation);
+            visits.Configure(sessionScenario != null ? sessionScenario.profiles : null, Transitions, dialoguePresentation);
             visits.BindItems(guestCoffeeTemplate, OfferToVisitor);
             visits.Initialize(Runtime);
             if (Runtime.CurrentAppointment != null) SelectedProfileId = Runtime.CurrentAppointment.profileId;
@@ -231,7 +234,7 @@ namespace Codetective.Gameplay
             if (!IsDateTransitioning)
             {
                 Runtime.AdvanceArrivalDelay(Time.deltaTime);
-                Runtime.Tick(Time.deltaTime / Mathf.Max(0.1f, scenario != null ? scenario.secondsPerGameMinute : 2f));
+                Runtime.Tick(Time.deltaTime / Mathf.Max(0.1f, sessionScenario != null ? sessionScenario.secondsPerGameMinute : 2f));
             }
             if (!IsDateTransitioning) visits?.SyncMotion(Runtime, Time.deltaTime);
             if (!IsDateTransitioning && Runtime.IsClinicTransitioning && !IsVisitPresenting && !delivering) StartCoroutine(PresentVisits());

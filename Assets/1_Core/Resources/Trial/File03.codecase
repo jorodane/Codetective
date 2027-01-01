@@ -1,0 +1,2119 @@
+{
+  "version": 2,
+  "id": "c03",
+  "title": "CASE 03 · 강 건너에서 온 전화",
+  "graphLayoutVersion": 1,
+  "objects": [
+    {
+      "id": "pier",
+      "schema": "Place",
+      "label": "남쪽 잔교",
+      "names": [
+        {
+          "language": 1,
+          "name": "남쪽잔교"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "예전 도선 선착장. 저녁에도 환자 수송용 승강기를 쓴다.",
+            "label": "예전 도선 선착장. 저녁에도 환자 수송용 승강기를 쓴다."
+          }
+        }
+      ],
+      "shared": true
+    },
+    {
+      "id": "pierLog",
+      "schema": "Document",
+      "label": "잔교 초동 기록",
+      "names": [
+        {
+          "language": 1,
+          "name": "잔교초동기록"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "훈련 종료 17분 후. 강에 정박한 도선에서 구조 신호가 돌아왔다. 수면에는 기름 한 방울 없다.",
+            "label": "훈련 종료 17분 후. 강에 정박한 도선에서 구조 신호가 돌아왔다. 수면에는 기름 한 방울 없다."
+          }
+        }
+      ],
+      "shared": true
+    },
+    {
+      "id": "Iris",
+      "schema": "Person",
+      "label": "아이리스 헤이즈",
+      "names": [
+        {
+          "language": 1,
+          "name": "아이리스헤이즈"
+        }
+      ],
+      "fields": [
+        {
+          "code": "occupation",
+          "value": {
+            "kind": 3,
+            "text": "수상대 당직자",
+            "label": "수상대 당직자"
+          }
+        },
+        {
+          "code": "voice",
+          "value": {
+            "kind": 3,
+            "text": "짧게 끊어 말하는 여성",
+            "label": "짧게 끊어 말하는 여성"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Wade",
+      "schema": "Person",
+      "label": "웨이드 도일",
+      "names": [
+        {
+          "language": 1,
+          "name": "웨이드도일"
+        }
+      ],
+      "fields": [
+        {
+          "code": "occupation",
+          "value": {
+            "kind": 3,
+            "text": "화물선 전기 기사. NSF 신경외과의 재활 병동에서 언어 훈련 중.",
+            "label": "화물선 전기 기사. NSF 신경외과의 재활 병동에서 언어 훈련 중."
+          }
+        },
+        {
+          "code": "voice",
+          "value": {
+            "kind": 3,
+            "text": "말이 느린 남성",
+            "label": "말이 느린 남성"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Ellen",
+      "schema": "Person",
+      "label": "엘런 리드",
+      "names": [
+        {
+          "language": 1,
+          "name": "엘런리드"
+        }
+      ],
+      "fields": [
+        {
+          "code": "occupation",
+          "value": {
+            "kind": 3,
+            "text": "도선 개조 공사를 감독한 작업 치료사",
+            "label": "도선 개조 공사를 감독한 작업 치료사"
+          }
+        },
+        {
+          "code": "voice",
+          "value": {
+            "kind": 3,
+            "text": "차분한 중년 여성",
+            "label": "차분한 중년 여성"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Sid",
+      "schema": "Person",
+      "label": "시드 프라이스",
+      "names": [
+        {
+          "language": 1,
+          "name": "시드프라이스"
+        }
+      ],
+      "fields": [
+        {
+          "code": "occupation",
+          "value": {
+            "kind": 3,
+            "text": "병동 이동차 기사",
+            "label": "병동 이동차 기사"
+          }
+        },
+        {
+          "code": "voice",
+          "value": {
+            "kind": 3,
+            "text": "쇳소리가 나는 남성",
+            "label": "쇳소리가 나는 남성"
+          }
+        }
+      ],
+      "placement": {
+        "placeId": "lift",
+        "x": 52,
+        "y": 62,
+        "appearTrigger": "case.c03.response.rescueVan",
+        "patrolMinutes": 4,
+        "alternateX": 62,
+        "alternateY": 53
+      }
+    },
+    {
+      "id": "rescueCall",
+      "schema": "Event",
+      "label": "구조 요청",
+      "names": [
+        {
+          "language": 1,
+          "name": "구조요청"
+        }
+      ],
+      "fields": [
+        {
+          "code": "content",
+          "value": {
+            "kind": 3,
+            "text": "훈련 종료 17분 후. 남쪽 잔교에서 도선 비상 신호. 신고자는 두 명이 물에 빠졌다고 말했다.",
+            "label": "훈련 종료 17분 후. 남쪽 잔교에서 도선 비상 신호. 신고자는 두 명이 물에 빠졌다고 말했다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "riverNote",
+      "schema": "Document",
+      "label": "수상대 항해 일지",
+      "names": [
+        {
+          "language": 1,
+          "name": "수상대항해일지"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "훈련 종료 17분 후. 남쪽 잔교에서 신호를 수신해 출발. 정박 중인 도선 외에 표류한 선박 없음.",
+            "label": "훈련 종료 17분 후. 남쪽 잔교에서 신호를 수신해 출발. 정박 중인 도선 외에 표류한 선박 없음."
+          }
+        }
+      ]
+    },
+    {
+      "id": "headCount",
+      "schema": "Document",
+      "label": "귀원 명부",
+      "names": [
+        {
+          "language": 1,
+          "name": "귀원명부"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "종료 9분 후. 인솔자 리드가 전원 귀원에 서명. 기사와 환자는 집계 대상이 다르다.",
+            "label": "종료 9분 후. 인솔자 리드가 전원 귀원에 서명. 기사와 환자는 집계 대상이 다르다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "message",
+      "schema": "Document",
+      "label": "신고 필사본",
+      "names": [
+        {
+          "language": 1,
+          "name": "신고필사본"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "종료 18분 후 웨이드 도일이 전한 한마디. “물에 둘. 차. 아래.”",
+            "label": "종료 18분 후 웨이드 도일이 전한 한마디. “물에 둘. 차. 아래.”"
+          }
+        }
+      ]
+    },
+    {
+      "id": "barge",
+      "schema": "Place",
+      "label": "도선 갑판",
+      "names": [
+        {
+          "language": 1,
+          "name": "도선갑판"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "퇴역선을 개조한 보행 훈련장. 선수에 모형 조타실, 선미에 차량용 경사판.",
+            "label": "퇴역선을 개조한 보행 훈련장. 선수에 모형 조타실, 선미에 차량용 경사판."
+          }
+        }
+      ],
+      "map": {
+        "enabled": true,
+        "column": 0,
+        "row": 2,
+        "entryMeters": 30,
+        "passages": [
+          {
+            "otherId": "lift",
+            "meters": 24
+          }
+        ],
+        "sounds": [
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 11,
+              "text": "나무 바닥 위로 테니스 공이 굴러간다.",
+              "peaks": "1358712333422001234675321"
+            },
+            "x": 22,
+            "y": 66
+          },
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 13,
+              "text": "바닥 밑에서 기동음과 함께 “후진합니다” 소리가 두 번 울린다.",
+              "peaks": "2343100242613846310001"
+            },
+            "x": 70,
+            "y": 54,
+            "pinTrigger": "engine.mark"
+          },
+          {
+            "segment": {
+              "kind": 2,
+              "seconds": 13
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "lift",
+      "schema": "Place",
+      "label": "차량 승강기",
+      "names": [
+        {
+          "language": 1,
+          "name": "차량승강기"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "물 위에 걸쳐진 운반대. 갑판과 승강기 사이에 빈틈이 있다.",
+            "label": "물 위에 걸쳐진 운반대. 갑판과 승강기 사이에 빈틈이 있다."
+          }
+        }
+      ],
+      "map": {
+        "enabled": true,
+        "column": 1,
+        "row": 2,
+        "entryMeters": 30,
+        "passages": [],
+        "sounds": [
+          {
+            "segment": {
+              "kind": 1,
+              "seconds": 11,
+              "text": "전선이 팽팽해진다. 곧 물을 퍼 올리는 소리.",
+              "peaks": "1358712333422001234675321"
+            },
+            "x": 22,
+            "y": 66
+          },
+          {
+            "segment": {
+              "kind": 2,
+              "seconds": 13
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wire",
+      "schema": "Document",
+      "label": "경적 회로도",
+      "names": [
+        {
+          "language": 1,
+          "name": "경적회로도"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "비상 호출선이 선미 하부에 추가돼 있다. 로프가 당겨지면 네 번 울린다.",
+            "label": "비상 호출선이 선미 하부에 추가돼 있다. 로프가 당겨지면 네 번 울린다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "spot",
+      "schema": "Document",
+      "label": "경보 발신점",
+      "names": [
+        {
+          "language": 1,
+          "name": "경보발신점"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "표시한 후진 안내음의 위치는 선미 차량 승강기와 겹친다. 도선 기관은 이미 철거된 상태다.",
+            "label": "표시한 후진 안내음의 위치는 선미 차량 승강기와 겹친다. 도선 기관은 이미 철거된 상태다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "savedVan",
+      "schema": "Document",
+      "label": "견인 결과",
+      "names": [
+        {
+          "language": 1,
+          "name": "견인결과"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "차량 승강기 침수. 이동차 운전석과 조수석에서 기사와 동승 직원 두 명 구조. 환자 탑승 없음.",
+            "label": "차량 승강기 침수. 이동차 운전석과 조수석에서 기사와 동승 직원 두 명 구조. 환자 탑승 없음."
+          }
+        }
+      ]
+    },
+    {
+      "id": "useList",
+      "schema": "Document",
+      "label": "운행 배차표",
+      "names": [
+        {
+          "language": 1,
+          "name": "운행배차표"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "훈련 종료 직후. 직원 1명, 기사 1명, 빈 이동차. 고정핀 잠금 점검은 도선 측에 위임.",
+            "label": "훈련 종료 직후. 직원 1명, 기사 1명, 빈 이동차. 고정핀 잠금 점검은 도선 측에 위임."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stamp",
+      "schema": "Document",
+      "label": "정비 봉인",
+      "names": [
+        {
+          "language": 1,
+          "name": "정비봉인"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "차로를 도선 측에서 인수했다는 봉인. 마모된 스프링 아래서 기름때가 나옴.",
+            "label": "차로를 도선 측에서 인수했다는 봉인. 마모된 스프링 아래서 기름때가 나옴."
+          }
+        }
+      ]
+    },
+    {
+      "id": "touch",
+      "schema": "Program",
+      "label": "접촉면 판독기",
+      "names": [
+        {
+          "language": 1,
+          "name": "접촉면판독기"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "기름 자국을 시료와 대조한다.",
+            "label": "기름 자국을 시료와 대조한다."
+          }
+        }
+      ],
+      "diskKB": 176,
+      "scratchKB": 128,
+      "programDisk": 2
+    },
+    {
+      "id": "grease",
+      "schema": "DigitalFile",
+      "label": "잠금 핀 압흔",
+      "names": [
+        {
+          "language": 1,
+          "name": "잠금핀압흔"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "고정핀 손잡이에 남은 지문과 장갑 자국.",
+            "label": "고정핀 손잡이에 남은 지문과 장갑 자국."
+          }
+        }
+      ],
+      "diskKB": 74
+    },
+    {
+      "id": "glove",
+      "schema": "DigitalFile",
+      "label": "작업자 대조본",
+      "names": [
+        {
+          "language": 1,
+          "name": "작업자대조본"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "응급 구조 시료 봉투에 보존한 탑승 직원 두 명의 자국.",
+            "label": "응급 구조 시료 봉투에 보존한 탑승 직원 두 명의 자국."
+          }
+        }
+      ],
+      "diskKB": 74
+    },
+    {
+      "id": "print",
+      "schema": "Document",
+      "label": "접촉 순서표",
+      "names": [
+        {
+          "language": 1,
+          "name": "접촉순서표"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "기사의 손자국 위로 동승 직원의 장갑 무늬가 남았다. 고정핀을 뺄 때만 닿는 안쪽 면이다.",
+            "label": "기사의 손자국 위로 동승 직원의 장갑 무늬가 남았다. 고정핀을 뺄 때만 닿는 안쪽 면이다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "override",
+      "schema": "Document",
+      "label": "출발 경위서",
+      "names": [
+        {
+          "language": 1,
+          "name": "출발경위서"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "퇴근 차량 시간이 다가오자 기사와 동승 직원이 스프링을 젖히고 고정핀을 미리 뽑았다. 경사판을 대기 전에 운반대가 내려갔다.",
+            "label": "퇴근 차량 시간이 다가오자 기사와 동승 직원이 스프링을 젖히고 고정핀을 미리 뽑았다. 경사판을 대기 전에 운반대가 내려갔다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "rehab",
+      "schema": "Document",
+      "label": "재활 기록",
+      "names": [
+        {
+          "language": 1,
+          "name": "재활기록"
+        }
+      ],
+      "fields": [
+        {
+          "code": "description",
+          "value": {
+            "kind": 3,
+            "text": "도일은 차의 후진 안내음을 듣고 고장 난 핀을 발견했다. 세 단어로 현장 위치와 사람 수를 전달했다.",
+            "label": "도일은 차의 후진 안내음을 듣고 고장 난 핀을 발견했다. 세 단어로 현장 위치와 사람 수를 전달했다."
+          }
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "mail",
+      "kind": 6,
+      "title": "메일 수신",
+      "phase": "01  접수",
+      "mail": {
+        "chapter": 3,
+        "showInIndex": true,
+        "day": 1,
+        "sender": "국가기록보안국 / 현장지원과",
+        "subject": "CASE 03 · 강 건너에서 온 전화",
+        "condition": {
+          "triggersOn": [
+            "river.alert"
+          ],
+          "triggersOff": [],
+          "quests": []
+        },
+        "body": "구조 신호를 낸 도선은 NSF 신경외과에서 빌렸습니다. 응급 구조와 함께 [[rescueCall|신고]]의 출처를 확인하십시오. 수상대 당직자 [[Iris|헤이즈]]를 연결합니다."
+      },
+      "x": 58,
+      "y": 45,
+      "editorWidth": 425,
+      "editorHeight": 348
+    },
+    {
+      "id": "info_Iris",
+      "kind": 7,
+      "title": "아이리스 헤이즈",
+      "phase": "01  접수",
+      "informationId": "Iris",
+      "informationFields": [
+        "occupation",
+        "voice"
+      ],
+      "x": 548,
+      "y": 45,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "info_rescueCall",
+      "kind": 7,
+      "title": "구조 요청",
+      "phase": "01  접수",
+      "informationId": "rescueCall",
+      "informationFields": [
+        "content"
+      ],
+      "x": 2018,
+      "y": 45,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "info_pier",
+      "kind": 7,
+      "title": "남쪽 잔교",
+      "phase": "01  접수",
+      "informationId": "pier",
+      "informationFields": [
+        "description"
+      ],
+      "x": 548,
+      "y": 257,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "connect",
+      "kind": 8,
+      "title": "수상대 연결",
+      "phase": "01  접수",
+      "x": 548,
+      "y": 469,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "call",
+      "kind": 9,
+      "title": "아이리스 헤이즈",
+      "phase": "01  접수",
+      "contactId": "Iris",
+      "conversationSettings": {
+        "version": 1,
+        "disconnectPolicy": 0,
+        "advanceWithEnter": true,
+        "pauseWorld": true,
+        "introductionTitle": "Case.3",
+        "introductionSubtitle": "강 건너에서 온 전화"
+      },
+      "x": 1038,
+      "y": 45,
+      "editorWidth": 350,
+      "editorHeight": 194
+    },
+    {
+      "id": "line1",
+      "kind": 10,
+      "title": "아이리스 헤이즈",
+      "phase": "01  접수",
+      "conversationId": "call",
+      "dialogueStep": {
+        "id": "line1",
+        "lines": [
+          {
+            "text": "[[Iris|아이리스 헤이즈]]입니다. 도선은 묶여 있고 구조 요청만 네 번. 저희도 일단 물에 들어갔어요.",
+            "charactersPerSecond": 34,
+            "pauseAfter": 0.4
+          }
+        ],
+        "onComplete": {
+          "triggers": [],
+          "quests": []
+        },
+        "answers": [],
+        "goal": {
+          "kind": 0
+        }
+      },
+      "x": 1528,
+      "y": 45,
+      "editorWidth": 394,
+      "editorHeight": 240
+    },
+    {
+      "id": "line2",
+      "kind": 10,
+      "title": "아이리스 헤이즈",
+      "phase": "01  접수",
+      "conversationId": "call",
+      "dialogueStep": {
+        "id": "line2",
+        "lines": [
+          {
+            "text": "[[Wade|웨이드 도일]] 씨가 전화로 사람이 빠졌다고 했다는데, 그 배에 있었던 분들은 이미 병원에 다 돌아갔대요.",
+            "charactersPerSecond": 34,
+            "pauseAfter": 0.4
+          }
+        ],
+        "onComplete": {
+          "triggers": [],
+          "quests": []
+        },
+        "answers": [],
+        "goal": {
+          "kind": 0
+        }
+      },
+      "x": 2018,
+      "y": 257,
+      "editorWidth": 394,
+      "editorHeight": 240
+    },
+    {
+      "id": "line3",
+      "kind": 10,
+      "title": "아이리스 헤이즈",
+      "phase": "01  접수",
+      "conversationId": "call",
+      "dialogueStep": {
+        "id": "line3",
+        "lines": [
+          {
+            "text": "[[rescueCall|신고]] 녹취는 아주 짧아요. 들은 그대로 썼습니다.",
+            "charactersPerSecond": 34,
+            "pauseAfter": 0.4
+          }
+        ],
+        "onComplete": {
+          "triggers": [],
+          "quests": []
+        },
+        "answers": [],
+        "goal": {
+          "kind": 0
+        }
+      },
+      "x": 2508,
+      "y": 45,
+      "editorWidth": 394,
+      "editorHeight": 240
+    },
+    {
+      "id": "info_Wade",
+      "kind": 7,
+      "title": "웨이드 도일",
+      "phase": "01  접수",
+      "informationId": "Wade",
+      "informationFields": [
+        "occupation",
+        "voice"
+      ],
+      "x": 2018,
+      "y": 583,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_entry",
+      "kind": 0,
+      "title": "아이리스 헤이즈 · 질문하기(구조 요청)",
+      "phase": "01  접수",
+      "command": {
+        "targetId": "Iris",
+        "templateKey": "ask(Event:)",
+        "argumentIds": [
+          "rescueCall"
+        ]
+      },
+      "x": 2508,
+      "y": 371,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "entry",
+      "kind": 1,
+      "title": "응답 · 아이리스 헤이즈 · 질문하기(구조 요청)",
+      "phase": "01  접수",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "저희 [[riverNote|항해 일지]], [[message|신고 필사본]]입니다. [[barge|도선 갑판]]은 물기 하나 없어요.",
+          "label": "저희 [[riverNote|항해 일지]], [[message|신고 필사본]]입니다. [[barge|도선 갑판]]은 물기 하나 없어요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 2998,
+      "y": 45,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_riverNote",
+      "kind": 7,
+      "title": "수상대 항해 일지",
+      "phase": "01  접수",
+      "informationId": "riverNote",
+      "informationFields": [
+        "description"
+      ],
+      "x": 3488,
+      "y": 45,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "info_message",
+      "kind": 7,
+      "title": "신고 필사본",
+      "phase": "01  접수",
+      "informationId": "message",
+      "informationFields": [
+        "description"
+      ],
+      "x": 3488,
+      "y": 257,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "info_barge",
+      "kind": 7,
+      "title": "도선 갑판",
+      "phase": "01  접수",
+      "informationId": "barge",
+      "informationFields": [
+        "description"
+      ],
+      "x": 3488,
+      "y": 469,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_doctor",
+      "kind": 0,
+      "title": "아이리스 헤이즈 · 질문하기(웨이드 도일)",
+      "phase": "01  접수",
+      "command": {
+        "targetId": "Iris",
+        "templateKey": "ask(Person:)",
+        "argumentIds": [
+          "Wade"
+        ]
+      },
+      "x": 2508,
+      "y": 579,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "doctor",
+      "kind": 1,
+      "title": "응답 · 아이리스 헤이즈 · 질문하기(웨이드 도일)",
+      "phase": "01  접수",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "치료 중인 분이래요. [[Ellen|리드 선생님]]이 [[headCount|귀원 명부]]를 주셨어요. 숫자는 맞아요.",
+          "label": "치료 중인 분이래요. [[Ellen|리드 선생님]]이 [[headCount|귀원 명부]]를 주셨어요. 숫자는 맞아요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 2998,
+      "y": 407,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_Ellen",
+      "kind": 7,
+      "title": "엘런 리드",
+      "phase": "01  접수",
+      "informationId": "Ellen",
+      "informationFields": [
+        "occupation",
+        "voice"
+      ],
+      "x": 3488,
+      "y": 681,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "info_headCount",
+      "kind": 7,
+      "title": "귀원 명부",
+      "phase": "01  접수",
+      "informationId": "headCount",
+      "informationFields": [
+        "description"
+      ],
+      "x": 4958,
+      "y": 45,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_askOperator",
+      "kind": 0,
+      "title": "아이리스 헤이즈 · 대화하기()",
+      "phase": "01  접수",
+      "command": {
+        "targetId": "Iris",
+        "templateKey": "talk()",
+        "argumentIds": []
+      },
+      "x": 1038,
+      "y": 325,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "askOperator",
+      "kind": 1,
+      "title": "응답 · 아이리스 헤이즈 · 대화하기()",
+      "phase": "01  접수",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "도일 씨더군요. [[Wade|웨이드 도일]]. [[rescueCall|신고]]하신 분이요.",
+          "label": "도일 씨더군요. [[Wade|웨이드 도일]]. [[rescueCall|신고]]하신 분이요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 1528,
+      "y": 371,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "page1",
+      "kind": 11,
+      "title": "구조 신호",
+      "phase": "01  접수",
+      "reportOrder": 1,
+      "reportPage": {
+        "id": "page1",
+        "title": "구조 신호",
+        "questions": [
+          {
+            "id": "q1x1",
+            "prompt": "전화를 건 사람이 한 말은?",
+            "slots": [
+              {
+                "id": "s1x1",
+                "alternatives": [
+                  {
+                    "entityId": "message",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ],
+                "corrections": [
+                  {
+                    "entityId": "rescueCall",
+                    "message": "접수자가 풀어 쓴 문장입니다. 발신자가 실제로 고른 단어를 제출하십시오."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "q1x2",
+            "prompt": "전원이 돌아왔다는 근거는?",
+            "slots": [
+              {
+                "id": "s1x2",
+                "alternatives": [
+                  {
+                    "entityId": "headCount",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "q1x3",
+            "prompt": "신호가 잡힌 시각은?",
+            "slots": [
+              {
+                "id": "s1x3",
+                "alternatives": [
+                  {
+                    "entityId": "riverNote",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  },
+                  {
+                    "entityId": "pierLog",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "lead": "신고자가 사용한 단어와 수상대의 해석을 구분하십시오."
+      },
+      "x": 548,
+      "y": 681,
+      "editorWidth": 398,
+      "editorHeight": 266
+    },
+    {
+      "id": "do_deck",
+      "kind": 0,
+      "title": "도선 갑판 · 진입하기()",
+      "phase": "02  선미",
+      "command": {
+        "targetId": "barge",
+        "templateKey": "enter()",
+        "argumentIds": []
+      },
+      "x": 3978,
+      "y": 45,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "deck",
+      "kind": 1,
+      "title": "응답 · 도선 갑판 · 진입하기()",
+      "phase": "02  선미",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "엔진은 떼어냈습니다. [[wire|경적 회로도]]에는 하부 당김줄이 있습니다. 안내음이 들리는데, 어디서 나는 겁니까?",
+          "label": "엔진은 떼어냈습니다. [[wire|경적 회로도]]에는 하부 당김줄이 있습니다. 안내음이 들리는데, 어디서 나는 겁니까?"
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 4468,
+      "y": 45,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_wire",
+      "kind": 7,
+      "title": "경적 회로도",
+      "phase": "02  선미",
+      "informationId": "wire",
+      "informationFields": [
+        "description"
+      ],
+      "x": 4958,
+      "y": 257,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "ck25",
+      "kind": 2,
+      "title": "engine.mark",
+      "phase": "02  선미",
+      "condition": {
+        "kind": 0,
+        "subject": "engine.mark",
+        "negate": false
+      },
+      "x": 58,
+      "y": 479,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_direction",
+      "kind": 0,
+      "title": "도선 갑판 · 살펴보기()",
+      "phase": "02  선미",
+      "command": {
+        "targetId": "barge",
+        "templateKey": "look()",
+        "argumentIds": []
+      },
+      "x": 4958,
+      "y": 469,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "direction",
+      "kind": 1,
+      "title": "응답 · 도선 갑판 · 살펴보기()",
+      "phase": "02  선미",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[spot|경보 발신점]] 철판 너머로 후진등이 깜박입니다. [[lift|차량 승강기]]가 물속으로 내려가고 있습니다.",
+          "label": "[[spot|경보 발신점]] 철판 너머로 후진등이 깜박입니다. [[lift|차량 승강기]]가 물속으로 내려가고 있습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 5448,
+      "y": 45,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_spot",
+      "kind": 7,
+      "title": "경보 발신점",
+      "phase": "02  선미",
+      "informationId": "spot",
+      "informationFields": [
+        "description"
+      ],
+      "x": 5938,
+      "y": 45,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "info_lift",
+      "kind": 7,
+      "title": "차량 승강기",
+      "phase": "02  선미",
+      "informationId": "lift",
+      "informationFields": [
+        "description"
+      ],
+      "x": 5938,
+      "y": 257,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_rescueVan",
+      "kind": 0,
+      "title": "차량 승강기 · 확보하기()",
+      "phase": "02  선미",
+      "command": {
+        "targetId": "lift",
+        "templateKey": "secure()",
+        "argumentIds": []
+      },
+      "x": 6428,
+      "y": 45,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "rescueVan",
+      "kind": 1,
+      "title": "응답 · 차량 승강기 · 확보하기()",
+      "phase": "02  선미",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[savedVan|견인 결과]] 두 명 생존. [[Sid|시드 프라이스]] 기사가 운전석에 있었습니다. [[stamp|정비 봉인]]과 [[grease|잠금 핀 압흔]]을 확보했습니다.",
+          "label": "[[savedVan|견인 결과]] 두 명 생존. [[Sid|시드 프라이스]] 기사가 운전석에 있었습니다. [[stamp|정비 봉인]]과 [[grease|잠금 핀 압흔]]을 확보했습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 6918,
+      "y": 45,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_savedVan",
+      "kind": 7,
+      "title": "견인 결과",
+      "phase": "02  선미",
+      "informationId": "savedVan",
+      "informationFields": [
+        "description"
+      ],
+      "x": 7408,
+      "y": 45,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "info_Sid",
+      "kind": 7,
+      "title": "시드 프라이스",
+      "phase": "02  선미",
+      "informationId": "Sid",
+      "informationFields": [
+        "occupation",
+        "voice"
+      ],
+      "x": 7408,
+      "y": 257,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "info_stamp",
+      "kind": 7,
+      "title": "정비 봉인",
+      "phase": "02  선미",
+      "informationId": "stamp",
+      "informationFields": [
+        "description"
+      ],
+      "x": 8878,
+      "y": 45,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "info_grease",
+      "kind": 7,
+      "title": "잠금 핀 압흔",
+      "phase": "02  선미",
+      "informationId": "grease",
+      "informationFields": [
+        "description"
+      ],
+      "x": 7408,
+      "y": 469,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_shift",
+      "kind": 0,
+      "title": "엘런 리드 · 대화하기()",
+      "phase": "02  선미",
+      "command": {
+        "targetId": "Ellen",
+        "templateKey": "talk()",
+        "argumentIds": []
+      },
+      "x": 3978,
+      "y": 253,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "shift",
+      "kind": 1,
+      "title": "응답 · 엘런 리드 · 대화하기()",
+      "phase": "02  선미",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "열세 자리를 다 세고 제가 마지막으로 내렸어요. 아, 환자들 타는 차에서요. [[headCount|제 서명]]은 어디가 틀렸나요?",
+          "label": "열세 자리를 다 세고 제가 마지막으로 내렸어요. 아, 환자들 타는 차에서요. [[headCount|제 서명]]은 어디가 틀렸나요?"
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 4468,
+      "y": 407,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "do_people",
+      "kind": 0,
+      "title": "엘런 리드 · 제시하기(귀원 명부)",
+      "phase": "02  선미",
+      "command": {
+        "targetId": "Ellen",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "headCount"
+        ]
+      },
+      "x": 5448,
+      "y": 407,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "people",
+      "kind": 1,
+      "title": "응답 · 엘런 리드 · 제시하기(귀원 명부)",
+      "phase": "02  선미",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "제 차엔 환자만 태웠어요. 직원은 도선 회사 차를 타고 와요. 이게 [[useList|배차표]]고, [[glove|작업자 대조본]]은 [[touch|접촉면 판독기]]로 보내면 돼요.",
+          "label": "제 차엔 환자만 태웠어요. 직원은 도선 회사 차를 타고 와요. 이게 [[useList|배차표]]고, [[glove|작업자 대조본]]은 [[touch|접촉면 판독기]]로 보내면 돼요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 5938,
+      "y": 469,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_useList",
+      "kind": 7,
+      "title": "운행 배차표",
+      "phase": "02  선미",
+      "informationId": "useList",
+      "informationFields": [
+        "description"
+      ],
+      "x": 6428,
+      "y": 253,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "info_glove",
+      "kind": 7,
+      "title": "작업자 대조본",
+      "phase": "02  선미",
+      "informationId": "glove",
+      "informationFields": [
+        "description"
+      ],
+      "x": 6428,
+      "y": 465,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "info_touch",
+      "kind": 7,
+      "title": "접촉면 판독기",
+      "phase": "02  선미",
+      "informationId": "touch",
+      "informationFields": [
+        "description"
+      ],
+      "x": 6428,
+      "y": 677,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "page2",
+      "kind": 11,
+      "title": "네 번째 신호",
+      "phase": "02  선미",
+      "reportOrder": 2,
+      "reportPage": {
+        "id": "page2",
+        "title": "네 번째 신호",
+        "questions": [
+          {
+            "id": "q2x1",
+            "prompt": "소리는 어디에서 났습니까?",
+            "slots": [
+              {
+                "id": "s2x1",
+                "alternatives": [
+                  {
+                    "entityId": "spot",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ],
+                "corrections": [
+                  {
+                    "entityId": "wire",
+                    "message": "회로에는 여러 인입선이 있습니다. 현장음의 위치를 확인하십시오."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "q2x2",
+            "prompt": "명부에 없는 두 자리는?",
+            "slots": [
+              {
+                "id": "s2x2",
+                "alternatives": [
+                  {
+                    "entityId": "useList",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "q2x3",
+            "prompt": "구조 결과는?",
+            "slots": [
+              {
+                "id": "s2x3",
+                "alternatives": [
+                  {
+                    "entityId": "savedVan",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "lead": "도선으로 진입하십시오. 지도에서 실시간 파형의 후진 안내음을 표시한 뒤 갑판을 살펴보십시오. 발신점을 확보하고 인솔자에게 명부를 제시하십시오."
+      },
+      "x": 1038,
+      "y": 533,
+      "editorWidth": 398,
+      "editorHeight": 266
+    },
+    {
+      "id": "do_touchTest",
+      "kind": 0,
+      "title": "접촉면 판독기 · 실행(잠금 핀 압흔, 작업자 대조본)",
+      "phase": "03  쓰인 단어",
+      "command": {
+        "targetId": "touch",
+        "templateKey": "run(Any:DigitalFile,Any:DigitalFile)",
+        "argumentIds": [
+          "grease",
+          "glove"
+        ],
+        "workMinutes": 5,
+        "programStep": "눌림과 겹침 판독",
+        "workRamKB": 56
+      },
+      "x": 7898,
+      "y": 45,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "touchTest",
+      "kind": 1,
+      "title": "응답 · 접촉면 판독기 · 실행(잠금 핀 압흔, 작업자 대조본)",
+      "phase": "03  쓰인 단어",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[print|접촉 순서표]] 핀 안쪽의 맨손 자국은 기사, 그 위의 사선은 동승 직원의 장갑. 두 사람이 함께 힘을 줬습니다.",
+          "label": "[[print|접촉 순서표]] 핀 안쪽의 맨손 자국은 기사, 그 위의 사선은 동승 직원의 장갑. 두 사람이 함께 힘을 줬습니다."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 8388,
+      "y": 45,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_print",
+      "kind": 7,
+      "title": "접촉 순서표",
+      "phase": "03  쓰인 단어",
+      "informationId": "print",
+      "informationFields": [
+        "description"
+      ],
+      "x": 8878,
+      "y": 257,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_deny",
+      "kind": 0,
+      "title": "시드 프라이스 · 대화하기()",
+      "phase": "03  쓰인 단어",
+      "command": {
+        "targetId": "Sid",
+        "templateKey": "talk()",
+        "argumentIds": []
+      },
+      "x": 7898,
+      "y": 253,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "deny",
+      "kind": 1,
+      "title": "응답 · 시드 프라이스 · 대화하기()",
+      "phase": "03  쓰인 단어",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "[[stamp|봉인]]이 멀쩡하잖아요. 저 핀은 혼자서 못 뽑는 물건이에요.",
+          "label": "[[stamp|봉인]]이 멀쩡하잖아요. 저 핀은 혼자서 못 뽑는 물건이에요."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 8388,
+      "y": 407,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "do_late",
+      "kind": 0,
+      "title": "시드 프라이스 · 제시하기(접촉 순서표)",
+      "phase": "03  쓰인 단어",
+      "command": {
+        "targetId": "Sid",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "print"
+        ]
+      },
+      "x": 9368,
+      "y": 45,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "late",
+      "kind": 1,
+      "title": "응답 · 시드 프라이스 · 제시하기(접촉 순서표)",
+      "phase": "03  쓰인 단어",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "직원 통근차를 또 놓칠까 봐요. 둘이 먼저 풀어 두면 금방 내려가요. 이렇게 빨리 내려갈 줄은… [[override|경위서]] 좀 읽어 주시겠어요?",
+          "label": "직원 통근차를 또 놓칠까 봐요. 둘이 먼저 풀어 두면 금방 내려가요. 이렇게 빨리 내려갈 줄은… [[override|경위서]] 좀 읽어 주시겠어요?"
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 9858,
+      "y": 45,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_override",
+      "kind": 7,
+      "title": "출발 경위서",
+      "phase": "03  쓰인 단어",
+      "informationId": "override",
+      "informationFields": [
+        "description"
+      ],
+      "x": 10348,
+      "y": 45,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_words",
+      "kind": 0,
+      "title": "엘런 리드 · 제시하기(신고 필사본)",
+      "phase": "03  쓰인 단어",
+      "command": {
+        "targetId": "Ellen",
+        "templateKey": "present(Document:)",
+        "argumentIds": [
+          "message"
+        ]
+      },
+      "x": 7408,
+      "y": 681,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "words",
+      "kind": 1,
+      "title": "응답 · 엘런 리드 · 제시하기(신고 필사본)",
+      "phase": "03  쓰인 단어",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "그분 목소리가 맞아요. 첫날엔 저 단어 셋을 한 시간에 하나씩 골랐는데. [[rehab|재활 기록]]에 오늘 날짜 좀 적어야겠어요. 구조 요청, 성공.",
+          "label": "그분 목소리가 맞아요. 첫날엔 저 단어 셋을 한 시간에 하나씩 골랐는데. [[rehab|재활 기록]]에 오늘 날짜 좀 적어야겠어요. 구조 요청, 성공."
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 7898,
+      "y": 461,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "info_rehab",
+      "kind": 7,
+      "title": "재활 기록",
+      "phase": "03  쓰인 단어",
+      "informationId": "rehab",
+      "informationFields": [
+        "description"
+      ],
+      "x": 8388,
+      "y": 769,
+      "editorWidth": 310,
+      "editorHeight": 126
+    },
+    {
+      "id": "do_phrase",
+      "kind": 0,
+      "title": "웨이드 도일 · 대화하기()",
+      "phase": "03  쓰인 단어",
+      "command": {
+        "targetId": "Wade",
+        "templateKey": "talk()",
+        "argumentIds": []
+      },
+      "x": 2508,
+      "y": 787,
+      "editorWidth": 338,
+      "editorHeight": 122
+    },
+    {
+      "id": "phrase",
+      "kind": 1,
+      "title": "응답 · 웨이드 도일 · 대화하기()",
+      "phase": "03  쓰인 단어",
+      "priority": 0,
+      "response": {
+        "result": {
+          "kind": 3,
+          "text": "차. 아래. …둘. [[message|그 말]]… 들었죠?",
+          "label": "차. 아래. …둘. [[message|그 말]]… 들었죠?"
+        },
+        "onReport": {
+          "triggers": [],
+          "quests": []
+        }
+      },
+      "x": 2998,
+      "y": 769,
+      "editorWidth": 404,
+      "editorHeight": 276
+    },
+    {
+      "id": "page3",
+      "kind": 11,
+      "title": "최종 보고서",
+      "phase": "03  쓰인 단어",
+      "reportOrder": 3,
+      "reportPage": {
+        "id": "page3",
+        "title": "최종 보고서",
+        "questions": [
+          {
+            "id": "q3x1",
+            "prompt": "잠금 장치에 누가 손댔습니까?",
+            "slots": [
+              {
+                "id": "s3x1",
+                "alternatives": [
+                  {
+                    "entityId": "print",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ],
+                "corrections": [
+                  {
+                    "entityId": "stamp",
+                    "message": "봉인 날짜로는 그 뒤 손을 댄 사람을 확인하지 못합니다."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "q3x2",
+            "prompt": "무슨 이유로 핀을 뺐습니까?",
+            "slots": [
+              {
+                "id": "s3x2",
+                "alternatives": [
+                  {
+                    "entityId": "override",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "q3x3",
+            "prompt": "신고가 정확했음을 보여 주는 자료는?",
+            "slots": [
+              {
+                "id": "s3x3",
+                "alternatives": [
+                  {
+                    "entityId": "rehab",
+                    "fields": [
+                      {
+                        "code": "description"
+                      }
+                    ],
+                    "acceptedTrigger": ""
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "lead": "고정핀의 자국을 대조한 뒤 기사와 치료사에게 각자의 판단 근거를 확인하십시오."
+      },
+      "x": 1528,
+      "y": 733,
+      "editorWidth": 398,
+      "editorHeight": 266
+    }
+  ],
+  "links": [
+    {
+      "from": "mail",
+      "to": "info_Iris"
+    },
+    {
+      "from": "mail",
+      "to": "info_rescueCall"
+    },
+    {
+      "from": "mail",
+      "to": "info_pier"
+    },
+    {
+      "from": "mail",
+      "to": "connect"
+    },
+    {
+      "from": "connect",
+      "to": "call"
+    },
+    {
+      "from": "call",
+      "to": "line1"
+    },
+    {
+      "from": "line1",
+      "to": "line2"
+    },
+    {
+      "from": "line2",
+      "to": "line3"
+    },
+    {
+      "from": "call",
+      "to": "info_Wade"
+    },
+    {
+      "from": "do_entry",
+      "to": "entry"
+    },
+    {
+      "from": "info_Iris",
+      "to": "do_entry"
+    },
+    {
+      "from": "info_rescueCall",
+      "to": "do_entry"
+    },
+    {
+      "from": "entry",
+      "to": "info_riverNote"
+    },
+    {
+      "from": "entry",
+      "to": "info_message"
+    },
+    {
+      "from": "entry",
+      "to": "info_barge"
+    },
+    {
+      "from": "do_doctor",
+      "to": "doctor"
+    },
+    {
+      "from": "info_Iris",
+      "to": "do_doctor"
+    },
+    {
+      "from": "info_Wade",
+      "to": "do_doctor"
+    },
+    {
+      "from": "doctor",
+      "to": "info_Ellen"
+    },
+    {
+      "from": "doctor",
+      "to": "info_headCount"
+    },
+    {
+      "from": "do_askOperator",
+      "to": "askOperator"
+    },
+    {
+      "from": "info_Iris",
+      "to": "do_askOperator"
+    },
+    {
+      "from": "askOperator",
+      "to": "info_Wade"
+    },
+    {
+      "from": "askOperator",
+      "to": "info_rescueCall"
+    },
+    {
+      "from": "mail",
+      "to": "page1"
+    },
+    {
+      "from": "do_deck",
+      "to": "deck"
+    },
+    {
+      "from": "info_barge",
+      "to": "do_deck"
+    },
+    {
+      "from": "deck",
+      "to": "info_wire"
+    },
+    {
+      "from": "do_direction",
+      "to": "direction"
+    },
+    {
+      "from": "info_barge",
+      "to": "do_direction"
+    },
+    {
+      "from": "deck",
+      "to": "do_direction"
+    },
+    {
+      "from": "ck25",
+      "to": "do_direction"
+    },
+    {
+      "from": "direction",
+      "to": "info_spot"
+    },
+    {
+      "from": "direction",
+      "to": "info_lift"
+    },
+    {
+      "from": "do_rescueVan",
+      "to": "rescueVan"
+    },
+    {
+      "from": "info_lift",
+      "to": "do_rescueVan"
+    },
+    {
+      "from": "rescueVan",
+      "to": "info_savedVan"
+    },
+    {
+      "from": "rescueVan",
+      "to": "info_Sid"
+    },
+    {
+      "from": "rescueVan",
+      "to": "info_stamp"
+    },
+    {
+      "from": "rescueVan",
+      "to": "info_grease"
+    },
+    {
+      "from": "do_shift",
+      "to": "shift"
+    },
+    {
+      "from": "info_Ellen",
+      "to": "do_shift"
+    },
+    {
+      "from": "shift",
+      "to": "info_headCount"
+    },
+    {
+      "from": "do_people",
+      "to": "people"
+    },
+    {
+      "from": "info_Ellen",
+      "to": "do_people"
+    },
+    {
+      "from": "info_headCount",
+      "to": "do_people"
+    },
+    {
+      "from": "people",
+      "to": "info_useList"
+    },
+    {
+      "from": "people",
+      "to": "info_glove"
+    },
+    {
+      "from": "people",
+      "to": "info_touch"
+    },
+    {
+      "from": "page1",
+      "to": "page2"
+    },
+    {
+      "from": "do_touchTest",
+      "to": "touchTest"
+    },
+    {
+      "from": "info_touch",
+      "to": "do_touchTest"
+    },
+    {
+      "from": "info_grease",
+      "to": "do_touchTest"
+    },
+    {
+      "from": "info_glove",
+      "to": "do_touchTest"
+    },
+    {
+      "from": "touchTest",
+      "to": "info_print"
+    },
+    {
+      "from": "do_deny",
+      "to": "deny"
+    },
+    {
+      "from": "info_Sid",
+      "to": "do_deny"
+    },
+    {
+      "from": "deny",
+      "to": "info_stamp"
+    },
+    {
+      "from": "do_late",
+      "to": "late"
+    },
+    {
+      "from": "info_Sid",
+      "to": "do_late"
+    },
+    {
+      "from": "info_print",
+      "to": "do_late"
+    },
+    {
+      "from": "late",
+      "to": "info_override"
+    },
+    {
+      "from": "do_words",
+      "to": "words"
+    },
+    {
+      "from": "info_Ellen",
+      "to": "do_words"
+    },
+    {
+      "from": "info_message",
+      "to": "do_words"
+    },
+    {
+      "from": "rescueVan",
+      "to": "do_words"
+    },
+    {
+      "from": "words",
+      "to": "info_rehab"
+    },
+    {
+      "from": "do_phrase",
+      "to": "phrase"
+    },
+    {
+      "from": "info_Wade",
+      "to": "do_phrase"
+    },
+    {
+      "from": "phrase",
+      "to": "info_message"
+    },
+    {
+      "from": "page2",
+      "to": "page3"
+    }
+  ]
+}
