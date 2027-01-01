@@ -1,5 +1,6 @@
 using Codetective.Presentation;
 using System.Collections;
+using System.Linq;
 using Codetective.CameraViews;
 using Codetective.Interaction;
 using Codetective.Operations;
@@ -26,7 +27,7 @@ namespace Codetective.Gameplay
         {
             if (presence == null || !PresentationMotion.Enabled) return;
             Transform prop = accepted && !cup && presence.Hand != null ? carry.CopyVisual(carry.HeldItem) : null;
-            presence.Respond(accepted, prop, prop != null ? prop.position : Vector3.zero, reply, duration);
+            presence.Respond(accepted, prop, prop != null ? prop.position : Vector3.zero, reply, duration, cup);
         }
         private bool sharedRig;
         private float tempo = 1;
@@ -125,8 +126,13 @@ namespace Codetective.Gameplay
             SampleMotion(runtime, visit, deltaTime);
             if (actor == null) return;
             if ((PresentationMotion.Enabled || manner.customSeat) && presence == null)
+            {
                 presence = new VisitorPresence(sharedRig ? motionStage.SkeletonRoot.gameObject : actor,
                     actor, shownProfile, tempo, manner, settling);
+                // Journal entries exclude the current appointment and missed visits.
+                presence.StartVisit(runtime.CompletedConsultationsFor(shownProfile).Count(),
+                    Mathf.Max(0, (visit?.heardLines?.Length ?? 0) - 1));
+            }
             bool leaving = visit?.phase == VisitPhase.Departing ||
                 (visit?.phase == VisitPhase.Closing && closingElapsed >= closingSeconds - .5f);
             presence?.Sample(deltaTime, previous != motionLine, motionLine, handoff?.Sip ?? 0,

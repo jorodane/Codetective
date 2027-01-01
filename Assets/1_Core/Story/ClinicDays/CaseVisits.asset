@@ -59,6 +59,7 @@ MonoBehaviour:
           - id: start
             sentence: 선생님, 판정 좀 해 줘요. 밤새 일하고 아침에 퇴근해서 먹는 밥! 아침이에요, 저녁이에요?
             emotion: 3
+            gestureId: openQuestion
             motionId: adjust_seat
             responses:
               - 퇴근하고 드신다면 저녁이죠.
@@ -78,6 +79,7 @@ MonoBehaviour:
           - id: r1
             sentence: 다 식은 감자에 버터 한 조각이요! 엄마가 밤에 구워 놓고 자면 아침엔 버터가 딱 이만큼만 굳어 있거든요.
             emotion: 2
+            gestureId: potato
             motionId: look_down
             nextLineId: last
           - id: r2
@@ -136,6 +138,7 @@ MonoBehaviour:
           - id: start
             sentence: 극장 간판이 보이면 셉니다. 계단을요. 버스 안인데도 발끝이 따라가요. 전 극장에 가지도 않는데.
             emotion: 3
+            gestureId: staircase
             motionId: glance_aside
             responses:
               - 어디쯤에서 멈춰요?
@@ -146,6 +149,7 @@ MonoBehaviour:
           - id: r0
             sentence: 열, 열하나, 열둘. 거기서 끝입니다. 한 발 더 디디면… 허공 같아서.
             emotion: 4
+            gestureId: habit
             motionId: glance_aside
             nextLineId: last
           - id: r1
@@ -156,6 +160,7 @@ MonoBehaviour:
           - id: last
             sentence: June은 근무표에 이름이 돌아왔답니다. 다행이죠. 전 경찰서에 가야 합니다. 같이 일했던 사람들 돈이니까요.
             emotion: 5
+            gestureId: wrongHand
             motionId: glance_aside
       - id: returnRequest
         wishes:
@@ -196,6 +201,7 @@ MonoBehaviour:
           - id: start
             sentence: 극장에서 전화가 다 왔어요. 월급을 받아 가라지 뭐예요. 내가 그 봉투를 몇 장이나 세어 나눠 줬는데, 내 몫도 있었네요.
             emotion: 0
+            gestureId: envelopes
             motionId: adjust_seat
             responses:
               - 무얼 하고 싶으세요?
@@ -211,6 +217,7 @@ MonoBehaviour:
           - id: r1
             sentence: 그럼요. 지난달엔 끈 하나 매려면 누구 손을 빌렸지요. 오늘은 내가 두 번이나 풀었다 맸어요. 한 번은 그냥 해 보고 싶어서.
             emotion: 1
+            gestureId: habit
             motionId: quiet_nod
             nextLineId: last
           - id: last
@@ -252,6 +259,7 @@ MonoBehaviour:
           - id: start
             sentence: 가방 끈은 두 번 돌려 묶어요. 하도 오래 하던 일이라 손이 먼저 알 줄 알았지요. 자, 이쪽 좀 힘껏 당겨 봐요.
             emotion: 4
+            gestureId: habit
             motionId: look_down
             responses:
               - 단단하네요.
@@ -262,6 +270,7 @@ MonoBehaviour:
           - id: r0
             sentence: 어때요, 끄떡없지요? 내가 묶었어요. 오는 내내 당겨 봤으니 이쯤 해도 되겠네.
             emotion: 1
+            gestureId: showGrip
             motionId: quiet_nod
             nextLineId: last
           - id: r1
@@ -329,6 +338,7 @@ MonoBehaviour:
           - id: r1
             sentence: 이제 괜찮습니다. 아… 손바닥에 이거, 자동차 열쇠 자국이네요. 힘을 좀 빼야 하는데.
             emotion: 3
+            gestureId: keyMark
             motionId: look_down
             nextLineId: last
           - id: last
@@ -374,6 +384,7 @@ MonoBehaviour:
           - id: start
             sentence: 어머니보다 먼저 가서 창가 자리를 봐 두겠다고 했습니다. 도착하니 벌써 누워 계셨어요. 엄마가 절 보더니… 제 손부터 이불 속에 넣어 줬어요. 차다고.
             emotion: 0
+            gestureId: blanket
             motionId: adjust_seat
             responses:
               - 병실은 마음에 들어 하세요?
@@ -389,6 +400,7 @@ MonoBehaviour:
           - id: r1
             sentence: 이제 괜찮습니다. 아… 손바닥에 이거, 자동차 열쇠 자국이네요. 힘을 좀 빼야 하는데.
             emotion: 3
+            gestureId: keyMark
             motionId: look_down
             nextLineId: last
           - id: last
@@ -431,6 +443,7 @@ MonoBehaviour:
           - id: start
             sentence: 여기 앉으면 저 유리에 제 얼굴이 둘로 보입니다. 그쪽에서도 그렇습니까?
             emotion: 0
+            gestureId: sightLine
             motionId: glance_aside
             responses:
               - 제 쪽에서는 한 번만 보여요.
@@ -443,6 +456,7 @@ MonoBehaviour:
           - id: r0
             sentence: 그럼 자리를 바꿔 보시죠. 잠시. 그 손은 그대로.
             emotion: 4
+            gestureId: holdStill
             motionId: glance_aside
             nextLineId: last
           - id: r1
@@ -457,6 +471,7 @@ MonoBehaviour:
           - id: last
             sentence: 당신이었군. 정말 살아 있었어.
             emotion: 5
+            gestureId: still
             motionId: look_down
       - id: newShift
         wishes:
@@ -519,6 +534,7 @@ MonoBehaviour:
           - id: r1
             sentence: 잠깐, 다음 달 근무표 좀 볼게요. 여기요, 제 이름! 옆에 빈칸 있는 날 올게요.
             emotion: 3
+            gestureId: passCorner
             motionId: quiet_nod
             nextLineId: last
           - id: last
@@ -584,6 +600,7 @@ MonoBehaviour:
           - id: r1
             sentence: 잠깐, 다음 달 근무표 좀 볼게요. 여기요, 제 이름! 옆에 빈칸 있는 날 올게요.
             emotion: 3
+            gestureId: passCorner
             motionId: quiet_nod
             nextLineId: last
           - id: last
@@ -651,6 +668,7 @@ MonoBehaviour:
           - id: r1
             sentence: 잠깐, 다음 달 근무표 좀 볼게요. 여기요, 제 이름! 옆에 빈칸 있는 날 올게요.
             emotion: 3
+            gestureId: passCorner
             motionId: quiet_nod
             nextLineId: last
           - id: last
@@ -685,11 +703,13 @@ MonoBehaviour:
           - id: start
             sentence: 수당 얘긴 미리 들었어요. 덕분에 통장부터 뒤지진 않았죠. 시간은 아꼈어요.
             emotion: 2
+            gestureId: habit
             motionId: glance_aside
             nextLineId: room
           - id: room
             sentence: 문서 보관소에 출근하기로 한 날부터 쭉 이래요. 다섯 시 기상. 주머니 확인. 번호표 확인. 보세요, 모서리가 다 닳았죠.
             emotion: 3
+            gestureId: ticket
             motionId: adjust_seat
             responses:
               - 언제 연락을 받으셨어요?
@@ -707,6 +727,7 @@ MonoBehaviour:
           - id: b
             sentence: 그날 하루만 안 된다고 들었어요. 하루요. 번호표는 그래서 갖고 있고요.
             emotion: 5
+            gestureId: stopPalm
             motionId: look_down
             nextLineId: last
           - id: c
@@ -746,11 +767,13 @@ MonoBehaviour:
           - id: start
             sentence: 첫날이에요. 경비실에서 인사하고, 출입증 받고, 문에 댔어요. 빨간불. 다시 댔어요. 또 빨간불.
             emotion: 2
+            gestureId: punchIn
             motionId: glance_aside
             nextLineId: room
           - id: room
             sentence: 문서 보관소에 출근하기로 한 날부터 쭉 이래요. 다섯 시 기상. 주머니 확인. 번호표 확인. 보세요, 모서리가 다 닳았죠.
             emotion: 3
+            gestureId: ticket
             motionId: adjust_seat
             responses:
               - 얼마나 기다리셨어요?
@@ -807,6 +830,7 @@ MonoBehaviour:
           - id: count
             sentence: 해서 일 초에 하나씩 천이백까지 세며 걸어오기로 했습니다. 선생님은 천이백까지 세어 보신 적이 있습니까?
             emotion: 4
+            gestureId: habit
             motionId: quiet_nod
             responses:
               - 어디까지 세셨어요?
@@ -860,6 +884,7 @@ MonoBehaviour:
           - id: collectPass
             sentence: 저, 통근증이요! 사진 귀퉁이 살짝 들뜬 거 있죠? 거기 혹시 풀로 붙였어요?
             emotion: 4
+            gestureId: passCorner
             motionId: adjust_seat
             responses:
               - 그대로예요. 한번 보세요.

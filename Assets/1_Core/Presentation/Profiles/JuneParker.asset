@@ -46,3 +46,73 @@ MonoBehaviour:
     rightHand: {x: 23, y: -38, z: 22}
     habit: 6
     sentencePause: 0.19
+    routine:
+      library: {fileID: 11400000, guid: 48dad04cb664475f817071bbf11c6618, type: 2}
+      focused: {id: brace}
+      familiar: {id: angle}
+      personal:
+      - id: potato
+        title: 감자 한 알을 손에 감싸기
+        duration: 1.92
+        keys:
+        - time: 0.67
+          gaze: {x: 8, y: 3, z: 0}
+          leftWrist: {x: -0.07, y: 0.18, z: 0.42}
+          leftHand: {x: -6, y: 4, z: -121}
+          rightWrist: {x: 0.07, y: 0.17, z: 0.42}
+          rightHand: {x: -7, y: -7, z: 119}
+          curl: 19
+        - time: 1.16
+          torso: {x: -4, y: -2, z: -4}
+          gaze: {x: -2, y: -6, z: -4}
+          leftWrist: {x: -0.06, y: 0.26, z: 0.38}
+          leftHand: {x: -8, y: 9, z: -111}
+          rightWrist: {x: 0.06, y: 0.25, z: 0.38}
+          rightHand: {x: -6, y: -10, z: 116}
+          curl: 18
+        cueOnly: 1
+      - id: passCorner
+        title: 통근증 귀퉁이를 들춰 보이기
+        duration: 2.24
+        keys:
+        - time: 0.68
+          gaze: {x: 7, y: 2, z: 1}
+          leftWrist: {x: -0.11, y: 0.2, z: 0.37}
+          leftHand: {x: -9, y: 19, z: -82}
+          rightWrist: {x: 0.07, y: 0.21, z: 0.37}
+          rightHand: {x: -9, y: -24, z: 81}
+          curl: 16
+        - time: 1.11
+          gaze: {x: 8, y: 3, z: -1}
+          leftWrist: {x: -0.09, y: 0.21, z: 0.37}
+          leftHand: {x: -13, y: 14, z: -71}
+          rightWrist: {x: 0.13, y: 0.28, z: 0.37}
+          rightHand: {x: -25, y: -29, z: 98}
+          curl: 17
+          point: 21
+        - time: 1.58
+          gaze: {x: -2, y: -3, z: 3}
+          leftWrist: {x: -0.09, y: 0.23, z: 0.37}
+          leftHand: {x: -17, y: 9, z: -73}
+          rightWrist: {x: 0.16, y: 0.27, z: 0.37}
+          rightHand: {x: -24, y: -12, z: 102}
+          curl: 13
+        cueOnly: 1
+      idle:
+      - {id: rollShoulder}
+      - {id: window}
+      - {id: turnWrist}
+      - {id: breathOut}
+      - {id: patLeg}
+      speaking:
+      - {id: openQuestion}
+      - {id: bothSides}
+      - {id: toSelf}
+      - {id: offerPalm}
+      listening:
+      - {id: releaseHand}
+      - {id: tipEar}
+      - {id: questionTilt}
+      - {id: defer}
+      intensity: 1.1
+      pauseBetweenActions: 2.4

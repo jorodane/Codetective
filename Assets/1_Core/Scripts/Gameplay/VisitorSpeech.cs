@@ -15,6 +15,7 @@ namespace Codetective.Gameplay
         public int PhraseIndex { get; private set; }
         public float PhraseTime { get; private set; }
         public float Delivery { get; private set; }
+        public bool Finished => cursor == text.Length && Expression <= 0;
         public float Mouth { get; private set; }
         public float Emphasis { get; private set; }
         public float Expression { get; private set; }

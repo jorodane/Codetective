@@ -21,6 +21,7 @@ MonoBehaviour:
       motionId: look_down
     - sentence: 그렇다면 발견한 이쪽은 한 짝입니까, 반 켤레입니까?
       emotion: 4
+      gestureId: counterexample
       motionId: glance_aside
       responses:
       - 한 짝이죠.
@@ -32,9 +33,11 @@ MonoBehaviour:
     lines:
     - sentence: 집에 멈춘 벽시계가 하나 있습니다. 움직일 때보다 제가 더 자주 봅니다.
       emotion: 0
+      gestureId: recall
       motionId: glance_aside
     - sentence: 멈춘 시계는 하루에 두 번 맞습니다. 일 분 늦게 가는 시계는 언제 봐도 틀리고요. 그러니 멈춘 쪽이 더 정확한 셈 아닙니까?
       emotion: 4
+      gestureId: habit
       responses:
       - 그런 셈이네요.
       - 그래도 움직이잖아요.
@@ -45,9 +48,11 @@ MonoBehaviour:
     lines:
     - sentence: 베개는 찬 쪽으로 뒤집어 베야 잠이 옵니다. 그런데 어젯밤엔 뒤집는 걸 잊었습니다.
       emotion: 2
+      gestureId: turnPillow
       motionId: adjust_seat
     - sentence: 꿈에서 계단을 팔 층까지 올라갔습니다. 중간에 베개를 뒤집었더라면 꿈도 뒤집혔을까요?
       emotion: 4
+      gestureId: openQuestion
       motionId: look_down
       responses:
       - 뒤집힐 수도 있죠.

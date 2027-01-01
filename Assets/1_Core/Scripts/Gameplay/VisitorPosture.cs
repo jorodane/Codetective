@@ -75,18 +75,22 @@ namespace Codetective.Gameplay
         private static float Beat(float time, float middle, float width) =>
             Mathf.SmoothStep(0, 1, 1 - Mathf.Abs(time - middle) / width);
 
-        public void Apply(VisitorSpeech speech, float weight, float animation, float cup, float offering, float sip)
+        public void Apply(VisitorSpeech speech, float weight, float animation, float cup, float offering, float sip,
+            VisitorActing acting, bool responding)
         {
             if (!manner.customSeat || hips == null || spine == null || weight <= 0) return;
-            Vector3 torso = manner.torso, gaze = manner.gaze;
-            Vector3 l = manner.leftWrist, r = manner.rightWrist;
-            Vector3 lh = manner.leftHand, rh = manner.rightHand;
-            float curl = 9, point = 0;
+            var pose = new VisitorPose(manner);
+            acting?.Compose(ref pose, animation * (1 - sip), responding);
+            Vector3 torso = pose.torso, gaze = pose.gaze;
+            Vector3 l = pose.leftWrist, r = pose.rightWrist;
+            Vector3 lh = pose.leftHand, rh = pose.rightHand;
+            float curl = pose.curl, point = pose.point;
             float t = speech.PhraseTime;
             // The opening phrase carries the gesture. Let the rest of a
             // thought breathe instead of repeating it at full size each time.
             float accent = speech.PhraseIndex == 0 ? 1 : speech.PhraseIndex % 2 == 0 ? .72f : .38f;
-            float active = animation * speech.Delivery * accent * (1 - offering);
+            float active = animation * speech.Delivery * accent * (1 - offering) *
+                (acting?.HabitWeight(responding) ?? 1);
             float lead = Beat(t, .55f, .52f) * active;
             float follow = Beat(t, 1.25f, .52f) * active;
             float side = speech.PhraseIndex % 2 == 0 ? 1 : -1;
@@ -100,15 +104,15 @@ namespace Codetective.Gameplay
                     lh += new Vector3(32, -50, -68) * follow;
                     r += new Vector3(.02f, .10f, .042f) * lead;
                     rh += new Vector3(-26, -15, 68) * lead;
-                    curl = 15;
+                    curl += 6 * active;
                     break;
                 case SpeakingHabit.TickOffList:
                     float count = (Beat(t, .29f, .22f) + Beat(t, .66f, .22f) + Beat(t, 1.04f, .22f)) * active;
                     l += new Vector3(.01f, .045f, -.02f) * count;
                     lh.x += count * 14;
                     gaze.x += 6 * lead;
-                    curl = 22;
-                    point = count * 24;
+                    curl += 13 * active;
+                    point += count * 24;
                     break;
                 case SpeakingHabit.OpenPalm:
                     float explain = Beat(t, .78f, .73f) * active;
@@ -137,7 +141,7 @@ namespace Codetective.Gameplay
                     float tap = (Beat(t, .48f, .18f) + Beat(t, .86f, .18f)) * active;
                     lh.x += 8 * tap;
                     l.y -= .011f * tap;
-                    point = 13 * active;
+                    point += 13 * active;
                     gaze.x += 3 * tap;
                     break;
                 case SpeakingHabit.CheckWrist:
@@ -163,10 +167,13 @@ namespace Codetective.Gameplay
                     r.y += .042f * lead;
                     gaze.x += 5 * lead;
                     torso.x -= 3 * follow;
-                    curl = 20;
+                    curl += 11 * active;
                     break;
             }
 
+            // Keep combined leans in the seated rig's comfortable reach.
+            torso.x = Mathf.Clamp(torso.x, -38, 20);
+            torso.z = Mathf.Clamp(torso.z, -17, 17);
             // Swivel at the hip joints without changing the cushion contact or
             // lifting the shoes. Keep the head's original animated gaze.
             Quaternion frame = hips.rotation, inverse = Quaternion.Inverse(frame);

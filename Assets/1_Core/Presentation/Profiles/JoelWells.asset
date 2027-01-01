@@ -46,3 +46,70 @@ MonoBehaviour:
     rightHand: {x: 19, y: -49, z: 68}
     habit: 10
     sentencePause: 0.44
+    routine:
+      library: {fileID: 11400000, guid: 48dad04cb664475f817071bbf11c6618, type: 2}
+      focused: {id: brace}
+      familiar: {id: recline}
+      personal:
+      - id: keyMark
+        title: 열쇠 자국을 손끝으로 짚기
+        duration: 2.55
+        keys:
+        - time: 0.76
+          torso: {x: 2, y: 0, z: 0}
+          gaze: {x: 9, y: -4, z: 0}
+          leftWrist: {x: -0.08, y: 0.17, z: 0.47}
+          leftHand: {x: 1, y: 26, z: -146}
+          rightWrist: {x: 0.11, y: 0.26, z: 0.46}
+          rightHand: {x: 26, y: -44, z: 42}
+        - time: 1.24
+          gaze: {x: 10, y: 0, z: 2}
+          leftWrist: {x: -0.08, y: 0.17, z: 0.47}
+          leftHand: {x: 1, y: 26, z: -146}
+          rightWrist: {x: 0.06, y: 0.22, z: 0.48}
+          rightHand: {x: 21, y: -44, z: 41}
+          curl: 14
+        - time: 1.83
+          gaze: {x: 8, y: 0, z: 1}
+          leftWrist: {x: -0.06, y: 0.18, z: 0.47}
+          leftHand: {x: 1, y: 26, z: -146}
+          rightWrist: {x: 0.09, y: 0.24, z: 0.47}
+          rightHand: {x: 23, y: -45, z: 57}
+        cueOnly: 1
+      - id: blanket
+        title: 이불 안으로 손을 끌어당기기
+        duration: 2.36
+        keys:
+        - time: 0.71
+          gaze: {x: 5, y: 0, z: 0}
+          leftWrist: {x: -0.08, y: 0.16, z: 0.49}
+          leftHand: {x: 9, y: 8, z: -81}
+          rightWrist: {x: 0.08, y: 0.16, z: 0.49}
+          rightHand: {x: 9, y: -8, z: 81}
+        - time: 1.45
+          torso: {x: -8, y: 2, z: 0}
+          gaze: {x: 8, y: 1, z: 1}
+          leftWrist: {x: -0.06, y: 0.2, z: 0.35}
+          leftHand: {x: 7, y: 8, z: -86}
+          rightWrist: {x: 0.06, y: 0.2, z: 0.35}
+          rightHand: {x: 6, y: -8, z: 86}
+          curl: 13
+        cueOnly: 1
+      idle:
+      - {id: loosen}
+      - {id: glanceFloor}
+      - {id: breathOut}
+      - {id: turnWrist}
+      - {id: tiltNeck}
+      speaking:
+      - {id: toSelf}
+      - {id: setDown}
+      - {id: recall}
+      - {id: drawNear}
+      listening:
+      - {id: consider}
+      - {id: holdThought}
+      - {id: tipEar}
+      - {id: leanClose}
+      intensity: 0.82
+      pauseBetweenActions: 3.8

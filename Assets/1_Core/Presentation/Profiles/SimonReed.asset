@@ -46,3 +46,75 @@ MonoBehaviour:
     rightHand: {x: 21, y: -39, z: 50}
     habit: 2
     sentencePause: 0.16
+    routine:
+      library: {fileID: 11400000, guid: 48dad04cb664475f817071bbf11c6618, type: 2}
+      focused: {id: poise}
+      familiar: {id: restBoth}
+      personal:
+      - id: writeNote
+        title: 손바닥에 할 일 적기
+        duration: 2.37
+        keys:
+        - time: 0.65
+          torso: {x: 1, y: -3, z: 0}
+          gaze: {x: 9, y: 0, z: 0}
+          leftWrist: {x: -0.05, y: 0.17, z: 0.42}
+          leftHand: {x: -1, y: 37, z: -147}
+          rightWrist: {x: 0.12, y: 0.26, z: 0.43}
+          rightHand: {x: 31, y: -41, z: 41}
+          curl: 8
+        - time: 1.08
+          gaze: {x: 8, y: -4, z: 0}
+          leftWrist: {x: -0.05, y: 0.17, z: 0.42}
+          leftHand: {x: -1, y: 37, z: -147}
+          rightWrist: {x: 0.09, y: 0.26, z: 0.45}
+          rightHand: {x: 29, y: -42, z: 40}
+          curl: 9
+        - time: 1.46
+          gaze: {x: 8, y: 2, z: 0}
+          leftWrist: {x: -0.05, y: 0.17, z: 0.42}
+          leftHand: {x: -1, y: 37, z: -147}
+          rightWrist: {x: 0.16, y: 0.25, z: 0.45}
+          rightHand: {x: 30, y: -42, z: 40}
+          curl: 9
+      - id: closeBook
+        title: 수첩 덮듯 한 손 포개기
+        duration: 1.86
+        keys:
+        - time: 0.54
+          gaze: {x: 4, y: -2, z: -4}
+          leftWrist: {x: -0.09, y: 0.17, z: 0.44}
+          leftHand: {x: -6, y: 27, z: -154}
+          rightWrist: {x: 0.15, y: 0.22, z: 0.45}
+          rightHand: {x: -19, y: -28, z: 107}
+        - time: 1.03
+          torso: {x: -5, y: 0, z: 2}
+          gaze: {x: 0, y: 0, z: -1}
+          leftWrist: {x: -0.08, y: 0.16, z: 0.44}
+          leftHand: {x: 2, y: 22, z: -153}
+          rightWrist: {x: 0.07, y: 0.22, z: 0.43}
+          rightHand: {x: 5, y: -43, z: 14}
+        - time: 1.33
+          gaze: {x: -4, y: 3, z: 0}
+          leftWrist: {x: -0.08, y: 0.16, z: 0.44}
+          leftHand: {x: 2, y: 22, z: -153}
+          rightWrist: {x: 0.07, y: 0.22, z: 0.43}
+          rightHand: {x: 5, y: -43, z: 14}
+      idle:
+      - {id: loosen}
+      - {id: lookDoor}
+      - {id: turnWrist}
+      - {id: straighten}
+      - {id: thumb}
+      speaking:
+      - {id: countBeat}
+      - {id: setDown}
+      - {id: point}
+      - {id: toSelf}
+      listening:
+      - {id: holdThought}
+      - {id: searchFace}
+      - {id: leanClose}
+      - {id: consider}
+      intensity: 1.06
+      pauseBetweenActions: 1.9

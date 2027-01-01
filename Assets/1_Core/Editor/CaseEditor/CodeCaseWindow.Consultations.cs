@@ -188,6 +188,7 @@ namespace Codetective.CaseEditor
             var emotion = data.FindPropertyRelative("emotion");
             emotion.enumValueIndex = EditorGUILayout.Popup("표정", emotion.enumValueIndex, ExpressionLabels);
             DrawConsultationMotion(data.FindPropertyRelative("motionId"));
+            DrawOpeningGesture(node, data.FindPropertyRelative("gestureId"));
             if (!IsConsultationPool)
             {
                 EditorGUILayout.Space(6);

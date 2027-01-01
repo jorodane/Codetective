@@ -27,6 +27,7 @@ namespace Codetective.Gameplay
         private readonly List<FaceChannel> face = new List<FaceChannel>();
         private readonly VisitorSpeech dialogue = new VisitorSpeech(), response = new VisitorSpeech();
         private readonly VisitorPosture posture;
+        private readonly VisitorActing acting;
         private ConsultationMotionAsset clip;
         private bool customMotion, reacting;
         private float seat, cup, responseRemaining;
@@ -74,6 +75,7 @@ namespace Codetective.Gameplay
             middle = Add(HumanBodyBones.LeftMiddleProximal, "LeftHandMiddle1");
             if (manner.customSeat)
             {
+                if (manner.routine?.library != null) acting = new VisitorActing(manner.routine);
                 var bones = rig.GetComponentsInChildren<Transform>(true);
                 posture = new VisitorPosture(manner, name => Track(System.Array.Find(bones, b => b.name == name))?.bone);
             }
@@ -99,10 +101,13 @@ namespace Codetective.Gameplay
 
         public Transform Hand { get; }
 
-        public void Respond(bool accept, Transform prop, Vector3 start, string reply, float duration)
+        public void StartVisit(int earlierVisits, int heardLines) => acting?.StartVisit(earlierVisits, heardLines);
+
+        public void Respond(bool accept, Transform prop, Vector3 start, string reply, float duration, bool coffee)
         {
             ReleaseGift();
             accepting = accept;
+            acting?.Respond(accept, coffee);
             reaction = 0;
             response.Begin(new ConsultationLine { sentence = reply, emotion = accept ? ConsultationEmotion.Warm : ConsultationEmotion.Curious });
             responseRemaining = string.IsNullOrEmpty(reply) ? 0 : duration;
@@ -140,6 +145,7 @@ namespace Codetective.Gameplay
             if (changed || !sampled)
             {
                 dialogue.Begin(line);
+                acting?.Begin(line);
                 responseRemaining = 0;
             }
             bool previousReaction = reacting;
@@ -147,6 +153,7 @@ namespace Codetective.Gameplay
             var speech = reacting ? response : dialogue;
             if (reacting) responseRemaining -= delta;
             speech.Tick(delta * speed, sip);
+            if (moving && line != null) acting?.Tick(speech, delta * speed * (1 - sip), reacting);
             elapsed += delta * speed;
             reaction += delta;
             bool clipChanged = motion != clip;
@@ -173,7 +180,8 @@ namespace Codetective.Gameplay
             float offering = gift == null ? 0 : PresentationMotion.Ease(reaction / .3f) *
                 (1 - PresentationMotion.Ease((reaction - .9f) / .4f));
             if (!customMotion)
-                posture?.Apply(speech, PresentationMotion.Ease(seat), amount, PresentationMotion.Ease(cup), offering, sip);
+                posture?.Apply(speech, PresentationMotion.Ease(seat), amount, PresentationMotion.Ease(cup), offering, sip,
+                    acting, reacting);
 
             // Restrained secondary motion while an authored gesture owns the pose.
             float idle = amount * (!string.IsNullOrWhiteSpace(line?.motionId) ? .3f : 1);

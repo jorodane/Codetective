@@ -44,11 +44,13 @@ MonoBehaviour:
         speaker: Simon Reed
         sentence: 퇴근길에 내일 전화할 데를 세 봤어요. 거래처, 본사, 창고. 세 군데. 아, 수리점. 넷이네요.
         emotion: 2
+        gestureId: habit
         motionId: look_down
       - profileId: client
         speaker: Simon Reed
         sentence: 불 끄고 누우면 꼭 하나씩 더 생각나요. 어젠 다섯 번이나 일어났어요. 마지막엔… 불을 껐나 보려고요.
         emotion: 3
+        gestureId: writeNote
         motionId: adjust_seat
       condition:
         triggersOn: []
@@ -84,7 +86,8 @@ MonoBehaviour:
       - profileId: careerVisitor
         speaker: Frank Doyle
         sentence: 일 구하러 다니다 구두만 두 켤레 해 먹었어요. 그러다 NSF 커리어 센터에서 전화가 왔죠. 내일부터 작업화 신고 나오라고.
-        emotion: 1
+        emotion: 3
+        gestureId: brushDust
         motionId: glance_aside
         keyword: NSF 커리어 센터
         fact: nsf_career_center
@@ -94,6 +97,7 @@ MonoBehaviour:
         speaker: Frank Doyle
         sentence: 취직하고도 거기서 자꾸 전화를 걸어요. 적응은 잘하냐, 점심은 누구랑 먹냐. 첫날엔 그게 제일 막막했거든요. 어디 앉나 싶어서.
         emotion: 1
+        gestureId: habit
         motionId: quiet_nod
         keyword: 취업 후 지속 상담
         fact: career_followup
@@ -142,7 +146,8 @@ MonoBehaviour:
       - profileId: careVisitor
         speaker: Helen Brooks
         sentence: 여기엔 ‘치료가 끊기면 어떻게 도와드리죠’라고 적었는데요. 사실은… 그걸 제가 혼자 다 할 수 있을까요?
-        emotion: 2
+        emotion: 3
+        gestureId: readSlip
         motionId: glance_aside
         keyword: ''
         fact: ''

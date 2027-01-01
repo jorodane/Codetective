@@ -67,6 +67,41 @@ namespace Codetective.CaseEditor
             if (motion != null && !motion.IsReady) EditorGUILayout.HelpBox(motion.bindingError ?? "클립을 확인하세요.", MessageType.Warning);
         }
 
+        // A shared episode can have several visitors. Only offer gestures all
+        // of them can perform, and use the booking's actor, not the line's default.
+        private VisitorRoutine[] GestureRoutines(CaseNode node)
+        {
+            var profiles = consultationScenario?.profiles;
+            if (profiles == null) return Array.Empty<VisitorRoutine>();
+            if (consultationAsset is ConsultationPoolAsset pool)
+            {
+                var days = (consultationScenario.clinicDays ?? Array.Empty<ClinicDayPlanAsset>())
+                    .Concat(consultationScenario.storyVisits ?? Array.Empty<ClinicDayPlanAsset>());
+                var bookings = days.Where(day => day != null).SelectMany(day => day.plan?.appointments ?? Array.Empty<PatientAppointment>())
+                    .Concat((consultationScenario.mail ?? Array.Empty<StoryMailAsset>())
+                        .Select(mail => mail?.message?.reservation?.appointment));
+                return bookings.Where(visit => visit != null && visit.episodePoolId == pool.poolId)
+                    .Select(visit => visit.profileId).Distinct().Select(id => profiles.Character(id)?.manner.routine).ToArray();
+            }
+            string profile = Node(node.conversationId)?.visitRules?.profileId;
+            return new[] { profiles.Character(profile)?.manner.routine };
+        }
+
+        private void DrawOpeningGesture(CaseNode node, SerializedProperty property)
+        {
+            var options = new GestureChoices("자동");
+            options.Add("habit", "고유 말버릇");
+            options.Add("still", "말할 때 손짓 생략");
+            var routines = GestureRoutines(node);
+            if (routines.Length > 0 && routines.All(r => r?.library != null))
+            {
+                if (routines.Length == 1) options.Add(routines[0].personal, "인물 전용/");
+                options.Add((routines[0].library.speaking ?? Array.Empty<VisitorGesture>())
+                    .Where(g => g != null && routines.All(r => r.SpeechGesture(g.id) != null)).ToArray(), "공용/");
+            }
+            options.Draw(EditorGUILayout.GetControlRect(), new GUIContent("첫 몸짓", "첫 구절에서 재생할 손짓입니다. 이후 구절은 자동으로 이어집니다."), property);
+        }
+
         private void ValidateConsultationMotions()
         {
             consultationMotions = ConsultationMotionAuthoring.RegisteredMotions();

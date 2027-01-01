@@ -46,3 +46,54 @@ MonoBehaviour:
     rightHand: {x: 22, y: 0, z: 9}
     habit: 5
     sentencePause: 0.48
+    routine:
+      library: {fileID: 11400000, guid: 48dad04cb664475f817071bbf11c6618, type: 2}
+      focused: {id: turnIn}
+      familiar: {id: angle}
+      personal:
+      - id: holdStill
+        title: 손끝으로 정지 신호 보내기
+        duration: 2.16
+        keys:
+        - time: 0.5
+          torso: {x: 1, y: 1, z: 0}
+          gaze: {x: -1, y: -3, z: -1}
+          rightWrist: {x: 0.18, y: 0.26, z: 0.39}
+          rightHand: {x: -27, y: -6, z: 4}
+          curl: -7
+        - time: 1.52
+          gaze: {x: 3, y: 0, z: 0}
+          rightWrist: {x: 0.18, y: 0.27, z: 0.45}
+          rightHand: {x: -32, y: -6, z: 4}
+          curl: -6
+      - id: sightLine
+        title: 유리 너머를 비껴 살피기
+        duration: 2.56
+        keys:
+        - time: 0.74
+          torso: {x: 4, y: -6, z: 8}
+          gaze: {x: -1, y: -16, z: 5}
+        - time: 1.23
+          torso: {x: 4, y: -6, z: 8}
+          gaze: {x: 2, y: -16, z: 6}
+        - time: 1.92
+          torso: {x: 3, y: 1, z: -4}
+          gaze: {x: 2, y: 8, z: -3}
+      idle:
+      - {id: lookDoor}
+      - {id: turnWrist}
+      - {id: straighten}
+      - {id: glanceFloor}
+      - {id: patLeg}
+      speaking:
+      - {id: stopPalm}
+      - {id: setDown}
+      - {id: point}
+      - {id: aside}
+      listening:
+      - {id: searchFace}
+      - {id: tipEar}
+      - {id: consider}
+      - {id: leanClose}
+      intensity: 0.82
+      pauseBetweenActions: 5.5

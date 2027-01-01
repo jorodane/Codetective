@@ -38,5 +38,6 @@ namespace Codetective.Gameplay
         public SpeakingHabit habit;
         [Tooltip("문장 끝에서 쉬는 시간(초). 전체 속도는 Gesture Tempo를 따릅니다.")]
         [Range(.12f, .65f)] public float sentencePause;
+        public VisitorRoutine routine;
     }
 }

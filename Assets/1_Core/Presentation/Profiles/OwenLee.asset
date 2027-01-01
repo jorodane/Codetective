@@ -46,3 +46,67 @@ MonoBehaviour:
     rightHand: {x: 22, y: -38, z: 32}
     habit: 7
     sentencePause: 0.41
+    routine:
+      library: {fileID: 11400000, guid: 48dad04cb664475f817071bbf11c6618, type: 2}
+      focused: {id: edge}
+      familiar: {id: restBoth}
+      personal:
+      - id: staircase
+        title: 한 칸씩 계단 높이 짚기
+        duration: 1.98
+        keys:
+        - time: 0.43
+          gaze: {x: 5, y: -4, z: 0}
+          leftWrist: {x: -0.16, y: 0.11, z: 0.45}
+          leftHand: {x: 5, y: 6, z: -11}
+        - time: 0.72
+          gaze: {x: 5, y: -3, z: 0}
+          leftWrist: {x: -0.16, y: 0.21, z: 0.47}
+          leftHand: {x: 6, y: 6, z: -10}
+        - time: 1.05
+          gaze: {x: 1, y: -3, z: 0}
+          leftWrist: {x: -0.16, y: 0.31, z: 0.49}
+          leftHand: {x: 7, y: 5, z: -9}
+        - time: 1.42
+          gaze: {x: 0, y: -2, z: 0}
+          leftWrist: {x: -0.16, y: 0.31, z: 0.49}
+          leftHand: {x: 7, y: 5, z: -9}
+        cueOnly: 1
+      - id: wrongHand
+        title: 양 손바닥을 번갈아 확인하기
+        duration: 2.6
+        keys:
+        - time: 0.73
+          gaze: {x: 9, y: 11, z: 0}
+          rightWrist: {x: 0.15, y: 0.21, z: 0.4}
+          rightHand: {x: -9, y: -11, z: 140}
+        - time: 1.33
+          gaze: {x: 8, y: -9, z: -3}
+          leftWrist: {x: -0.15, y: 0.23, z: 0.4}
+          leftHand: {x: -12, y: 17, z: -125}
+          rightWrist: {x: 0.15, y: 0.2, z: 0.4}
+          rightHand: {x: 1, y: -16, z: 140}
+        - time: 1.88
+          gaze: {x: 6, y: -14, z: -3}
+          leftWrist: {x: -0.14, y: 0.23, z: 0.4}
+          leftHand: {x: -8, y: 8, z: -139}
+          rightWrist: {x: 0.17, y: 0.12, z: 0.41}
+          rightHand: {x: 9, y: -9, z: 38}
+      idle:
+      - {id: glanceFloor}
+      - {id: thumb}
+      - {id: patLeg}
+      - {id: lookDoor}
+      - {id: loosen}
+      speaking:
+      - {id: level}
+      - {id: point}
+      - {id: countBeat}
+      - {id: recall}
+      listening:
+      - {id: leanClose}
+      - {id: consider}
+      - {id: searchFace}
+      - {id: holdThought}
+      intensity: 0.92
+      pauseBetweenActions: 3.3

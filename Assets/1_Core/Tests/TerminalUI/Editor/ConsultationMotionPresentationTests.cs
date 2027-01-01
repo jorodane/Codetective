@@ -262,6 +262,42 @@ namespace Codetective.Terminal.Tests.UI
         }
 
         [Test]
+        public void OpeningCuesPauseForHandoffsThenGiveWayToListeningAndRest()
+        {
+            var catalog = AssetDatabase.LoadAssetAtPath<ProfileCatalog>("Assets/1_Core/Presentation/Profiles/MainProfiles.asset");
+            var routine = catalog.Character("June").manner.routine;
+            var actingType = FindType("Codetective.Gameplay.VisitorActing");
+            var acting = Activator.CreateInstance(actingType, routine);
+            var other = Activator.CreateInstance(actingType, routine);
+            var voice = Activator.CreateInstance(FindType("Codetective.Gameplay.VisitorSpeech"));
+            var line = new ConsultationLine { sentence = "이거요.", gestureId = "passCorner", responses = new[] { "네", "아니요" } };
+            string Current(bool offer = false) => (string)Call(acting, "CurrentId", offer);
+            Call(acting, "StartVisit", 0, 0);
+            Call(acting, "Begin", line);
+            Call(voice, "Begin", line);
+            Call(other, "StartVisit", 1, 0);
+            Call(other, "Begin", new ConsultationLine { sentence = "다시 왔어요." });
+            string previous = (string)Call(other, "CurrentId", false);
+            Assert.That(Current(), Is.EqualTo("passCorner"));
+            Assert.That(previous, Is.Not.EqualTo("passCorner"));
+            Call(acting, "Respond", true, true);
+            Assert.That(Current(true), Is.EqualTo(routine.library.takeCoffee.id));
+            Call(acting, "Tick", voice, 3.5f, true);
+            Assert.That(Current(), Is.EqualTo("passCorner"));
+            var seen = new System.Collections.Generic.List<string>();
+            for (int i = 0; i < 550; i++)
+            {
+                Call(voice, "Tick", .1f, 0f);
+                Call(acting, "Tick", voice, .1f, false);
+                string id = Current();
+                if (!string.IsNullOrEmpty(id) && seen.LastOrDefault() != id) seen.Add(id);
+            }
+            Assert.That(seen.Take(3), Is.EqualTo(new[] { "passCorner", routine.listening[0].id, routine.idle[0].id }));
+            Assert.That(seen, Is.SupersetOf(routine.idle.Concat(routine.listening).Select(action => action.id)));
+            Assert.That((string)Call(other, "CurrentId", false), Is.EqualTo(previous));
+        }
+
+        [Test]
         public void InterruptedWalkAndDepartureRestoreTheSharedSkeletonExactly()
         {
             var actor = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(

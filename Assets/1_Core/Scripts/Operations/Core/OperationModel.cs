@@ -216,6 +216,8 @@ namespace Codetective.Operations
         // Presentation-only. The graph, authored episodes and saved route keep a
         // stable motion ID, not a reference to a particular visitor prefab.
         public string motionId = "";
+        // Optional seated gesture for the opening phrase. Room clips use motionId.
+        public string gestureId = "";
         public ConsultationEmotion emotion;
         public string keyword;
         public string fact;

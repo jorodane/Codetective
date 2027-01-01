@@ -47,3 +47,63 @@ MonoBehaviour:
     rightHand: {x: 19, y: -9, z: -12}
     habit: 1
     sentencePause: 0.37
+    routine:
+      library: {fileID: 11400000, guid: 48dad04cb664475f817071bbf11c6618, type: 2}
+      focused: {id: turnIn}
+      familiar: {id: angle}
+      personal:
+      - id: counterexample
+        title: 반론을 꺼내며 검지 세우기
+        duration: 1.98
+        keys:
+        - time: 0.6
+          torso: {x: -3, y: 2, z: -3}
+          gaze: {x: -4, y: 2, z: -3}
+          leftWrist: {x: -0.2, y: 0.33, z: 0.34}
+          leftHand: {x: -64, y: 8, z: -67}
+          curl: 27
+          point: 38
+        - time: 1.26
+          torso: {x: 2, y: 0, z: -3}
+          gaze: {x: 2, y: -1, z: -3}
+          leftWrist: {x: -0.18, y: 0.33, z: 0.38}
+          leftHand: {x: -52, y: 9, z: -57}
+          curl: 30
+          point: 38
+      - id: turnPillow
+        title: 양손으로 베개를 뒤집어 보이기
+        duration: 2.32
+        keys:
+        - time: 0.83
+          torso: {x: 3, y: 0, z: 0}
+          gaze: {x: 6, y: 1, z: 0}
+          leftWrist: {x: -0.2, y: 0.19, z: 0.39}
+          leftHand: {x: -2, y: 12, z: -132}
+          rightWrist: {x: 0.2, y: 0.19, z: 0.39}
+          rightHand: {x: -2, y: -12, z: 132}
+        - time: 1.6
+          torso: {x: 1, y: 0, z: -2}
+          gaze: {x: 2, y: 2, z: -2}
+          leftWrist: {x: -0.18, y: 0.21, z: 0.45}
+          leftHand: {x: 14, y: 12, z: -12}
+          rightWrist: {x: 0.18, y: 0.21, z: 0.45}
+          rightHand: {x: 14, y: -12, z: 12}
+        cueOnly: 1
+      idle:
+      - {id: window}
+      - {id: tiltNeck}
+      - {id: checkPalm}
+      - {id: breathOut}
+      - {id: thumb}
+      speaking:
+      - {id: openQuestion}
+      - {id: recall}
+      - {id: point}
+      - {id: bothSides}
+      listening:
+      - {id: questionTilt}
+      - {id: consider}
+      - {id: searchFace}
+      - {id: releaseHand}
+      intensity: 0.98
+      pauseBetweenActions: 3.7

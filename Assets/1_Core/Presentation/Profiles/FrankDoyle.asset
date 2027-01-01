@@ -46,3 +46,65 @@ MonoBehaviour:
     rightHand: {x: 17, y: 4, z: 10}
     habit: 3
     sentencePause: 0.25
+    routine:
+      library: {fileID: 11400000, guid: 48dad04cb664475f817071bbf11c6618, type: 2}
+      focused: {id: edge}
+      familiar: {id: fold}
+      personal:
+      - id: passPlate
+        title: 반찬 접시를 옆으로 밀어 주기
+        duration: 2.1
+        keys:
+        - time: 0.64
+          torso: {x: 3, y: 2, z: 0}
+          gaze: {x: 6, y: 0, z: 0}
+          leftWrist: {x: -0.1, y: 0.14, z: 0.35}
+          leftHand: {x: 2, y: 7, z: -73}
+          rightWrist: {x: 0.11, y: 0.14, z: 0.35}
+          rightHand: {x: 2, y: -7, z: 73}
+        - time: 1.29
+          torso: {x: 6, y: -13, z: 2}
+          gaze: {x: 0, y: -12, z: 4}
+          leftWrist: {x: -0.32, y: 0.16, z: 0.4}
+          leftHand: {x: 0, y: -11, z: -77}
+          rightWrist: {x: -0.01, y: 0.18, z: 0.44}
+          rightHand: {x: -2, y: -31, z: 72}
+        cueOnly: 1
+      - id: brushDust
+        title: 작업복의 톱밥 털기
+        duration: 1.86
+        keys:
+        - time: 0.43
+          gaze: {x: 8, y: 7, z: -2}
+          rightWrist: {x: 0.18, y: 0.11, z: 0.26}
+          rightHand: {x: 17, y: 11, z: 4}
+        - time: 0.72
+          gaze: {x: 9, y: 5, z: 0}
+          rightWrist: {x: 0.32, y: 0.08, z: 0.36}
+          rightHand: {x: 16, y: 17, z: 21}
+        - time: 1.03
+          gaze: {x: 4, y: 2, z: 0}
+          rightWrist: {x: 0.22, y: 0.11, z: 0.26}
+          rightHand: {x: 10, y: 4, z: 5}
+        - time: 1.35
+          gaze: {x: 2, y: 2, z: 0}
+          rightWrist: {x: 0.34, y: 0.1, z: 0.36}
+          rightHand: {x: 7, y: 19, z: 18}
+      idle:
+      - {id: rollShoulder}
+      - {id: patLeg}
+      - {id: window}
+      - {id: tiltNeck}
+      - {id: loosen}
+      speaking:
+      - {id: bothSides}
+      - {id: aside}
+      - {id: openQuestion}
+      - {id: drawNear}
+      listening:
+      - {id: leanClose}
+      - {id: defer}
+      - {id: tipEar}
+      - {id: releaseHand}
+      intensity: 1.15
+      pauseBetweenActions: 3.4

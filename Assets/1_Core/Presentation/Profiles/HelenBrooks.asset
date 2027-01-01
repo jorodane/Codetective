@@ -46,3 +46,68 @@ MonoBehaviour:
     rightHand: {x: 14, y: -49, z: 3}
     habit: 4
     sentencePause: 0.32
+    routine:
+      library: {fileID: 11400000, guid: 48dad04cb664475f817071bbf11c6618, type: 2}
+      focused: {id: brace}
+      familiar: {id: recline}
+      personal:
+      - id: readSlip
+        title: 적어 온 질문을 읽듯 두 손 들기
+        duration: 2.32
+        keys:
+        - time: 0.79
+          torso: {x: 2, y: -3, z: 1}
+          gaze: {x: 11, y: -3, z: 0}
+          leftWrist: {x: -0.1, y: 0.23, z: 0.35}
+          leftHand: {x: -23, y: 14, z: -81}
+          rightWrist: {x: 0.09, y: 0.22, z: 0.35}
+          rightHand: {x: -28, y: -14, z: 81}
+          curl: 12
+        - time: 1.57
+          torso: {x: 3, y: -2, z: 0}
+          gaze: {x: 10, y: 5, z: 1}
+          leftWrist: {x: -0.1, y: 0.23, z: 0.35}
+          leftHand: {x: -23, y: 13, z: -81}
+          rightWrist: {x: 0.09, y: 0.22, z: 0.35}
+          rightHand: {x: -28, y: -14, z: 81}
+          curl: 10
+      - id: foldSlip
+        title: 종이를 접듯 손끝을 누르기
+        duration: 2.13
+        keys:
+        - time: 0.62
+          gaze: {x: 6, y: 2, z: 0}
+          leftWrist: {x: -0.12, y: 0.13, z: 0.37}
+          leftHand: {x: 5, y: 48, z: -22}
+          rightWrist: {x: 0.12, y: 0.2, z: 0.34}
+          rightHand: {x: 6, y: -48, z: 23}
+        - time: 1.19
+          gaze: {x: 8, y: 0, z: 2}
+          leftWrist: {x: -0.15, y: 0.12, z: 0.37}
+          leftHand: {x: 8, y: 47, z: -5}
+          rightWrist: {x: 0.01, y: 0.18, z: 0.34}
+          rightHand: {x: 2, y: -60, z: 10}
+        - time: 1.54
+          gaze: {x: 4, y: -2, z: 1}
+          leftWrist: {x: -0.14, y: 0.12, z: 0.37}
+          leftHand: {x: 6, y: 42, z: -8}
+          rightWrist: {x: 0.09, y: 0.17, z: 0.35}
+          rightHand: {x: 3, y: -58, z: 7}
+      idle:
+      - {id: thumb}
+      - {id: glanceFloor}
+      - {id: straighten}
+      - {id: loosen}
+      - {id: breathOut}
+      speaking:
+      - {id: toSelf}
+      - {id: drawNear}
+      - {id: recall}
+      - {id: setDown}
+      listening:
+      - {id: consider}
+      - {id: holdThought}
+      - {id: defer}
+      - {id: questionTilt}
+      intensity: 0.77
+      pauseBetweenActions: 4.4

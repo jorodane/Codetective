@@ -51,6 +51,80 @@ namespace Codetective.Tests.Operations
         }
 
         [Test]
+        public void TheClinicCastReusesOneGestureLibraryAndKeepsStorySpecificGesturesOnItsLines()
+        {
+            var library = scenario.profiles.Character("regularVisitor").manner.routine.library;
+            Assert.That(library, Is.Not.Null);
+            var moods = Enum.GetValues(typeof(ConsultationEmotion)).Cast<ConsultationEmotion>().Select(library.Expression);
+            var offers = new[] { library.Offer(true, false), library.Offer(false, false), library.Offer(true, true), library.Offer(false, true) };
+            var shared = library.seats.Concat(library.idle).Concat(library.speaking).Concat(library.listening)
+                .Concat(moods).Concat(offers).ToArray();
+            Assert.That(shared.Length, Is.GreaterThanOrEqualTo(50));
+            Assert.That(shared.Select(g => g.id), Is.Unique);
+
+            void CheckKeys(VisitorGesture gesture)
+            {
+                Assert.That(gesture.id, Is.Not.Empty);
+                Assert.That(gesture.title, Is.Not.Empty, gesture.id);
+                Assert.That(gesture.HasPose, Is.True, gesture.id);
+                float previous = 0;
+                foreach (var key in gesture.keys)
+                {
+                    Assert.That(key.time, Is.GreaterThan(previous).And.LessThan(gesture.duration), gesture.id);
+                    previous = key.time;
+                }
+            }
+            foreach (var action in shared) CheckKeys(action);
+
+            void CheckPool(VisitorActionRef[] slots, VisitorGesture[] pool, int minimum)
+            {
+                Assert.That(slots.Length, Is.GreaterThanOrEqualTo(minimum));
+                Assert.That(slots.Select(s => s.id), Is.Unique);
+                foreach (var slot in slots)
+                {
+                    var action = VisitorGesture.Find(pool, slot.id);
+                    Assert.That(action, Is.Not.Null, slot.id);
+                    Assert.That(action.cueOnly, Is.False, slot.id);
+                }
+            }
+
+            var visits = scenario.storyVisits.Concat(scenario.clinicDays).SelectMany(day => day.plan.appointments)
+                .Concat(scenario.mail.Where(m => m.message?.HasReservation == true).Select(m => m.message.reservation.appointment));
+            var individual = new System.Collections.Generic.HashSet<string>();
+            foreach (var group in visits.GroupBy(visit => visit.profileId))
+            {
+                VisitorRoutine routine = scenario.profiles.Character(group.Key).manner.routine;
+                Assert.That(routine.library, Is.SameAs(library), group.Key);
+                CheckPool(new[] { routine.focused, routine.familiar }, library.seats, 2);
+                CheckPool(routine.idle, library.idle, 5);
+                CheckPool(routine.speaking, library.speaking, 4);
+                CheckPool(routine.listening, library.listening, 4);
+                var lines = group.SelectMany(visit => visit.dialogue).Concat(scenario.consultationPools
+                    .Where(pool => group.Any(visit => visit.episodePoolId == pool.poolId))
+                    .SelectMany(pool => pool.episodes).SelectMany(episode => episode.lines)).ToArray();
+                Assert.That(routine.personal.Length, Is.GreaterThanOrEqualTo(2), group.Key);
+                foreach (var action in routine.personal)
+                {
+                    CheckKeys(action);
+                    Assert.That(individual.Add(action.id), Is.True, action.id);
+                    Assert.That(shared.Any(g => g.id == action.id), Is.False, action.id);
+                    if (action.cueOnly) Assert.That(lines.Any(l => l.gestureId == action.id), Is.True, action.id);
+                }
+                foreach (var line in lines)
+                    if (!string.IsNullOrEmpty(line.gestureId) && line.gestureId != "habit" && line.gestureId != "still")
+                        Assert.That(routine.SpeechGesture(line.gestureId), Is.Not.Null, group.Key + " / " + line.gestureId);
+            }
+        }
+
+        [Test]
+        public void OpeningGestureSurvivesGraphEditingAndStartingAVisit()
+        {
+            var source = Visit("theatreSteps").Copy();
+            source.dialogue[0].gestureId = "wrongHand";
+            Assert.That(Begin(source).CurrentConsultation.gestureId, Is.EqualTo("wrongHand"));
+        }
+
+        [Test]
         public void RepeatOffersKeepTheAuthoredVoiceThroughGraphAndRuntime()
         {
             var source = Visit("theatreSteps").Copy();

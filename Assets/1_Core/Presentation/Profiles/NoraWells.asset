@@ -46,3 +46,75 @@ MonoBehaviour:
     rightHand: {x: 18, y: -27, z: 38}
     habit: 9
     sentencePause: 0.31
+    routine:
+      library: {fileID: 11400000, guid: 48dad04cb664475f817071bbf11c6618, type: 2}
+      focused: {id: turnIn}
+      familiar: {id: fold}
+      personal:
+      - id: envelopes
+        title: 봉투를 한 장씩 세어 내밀기
+        duration: 2.45
+        keys:
+        - time: 0.53
+          gaze: {x: 6, y: -4, z: 0}
+          leftWrist: {x: -0.11, y: 0.16, z: 0.35}
+          leftHand: {x: -4, y: 19, z: -132}
+          rightWrist: {x: 0.08, y: 0.23, z: 0.37}
+          rightHand: {x: 7, y: -44, z: 19}
+        - time: 0.97
+          gaze: {x: 4, y: 6, z: 0}
+          leftWrist: {x: -0.11, y: 0.16, z: 0.35}
+          leftHand: {x: -4, y: 19, z: -132}
+          rightWrist: {x: 0.21, y: 0.18, z: 0.44}
+          rightHand: {x: 4, y: 6, z: 43}
+        - time: 1.36
+          gaze: {x: 6, y: -2, z: 0}
+          leftWrist: {x: -0.11, y: 0.16, z: 0.35}
+          leftHand: {x: -4, y: 19, z: -132}
+          rightWrist: {x: 0.07, y: 0.22, z: 0.35}
+          rightHand: {x: 8, y: -43, z: 20}
+        - time: 1.8
+          gaze: {x: 2, y: 3, z: 0}
+          leftWrist: {x: -0.11, y: 0.16, z: 0.35}
+          leftHand: {x: -4, y: 19, z: -132}
+          rightWrist: {x: 0.2, y: 0.18, z: 0.44}
+          rightHand: {x: 5, y: 8, z: 45}
+        cueOnly: 1
+      - id: showGrip
+        title: 손을 번쩍 들어 주먹 쥐기
+        duration: 2.24
+        keys:
+        - time: 0.64
+          gaze: {x: 2, y: 8, z: 0}
+          rightWrist: {x: 0.2, y: 0.28, z: 0.35}
+          rightHand: {x: -37, y: -10, z: 75}
+          curl: -7
+        - time: 1.11
+          torso: {x: -2, y: -2, z: 0}
+          gaze: {x: -4, y: 4, z: -4}
+          rightWrist: {x: 0.19, y: 0.32, z: 0.34}
+          rightHand: {x: -46, y: -5, z: 65}
+          curl: 34
+        - time: 1.68
+          gaze: {x: -2, y: 0, z: 0}
+          rightWrist: {x: 0.22, y: 0.29, z: 0.34}
+          rightHand: {x: -36, y: -4, z: 84}
+          curl: -6
+      idle:
+      - {id: checkPalm}
+      - {id: window}
+      - {id: tiltNeck}
+      - {id: thumb}
+      - {id: straighten}
+      speaking:
+      - {id: offerPalm}
+      - {id: drawNear}
+      - {id: bothSides}
+      - {id: aside}
+      listening:
+      - {id: releaseHand}
+      - {id: questionTilt}
+      - {id: leanClose}
+      - {id: defer}
+      intensity: 0.94
+      pauseBetweenActions: 3.6

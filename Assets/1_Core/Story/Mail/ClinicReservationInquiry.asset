@@ -99,7 +99,8 @@ MonoBehaviour:
         dialogue:
         - profileId: careVisitor
           speaker: Helen Brooks
-          emotion: 2
+          emotion: 4
+          gestureId: foldSlip
           sentence: ‘다음 주에도 같이 가요.’ 매번 그렇게 말씀드렸거든요. 치료를 계속 받을 수 있을지 저도 모르는데… 이번엔 뭐라고 말씀드리면 좋을까요?
           keyword: 치료 지속에 대한 걱정
           fact: care_followup_concern

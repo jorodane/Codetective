@@ -1,0 +1,643 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fabc27c2534940f4a7404ab5380565d1, type: 3}
+  m_Name: SharedVisitorGestures
+  m_EditorClassIdentifier:
+  seats:
+  - id: edge
+    title: 무릎 위로 양손 내밀기
+    duration: 2
+    keys:
+    - time: 1
+      torso: {x: 8, y: 1, z: -2}
+      gaze: {x: 3, y: -3, z: -2}
+      leftWrist: {x: -0.16, y: 0.07, z: 0.39}
+      leftHand: {x: 19, y: 13, z: -9}
+      rightWrist: {x: 0.17, y: 0.06, z: 0.39}
+      rightHand: {x: 18, y: -12, z: 14}
+  - id: poise
+    title: 등을 세우고 손 모으기
+    duration: 2
+    keys:
+    - time: 1
+      torso: {x: -6, y: -6, z: 4}
+      gaze: {x: 1, y: 4, z: 2}
+      leftWrist: {x: -0.1, y: 0.13, z: 0.34}
+      leftHand: {x: 18, y: 48, z: -14}
+      rightWrist: {x: 0.08, y: 0.08, z: 0.34}
+      rightHand: {x: 13, y: -51, z: 25}
+  - id: turnIn
+    title: 한쪽 어깨를 앞으로 내밀기
+    duration: 2
+    keys:
+    - time: 1
+      torso: {x: 5, y: 11, z: 4}
+      gaze: {x: -3, y: -6, z: 2}
+      rightWrist: {x: 0.1, y: 0.13, z: 0.39}
+      rightHand: {x: 17, y: -44, z: 25}
+  - id: brace
+    title: 한 손으로 무릎 짚기
+    duration: 2
+    keys:
+    - time: 1
+      torso: {x: 6, y: -9, z: -5}
+      gaze: {x: 2, y: 3, z: -3}
+      leftWrist: {x: -0.16, y: 0.07, z: 0.37}
+      leftHand: {x: 20, y: -3, z: -8}
+  - id: recline
+    title: 등받이 쪽으로 기대기
+    duration: 2
+    keys:
+    - time: 1
+      torso: {x: -10, y: 2, z: 2}
+      gaze: {x: -3, y: 4, z: 3}
+      leftWrist: {x: -0.14, y: 0.07, z: 0.31}
+      leftHand: {x: 17, y: 15, z: -9}
+      rightWrist: {x: 0.14, y: 0.08, z: 0.3}
+      rightHand: {x: 15, y: -21, z: 12}
+  - id: angle
+    title: 한쪽으로 기울여 쉬기
+    duration: 2
+    keys:
+    - time: 1
+      torso: {x: -6, y: 7, z: 7}
+      gaze: {x: -1, y: 1, z: 5}
+      rightWrist: {x: 0.12, y: 0.1, z: 0.34}
+      rightHand: {x: 20, y: -29, z: 18}
+  - id: restBoth
+    title: 한쪽 무릎에 두 손 얹기
+    duration: 2
+    keys:
+    - time: 1
+      torso: {x: -6, y: -8, z: -3}
+      gaze: {x: 0, y: 4, z: -4}
+      leftWrist: {x: -0.15, y: 0.07, z: 0.36}
+      leftHand: {x: 14, y: 6, z: -9}
+      rightWrist: {x: 0.02, y: 0.13, z: 0.33}
+      rightHand: {x: 9, y: -60, z: 21}
+  - id: fold
+    title: 팔을 포개고 어깨 내리기
+    duration: 2
+    keys:
+    - time: 1
+      torso: {x: -7, y: 11, z: 1}
+      gaze: {x: -4, y: 2, z: -2}
+      leftWrist: {x: -0.02, y: 0.14, z: 0.32}
+      leftHand: {x: 17, y: 66, z: -11}
+      rightWrist: {x: 0.15, y: 0.08, z: 0.33}
+      rightHand: {x: 20, y: -21, z: 20}
+  idle:
+  - id: breathOut
+    title: 긴 숨 내쉬며 어깨 풀기
+    duration: 2.7
+    keys:
+    - time: 0.82
+      torso: {x: -4, y: 0, z: 0}
+      gaze: {x: -5, y: 0, z: 1}
+    - time: 1.82
+      torso: {x: 3, y: 0, z: 1}
+      gaze: {x: 5, y: 0, z: -2}
+      curl: -6
+  - id: turnWrist
+    title: 무릎 위에서 손목 돌리기
+    duration: 2.1
+    keys:
+    - time: 0.5
+      gaze: {x: 4, y: -4, z: 0}
+      rightWrist: {x: 0.13, y: 0.13, z: 0.36}
+      rightHand: {x: 5, y: -23, z: 32}
+    - time: 1.04
+      gaze: {x: 7, y: 2, z: 0}
+      rightWrist: {x: 0.14, y: 0.15, z: 0.36}
+      rightHand: {x: 0, y: -21, z: 111}
+      curl: 14
+    - time: 1.61
+      rightWrist: {x: 0.15, y: 0.11, z: 0.37}
+      rightHand: {x: 17, y: -18, z: 15}
+  - id: lookDoor
+    title: 문 쪽에 귀 기울이기
+    duration: 2.4
+    keys:
+    - time: 0.67
+      torso: {x: 0, y: 3, z: -3}
+      gaze: {x: -2, y: 22, z: -5}
+    - time: 1.49
+      torso: {x: 1, y: 5, z: -2}
+      gaze: {x: 2, y: 17, z: -2}
+  - id: loosen
+    title: 손가락을 쥐었다 펴기
+    duration: 2
+    keys:
+    - time: 0.53
+      gaze: {x: 5, y: 0, z: -3}
+      curl: 30
+    - time: 0.98
+      gaze: {x: 4, y: 1, z: -1}
+      curl: -9
+    - time: 1.42
+      curl: 16
+  - id: rollShoulder
+    title: 어깨를 한 번 돌리기
+    duration: 2.35
+    keys:
+    - time: 0.52
+      torso: {x: 2, y: 5, z: 5}
+      gaze: {x: -3, y: -4, z: -2}
+    - time: 1.13
+      torso: {x: -5, y: 2, z: -3}
+      gaze: {x: -2, y: 3, z: 3}
+    - time: 1.82
+      torso: {x: 1, y: -4, z: -2}
+      gaze: {x: 3, y: 2, z: 0}
+  - id: window
+    title: 창을 올려다보기
+    duration: 2.75
+    keys:
+    - time: 0.82
+      torso: {x: -2, y: -3, z: 1}
+      gaze: {x: -11, y: -20, z: 3}
+    - time: 1.74
+      torso: {x: -1, y: -4, z: 1}
+      gaze: {x: -7, y: -21, z: 4}
+  - id: thumb
+    title: 엄지 옆을 검지로 만지기
+    duration: 1.9
+    keys:
+    - time: 0.44
+      gaze: {x: 4, y: 0, z: 0}
+      curl: 11
+      point: 19
+    - time: 0.79
+      curl: 14
+      point: -12
+    - time: 1.26
+      curl: 6
+      point: 15
+  - id: straighten
+    title: 허리 펴고 턱 당기기
+    duration: 2.3
+    keys:
+    - time: 0.85
+      torso: {x: -7, y: 0, z: 1}
+      gaze: {x: 6, y: -1, z: -3}
+    - time: 1.58
+      torso: {x: -6, y: 1, z: 0}
+      gaze: {x: 1, y: 0, z: 0}
+  - id: checkPalm
+    title: 손바닥 들여다보기
+    duration: 2.5
+    keys:
+    - time: 0.89
+      gaze: {x: 11, y: -6, z: 0}
+      leftWrist: {x: -0.12, y: 0.22, z: 0.39}
+      leftHand: {x: -6, y: 24, z: -123}
+    - time: 1.62
+      gaze: {x: 14, y: -6, z: 2}
+      leftWrist: {x: -0.1, y: 0.21, z: 0.38}
+      leftHand: {x: 2, y: 27, z: -151}
+      curl: 16
+  - id: patLeg
+    title: 허벅지의 옷 주름 펴기
+    duration: 2.26
+    keys:
+    - time: 0.61
+      gaze: {x: 6, y: 5, z: 0}
+      rightWrist: {x: 0.16, y: 0.09, z: 0.29}
+      rightHand: {x: 17, y: -10, z: 6}
+    - time: 1.41
+      gaze: {x: 7, y: 3, z: 1}
+      rightWrist: {x: 0.17, y: 0.06, z: 0.42}
+      rightHand: {x: 23, y: 1, z: 12}
+    - time: 1.8
+      rightWrist: {x: 0.17, y: 0.1, z: 0.4}
+      rightHand: {x: 23, y: 1, z: 12}
+  - id: tiltNeck
+    title: 목을 옆으로 가볍게 풀기
+    duration: 2.67
+    keys:
+    - time: 0.8
+      torso: {x: -1, y: -2, z: -3}
+      gaze: {x: 2, y: 4, z: 10}
+    - time: 1.67
+      torso: {x: -2, y: 2, z: 1}
+      gaze: {x: -2, y: 5, z: -6}
+  - id: glanceFloor
+    title: 시선으로 바닥을 훑기
+    duration: 2.42
+    keys:
+    - time: 0.74
+      torso: {x: 3, y: 0, z: 0}
+      gaze: {x: 12, y: -14, z: 1}
+    - time: 1.6
+      torso: {x: 3, y: 0, z: -2}
+      gaze: {x: 13, y: 11, z: -2}
+  speaking:
+  - id: offerPalm
+    title: 오른손을 펴며 설명하기
+    duration: 1.85
+    keys:
+    - time: 0.58
+      torso: {x: 2, y: -3, z: 0}
+      gaze: {x: -3, y: 2, z: 0}
+      rightWrist: {x: 0.14, y: 0.21, z: 0.44}
+      rightHand: {x: -10, y: -17, z: 136}
+    - time: 1.08
+      gaze: {x: 1, y: 1, z: 0}
+      rightWrist: {x: 0.16, y: 0.19, z: 0.49}
+      rightHand: {x: 4, y: -10, z: 145}
+  - id: level
+    title: 손날로 기준선 긋기
+    duration: 1.66
+    keys:
+    - time: 0.47
+      gaze: {x: 1, y: 3, z: 0}
+      leftWrist: {x: -0.05, y: 0.23, z: 0.42}
+      leftHand: {x: 1, y: 13, z: -20}
+    - time: 1.04
+      torso: {x: 0, y: -5, z: 0}
+      leftWrist: {x: -0.27, y: 0.23, z: 0.43}
+      leftHand: {x: 2, y: -5, z: -10}
+  - id: bothSides
+    title: 양손을 벌려 크기 짚기
+    duration: 1.98
+    keys:
+    - time: 0.55
+      torso: {x: 3, y: 0, z: 0}
+      gaze: {x: 5, y: 0, z: 1}
+      leftWrist: {x: -0.1, y: 0.2, z: 0.42}
+      leftHand: {x: 1, y: 6, z: -75}
+      rightWrist: {x: 0.1, y: 0.2, z: 0.42}
+      rightHand: {x: 1, y: -6, z: 75}
+    - time: 1.17
+      torso: {x: 1, y: 0, z: 0}
+      gaze: {x: -1, y: 1, z: 2}
+      leftWrist: {x: -0.29, y: 0.23, z: 0.4}
+      leftHand: {x: 0, y: 9, z: -81}
+      rightWrist: {x: 0.29, y: 0.23, z: 0.4}
+      rightHand: {x: 0, y: -9, z: 81}
+  - id: toSelf
+    title: 한 손을 가슴 쪽으로 당기기
+    duration: 1.65
+    keys:
+    - time: 0.52
+      torso: {x: 1, y: -3, z: 0}
+      gaze: {x: 0, y: 2, z: -4}
+      rightWrist: {x: 0.19, y: 0.24, z: 0.37}
+      rightHand: {x: -31, y: -43, z: 83}
+    - time: 0.97
+      torso: {x: -2, y: 0, z: 0}
+      gaze: {x: 3, y: 0, z: -2}
+      rightWrist: {x: 0.15, y: 0.3, z: 0.32}
+      rightHand: {x: -46, y: -65, z: 97}
+  - id: stopPalm
+    title: 손바닥을 세워 흐름 끊기
+    duration: 1.48
+    keys:
+    - time: 0.43
+      torso: {x: -3, y: 0, z: 0}
+      gaze: {x: -2, y: 3, z: 1}
+      leftWrist: {x: -0.21, y: 0.28, z: 0.42}
+      leftHand: {x: -61, y: 10, z: 0}
+      curl: -7
+    - time: 0.87
+      torso: {x: -2, y: 2, z: 0}
+      gaze: {x: 3, y: 1, z: 0}
+      leftWrist: {x: -0.22, y: 0.28, z: 0.46}
+      leftHand: {x: -57, y: 9, z: 0}
+  - id: aside
+    title: 옆쪽을 손으로 가리키기
+    duration: 2.01
+    keys:
+    - time: 0.56
+      torso: {x: 0, y: 6, z: -3}
+      gaze: {x: 0, y: 14, z: -4}
+      rightWrist: {x: 0.25, y: 0.22, z: 0.37}
+      rightHand: {x: -8, y: 41, z: 87}
+    - time: 1.18
+      torso: {x: 0, y: 9, z: -2}
+      gaze: {x: 1, y: 6, z: 0}
+      rightWrist: {x: 0.34, y: 0.19, z: 0.39}
+      rightHand: {x: 2, y: 43, z: 89}
+  - id: point
+    title: 검지로 앞을 짚기
+    duration: 1.66
+    keys:
+    - time: 0.61
+      torso: {x: 4, y: 0, z: 0}
+      gaze: {x: 5, y: 0, z: 0}
+      leftWrist: {x: -0.14, y: 0.21, z: 0.47}
+      leftHand: {x: 16, y: 17, z: -52}
+      curl: 28
+      point: 32
+    - time: 0.89
+      torso: {x: 3, y: 1, z: 0}
+      gaze: {x: 1, y: 0, z: 0}
+      leftWrist: {x: -0.14, y: 0.17, z: 0.48}
+      leftHand: {x: 25, y: 17, z: -52}
+      curl: 29
+      point: 36
+  - id: openQuestion
+    title: 양 손바닥을 위로 돌려 묻기
+    duration: 2.16
+    keys:
+    - time: 0.77
+      torso: {x: -2, y: -2, z: 2}
+      gaze: {x: -3, y: 1, z: 4}
+      leftWrist: {x: -0.19, y: 0.19, z: 0.39}
+      leftHand: {x: -4, y: 11, z: -135}
+      rightWrist: {x: 0.19, y: 0.19, z: 0.39}
+      rightHand: {x: -4, y: -11, z: 135}
+    - time: 1.35
+      torso: {x: 2, y: -2, z: 2}
+      gaze: {x: 0, y: -2, z: 6}
+      leftWrist: {x: -0.21, y: 0.23, z: 0.44}
+      leftHand: {x: -6, y: 9, z: -139}
+      rightWrist: {x: 0.21, y: 0.23, z: 0.44}
+      rightHand: {x: -6, y: -9, z: 139}
+  - id: countBeat
+    title: 손날로 두 번 끊어 말하기
+    duration: 1.63
+    keys:
+    - time: 0.38
+      rightWrist: {x: 0.17, y: 0.25, z: 0.4}
+      rightHand: {x: -22, y: -19, z: 67}
+    - time: 0.62
+      gaze: {x: 4, y: 0, z: 0}
+      rightWrist: {x: 0.14, y: 0.17, z: 0.43}
+      rightHand: {x: 8, y: -21, z: 74}
+    - time: 0.86
+      rightWrist: {x: 0.14, y: 0.23, z: 0.43}
+      rightHand: {x: -15, y: -19, z: 66}
+    - time: 1.1
+      gaze: {x: 3, y: 0, z: -1}
+      rightWrist: {x: 0.11, y: 0.16, z: 0.45}
+      rightHand: {x: 10, y: -20, z: 65}
+  - id: drawNear
+    title: 두 손을 가까이 모아 보이기
+    duration: 1.98
+    keys:
+    - time: 0.6
+      gaze: {x: 4, y: 0, z: 0}
+      leftWrist: {x: -0.23, y: 0.18, z: 0.4}
+      leftHand: {x: 5, y: 23, z: -58}
+      rightWrist: {x: 0.23, y: 0.18, z: 0.4}
+      rightHand: {x: 5, y: -24, z: 58}
+    - time: 1.29
+      torso: {x: 3, y: 0, z: 0}
+      gaze: {x: 7, y: -2, z: 1}
+      leftWrist: {x: -0.07, y: 0.22, z: 0.42}
+      leftHand: {x: -1, y: 9, z: -79}
+      rightWrist: {x: 0.07, y: 0.22, z: 0.42}
+      rightHand: {x: -1, y: -9, z: 79}
+      curl: 11
+  - id: setDown
+    title: 손바닥으로 눌러 진정시키기
+    duration: 1.88
+    keys:
+    - time: 0.54
+      torso: {x: -3, y: 0, z: 0}
+      gaze: {x: -1, y: 0, z: -1}
+      rightWrist: {x: 0.14, y: 0.24, z: 0.43}
+      rightHand: {x: 0, y: -21, z: 7}
+    - time: 1.14
+      torso: {x: 2, y: 0, z: 0}
+      gaze: {x: 3, y: 1, z: 0}
+      rightWrist: {x: 0.16, y: 0.13, z: 0.49}
+      rightHand: {x: 6, y: -13, z: 4}
+  - id: recall
+    title: 말을 멈추고 위를 보며 떠올리기
+    duration: 2.04
+    keys:
+    - time: 0.7
+      torso: {x: -1, y: 3, z: -2}
+      gaze: {x: -8, y: 12, z: -5}
+      curl: 13
+    - time: 1.33
+      torso: {x: 0, y: 2, z: 1}
+      gaze: {x: -9, y: -6, z: 4}
+      curl: 5
+  listening:
+  - id: leanClose
+    title: 상대에게 상체 기울이기
+    duration: 2.53
+    keys:
+    - time: 0.72
+      torso: {x: 6, y: -2, z: 1}
+      gaze: {x: -2, y: 0, z: 3}
+    - time: 1.63
+      torso: {x: 7, y: 1, z: 0}
+      gaze: {x: 1, y: 1, z: 2}
+  - id: questionTilt
+    title: 답을 재촉하듯 갸웃하기
+    duration: 1.85
+    keys:
+    - time: 0.46
+      torso: {x: 0, y: 1, z: 3}
+      gaze: {x: -6, y: 5, z: 8}
+    - time: 1.24
+      torso: {x: 1, y: 0, z: 2}
+      gaze: {x: -3, y: 0, z: 6}
+  - id: holdThought
+    title: 손끝을 모은 채 기다리기
+    duration: 2.87
+    keys:
+    - time: 0.86
+      torso: {x: 3, y: 0, z: 0}
+      gaze: {x: 3, y: 4, z: 0}
+      leftWrist: {x: -0.06, y: 0.17, z: 0.43}
+      leftHand: {x: 9, y: 9, z: -63}
+      rightWrist: {x: 0.06, y: 0.17, z: 0.43}
+      rightHand: {x: 9, y: -9, z: 63}
+      curl: 8
+    - time: 1.98
+      torso: {x: 4, y: 0, z: 0}
+      gaze: {x: -1, y: 1, z: 2}
+      leftWrist: {x: -0.06, y: 0.17, z: 0.43}
+      leftHand: {x: 9, y: 9, z: -65}
+      rightWrist: {x: 0.06, y: 0.17, z: 0.43}
+      rightHand: {x: 9, y: -9, z: 65}
+      curl: 13
+  - id: defer
+    title: 고개를 숙여 말할 차례 넘기기
+    duration: 2.27
+    keys:
+    - time: 0.56
+      torso: {x: 4, y: 1, z: 0}
+      gaze: {x: 8, y: 3, z: 0}
+    - time: 1.4
+      torso: {x: -4, y: 0, z: 1}
+      gaze: {x: -2, y: 0, z: 1}
+  - id: tipEar
+    title: 한쪽 귀를 앞으로 내밀기
+    duration: 2.55
+    keys:
+    - time: 0.71
+      torso: {x: 4, y: 7, z: 3}
+      gaze: {x: -1, y: -11, z: 7}
+    - time: 1.54
+      torso: {x: 4, y: 8, z: 4}
+      gaze: {x: 2, y: -8, z: 5}
+  - id: releaseHand
+    title: 쥔 손을 풀어 대답 청하기
+    duration: 2.36
+    keys:
+    - time: 0.62
+      gaze: {x: -1, y: -2, z: 3}
+      leftWrist: {x: -0.16, y: 0.15, z: 0.36}
+      leftHand: {x: 0, y: 11, z: -64}
+      curl: 23
+    - time: 1.44
+      gaze: {x: -1, y: -1, z: 4}
+      leftWrist: {x: -0.15, y: 0.18, z: 0.42}
+      leftHand: {x: -2, y: 21, z: -121}
+      curl: -5
+  - id: consider
+    title: 턱을 내렸다 눈길 들기
+    duration: 2.86
+    keys:
+    - time: 0.83
+      torso: {x: 1, y: -3, z: 2}
+      gaze: {x: 10, y: -6, z: 1}
+    - time: 1.68
+      torso: {x: 2, y: -1, z: 1}
+      gaze: {x: -5, y: -1, z: -3}
+  - id: searchFace
+    title: 고개를 살짝 틀어 표정 읽기
+    duration: 2.27
+    keys:
+    - time: 0.57
+      torso: {x: 0, y: 4, z: -2}
+      gaze: {x: -3, y: 6, z: -3}
+    - time: 1.31
+      torso: {x: 1, y: -2, z: -3}
+      gaze: {x: 2, y: -6, z: -4}
+  neutral:
+    id: settle
+    title: 고개 바로잡기
+    duration: 1.66
+    keys:
+    - time: 0.49
+      torso: {x: -2, y: 0, z: 0}
+      gaze: {x: -2, y: 1, z: -2}
+    - time: 1.08
+      torso: {x: 1, y: 0, z: 0}
+      gaze: {x: 1, y: 0, z: 1}
+  warm:
+    id: welcome
+    title: 웃으며 가볍게 숙이기
+    duration: 1.64
+    keys:
+    - time: 0.55
+      torso: {x: 3, y: 0, z: 1}
+      gaze: {x: 3, y: 0, z: 3}
+    - time: 1.13
+      torso: {x: -3, y: 0, z: -1}
+      gaze: {x: -3, y: 1, z: 0}
+      curl: -3
+  worried:
+    id: shrink
+    title: 손에 힘주며 몸 움츠리기
+    duration: 2.17
+    keys:
+    - time: 0.78
+      torso: {x: 4, y: -2, z: 2}
+      gaze: {x: 4, y: -3, z: 1}
+      curl: 13
+    - time: 1.47
+      torso: {x: 2, y: -1, z: 1}
+      gaze: {x: 1, y: 0, z: 2}
+      curl: 11
+  pensive:
+    id: reflect
+    title: 어깨를 빼고 생각에 잠기기
+    duration: 2.22
+    keys:
+    - time: 0.74
+      torso: {x: -3, y: 4, z: -2}
+      gaze: {x: 2, y: 6, z: 1}
+    - time: 1.53
+      torso: {x: 0, y: 4, z: -3}
+      gaze: {x: 3, y: 3, z: -2}
+  curious:
+    id: notice
+    title: 귀를 기울이며 고개 들기
+    duration: 1.88
+    keys:
+    - time: 0.54
+      torso: {x: 3, y: -2, z: 1}
+      gaze: {x: -5, y: -4, z: 1}
+    - time: 1.15
+      torso: {x: 4, y: 2, z: 0}
+      gaze: {x: -1, y: 0, z: -2}
+  firm:
+    id: resolve
+    title: 상체를 세우고 맺어 말하기
+    duration: 1.61
+    keys:
+    - time: 0.54
+      torso: {x: -5, y: 0, z: -1}
+      gaze: {x: 0, y: 0, z: 0}
+      curl: 6
+    - time: 1.04
+      torso: {x: 1, y: 0, z: 0}
+      gaze: {x: 4, y: 0, z: 0}
+      curl: 12
+  receive:
+    id: inspectGift
+    title: 건네받은 물건 살펴보기
+    duration: 1.95
+    keys:
+    - time: 0.63
+      torso: {x: 5, y: -5, z: 2}
+      gaze: {x: 11, y: -10, z: 2}
+    - time: 1.19
+      torso: {x: 1, y: -2, z: 2}
+      gaze: {x: -2, y: -3, z: 3}
+  decline:
+    id: noThanks
+    title: 한 손을 들어 정중히 사양하기
+    duration: 1.85
+    keys:
+    - time: 0.53
+      torso: {x: -4, y: 2, z: 1}
+      gaze: {x: -2, y: 2, z: 2}
+      leftWrist: {x: -0.22, y: 0.25, z: 0.36}
+      leftHand: {x: -54, y: 3, z: 0}
+    - time: 1.06
+      torso: {x: -2, y: 0, z: 1}
+      gaze: {x: 2, y: -2, z: 2}
+      leftWrist: {x: -0.29, y: 0.21, z: 0.37}
+      leftHand: {x: -36, y: -11, z: 5}
+  takeCoffee:
+    id: smellCoffee
+    title: 잔 쪽으로 몸을 기울여 향 맡기
+    duration: 1.51
+    keys:
+    - time: 0.49
+      torso: {x: 4, y: 3, z: 0}
+      gaze: {x: 7, y: 9, z: -3}
+    - time: 0.92
+      torso: {x: 3, y: 2, z: 0}
+      gaze: {x: 5, y: 5, z: 1}
+  declineCoffee:
+    id: oneEnough
+    title: 이미 든 잔으로 시선 보내기
+    duration: 2.1
+    keys:
+    - time: 0.63
+      torso: {x: 0, y: 5, z: -3}
+      gaze: {x: 9, y: 15, z: -3}
+    - time: 1.24
+      torso: {x: -3, y: 1, z: -2}
+      gaze: {x: -3, y: 1, z: -2}
+      leftWrist: {x: -0.21, y: 0.16, z: 0.36}
+      leftHand: {x: -8, y: -17, z: -34}
