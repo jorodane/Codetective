@@ -40,6 +40,9 @@ MonoBehaviour:
     gaze: {x: 2, y: -4, z: -3}
     leftKnee: 14
     rightKnee: -6
+    leftRest: {alongThigh: 0.685, height: 0.159, armrest: {x: 0, y: 0, z: 0}}
+    rightRest: {alongThigh: 0.66, height: 0.159, armrest: {x: 0, y: 0, z: 0}}
+    palmDepth: 0.026
     leftWrist: {x: -0.107, y: 0.123, z: 0.28}
     rightWrist: {x: 0.055, y: 0.07, z: 0.337}
     leftHand: {x: 13, y: 71, z: 1}

@@ -96,24 +96,34 @@ namespace Codetective.Gameplay
             if (joints.Count == 0) return;
             for (int i = 0; i < joints.Count; i++) original[i] = joints[i].localRotation;
             posed = true;
-            // As the cup comes up, support it from below. A wrist fixed behind
-            // the mug would run into the cheek and bend back over the forearm.
-            Vector3 fingers = (forward * (.74f - .59f * sip) + up * (.65f + .35f * sip) - right * .14f).normalized;
-            Vector3 grip = right * (radius + .056f) + forward * (.076f * sip - .039f) - up * (.061f + .028f * sip);
-            VisitorLimb.ReachArm(shoulder, elbow, wrist, center + grip, right, up, 1, fingers, 0);
+            // The thumb rests against the handle and the fingers wrap the far side.
+            // Solve towards the rim, then attach the cup to the actual hand pose.
+            Vector3 grip = new Vector3(radius + .053f, -.086f, -.002f);
+            Vector3 fingers = new Vector3(-.36f, .74f, .57f).normalized;
+            Vector3 palm = new Vector3(-.71f, .18f, -.68f);
+            Quaternion handInCup = Quaternion.LookRotation(Vector3.Cross(fingers, palm), palm);
+            Quaternion desired = mug.rotation * handInCup;
+            Vector3 aim = desired * Vector3.right;
+            VisitorLimb.ReachArm(shoulder, elbow, wrist, center + mug.rotation * grip, right, up, 1,
+                aim, 0, desired * Vector3.up, right * .29f - aim, 1);
             if (thumb != null && thumbTip != null)
             {
-                Vector3 handle = wrist.position - grip + tilt * (right * (radius + .016f) - forward * .018f);
-                Vector3 alongHandle = handle - thumb.position;
+                Vector3 alongHandle = wrist.rotation * new Vector3(.894f, .272f, -.356f);
                 thumb.rotation = Quaternion.FromToRotation(thumbTip.position - thumb.position, alongHandle) * thumb.rotation;
             }
             for (int i = 3; i < joints.Count; i++)
-                if (joints[i] != thumb)
-                    joints[i].localRotation *= Quaternion.AngleAxis(joints[i].name.EndsWith("1") ? 16 : 26, Vector3.forward);
+            {
+                if (joints[i] == thumb) continue;
+                string joint = joints[i].name;
+                float curl = joint.Contains("Pinky") ? 33 : joint.Contains("Ring") ? 24 : joint.EndsWith("1") ? 16 : 26;
+                joints[i].localRotation *= Quaternion.AngleAxis(curl, Vector3.forward);
+            }
+            Quaternion held = wrist.rotation * Quaternion.Inverse(handInCup);
+            Vector3 heldCenter = wrist.position - held * grip;
             float ease = PresentationMotion.Enabled ? PresentationMotion.Ease(elapsed / .32f) : 1;
             for (int i = 0; ease < 1 && i < joints.Count; i++)
                 joints[i].localRotation = Quaternion.Slerp(original[i], joints[i].localRotation, ease);
-            mug.position = wrist.position - grip;
+            mug.SetPositionAndRotation(Vector3.Lerp(center + forward * .16f, heldCenter, ease), held);
         }
 
         public void RestorePose()

@@ -13,7 +13,8 @@ namespace Codetective.Gameplay
 
         private sealed class Side
         {
-            private readonly Transform thigh, arm, elbow, hand;
+            private readonly Transform thigh, knee, arm, elbow, hand, thumb;
+            private readonly VisitorHandRest rest;
             // Finger chains on this mirrored rig both flex about positive local Z.
             private readonly struct Finger
             {
@@ -39,8 +40,11 @@ namespace Codetective.Gameplay
             private readonly Finger index, middle, ring, little;
             private readonly float sign;
 
-            public Side(Func<string, Transform> resolve, string side, float sign)
+            public Side(Func<string, Transform> resolve, string side, float sign, VisitorHandRest rest)
             {
+                this.rest = rest;
+                knee = resolve(side + "Leg");
+                if (sign < 0) thumb = resolve(side + "HandThumb1");
                 this.sign = sign;
                 thigh = resolve(side + "UpLeg");
                 arm = resolve(side + "Arm");
@@ -57,7 +61,7 @@ namespace Codetective.Gameplay
                 if (thigh != null) thigh.rotation = Quaternion.AngleAxis(angle, up) * thigh.rotation;
             }
 
-            public void Place(Transform hips, Vector3 wrist, Vector3 angles, float curl, float point, float weight)
+            public void Place(Transform hips, Vector3 wrist, Vector3 angles, float curl, float point, float weight, float lift, float receive = 0)
             {
                 if (arm == null || elbow == null || hand == null || weight <= 0) return;
                 Quaternion upper = arm.localRotation, lower = elbow.localRotation, palm = hand.localRotation;
@@ -78,18 +82,60 @@ namespace Codetective.Gameplay
                 float clearance = .116f + inward * .062f + .01f * leaning + .058f * sleeve;
                 wrist.x = sign * Mathf.Max(wrist.x * sign, clearance);
                 Vector3 target = hips.position + frame * wrist;
-                VisitorLimb.ReachArm(arm, elbow, hand, target, frame * (Vector3.right * sign), hips.up,
-                    sign, frame * fingers, 64 - sign * angles.z);
+                fingers = frame * fingers;
+                float support = 0;
+                bool onArmrest = rest.armrest.sqrMagnitude > 0;
+                if (onArmrest || (thigh != null && knee != null && rest.height > 0))
+                {
+                    // Only active wrist tracks lift this hand. A change of posture,
+                    // breathing or a gesture with the other arm keeps contact.
+                    support = receive > 0 ? 1 : 1 - Mathf.Clamp01(lift);
+                    Vector3 anchor = onArmrest ? hips.position + frame * rest.armrest :
+                        Vector3.Lerp(thigh.position, knee.position, rest.alongThigh) + hips.up * rest.height +
+                        hips.right * sign * .018f;
+                    Vector3 relaxed = onArmrest ? hips.forward : (knee.position - thigh.position).normalized;
+                    relaxed = (relaxed + hips.up * .24f).normalized;
+                    target = Vector3.Lerp(target, anchor, support);
+                    target += hips.up * (.12f * support * (1 - support));
+                    fingers = Vector3.Lerp(fingers, relaxed, support).normalized;
+                    curl = Mathf.Lerp(curl, 4, support);
+                    point *= 1 - support;
+                }
+                if (receive > 0)
+                {
+                    Vector3 offer = new Vector3(sign * .29f, .225f, Mathf.Max(.45f, shoulder.z + .37f));
+                    target = Vector3.Lerp(target, hips.position + frame * offer, receive);
+                    target += hips.up * (.16f * receive * (1 - receive));
+                    fingers = Vector3.Lerp(fingers, hips.forward, receive).normalized;
+                    point *= 1 - receive;
+                }
+                Vector3 outward = hips.right * sign;
+                // On a narrow lap, swing the elbow round the jacket as the shoulder reclines.
+                float narrow = Mathf.InverseLerp(.18f, .14f, Vector3.Dot(target - hips.position, outward));
+                Vector3 tuck = onArmrest ? outward * .35f - hips.forward - hips.up * .64f :
+                    outward * (1.22f + 1.35f * reclined * narrow) - hips.forward;
+                // Turn the palm through the inside of the arc as the arm extends.
+                // Blending opposite normals would lose the direction halfway through.
+                Vector3 facing = -hips.up;
+                if (receive > 0)
+                {
+                    facing = Quaternion.AngleAxis(-sign * 180 * receive, hips.forward) * facing;
+                    tuck = Vector3.Lerp(tuck, outward * .46f - hips.up, receive);
+                }
+                VisitorLimb.ReachArm(arm, elbow, hand, target, outward, hips.up, sign, fingers, 64 - sign * angles.z,
+                    facing, tuck, Mathf.Max(support, receive));
                 if (weight < 1)
                 {
                     arm.localRotation = Quaternion.Slerp(upper, arm.localRotation, weight);
                     elbow.localRotation = Quaternion.Slerp(lower, elbow.localRotation, weight);
                     hand.localRotation = Quaternion.Slerp(palm, hand.localRotation, weight);
                 }
-                index.Bend(curl - point, weight);
-                middle.Bend(curl, weight);
-                ring.Bend(curl * 1.12f, weight);
-                little.Bend(curl * 1.26f, weight);
+                if (receive > 0 && thumb != null)
+                    thumb.localRotation = Quaternion.Euler(0, 0, -16 * receive * weight) * thumb.localRotation;
+                index.Bend(Mathf.Lerp(curl - point, 9, receive), weight);
+                middle.Bend(Mathf.Lerp(curl, 9, receive), weight);
+                ring.Bend(Mathf.Lerp(curl * 1.12f, 7, receive), weight);
+                little.Bend(Mathf.Lerp(curl * 1.26f, 5, receive), weight);
             }
         }
 
@@ -99,8 +145,8 @@ namespace Codetective.Gameplay
             hips = resolve("Hips");
             spine = resolve("Spine");
             neck = resolve("Neck");
-            left = new Side(resolve, "Left", -1);
-            right = new Side(resolve, "Right", 1);
+            left = new Side(resolve, "Left", -1, manner.leftRest);
+            right = new Side(resolve, "Right", 1, manner.rightRest);
         }
 
         private static float Beat(float time, float middle, float width) =>
@@ -225,8 +271,25 @@ namespace Codetective.Gameplay
                 l = Vector3.Lerp(l, new Vector3(-.21f, .083f, .396f), reach);
                 lh = Vector3.Lerp(lh, new Vector3(12, 8, -22), reach);
             }
-            left.Place(hips, l, lh, curl, point, weight);
-            right.Place(hips, r, rh, curl, 0, weight * (1 - cup));
+            float leftLift = pose.leftLift, rightLift = pose.rightLift;
+            float gesture = Mathf.Clamp01(lead + follow);
+            switch (manner.habit)
+            {
+                case SpeakingHabit.WeighOptions:
+                case SpeakingHabit.TightenKnot:
+                case SpeakingHabit.WarmHands:
+                    rightLift = Mathf.Max(rightLift, gesture);
+                    leftLift = Mathf.Max(leftLift, gesture);
+                    break;
+                case SpeakingHabit.StudyListener:
+                case SpeakingHabit.None:
+                    break;
+                default:
+                    leftLift = Mathf.Max(leftLift, gesture);
+                    break;
+            }
+            left.Place(hips, l, lh, curl, point, weight, leftLift * (1 - reach), offering);
+            right.Place(hips, r, rh, curl, 0, weight * (1 - cup), rightLift);
         }
     }
 }

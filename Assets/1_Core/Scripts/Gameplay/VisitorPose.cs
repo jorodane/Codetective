@@ -7,7 +7,7 @@ namespace Codetective.Gameplay
     internal struct VisitorPose
     {
         public Vector3 torso, gaze, leftWrist, rightWrist, leftHand, rightHand;
-        public float curl, point;
+        public float curl, point, leftLift, rightLift;
 
         public VisitorPose(VisitorManner manner)
         {
@@ -18,10 +18,10 @@ namespace Codetective.Gameplay
             leftHand = manner.leftHand;
             rightHand = manner.rightHand;
             curl = 9;
-            point = 0;
+            point = leftLift = rightLift = 0;
         }
 
-        private void Add(VisitorGestureKey key, float weight, in VisitorPose basis)
+        private void Add(VisitorGestureKey key, float weight, in VisitorPose basis, bool gesture = true)
         {
             torso += key.torso * weight;
             gaze += key.gaze * weight;
@@ -29,11 +29,13 @@ namespace Codetective.Gameplay
             point += key.point * weight;
             if (key.leftWrist.sqrMagnitude > 0)
             {
+                if (gesture) leftLift = Mathf.Clamp01(leftLift + weight);
                 leftWrist += (key.leftWrist - basis.leftWrist) * weight;
                 leftHand += (key.leftHand - basis.leftHand) * weight;
             }
             if (key.rightWrist.sqrMagnitude > 0)
             {
+                if (gesture) rightLift = Mathf.Clamp01(rightLift + weight);
                 rightWrist += (key.rightWrist - basis.rightWrist) * weight;
                 rightHand += (key.rightHand - basis.rightHand) * weight;
             }
@@ -43,7 +45,7 @@ namespace Codetective.Gameplay
         {
             if (action == null || !action.HasPose || weight <= 0) return;
             var basis = this;
-            Add(action.keys[0], weight, basis);
+            Add(action.keys[0], weight, basis, false);
         }
 
         public void Layer(VisitorGesture action, float time, float weight)

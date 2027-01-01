@@ -36,9 +36,13 @@ namespace Codetective.Gameplay
         private readonly float phase, speed;
         private float elapsed, blend = 1, reaction = 2;
         private bool applied, sampled, accepting;
+        private const float ReachTime = .54f, StowStart = 1.05f, StowTime = .22f, ReturnTime = .53f;
+        private const float ReturnStart = StowStart + StowTime;
         private Transform gift;
-        private Vector3 origin;
-        private Quaternion initialRotation;
+        private readonly float palmDepth;
+        private float giftOffset;
+        private Vector3 origin, giftBase;
+        private Quaternion initialRotation, giftFacing;
 
         public VisitorPresence(GameObject rig, GameObject appearance, string profile, float tempo, VisitorManner manner, bool arriving)
         {
@@ -48,6 +52,7 @@ namespace Codetective.Gameplay
             phase = seed * .047f;
             speed = Mathf.Clamp(tempo, .7f, 1.3f);
             seat = arriving ? 0 : 1;
+            palmDepth = manner.palmDepth > 0 ? manner.palmDepth : .025f;
             dialogue.SentencePause = response.SentencePause = manner.sentencePause;
             Joint Add(HumanBodyBones kind, string name) => Track(ProfileModelUtility.Bone(rig, kind, name));
             Joint Track(Transform bone)
@@ -113,7 +118,23 @@ namespace Codetective.Gameplay
             responseRemaining = string.IsNullOrEmpty(reply) ? 0 : duration;
             gift = prop;
             origin = start;
-            if (gift != null) initialRotation = gift.rotation;
+            if (gift == null) return;
+            initialRotation = gift.rotation;
+            // CopyVisual is an unparented, mesh-only copy in placement space.
+            // Measure it once, before animating, including off-centre pivots.
+            gift.rotation = Quaternion.identity;
+            Bounds bounds = default;
+            foreach (var part in gift.GetComponentsInChildren<MeshRenderer>())
+            {
+                if (bounds.size == Vector3.zero) bounds = part.bounds;
+                else bounds.Encapsulate(part.bounds);
+            }
+            gift.rotation = initialRotation;
+            giftBase = bounds.size == Vector3.zero ? Vector3.zero :
+                new Vector3(bounds.center.x, bounds.min.y, bounds.center.z) - gift.position;
+            // Lay the long edge along the fingers and support its near end on the heel of the hand.
+            giftOffset = Mathf.Clamp(Mathf.Max(bounds.size.x, bounds.size.z) * .5f - .012f, .04f, .09f);
+            giftFacing = Quaternion.Euler(0, bounds.size.x > bounds.size.z ? 90 : 180, 0);
         }
 
         // Keep relative head turns and room tracks. A clip explicitly posing
@@ -177,12 +198,8 @@ namespace Codetective.Gameplay
             seat = moving ? Mathf.MoveTowards(seat, target, delta / .46f) : target;
             float grip = holdingCup ? 1 : 0;
             cup = moving ? Mathf.MoveTowards(cup, grip, delta / .32f) : grip;
-            float offering = gift == null ? 0 : PresentationMotion.Ease(reaction / .3f) *
-                (1 - PresentationMotion.Ease((reaction - .9f) / .4f));
-            if (!customMotion)
-                posture?.Apply(speech, PresentationMotion.Ease(seat), amount, PresentationMotion.Ease(cup), offering, sip,
-                    acting, reacting);
-
+            float offering = gift == null ? 0 : PresentationMotion.Ease(reaction / ReachTime) *
+                (1 - PresentationMotion.Ease((reaction - ReturnStart) / ReturnTime));
             // Restrained secondary motion while an authored gesture owns the pose.
             float idle = amount * (!string.IsNullOrWhiteSpace(line?.motionId) ? .3f : 1);
             float breath = Mathf.Sin(elapsed * 1.55f + phase) * idle;
@@ -212,14 +229,18 @@ namespace Codetective.Gameplay
             }
             Turn(spine, .38f * breath + nod * 1.6f + .9f * beat, 0);
             Turn(chest, .46f * breath, 0);
+            if (!customMotion)
+                posture?.Apply(speech, PresentationMotion.Ease(seat), amount, PresentationMotion.Ease(cup), offering, sip,
+                    acting, reacting);
+
             Turn(neck, -.54f * breath + look * .3f, glance * 1.8f);
             Turn(head, -.22f * breath + look + down + 2 * beat - 6 * sip, glance * 3 + shake);
             if (head?.bone != null) head.bone.localRotation *= Quaternion.Euler(0, 0, tilt);
             Turn(leftEye, look * .4f, glance * 4);
             Turn(rightEye, look * .4f, glance * 4);
             float curl = idle * Mathf.Pow(Mathf.Max(0, Mathf.Sin(elapsed * 1.09f + phase)), 8);
-            if (index?.bone != null) index.bone.localRotation *= Quaternion.Euler(0, 0, 4 * curl + 11 * nod);
-            if (middle?.bone != null) middle.bone.localRotation *= Quaternion.Euler(0, 0, 2 * curl + 10 * nod);
+            if (index?.bone != null && gift == null) index.bone.localRotation *= Quaternion.Euler(0, 0, 4 * curl + 11 * nod);
+            if (middle?.bone != null && gift == null) middle.bone.localRotation *= Quaternion.Euler(0, 0, 2 * curl + 10 * nod);
             // Blend from the last visible gesture, not from the unposed rig.
             foreach (var joint in joints)
             {
@@ -244,15 +265,20 @@ namespace Codetective.Gameplay
             }
             if (gift != null)
             {
-                if (Hand == null || reaction >= 1.3f) ReleaseGift();
+                if (Hand == null || reaction >= ReturnStart + ReturnTime) ReleaseGift();
                 else
                 {
-                    float t = PresentationMotion.Ease(reaction / .34f);
-                    float lower = PresentationMotion.Ease((reaction - .85f) / .45f);
-                    gift.position = Vector3.Lerp(origin, Hand.position + Vector3.up * (.045f - lower * .09f), t)
-                        + Vector3.up * (.055f * PresentationMotion.Pulse(t));
-                    gift.rotation = Quaternion.AngleAxis(12 * t, Hand.right) * initialRotation;
-                    gift.localScale = Vector3.one * (1 - lower * lower);
+                    float t = PresentationMotion.Ease(reaction / ReachTime);
+                    float lower = PresentationMotion.Ease((reaction - StowStart) / StowTime);
+                    float scale = 1 - lower * lower;
+                    // On the left hand -X runs along the fingers and -Y points
+                    // out of the palm. Keep the underside seated as the prop recedes.
+                    Quaternion facing = Quaternion.LookRotation(-Hand.right, -Hand.up) * giftFacing;
+                    Vector3 palm = Hand.position - Hand.right * giftOffset - Hand.up * palmDepth - Hand.forward * .020f;
+                    Vector3 gripPoint = palm - facing * (giftBase * scale);
+                    gift.rotation = Quaternion.Slerp(initialRotation, facing, t);
+                    gift.position = Vector3.Lerp(origin, gripPoint, t) + Vector3.up * (.075f * PresentationMotion.Pulse(t));
+                    gift.localScale = Vector3.one * scale;
                 }
             }
             applied = sampled = true;

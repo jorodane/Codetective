@@ -21,7 +21,8 @@ namespace Codetective.Gameplay
         // Build both links in one bend plane. Aiming each link independently
         // leaves its old twist in place when the elbow changes sides.
         public static void ReachArm(Transform arm, Transform elbow, Transform wrist,
-            Vector3 target, Vector3 outward, Vector3 up, float sign, Vector3 fingers, float roll)
+            Vector3 target, Vector3 outward, Vector3 up, float sign, Vector3 fingers, float roll,
+            Vector3 palm = default, Vector3 elbowHint = default, float alignment = 0)
         {
             Vector3 start = arm.position, offset = target - start;
             float a = Vector3.Distance(start, elbow.position), b = Vector3.Distance(elbow.position, wrist.position);
@@ -35,7 +36,9 @@ namespace Codetective.Gameplay
             float along = (a * a - b * b + d * d) / (2 * d);
             Vector3 forward = Vector3.Cross(outward * sign, up);
             float spread = Mathf.Lerp(1.05f, 2.2f, Mathf.InverseLerp(.84f, .98f, d / (a + b)));
-            Vector3 pole = Vector3.ProjectOnPlane(outward * spread - up - forward * .35f, axis);
+            Vector3 hint = outward * spread - up - forward * .35f;
+            hint = Vector3.Lerp(hint, elbowHint, alignment);
+            Vector3 pole = Vector3.ProjectOnPlane(hint, axis);
             if (pole.sqrMagnitude < .0001f) pole = Vector3.ProjectOnPlane(-forward, axis);
             Vector3 upper = axis * along + pole.normalized * Mathf.Sqrt(Mathf.Max(0, a * a - along * along));
             Vector3 lower = (axis * d - upper).normalized;
@@ -48,10 +51,18 @@ namespace Codetective.Gameplay
             // Turn palm-up through the forearm. Leave only a small amount of
             // roll at the wrist, and constrain its flexion relative to the arm.
             Vector3 direction = Vector3.RotateTowards(lower, fingers, 29 * Mathf.Deg2Rad, 0);
-            roll = Mathf.Clamp(roll, -78, 78);
-            elbow.rotation = Quaternion.AngleAxis(roll * .78f, lower * sign) * basis
+            Quaternion bend = Quaternion.FromToRotation(lower, direction);
+            // On the mirrored rig the palm faces local +Y on the right and -Y on the left.
+            if (alignment > 0)
+            {
+                palm = Vector3.ProjectOnPlane(palm * sign, direction);
+                float flat = Vector3.SignedAngle(bend * normal, palm, direction * sign);
+                roll = Mathf.Lerp(roll, flat, alignment);
+            }
+            roll = Mathf.Clamp(roll, -100, 100);
+            elbow.rotation = Quaternion.AngleAxis(roll - Mathf.Clamp(roll * .22f, -17, 17), lower * sign) * basis
                 * Quaternion.FromToRotation(wrist.localPosition, x);
-            wrist.rotation = Quaternion.FromToRotation(lower, direction)
+            wrist.rotation = bend
                 * Quaternion.AngleAxis(roll, lower * sign) * basis;
         }
 

@@ -286,6 +286,26 @@ namespace Codetective.Terminal.Tests.UI
                 var speechType = FindType("Codetective.Gameplay.VisitorSpeech");
                 var left = Bone("LeftHand");
                 var right = Bone("RightHand");
+                var hips = Bone("Hips");
+
+                void CheckSupport(Transform wrist, string side, VisitorHandRest support, string sample)
+                {
+                    Vector3 anchor = hips.position + hips.rotation * support.armrest;
+                    if (support.armrest.sqrMagnitude == 0)
+                    {
+                        Assert.That(support.alongThigh, Is.InRange(.35f, .85f), sample);
+                        Assert.That(support.height, Is.InRange(.08f, .2f), sample);
+                        var lap = Vector3.Lerp(Bone(side + "UpLeg").position, Bone(side + "Leg").position,
+                            support.alongThigh);
+                        anchor = lap + hips.up * support.height;
+                    }
+                    // Allow a small lateral offset so fingers can follow the outside of the thigh.
+                    Vector3 gap = wrist.position - anchor;
+                    Assert.That(gap.magnitude, Is.LessThan(.025f), sample);
+                    Assert.That(Mathf.Abs(Vector3.Dot(gap, hips.up)), Is.LessThan(.003f), sample);
+                    Vector3 palm = wrist == left ? -wrist.up : wrist.up;
+                    Assert.That(Vector3.Dot(palm, hips.up), Is.LessThan(-.75f), sample);
+                }
 
                 void CheckArm(Transform wrist, string sample)
                 {
@@ -303,6 +323,26 @@ namespace Codetective.Terminal.Tests.UI
                     if (profile == null || profile.manner.routine?.library == null) continue;
                     var routine = profile.manner.routine;
                     var posture = Activator.CreateInstance(postureType, profile.manner, (Func<string, Transform>)Bone);
+                    for (int visit = 0; visit < 2; visit++)
+                    {
+                        var still = new ConsultationLine { gestureId = "still", sentence = "잠시만요." };
+                        var acting = Activator.CreateInstance(actingType, routine);
+                        var voice = Activator.CreateInstance(speechType);
+                        Call(acting, "StartVisit", visit, 0);
+                        Call(acting, "Begin", still);
+                        Call(voice, "Begin", still);
+                        Call(posture, "Apply", voice, 1f, 1f, 0f, 0f, 0f, acting, false);
+                        CheckSupport(left, "Left", profile.manner.leftRest, profile.Id);
+                        CheckSupport(right, "Right", profile.manner.rightRest, profile.Id);
+                        Vector3 freeHand = right.position;
+                        for (int i = 0; i < bones.Length; i++) bones[i].localRotation = rest[i];
+
+                        Call(posture, "Apply", voice, 1f, 1f, 0f, 1f, 0f, acting, false);
+                        Assert.That(Vector3.Dot(-left.up, hips.up), Is.GreaterThan(.9f), profile.Id);
+                        Assert.That(Vector3.Distance(right.position, freeHand), Is.LessThan(.003f), profile.Id);
+                        CheckArm(left, profile.Id);
+                        for (int i = 0; i < bones.Length; i++) bones[i].localRotation = rest[i];
+                    }
                     foreach (string cue in routine.personal.Concat(routine.library.speaking).Select(g => g.id).Append("habit"))
                     for (int visit = 0; visit < 2; visit++)
                     {
@@ -481,12 +521,17 @@ namespace Codetective.Terminal.Tests.UI
                 Assert.That(mug.Find("Tea_2"), Is.Not.Null);
                 Assert.That(mug.GetComponentsInChildren<Collider>(), Is.Empty);
                 Assert.That(Vector3.Distance(mug.position, wrist.position), Is.LessThan(0.18f));
+                Vector3 grip = wrist.InverseTransformPoint(mug.position);
+                Quaternion gripRotation = Quaternion.Inverse(wrist.rotation) * mug.rotation;
                 float rest = Vector3.Distance(mug.position, head.position);
                 Call(interaction, "BeforeMotion");
                 Assert.That(Quaternion.Angle(original, arm.localRotation), Is.LessThan(0.1f));
                 Assert.That(Quaternion.Angle(thumb.localRotation, thumbStart), Is.LessThan(.1f));
                 Call(interaction, "AfterMotion", game, 2f);
                 Assert.That(Vector3.Distance(mug.position, head.position), Is.LessThan(rest));
+                Assert.That(Vector3.Distance(wrist.InverseTransformPoint(mug.position), grip), Is.LessThan(.001f));
+                Assert.That(Quaternion.Angle(Quaternion.Inverse(wrist.rotation) * mug.rotation, gripRotation),
+                    Is.LessThan(.1f));
                 Assert.That(Quaternion.Angle(Quaternion.identity, wrist.localRotation), Is.LessThan(36f));
                 Assert.That(Quaternion.Angle(thumb.localRotation, thumbStart), Is.GreaterThan(1));
                 game.Reply();
