@@ -142,12 +142,12 @@ def warmer():
 
 
 def lunch():
-    box("Ivory", 0, 0, -3, 136, 92, 30, 16, 6)
-    for z in [-10, -6, 8]:
-        box("Sea" if z == 8 else "Ivory", 0, 0, z, 137, 93, 2.25, 16.6, 1)
-    box("Black", 0, 0, 12, 138, 94, 2.6, 16, 1)
-    box("Sea", 0, 0, 15.48, 140, 96, 5.8, 16, 2.36)
-    outline("Brass", 0, 0, 18.33, 127, 84, 13, 0.48)
+    box("Ivory", 0, 0, -11, 176, 116, 46, 18, 7)
+    for z in [-24, -18, 8]:
+        box("Sea" if z == 8 else "Ivory", 0, 0, z, 177, 117, 2.25, 18.6, 1)
+    box("Black", 0, 0, 12, 178, 118, 2.6, 18, 1)
+    box("Sea", 0, 0, 15.48, 180, 120, 5.8, 18, 2.36)
+    outline("Brass", 0, 0, 18.33, 167, 108, 13, 0.48)
     box("Ivory", 0, 0, 18.65, 86, 47, 0.73, 12, 0.32)
     outline("Ochre", 0, 0, 19, 82, 43, 10, 0.44)
     # Small sunrise crest sits clear of the live centre label.
@@ -155,30 +155,30 @@ def lunch():
     for i in range(3):
         box("Sea", 0, -15 - 1.44 * i, 19.06, 28 - i * 7, 0.78, 0.12, 0.3)
     for x in (-1, 1):
-        for y in (-28, 28):
-            disk("Carbon", 48 * x, y, -18.1, 6, 2, 0.7)
-        box("Steel", 68.8 * x, 0, 14, 8.3, 43, 7.6, 3.3, 2.75)
-        box("Brass", 70.8 * x, 0, 4.4, 4.7, 33, 19, 2, 0.87)
-        disk("Satin", 71 * x, 0, 12.35, 2.75, 39, 0.39, rotation=rotated("X", pi / 2))
+        for y in (-39, 39):
+            disk("Carbon", 68 * x, y, -34.1, 6, 2, 0.7)
+        box("Steel", 88.8 * x, 0, 14, 8.3, 43, 7.6, 3.3, 2.75)
+        box("Brass", 90.8 * x, 0, 4.4, 4.7, 33, 19, 2, 0.87)
+        disk("Satin", 91 * x, 0, 12.35, 2.75, 39, 0.39, rotation=rotated("X", pi / 2))
         tube(
             "Steel",
             [
                 (x * u, y, z)
                 for u, y, z in [
-                    (70, -18, 12),
-                    (73.5, -18, -3),
-                    (73.5, -16, -6),
-                    (73.5, 16, -6),
-                    (73.5, 18, -3),
-                    (70, 18, 12),
+                    (90, -18, 12),
+                    (93.5, -18, -3),
+                    (93.5, -16, -6),
+                    (93.5, 16, -6),
+                    (93.5, 18, -3),
+                    (90, 18, 12),
                 ]
             ],
             1.21,
             9,
         )
         for y in (-10, 10):
-            disk("Satin", x * 73.1, y, 4.8, 1.76, 0.81, 0.34, n=16, rotation=rotated("Y", pi / 2))
-    outline("Ochre", 0, 0, -18, 110, 67, 11, 0.47)
+            disk("Satin", x * 93.1, y, 4.8, 1.76, 0.81, 0.34, n=16, rotation=rotated("Y", pi / 2))
+    outline("Ochre", 0, 0, -34, 150, 91, 11, 0.47)
 
 
 # Additional shapes exposed in the profile inspector. These don't add inventory or story items.

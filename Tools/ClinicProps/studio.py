@@ -130,12 +130,12 @@ place(
 place("Floppy35", 135, -100, 9, True)
 save("Desk")
 
-setup(433, 56)
-place("LunchBox", -102, 52, 6)
+setup(485, 56)
+place("LunchBox", -112, 61, 6)
 place("HandWarmer", 54, 77, -12)
 place("CardSleeve", 119, -33, 9)
-place("Notebook", -124, -72, -9, ink=[("MEMO", 0, 14, 6, 10, "Navy")])
-place("StretchLaces", -4, -67, -18)
+place("Notebook", -134, -85, -9, ink=[("MEMO", 0, 14, 6, 10, "Navy")])
+place("StretchLaces", -4, -83, -18)
 save("Gifts")
 
 setup(407, 64)

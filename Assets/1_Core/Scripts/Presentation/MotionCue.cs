@@ -20,6 +20,14 @@ namespace Codetective.Presentation
             t = Clamp(t);
             return t * t * (3 - 2 * t);
         }
+
+        // Minimum-jerk segment with zero velocity and acceleration at each end.
+        public static float SmootherStep(float t)
+        {
+            t = Clamp(t);
+            return t * t * t * (10 + t * (-15 + 6 * t));
+        }
+
         public static float Pulse(float t) => 4 * t * (1 - t);
         public static float Advance(float t, float seconds, float delta) =>
             seconds <= 0 || strength <= 0 ? 1 : Clamp(t + Math.Max(0, delta) / seconds);

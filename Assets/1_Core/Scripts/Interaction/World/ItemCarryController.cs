@@ -133,7 +133,7 @@ namespace Codetective.Interaction
 
         private Quaternion ReleaseFacing => HeldItem == null ? Quaternion.identity :
             preview != null && preview.activeSelf ? preview.transform.rotation * HeldItem.PlacementRotation : HeldItem.transform.rotation;
-        private Vector3 ReleasePoint => preview != null && preview.activeSelf ? preview.transform.position :
+        public Vector3 ReleasePoint => preview != null && preview.activeSelf ? preview.transform.position :
             HeldItem != null ? HeldItem.transform.position : transform.position;
 
         private static void CopyShape(HoldableItem item, Transform root, Material tint)

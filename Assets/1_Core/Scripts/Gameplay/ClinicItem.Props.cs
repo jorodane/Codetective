@@ -41,7 +41,7 @@ namespace Codetective.Gameplay
                     break;
                 case ClinicPropShape.LunchBox:
                     Print(gift.front, 74, 19.1f, 4, Green, height: 18);
-                    Print(gift.back, 100, 18, 0, Dark, true);
+                    Print(gift.back, 100, 34, 0, Dark, true);
                     break;
                 case ClinicPropShape.PaperBoat:
                     Print(gift.front, 92, 2.15f, -9, Blue, height: 17);

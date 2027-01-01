@@ -74,10 +74,43 @@ namespace Codetective.Terminal.Tests.UI
                 foreach (var part in renderers) bounds.Encapsulate(part.bounds);
                 Assert.That(bounds.size.x, Is.InRange(.04f, .525f));
                 Assert.That(bounds.size.y, Is.InRange(.001f, .08f));
+                if (name == "LunchBox")
+                    Assert.That(Vector3.Distance(bounds.size, new Vector3(.189f, .055f, .120f)), Is.LessThan(.002f));
                 if (name == "NewspaperRoll")
                     Assert.That(Vector3.Distance(bounds.size, HoldableItem.NewspaperRollSize), Is.LessThan(.0005f));
                 if (name == "NewspaperOpen")
                     Assert.That(bounds.max.y, Is.LessThan(.0025f), "Do not occlude the printed article buttons");
+            }
+            finally { Object.DestroyImmediate(item); }
+        }
+
+        [TestCase("CardSleeve", true, false)]
+        [TestCase("Notebook", false, false)]
+        [TestCase("HandWarmer", false, false)]
+        [TestCase("LunchBox", false, true)]
+        public void HandoffUsesTheDeskModelAtFullSizeAndOnlyBracesWithAFreeHand(string name, bool pinch, bool wide)
+        {
+            var item = Attach(name);
+            try
+            {
+                var type = SceneType("VisitorGift");
+                object MakeGrip() => Activator.CreateInstance(type, item.transform, item.transform.position, .025f);
+                var grip = MakeGrip();
+                object Read(string property) => type.GetProperty(property).GetValue(grip);
+                void Advance(float dt, float mug) => type.GetMethod("Advance").Invoke(grip, new object[] { dt, mug });
+                Assert.That(Read("Pinch"), Is.EqualTo(pinch));
+                Assert.That(Read("Wide"), Is.EqualTo(wide));
+                Advance(.86f, 0);
+                float contact = (float)Read("Height");
+                Assert.That(Read("Brace"), Is.EqualTo(wide ? 1f : 0f));
+                Advance(.16f, 0);
+                if (wide) Assert.That((float)Read("Height"), Is.LessThan(contact - .02f));
+                Advance(1, 1);
+                Assert.That(Read("Brace"), Is.EqualTo(0f));
+                float settled = (float)Read("Height");
+                grip = MakeGrip();
+                Advance(2.02f, 1);
+                Assert.That((float)Read("Height"), Is.EqualTo(settled).Within(.0001f));
             }
             finally { Object.DestroyImmediate(item); }
         }

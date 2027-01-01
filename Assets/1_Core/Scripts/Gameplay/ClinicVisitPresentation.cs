@@ -26,6 +26,7 @@ namespace Codetective.Gameplay
         internal void ReactToOffer(ItemCarryController carry, bool accepted, bool cup, string reply, float duration)
         {
             if (presence == null || !PresentationMotion.Enabled) return;
+            if (accepted && cup) handoff?.ReceiveCup(carry.ReleasePoint);
             Transform prop = accepted && !cup && presence.Hand != null ? carry.CopyVisual(carry.HeldItem) : null;
             presence.Respond(accepted, prop, prop != null ? prop.position : Vector3.zero, reply, duration, cup);
         }

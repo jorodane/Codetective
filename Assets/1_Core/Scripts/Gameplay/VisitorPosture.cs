@@ -1,4 +1,5 @@
 using System;
+using Codetective.Presentation;
 using UnityEngine;
 
 namespace Codetective.Gameplay
@@ -44,7 +45,7 @@ namespace Codetective.Gameplay
             {
                 this.rest = rest;
                 knee = resolve(side + "Leg");
-                if (sign < 0) thumb = resolve(side + "HandThumb1");
+                thumb = resolve(side + "HandThumb1");
                 this.sign = sign;
                 thigh = resolve(side + "UpLeg");
                 arm = resolve(side + "Arm");
@@ -56,12 +57,15 @@ namespace Codetective.Gameplay
                 little = new Finger(resolve, side + "HandPinky");
             }
 
+            public Transform Shoulder => arm;
+
             public void TurnKnee(Vector3 up, float angle)
             {
                 if (thigh != null) thigh.rotation = Quaternion.AngleAxis(angle, up) * thigh.rotation;
             }
 
-            public void Place(Transform hips, Vector3 wrist, Vector3 angles, float curl, float point, float weight, float lift, float receive = 0)
+            public void Place(Transform hips, Vector3 wrist, Vector3 angles, float curl, float point,
+                float weight, float lift, VisitorGift gift, Vector3 center, Quaternion tray)
             {
                 if (arm == null || elbow == null || hand == null || weight <= 0) return;
                 Quaternion upper = arm.localRotation, lower = elbow.localRotation, palm = hand.localRotation;
@@ -83,13 +87,15 @@ namespace Codetective.Gameplay
                 wrist.x = sign * Mathf.Max(wrist.x * sign, clearance);
                 Vector3 target = hips.position + frame * wrist;
                 fingers = frame * fingers;
+                float brace = gift?.Brace ?? 0;
+                float receive = (gift?.Reach ?? 0) * (sign > 0 ? brace : 1);
                 float support = 0;
                 bool onArmrest = rest.armrest.sqrMagnitude > 0;
                 if (onArmrest || (thigh != null && knee != null && rest.height > 0))
                 {
                     // Only active wrist tracks lift this hand. A change of posture,
                     // breathing or a gesture with the other arm keeps contact.
-                    support = receive > 0 ? 1 : 1 - Mathf.Clamp01(lift);
+                    support = 1 - Mathf.Clamp01(lift);
                     Vector3 anchor = onArmrest ? hips.position + frame * rest.armrest :
                         Vector3.Lerp(thigh.position, knee.position, rest.alongThigh) + hips.up * rest.height +
                         hips.right * sign * .018f;
@@ -103,10 +109,16 @@ namespace Codetective.Gameplay
                 }
                 if (receive > 0)
                 {
-                    Vector3 offer = new Vector3(sign * .29f, .225f, Mathf.Max(.45f, shoulder.z + .37f));
-                    target = Vector3.Lerp(target, hips.position + frame * offer, receive);
-                    target += hips.up * (.16f * receive * (1 - receive));
-                    fingers = Vector3.Lerp(fingers, hips.forward, receive).normalized;
+                    Vector3 offer = new Vector3(sign * (.272f - .06f * gift.Draw), .215f + gift.Height,
+                        Mathf.Max(.447f, shoulder.z + .37f) - .093f * gift.Draw);
+                    Vector3 single = hips.position + frame * offer;
+                    Vector3 paired = center + tray * (Vector3.right * (.106f * sign));
+                    target = Vector3.Lerp(target, Vector3.Lerp(single, paired, brace), receive);
+                    // Lift clear of the knees before crossing towards the middle.
+                    target += hips.up * (.196f * receive * (1 - receive));
+                    Vector3 singleAim = frame * new Vector3(-sign * .24f, .06f + gift.Draw * .12f, 1);
+                    Vector3 pairedAim = tray * new Vector3(-sign * .263f, 0, 1);
+                    fingers = Vector3.Lerp(fingers, Vector3.Lerp(singleAim, pairedAim, brace), receive).normalized;
                     point *= 1 - receive;
                 }
                 Vector3 outward = hips.right * sign;
@@ -119,8 +131,12 @@ namespace Codetective.Gameplay
                 Vector3 facing = -hips.up;
                 if (receive > 0)
                 {
-                    facing = Quaternion.AngleAxis(-sign * 180 * receive, hips.forward) * facing;
-                    tuck = Vector3.Lerp(tuck, outward * .46f - hips.up, receive);
+                    float turn = gift.Pinch ? 119 : gift.Wide ? 175 : 161;
+                    Quaternion axis = Quaternion.Slerp(frame, tray, brace);
+                    float roll = -sign * Mathf.Lerp(turn, 156, brace) * receive;
+                    facing = axis * (Quaternion.AngleAxis(roll, Vector3.forward) * -Vector3.up);
+                    Vector3 under = tray * (Vector3.right * sign * .68f - Vector3.up);
+                    tuck = Vector3.Lerp(tuck, Vector3.Lerp(outward * .46f - hips.up, under, brace), receive);
                 }
                 VisitorLimb.ReachArm(arm, elbow, hand, target, outward, hips.up, sign, fingers, 64 - sign * angles.z,
                     facing, tuck, Mathf.Max(support, receive));
@@ -131,11 +147,16 @@ namespace Codetective.Gameplay
                     hand.localRotation = Quaternion.Slerp(palm, hand.localRotation, weight);
                 }
                 if (receive > 0 && thumb != null)
-                    thumb.localRotation = Quaternion.Euler(0, 0, -16 * receive * weight) * thumb.localRotation;
-                index.Bend(Mathf.Lerp(curl - point, 9, receive), weight);
-                middle.Bend(Mathf.Lerp(curl, 9, receive), weight);
-                ring.Bend(Mathf.Lerp(curl * 1.12f, 7, receive), weight);
-                little.Bend(Mathf.Lerp(curl * 1.26f, 5, receive), weight);
+                    thumb.localRotation = Quaternion.Euler(gift.Thumb * (receive * weight)) * thumb.localRotation;
+                float close = gift?.Close ?? 0;
+                // Uncurl the helper fingers before the right wrist leaves the underside.
+                if (sign > 0) close *= Mathf.SmoothStep(0, 1, (brace - .83f) / .17f);
+                bool pinch = gift?.Pinch ?? false;
+                float wrap = gift?.Wrap ?? 0;
+                index.Bend(Mathf.Lerp(curl - point, close * (pinch ? 8 : 9 + 3 * brace + 9 * wrap), receive), weight);
+                middle.Bend(Mathf.Lerp(curl, close * (pinch ? 8 : 9 + 3 * brace + 12 * wrap), receive), weight);
+                ring.Bend(Mathf.Lerp(curl * 1.12f, close * (pinch ? 19 : 7 + 10 * brace + 14 * wrap), receive), weight);
+                little.Bend(Mathf.Lerp(curl * 1.26f, close * (pinch ? 26 : 5 + 18 * brace + 15 * wrap), receive), weight);
             }
         }
 
@@ -152,7 +173,7 @@ namespace Codetective.Gameplay
         private static float Beat(float time, float middle, float width) =>
             Mathf.SmoothStep(0, 1, 1 - Mathf.Abs(time - middle) / width);
 
-        public void Apply(VisitorSpeech speech, float weight, float animation, float cup, float offering, float sip,
+        public void Apply(VisitorSpeech speech, float weight, float animation, float cup, VisitorGift gift, float sip,
             VisitorActing acting, bool responding)
         {
             if (!manner.customSeat || hips == null || spine == null || weight <= 0) return;
@@ -166,6 +187,12 @@ namespace Codetective.Gameplay
             // The opening phrase carries the gesture. Let the rest of a
             // thought breathe instead of repeating it at full size each time.
             float accent = speech.PhraseIndex == 0 ? 1 : speech.PhraseIndex % 2 == 0 ? .72f : .38f;
+            float offering = gift?.Reach ?? 0;
+            if (gift != null)
+            {
+                gaze.x += 13 * gift.Inspect * (1 - sip);
+                gaze.y -= 8 * gift.Inspect * (1 - gift.Brace) * (1 - sip);
+            }
             float active = animation * speech.Delivery * accent * (1 - offering) *
                 (acting?.HabitWeight(responding) ?? 1);
             float lead = Beat(t, .55f, .52f) * active;
@@ -288,8 +315,24 @@ namespace Codetective.Gameplay
                     leftLift = Mathf.Max(leftLift, gesture);
                     break;
             }
-            left.Place(hips, l, lh, curl, point, weight, leftLift * (1 - reach), offering);
-            right.Place(hips, r, rh, curl, 0, weight * (1 - cup), rightLift);
+            Vector3 center = default;
+            Quaternion tray = frame;
+            float brace = gift?.Brace ?? 0;
+            if (brace > 0 && left.Shoulder != null && right.Shoulder != null)
+            {
+                Vector3 shoulders = right.Shoulder.position - left.Shoulder.position;
+                Vector3 front = Vector3.Cross(shoulders, hips.up).normalized;
+                center = (left.Shoulder.position + right.Shoulder.position) * .5f +
+                    front * (.404f - .046f * gift.Draw) + hips.up * (-.23f + gift.Height);
+                tray = Quaternion.LookRotation(front + hips.up * .085f, hips.up);
+            }
+            if (gift != null && left.Shoulder != null)
+                gift.Aim(hips, left.Shoulder, center, tray);
+            left.Place(hips, l, lh, curl, point, weight, leftLift * (1 - reach), gift, center, tray);
+            // Hold the starting pose under the incoming drink until its reach takes over.
+            float release = PresentationMotion.SmootherStep((cup - .65f) / .35f);
+            right.Place(hips, r, rh, curl, 0, weight * (1 - release), rightLift * (1 - offering * brace),
+                gift, center, tray);
         }
     }
 }

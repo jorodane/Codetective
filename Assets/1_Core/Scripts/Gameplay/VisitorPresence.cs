@@ -36,13 +36,9 @@ namespace Codetective.Gameplay
         private readonly float phase, speed;
         private float elapsed, blend = 1, reaction = 2;
         private bool applied, sampled, accepting;
-        private const float ReachTime = .54f, StowStart = 1.05f, StowTime = .22f, ReturnTime = .53f;
-        private const float ReturnStart = StowStart + StowTime;
-        private Transform gift;
+        private VisitorGift gift;
         private readonly float palmDepth;
-        private float giftOffset;
-        private Vector3 origin, giftBase;
-        private Quaternion initialRotation, giftFacing;
+        private readonly Transform rightHand;
 
         public VisitorPresence(GameObject rig, GameObject appearance, string profile, float tempo, VisitorManner manner, bool arriving)
         {
@@ -73,7 +69,7 @@ namespace Codetective.Gameplay
             Add(HumanBodyBones.RightUpperArm, "RightArm");
             forearm = Add(HumanBodyBones.LeftLowerArm, "LeftForeArm");
             Add(HumanBodyBones.RightLowerArm, "RightForeArm");
-            Add(HumanBodyBones.RightHand, "RightHand");
+            rightHand = Add(HumanBodyBones.RightHand, "RightHand")?.bone;
             palm = Add(HumanBodyBones.LeftHand, "LeftHand");
             Hand = palm?.bone;
             index = Add(HumanBodyBones.LeftIndexProximal, "LeftHandIndex1");
@@ -110,31 +106,14 @@ namespace Codetective.Gameplay
 
         public void Respond(bool accept, Transform prop, Vector3 start, string reply, float duration, bool coffee)
         {
-            ReleaseGift();
             accepting = accept;
             acting?.Respond(accept, coffee);
             reaction = 0;
             response.Begin(new ConsultationLine { sentence = reply, emotion = accept ? ConsultationEmotion.Warm : ConsultationEmotion.Curious });
             responseRemaining = string.IsNullOrEmpty(reply) ? 0 : duration;
-            gift = prop;
-            origin = start;
-            if (gift == null) return;
-            initialRotation = gift.rotation;
-            // CopyVisual is an unparented, mesh-only copy in placement space.
-            // Measure it once, before animating, including off-centre pivots.
-            gift.rotation = Quaternion.identity;
-            Bounds bounds = default;
-            foreach (var part in gift.GetComponentsInChildren<MeshRenderer>())
-            {
-                if (bounds.size == Vector3.zero) bounds = part.bounds;
-                else bounds.Encapsulate(part.bounds);
-            }
-            gift.rotation = initialRotation;
-            giftBase = bounds.size == Vector3.zero ? Vector3.zero :
-                new Vector3(bounds.center.x, bounds.min.y, bounds.center.z) - gift.position;
-            // Lay the long edge along the fingers and support its near end on the heel of the hand.
-            giftOffset = Mathf.Clamp(Mathf.Max(bounds.size.x, bounds.size.z) * .5f - .012f, .04f, .09f);
-            giftFacing = Quaternion.Euler(0, bounds.size.x > bounds.size.z ? 90 : 180, 0);
+            if (!accept || prop == null) return;
+            ReleaseGift();
+            gift = new VisitorGift(prop, start, palmDepth);
         }
 
         // Keep relative head turns and room tracks. A clip explicitly posing
@@ -197,9 +176,10 @@ namespace Codetective.Gameplay
             float target = leaving ? 0 : 1;
             seat = moving ? Mathf.MoveTowards(seat, target, delta / .46f) : target;
             float grip = holdingCup ? 1 : 0;
-            cup = moving ? Mathf.MoveTowards(cup, grip, delta / .32f) : grip;
-            float offering = gift == null ? 0 : PresentationMotion.Ease(reaction / ReachTime) *
-                (1 - PresentationMotion.Ease((reaction - ReturnStart) / ReturnTime));
+            cup = moving && sampled ? Mathf.MoveTowards(cup, grip, delta / .62f) : grip;
+            if (gift != null && (Hand == null || gift.Model == null)) ReleaseGift();
+            float occupied = PresentationMotion.Ease(cup);
+            gift?.Advance(delta, rightHand == null ? 1 : occupied);
             // Restrained secondary motion while an authored gesture owns the pose.
             float idle = amount * (!string.IsNullOrWhiteSpace(line?.motionId) ? .3f : 1);
             float breath = Mathf.Sin(elapsed * 1.55f + phase) * idle;
@@ -230,8 +210,8 @@ namespace Codetective.Gameplay
             Turn(spine, .38f * breath + nod * 1.6f + .9f * beat, 0);
             Turn(chest, .46f * breath, 0);
             if (!customMotion)
-                posture?.Apply(speech, PresentationMotion.Ease(seat), amount, PresentationMotion.Ease(cup), offering, sip,
-                    acting, reacting);
+                posture?.Apply(speech, gift != null ? 1 : PresentationMotion.Ease(seat), amount,
+                    occupied, gift, sip, acting, reacting);
 
             Turn(neck, -.54f * breath + look * .3f, glance * 1.8f);
             Turn(head, -.22f * breath + look + down + 2 * beat - 6 * sip, glance * 3 + shake);
@@ -263,24 +243,7 @@ namespace Codetective.Gameplay
                         Mathf.Max(speech.Expression * amount, warmth), speech.Mouth * amount);
                 channel.skin.SetBlendShapeWeight(channel.index, weight);
             }
-            if (gift != null)
-            {
-                if (Hand == null || reaction >= ReturnStart + ReturnTime) ReleaseGift();
-                else
-                {
-                    float t = PresentationMotion.Ease(reaction / ReachTime);
-                    float lower = PresentationMotion.Ease((reaction - StowStart) / StowTime);
-                    float scale = 1 - lower * lower;
-                    // On the left hand -X runs along the fingers and -Y points
-                    // out of the palm. Keep the underside seated as the prop recedes.
-                    Quaternion facing = Quaternion.LookRotation(-Hand.right, -Hand.up) * giftFacing;
-                    Vector3 palm = Hand.position - Hand.right * giftOffset - Hand.up * palmDepth - Hand.forward * .020f;
-                    Vector3 gripPoint = palm - facing * (giftBase * scale);
-                    gift.rotation = Quaternion.Slerp(initialRotation, facing, t);
-                    gift.position = Vector3.Lerp(origin, gripPoint, t) + Vector3.up * (.075f * PresentationMotion.Pulse(t));
-                    gift.localScale = Vector3.one * scale;
-                }
-            }
+            gift?.Place(Hand, rightHand);
             applied = sampled = true;
         }
 
@@ -302,8 +265,11 @@ namespace Codetective.Gameplay
         public void ReleaseGift()
         {
             if (gift == null) return;
-            gift.gameObject.SetActive(false);
-            ProfileModelUtility.Dispose(gift.gameObject);
+            if (gift.Model != null)
+            {
+                gift.Model.gameObject.SetActive(false);
+                ProfileModelUtility.Dispose(gift.Model.gameObject);
+            }
             gift = null;
         }
     }

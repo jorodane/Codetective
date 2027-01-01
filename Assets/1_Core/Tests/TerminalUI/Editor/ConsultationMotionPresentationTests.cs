@@ -271,6 +271,8 @@ namespace Codetective.Terminal.Tests.UI
             bool opened = !room.isLoaded;
             if (opened) room = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
             GameObject sampleRig = null;
+            var book = new GameObject("Book");
+            var lunch = new GameObject("Box");
             try
             {
                 var rig = room.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<Transform>(true))
@@ -281,6 +283,10 @@ namespace Codetective.Terminal.Tests.UI
                 var rest = bones.Select(bone => bone.localRotation).ToArray();
                 Transform Bone(string name) => Array.Find(bones, t => t.name == name);
                 var profiles = AssetDatabase.LoadAssetAtPath<ProfileCatalog>("Assets/1_Core/Presentation/Profiles/MainProfiles.asset");
+                var giftType = FindType("Codetective.Gameplay.VisitorGift");
+                var loader = FindType("Codetective.Gameplay.ClinicPropModels").GetMethod("TryAttach");
+                Assert.That(loader.Invoke(null, new object[] { book.transform, "Notebook" }), Is.True);
+                Assert.That(loader.Invoke(null, new object[] { lunch.transform, "LunchBox" }), Is.True);
                 var postureType = FindType("Codetective.Gameplay.VisitorPosture");
                 var actingType = FindType("Codetective.Gameplay.VisitorActing");
                 var speechType = FindType("Codetective.Gameplay.VisitorSpeech");
@@ -331,17 +337,37 @@ namespace Codetective.Terminal.Tests.UI
                         Call(acting, "StartVisit", visit, 0);
                         Call(acting, "Begin", still);
                         Call(voice, "Begin", still);
-                        Call(posture, "Apply", voice, 1f, 1f, 0f, 0f, 0f, acting, false);
+                        Call(posture, "Apply", voice, 1f, 1f, 0f, null, 0f, acting, false);
                         CheckSupport(left, "Left", profile.manner.leftRest, profile.Id);
                         CheckSupport(right, "Right", profile.manner.rightRest, profile.Id);
                         Vector3 freeHand = right.position;
                         for (int i = 0; i < bones.Length; i++) bones[i].localRotation = rest[i];
 
-                        Call(posture, "Apply", voice, 1f, 1f, 0f, 1f, 0f, acting, false);
+                        var small = Activator.CreateInstance(giftType, book.transform, Vector3.zero, profile.manner.palmDepth);
+                        Call(small, "Advance", 1f, 0f);
+                        Call(posture, "Apply", voice, 1f, 1f, 0f, small, 0f, acting, false);
                         Assert.That(Vector3.Dot(-left.up, hips.up), Is.GreaterThan(.9f), profile.Id);
                         Assert.That(Vector3.Distance(right.position, freeHand), Is.LessThan(.003f), profile.Id);
                         CheckArm(left, profile.Id);
                         for (int i = 0; i < bones.Length; i++) bones[i].localRotation = rest[i];
+                        var box = Activator.CreateInstance(giftType, lunch.transform, Vector3.zero, profile.manner.palmDepth);
+                        for (int frame = 0; frame < 36; frame++)
+                        {
+                            Call(box, "Advance", 1f / 12, 0f);
+                            Call(posture, "Apply", voice, 1f, 1f, 0f, box, 0f, acting, false);
+                            Call(box, "Place", left, right);
+                            CheckArm(left, profile.Id);
+                            CheckArm(right, profile.Id);
+                            if (frame >= 11)
+                            {
+                                Vector3 center = lunch.transform.position;
+                                Assert.That(Vector3.Dot(left.position - center, hips.right), Is.LessThan(-.05f), profile.Id);
+                                Assert.That(Vector3.Dot(right.position - center, hips.right), Is.GreaterThan(.05f), profile.Id);
+                                Assert.That(Vector3.Dot(lunch.transform.up, hips.up), Is.GreaterThan(.96f), profile.Id);
+                                Assert.That(lunch.transform.localScale, Is.EqualTo(Vector3.one));
+                            }
+                            for (int i = 0; i < bones.Length; i++) bones[i].localRotation = rest[i];
+                        }
                     }
                     foreach (string cue in routine.personal.Concat(routine.library.speaking).Select(g => g.id).Append("habit"))
                     for (int visit = 0; visit < 2; visit++)
@@ -360,7 +386,7 @@ namespace Codetective.Terminal.Tests.UI
                         {
                             Call(voice, "Tick", .125f, 0f);
                             Call(acting, "Tick", voice, .125f, false);
-                            Call(posture, "Apply", voice, 1f, 1f, 0f, 0f, 0f, acting, false);
+                            Call(posture, "Apply", voice, 1f, 1f, 0f, null, 0f, acting, false);
                             string sample = profile.Id + " / " + cue + " / " + frame;
                             CheckArm(left, sample);
                             CheckArm(right, sample);
@@ -374,6 +400,8 @@ namespace Codetective.Terminal.Tests.UI
             }
             finally
             {
+                Object.DestroyImmediate(book);
+                Object.DestroyImmediate(lunch);
                 if (sampleRig != null) Object.DestroyImmediate(sampleRig);
                 if (opened && room.IsValid()) EditorSceneManager.CloseScene(room, true);
             }

@@ -15,6 +15,7 @@ namespace Codetective.Gameplay
         private readonly GameObject rig;
         private VisitorDrink drink;
         private bool usingGuestCup;
+        private Vector3? cupOrigin;
 
         public VisitorHandoff(GameObject rig, Transform cupTemplate, Action<HoldableItem> receive, string name)
         {
@@ -64,6 +65,8 @@ namespace Codetective.Gameplay
             }
         }
 
+        public void ReceiveCup(Vector3 origin) => cupOrigin = origin;
+
         public float Sip => drink?.Sip ?? 0;
 
         public void BeforeMotion() => drink?.RestorePose();
@@ -78,6 +81,7 @@ namespace Codetective.Gameplay
             {
                 usingGuestCup = runtime.GuestCup == KernelRuntime.GuestCoffeeId;
                 drink = new VisitorDrink(rig, cupTemplate);
+                if (cupOrigin.HasValue) drink.Receive(cupOrigin.Value);
                 if (usingGuestCup) cupTemplate.gameObject.SetActive(false);
             }
             drink?.Sample(deltaTime, active);

@@ -30,7 +30,7 @@ sets = {
         ("Floppy35", 353, 192),
     ],
     "02   Supplies": [
-        ("LunchBox", -297, 25),
+        ("LunchBox", -308, 37),
         ("Notebook", -124, 25),
         ("CardSleeve", 27, 25),
         ("StretchLaces", 163, 25),
