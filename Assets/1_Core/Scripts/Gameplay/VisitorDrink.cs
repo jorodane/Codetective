@@ -74,6 +74,8 @@ namespace Codetective.Gameplay
         }
 
         public float Sip { get; private set; }
+        public HandoffGlint Glint => incoming.HasValue
+            ? new HandoffGlint(mug, Vector3.up * halfHeight, elapsed - Contact) : default;
 
         // A cup restored with a saved visit is already in the guest's hand.
         // Only an actual drop travels from the placement preview.

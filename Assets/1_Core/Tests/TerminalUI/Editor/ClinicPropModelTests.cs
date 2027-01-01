@@ -19,6 +19,12 @@ namespace Codetective.Terminal.Tests.UI
         private static Type SceneType(string name) => AppDomain.CurrentDomain.GetAssemblies()
             .Select(a => a.GetType("Codetective.Gameplay." + name)).First(t => t != null);
 
+        private static float GlintPhase(object prop)
+        {
+            var glint = prop.GetType().GetProperty("Glint").GetValue(prop);
+            return (float)glint.GetType().GetProperty("Phase").GetValue(glint);
+        }
+
         private static IEnumerable<string> Models()
         {
             yield return "Coffee";
@@ -100,6 +106,14 @@ namespace Codetective.Terminal.Tests.UI
                 void Advance(float dt, float mug) => type.GetMethod("Advance").Invoke(grip, new object[] { dt, mug });
                 Assert.That(Read("Pinch"), Is.EqualTo(pinch));
                 Assert.That(Read("Wide"), Is.EqualTo(wide));
+                float reach = wide ? .86f : pinch ? .62f : .72f;
+                Advance(reach - .03f, 0);
+                Assert.That(GlintPhase(grip), Is.Zero, "Still approaching the hand");
+                Advance(.12f, 0);
+                Assert.That(GlintPhase(grip), Is.InRange(.27f, .29f));
+                Advance(.24f, 0);
+                Assert.That(GlintPhase(grip), Is.Zero, "The glint ends while the hand is still drawing in");
+                grip = MakeGrip();
                 Advance(.86f, 0);
                 float contact = (float)Read("Height");
                 Assert.That(Read("Brace"), Is.EqualTo(wide ? 1f : 0f));
@@ -153,7 +167,8 @@ namespace Codetective.Terminal.Tests.UI
             try
             {
                 Assert.That(item.GetComponentsInChildren<MeshRenderer>().Any(r => r.name.StartsWith("Saucer_")), Is.True);
-                Activator.CreateInstance(SceneType("VisitorDrink"), visitor, item.transform);
+                var drink = Activator.CreateInstance(SceneType("VisitorDrink"), visitor, item.transform);
+                Assert.That(GlintPhase(drink), Is.Zero, "Restoring a saved cup is not a handoff");
                 var mug = visitor.transform.Find("VisitorMug");
                 Assert.That(mug.Find("Tea_Coffee"), Is.Not.Null);
                 Assert.That(mug.Find("Mug_Porcelain"), Is.Not.Null);

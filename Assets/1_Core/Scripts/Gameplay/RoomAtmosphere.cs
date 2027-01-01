@@ -124,6 +124,11 @@ namespace Codetective.Gameplay
                     if (surface != null && surface.enabled && surface.gameObject.activeInHierarchy && surface.gameObject.layer == gameObject.layer)
                         Steam(surface.bounds.center);
                 if (platter != null) Record(dt);
+                if (game.Visits != null)
+                {
+                    Acknowledge(game.Visits.GiftGlint);
+                    Acknowledge(game.Visits.CupGlint);
+                }
             }
             mesh.Clear();
             mesh.SetVertices(vertices);
@@ -169,6 +174,24 @@ namespace Codetective.Gameplay
                 float r = .0012f + .0005f * (i % 3);
                 float opacity = light * level * PresentationMotion.Pulse(y) * (.19f + .11f * Mathf.Sin(f + 2 * t));
                 Quad(p, eye.transform.right * r, eye.transform.up * r, new Color(1, .87f, .59f, opacity), Vector2.one);
+            }
+        }
+
+        private void Acknowledge(HandoffGlint glint)
+        {
+            float t = glint.Phase;
+            if (t <= 0) return;
+            Transform view = eye.transform;
+            Vector3 origin = glint.Point + view.up * .018f - view.forward * .045f;
+            float spread = 1 - (1 - t) * (1 - t);
+            float pulse = PresentationMotion.Pulse(spread);
+            Color brass = new Color(1, .84f, .52f, .88f * level * pulse);
+            for (int i = -1; i <= 1; ++i)
+            {
+                Vector3 ray = (view.up + view.right * (.82f * i)).normalized;
+                Vector3 center = origin + ray * (.018f + .023f * spread);
+                Vector3 half = ray * ((i == 0 ? .013f : .009f) * pulse);
+                Quad(center, Vector3.Cross(ray, view.forward) * .003f, half, brass, Vector2.one);
             }
         }
 

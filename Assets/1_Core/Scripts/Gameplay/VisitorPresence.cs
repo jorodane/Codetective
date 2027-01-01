@@ -37,6 +37,7 @@ namespace Codetective.Gameplay
         private float elapsed, blend = 1, reaction = 2;
         private bool applied, sampled, accepting;
         private VisitorGift gift;
+        public HandoffGlint Glint => gift?.Glint ?? default;
         private readonly float palmDepth;
         private readonly Transform rightHand;
 

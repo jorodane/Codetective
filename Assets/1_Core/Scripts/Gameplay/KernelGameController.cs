@@ -66,6 +66,7 @@ namespace Codetective.Gameplay
         private DeskProfilePresenter profilePaper;
         private readonly List<ItemPlacementSurface> storageSurfaces = new List<ItemPlacementSurface>();
         private ClinicVisitPresentation visits;
+        internal ClinicVisitPresentation Visits => visits;
         private int summaryShownDay;
         private readonly List<SlidingDrawer> drawers = new List<SlidingDrawer>();
         private ItemPlacementSurface desktopPlacement;

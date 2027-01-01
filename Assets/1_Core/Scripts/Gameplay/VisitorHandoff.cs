@@ -68,6 +68,7 @@ namespace Codetective.Gameplay
         public void ReceiveCup(Vector3 origin) => cupOrigin = origin;
 
         public float Sip => drink?.Sip ?? 0;
+        public HandoffGlint Glint => drink?.Glint ?? default;
 
         public void BeforeMotion() => drink?.RestorePose();
 

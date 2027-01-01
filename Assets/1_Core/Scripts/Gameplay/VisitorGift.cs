@@ -3,6 +3,22 @@ using UnityEngine;
 
 namespace Codetective.Gameplay
 {
+    // Sample the grip's clock instead of starting a second timer on mouse-up.
+    internal readonly struct HandoffGlint
+    {
+        public Vector3 Point { get; }
+        public float Phase { get; }
+
+        public HandoffGlint(Transform prop, Vector3 top, float secondsSinceContact)
+        {
+            const float seconds = .32f;
+            this = default;
+            if (secondsSinceContact <= 0 || secondsSinceContact >= seconds || prop == null) return;
+            Point = prop.position + prop.rotation * top;
+            Phase = secondsSinceContact / seconds;
+        }
+    }
+
     // The unparented handoff copy keeps the same dimensions as the desk item.
     // The hands take the load together. After contact, only the arms move it.
     internal sealed class VisitorGift
@@ -20,6 +36,7 @@ namespace Codetective.Gameplay
         private Vector3 bracePoint;
 
         public Transform Model { get; }
+        public HandoffGlint Glint => new HandoffGlint(Model, underside + Vector3.up * thickness, elapsed - duration);
         public bool Pinch { get; }
         public bool Wide { get; }
         public float Inspect { get; private set; }

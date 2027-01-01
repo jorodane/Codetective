@@ -23,6 +23,9 @@ namespace Codetective.Gameplay
         private VisitorHandoff handoff;
         private VisitorPresence presence;
         private VisitorEntrance entrance;
+        internal HandoffGlint GiftGlint => presence?.Glint ?? default;
+        internal HandoffGlint CupGlint => handoff?.Glint ?? default;
+
         internal void ReactToOffer(ItemCarryController carry, bool accepted, bool cup, string reply, float duration)
         {
             if (presence == null || !PresentationMotion.Enabled) return;
