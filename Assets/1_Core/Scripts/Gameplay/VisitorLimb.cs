@@ -17,6 +17,44 @@ namespace Codetective.Gameplay
             Aim(mid, end, target - mid.position, 1);
         }
 
+        // The clinic rig runs along local +X on the right and -X on the left.
+        // Build both links in one bend plane. Aiming each link independently
+        // leaves its old twist in place when the elbow changes sides.
+        public static void ReachArm(Transform arm, Transform elbow, Transform wrist,
+            Vector3 target, Vector3 outward, Vector3 up, float sign, Vector3 fingers, float roll)
+        {
+            Vector3 start = arm.position, offset = target - start;
+            float a = Vector3.Distance(start, elbow.position), b = Vector3.Distance(elbow.position, wrist.position);
+            if (a < .0001f || b < .0001f || offset.sqrMagnitude < .000001f) return;
+
+            Vector3 axis = offset.normalized;
+            // Keep the elbow off both singularities, even when a raised hand
+            // approaches the shoulder or an authored target is out of reach.
+            float reach = (a + b) * .925f;
+            float d = Mathf.Clamp(offset.magnitude, Mathf.Sqrt(a * a + b * b - 1.45f * a * b), reach);
+            float along = (a * a - b * b + d * d) / (2 * d);
+            Vector3 forward = Vector3.Cross(outward * sign, up);
+            float spread = Mathf.Lerp(1.05f, 2.2f, Mathf.InverseLerp(.84f, .98f, d / (a + b)));
+            Vector3 pole = Vector3.ProjectOnPlane(outward * spread - up - forward * .35f, axis);
+            if (pole.sqrMagnitude < .0001f) pole = Vector3.ProjectOnPlane(-forward, axis);
+            Vector3 upper = axis * along + pole.normalized * Mathf.Sqrt(Mathf.Max(0, a * a - along * along));
+            Vector3 lower = (axis * d - upper).normalized;
+            Vector3 normal = Vector3.Cross(upper, lower).normalized;
+            Vector3 x = Vector3.right * sign;
+            Quaternion basis = Quaternion.LookRotation(Vector3.Cross(lower * sign, normal), normal);
+            arm.rotation = Quaternion.LookRotation(Vector3.Cross(upper * sign, normal), normal)
+                * Quaternion.FromToRotation(elbow.localPosition, x);
+
+            // Turn palm-up through the forearm. Leave only a small amount of
+            // roll at the wrist, and constrain its flexion relative to the arm.
+            Vector3 direction = Vector3.RotateTowards(lower, fingers, 29 * Mathf.Deg2Rad, 0);
+            roll = Mathf.Clamp(roll, -78, 78);
+            elbow.rotation = Quaternion.AngleAxis(roll * .78f, lower * sign) * basis
+                * Quaternion.FromToRotation(wrist.localPosition, x);
+            wrist.rotation = Quaternion.FromToRotation(lower, direction)
+                * Quaternion.AngleAxis(roll, lower * sign) * basis;
+        }
+
         public static void Aim(Transform from, Transform to, Vector3 direction, float weight)
         {
             Quaternion aim = Quaternion.FromToRotation(to.position - from.position, direction);

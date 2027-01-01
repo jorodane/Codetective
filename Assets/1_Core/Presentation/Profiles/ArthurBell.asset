@@ -41,16 +41,16 @@ MonoBehaviour:
     gaze: {x: 2, y: -5, z: 7}
     leftKnee: -5
     rightKnee: 4
-    leftWrist: {x: -0.148, y: 0.433, z: 0.209}
+    leftWrist: {x: -0.154, y: 0.373, z: 0.312}
     rightWrist: {x: 0.206, y: 0.048, z: 0.395}
-    leftHand: {x: -58, y: 83, z: 17}
+    leftHand: {x: -59, y: 95, z: -73}
     rightHand: {x: 19, y: -9, z: -12}
     habit: 1
     sentencePause: 0.37
     routine:
       library: {fileID: 11400000, guid: 48dad04cb664475f817071bbf11c6618, type: 2}
       focused: {id: turnIn}
-      familiar: {id: angle}
+      familiar: {id: edge}
       personal:
       - id: counterexample
         title: 반론을 꺼내며 검지 세우기

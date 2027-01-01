@@ -7,7 +7,9 @@ using Codetective.Interaction;
 using Codetective.Operations;
 using NUnit.Framework;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
 
 namespace Codetective.Terminal.Tests.UI
@@ -262,6 +264,82 @@ namespace Codetective.Terminal.Tests.UI
         }
 
         [Test]
+        public void SeatedGesturesKeepTheWristAndElbowWithinReachThroughoutTheStroke()
+        {
+            const string path = "Assets/1_Core/Scenes/MainScene/MainScene.unity";
+            var room = SceneManager.GetSceneByPath(path);
+            bool opened = !room.isLoaded;
+            if (opened) room = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
+            GameObject sampleRig = null;
+            try
+            {
+                var rig = room.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<Transform>(true))
+                    .Single(t => t.name == "VisitorRig");
+                // Never pose the scene instance, including when the room was already open.
+                sampleRig = Object.Instantiate(rig.Find("Root").gameObject);
+                var bones = sampleRig.GetComponentsInChildren<Transform>(true);
+                var rest = bones.Select(bone => bone.localRotation).ToArray();
+                Transform Bone(string name) => Array.Find(bones, t => t.name == name);
+                var profiles = AssetDatabase.LoadAssetAtPath<ProfileCatalog>("Assets/1_Core/Presentation/Profiles/MainProfiles.asset");
+                var postureType = FindType("Codetective.Gameplay.VisitorPosture");
+                var actingType = FindType("Codetective.Gameplay.VisitorActing");
+                var speechType = FindType("Codetective.Gameplay.VisitorSpeech");
+                var left = Bone("LeftHand");
+                var right = Bone("RightHand");
+
+                void CheckArm(Transform wrist, string sample)
+                {
+                    Transform elbow = wrist.parent, shoulder = elbow.parent;
+                    float flexion = Vector3.Angle(elbow.position - shoulder.position, wrist.position - elbow.position);
+                    Assert.That(flexion, Is.InRange(35f, 139f), sample);
+                    // Include palm roll. The knuckles can still point in the right
+                    // direction even when the sleeve has twisted through 180 degrees.
+                    Assert.That(Quaternion.Angle(Quaternion.identity, wrist.localRotation), Is.LessThan(36f), sample);
+                }
+
+                int checkedVisitors = 0;
+                foreach (var profile in profiles.characters)
+                {
+                    if (profile == null || profile.manner.routine?.library == null) continue;
+                    var routine = profile.manner.routine;
+                    var posture = Activator.CreateInstance(postureType, profile.manner, (Func<string, Transform>)Bone);
+                    foreach (string cue in routine.personal.Concat(routine.library.speaking).Select(g => g.id).Append("habit"))
+                    for (int visit = 0; visit < 2; visit++)
+                    {
+                        var line = new ConsultationLine
+                        {
+                            sentence = "지금 이 이야기를 조금 더 해도 괜찮을까요?", gestureId = cue,
+                            responses = visit == 0 ? Array.Empty<string>() : new[] { "네" }
+                        };
+                        var acting = Activator.CreateInstance(actingType, routine);
+                        var voice = Activator.CreateInstance(speechType);
+                        Call(acting, "StartVisit", visit, 0);
+                        Call(acting, "Begin", line);
+                        Call(voice, "Begin", line);
+                        for (int frame = 0; frame < 24; frame++)
+                        {
+                            Call(voice, "Tick", .125f, 0f);
+                            Call(acting, "Tick", voice, .125f, false);
+                            Call(posture, "Apply", voice, 1f, 1f, 0f, 0f, 0f, acting, false);
+                            string sample = profile.Id + " / " + cue + " / " + frame;
+                            CheckArm(left, sample);
+                            CheckArm(right, sample);
+                            Assert.That(Vector3.Distance(left.position, right.position), Is.GreaterThan(.15f), sample);
+                            for (int i = 0; i < bones.Length; i++) bones[i].localRotation = rest[i];
+                        }
+                    }
+                    checkedVisitors++;
+                }
+                Assert.That(checkedVisitors, Is.GreaterThanOrEqualTo(10));
+            }
+            finally
+            {
+                if (sampleRig != null) Object.DestroyImmediate(sampleRig);
+                if (opened && room.IsValid()) EditorSceneManager.CloseScene(room, true);
+            }
+        }
+
+        [Test]
         public void OpeningCuesPauseForHandoffsThenGiveWayToListeningAndRest()
         {
             var catalog = AssetDatabase.LoadAssetAtPath<ProfileCatalog>("Assets/1_Core/Presentation/Profiles/MainProfiles.asset");
@@ -409,6 +487,7 @@ namespace Codetective.Terminal.Tests.UI
                 Assert.That(Quaternion.Angle(thumb.localRotation, thumbStart), Is.LessThan(.1f));
                 Call(interaction, "AfterMotion", game, 2f);
                 Assert.That(Vector3.Distance(mug.position, head.position), Is.LessThan(rest));
+                Assert.That(Quaternion.Angle(Quaternion.identity, wrist.localRotation), Is.LessThan(36f));
                 Assert.That(Quaternion.Angle(thumb.localRotation, thumbStart), Is.GreaterThan(1));
                 game.Reply();
                 Call(interaction, "BeforeMotion");

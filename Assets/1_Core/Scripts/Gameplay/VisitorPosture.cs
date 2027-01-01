@@ -14,7 +14,29 @@ namespace Codetective.Gameplay
         private sealed class Side
         {
             private readonly Transform thigh, arm, elbow, hand;
-            private readonly Transform index, middle, ring, little;
+            // Finger chains on this mirrored rig both flex about positive local Z.
+            private readonly struct Finger
+            {
+                private readonly Transform root, middle, tip;
+
+                public Finger(Func<string, Transform> resolve, string name)
+                {
+                    root = resolve(name + "1");
+                    middle = resolve(name + "2");
+                    tip = resolve(name + "3");
+                }
+
+                public void Bend(float degrees, float weight)
+                {
+                    float bend = Mathf.Clamp(degrees, -6, 58);
+                    float fold = Mathf.Max(0, bend - 9);
+                    if (root != null) root.localRotation *= Quaternion.Euler(0, 0, bend * weight);
+                    if (middle != null) middle.localRotation *= Quaternion.Euler(0, 0, fold * 1.08f * weight);
+                    if (tip != null) tip.localRotation *= Quaternion.Euler(0, 0, fold * .55f * weight);
+                }
+            }
+
+            private readonly Finger index, middle, ring, little;
             private readonly float sign;
 
             public Side(Func<string, Transform> resolve, string side, float sign)
@@ -24,10 +46,10 @@ namespace Codetective.Gameplay
                 arm = resolve(side + "Arm");
                 elbow = resolve(side + "ForeArm");
                 hand = resolve(side + "Hand");
-                index = resolve(side + "HandIndex1");
-                middle = resolve(side + "HandMiddle1");
-                ring = resolve(side + "HandRing1");
-                little = resolve(side + "HandPinky1");
+                index = new Finger(resolve, side + "HandIndex");
+                middle = new Finger(resolve, side + "HandMiddle");
+                ring = new Finger(resolve, side + "HandRing");
+                little = new Finger(resolve, side + "HandPinky");
             }
 
             public void TurnKnee(Vector3 up, float angle)
@@ -39,26 +61,35 @@ namespace Codetective.Gameplay
             {
                 if (arm == null || elbow == null || hand == null || weight <= 0) return;
                 Quaternion upper = arm.localRotation, lower = elbow.localRotation, palm = hand.localRotation;
-                Vector3 target = hips.position + hips.rotation * wrist;
-                Vector3 pole = hips.rotation * new Vector3(sign * .55f, -1, -.52f);
-                VisitorLimb.Reach(arm, elbow, hand, target, pole);
-                // In this rig fingers run along local +X on the right and -X on the left.
-                hand.rotation = hips.rotation * Quaternion.Euler(angles) *
-                    Quaternion.Euler(0, -90 * sign, 0) * Quaternion.Euler(sign > 0 ? 180 : 0, 0, 0);
+                Quaternion frame = hips.rotation;
+                Vector3 shoulder = Quaternion.Inverse(frame) * (arm.position - hips.position);
+                Vector3 fingers = Quaternion.Euler(angles) * Vector3.forward;
+                // Keep the hand in front of the chest, over the lap and on
+                // its own side of the midline, including between gesture keys.
+                float inside = 1 - Mathf.InverseLerp(.20f, .36f, wrist.x * sign);
+                float leaning = Mathf.InverseLerp(.43f, .33f, shoulder.y);
+                float reclined = Mathf.InverseLerp(.085f, -.05f, shoulder.z);
+                float high = Mathf.InverseLerp(.18f, .4f, wrist.y);
+                float front = Mathf.Max((.365f - high * .045f) * inside, shoulder.z + .128f);
+                wrist.z = Mathf.Max(wrist.z, front);
+                wrist.y = Mathf.Max(wrist.y, .082f + .06f * leaning + .04f * reclined);
+                float inward = Mathf.Max(0, -sign * fingers.x);
+                float sleeve = reclined * Mathf.InverseLerp(.20f, .10f, shoulder.x * sign);
+                float clearance = .116f + inward * .062f + .01f * leaning + .058f * sleeve;
+                wrist.x = sign * Mathf.Max(wrist.x * sign, clearance);
+                Vector3 target = hips.position + frame * wrist;
+                VisitorLimb.ReachArm(arm, elbow, hand, target, frame * (Vector3.right * sign), hips.up,
+                    sign, frame * fingers, 64 - sign * angles.z);
                 if (weight < 1)
                 {
                     arm.localRotation = Quaternion.Slerp(upper, arm.localRotation, weight);
                     elbow.localRotation = Quaternion.Slerp(lower, elbow.localRotation, weight);
                     hand.localRotation = Quaternion.Slerp(palm, hand.localRotation, weight);
                 }
-                void Bend(Transform finger, float degrees)
-                {
-                    if (finger != null) finger.localRotation *= Quaternion.Euler(0, 0, sign * degrees * weight);
-                }
-                Bend(index, curl - point);
-                Bend(middle, curl);
-                Bend(ring, curl * 1.12f);
-                Bend(little, curl * 1.26f);
+                index.Bend(curl - point, weight);
+                middle.Bend(curl, weight);
+                ring.Bend(curl * 1.12f, weight);
+                little.Bend(curl * 1.26f, weight);
             }
         }
 

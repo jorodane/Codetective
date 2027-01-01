@@ -218,8 +218,8 @@ namespace Codetective.Gameplay
             Turn(leftEye, look * .4f, glance * 4);
             Turn(rightEye, look * .4f, glance * 4);
             float curl = idle * Mathf.Pow(Mathf.Max(0, Mathf.Sin(elapsed * 1.09f + phase)), 8);
-            if (index?.bone != null) index.bone.localRotation *= Quaternion.Euler(0, 0, -4 * curl - 11 * nod);
-            if (middle?.bone != null) middle.bone.localRotation *= Quaternion.Euler(0, 0, -2 * curl - 10 * nod);
+            if (index?.bone != null) index.bone.localRotation *= Quaternion.Euler(0, 0, 4 * curl + 11 * nod);
+            if (middle?.bone != null) middle.bone.localRotation *= Quaternion.Euler(0, 0, 2 * curl + 10 * nod);
             // Blend from the last visible gesture, not from the unposed rig.
             foreach (var joint in joints)
             {
